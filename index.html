@@ -284,6 +284,23 @@
       .footer-links a { text-decoration: none; font-weight: 600; font-size: 14.5px; color: var(--ink-soft); padding: 10px 12px; border-radius: 8px; min-height: 40px; display: inline-flex; align-items: center; }
       .footer-links a:hover { color: var(--accent-strong); }
 
+      /* ---------- painel bitcoin (página interna) ---------- */
+      body.panel-open header, body.panel-open main, body.panel-open footer { display: none; }
+      .panel { min-height: 100vh; padding: 30px 0 70px; }
+      .panel-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 40px; }
+      .panel-lead { color: var(--ink-soft); font-size: 17.5px; max-width: 40em; margin: 0 0 34px; }
+      .panel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+      @media (max-width: 860px) { .panel-grid { grid-template-columns: 1fr; } }
+      .p-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; display: flex; flex-direction: column; gap: 8px; }
+      .p-sym { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
+      .p-val { font-size: clamp(30px, 4.2vw, 40px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+      .p-chg { font-family: "JetBrains Mono", monospace; font-size: 13.5px; font-weight: 700; color: var(--muted); }
+      .p-chg.up { color: var(--accent-strong); }
+      .p-chg.down { color: #e05252; }
+      .panel-meta { color: var(--muted); font-size: 14px; margin: 22px 0 0; }
+      .project-cta { border-style: dashed; }
+      .project-cta .pv-body { align-items: flex-start; justify-content: center; background: var(--surface-2); font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--muted); gap: 6px; }
+
       @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
       @media (prefers-reduced-motion: no-preference) {
         .hero-grid > * { animation: riseIn .7s ease both; }
@@ -470,9 +487,27 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               </div>
               <div class="project-info">
                 <h3>Painel Bitcoin &amp; USDC</h3>
-                <p>Widget de cotações que acompanha Bitcoin em dólares e em reais e o USDC em reais, com atualização automática e alerta quando a variação passa de 2% em uma hora.</p>
+                <p>Painel de cotações que acompanha o Bitcoin em dólares e em reais e o USDC em reais, com atualização automática. Clique para abrir o painel e ver os valores ao vivo aqui mesmo no site.</p>
                 <div class="tags"><span class="tag">JavaScript</span><span class="tag">APIs</span><span class="tag">Dados ao vivo</span></div>
-                <a class="project-link" href="https://github.com/mercadinhoopcao" target="_blank" rel="noopener">Ver no GitHub
+                <a class="project-link" href="#painel" data-open-panel>Abrir painel
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+              </div>
+            </article>
+
+            <article class="project project-cta reveal">
+              <div class="preview">
+                <div class="pv-bar"><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-url">e muito mais…</span></div>
+                <div class="pv-body" aria-hidden="true">
+                  <span>// outros projetos</span>
+                  <span>// aplicativos para celular</span>
+                  <span>// sistemas sob encomenda</span>
+                </div>
+              </div>
+              <div class="project-info">
+                <h3>E outros projetos</h3>
+                <p>Além dos trabalhos publicados aqui, já criei outros projetos e aplicativos para celular sob encomenda. Entre em contato para ver mais projetos feitos e contar a sua ideia.</p>
+                <div class="tags"><span class="tag">Apps para celular</span><span class="tag">Painéis e sistemas</span><span class="tag">Sob encomenda</span></div>
+                <a class="project-link" href="https://wa.me/5581997737188?text=Ol%C3%A1%2C%20Igor!%20Vim%20pelo%20seu%20portf%C3%B3lio%20e%20quero%20ver%20mais%20projetos%20seus." target="_blank" rel="noopener">Entre em contato
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
               </div>
             </article>
@@ -529,6 +564,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             <div class="service reveal"><span class="num">/02</span><div><h3>Lojas virtuais com WhatsApp</h3><p>Catálogo com carrinho e pedido que chega pronto no seu WhatsApp, sem mensalidade de plataforma e sem comissão por venda.</p></div></div>
             <div class="service reveal"><span class="num">/03</span><div><h3>Landing pages</h3><p>Páginas focadas em conversão para divulgar um produto, serviço ou campanha e receber contatos direto no celular.</p></div></div>
             <div class="service reveal"><span class="num">/04</span><div><h3>Logo, redesign e manutenção</h3><p>Criação de logo e identidade visual, modernização de site antigo e atualizações de conteúdo sempre que precisar.</p></div></div>
+            <div class="service reveal"><span class="num">/05</span><div><h3>Aplicativos para celular e painéis</h3><p>Aplicativos para celular, painéis de acompanhamento e ferramentas sob medida para o seu dia a dia — é só contar a ideia.</p></div></div>
           </div>
         </div>
       </section>
@@ -596,6 +632,42 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
       </section>
     </main>
 
+    <!-- PAINEL BITCOIN (página interna) -->
+    <div class="panel" id="painelView" hidden>
+      <div class="wrap">
+        <div class="panel-top">
+          <button class="btn btn-ghost btn-sm" id="panelBack" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            Voltar ao portfólio
+          </button>
+          <span class="status-pill"><span class="status-dot"></span><span id="panelStatus">Carregando cotações…</span></span>
+          <button class="btn btn-ghost btn-sm" id="panelRefresh" type="button" style="margin-left:auto">Atualizar agora</button>
+        </div>
+        <p class="sec-label">painel · cripto</p>
+        <h2>Bitcoin &amp; USDC ao vivo</h2>
+        <p class="panel-lead">Painel de cotações criado por mim: acompanha o Bitcoin em dólares e em reais e o USDC em reais. Os valores são buscados ao abrir o painel e atualizados automaticamente a cada minuto.</p>
+        <div class="panel-grid">
+          <div class="p-card">
+            <span class="p-sym">BITCOIN · DÓLAR</span>
+            <span class="p-val" id="btcUsd">—</span>
+            <span class="p-chg" id="btcUsdChg">24h: —</span>
+          </div>
+          <div class="p-card">
+            <span class="p-sym">BITCOIN · REAL</span>
+            <span class="p-val" id="btcBrl">—</span>
+            <span class="p-chg" id="btcBrlChg">24h: —</span>
+          </div>
+          <div class="p-card">
+            <span class="p-sym">USDC · REAL</span>
+            <span class="p-val" id="usdcBrl">—</span>
+            <span class="p-chg" id="usdcBrlChg">24h: —</span>
+          </div>
+        </div>
+        <p class="panel-meta" id="panelUpdated">Última atualização: —</p>
+        <p class="panel-meta">Fonte: CoinGecko · valores de mercado — a cotação da sua corretora ou banco pode ser diferente.</p>
+      </div>
+    </div>
+
     <footer>
       <div class="wrap footer-in">
         <p>© <span id="year">2026</span> Igor Gauford — Copyright Igor Gauford. Todos os direitos reservados.</p>
@@ -657,6 +729,69 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             window.open(url, "_blank", "noopener");
           });
         }
+
+        /* ---------- painel bitcoin ---------- */
+        var panel = document.getElementById("painelView");
+        var panelTimer = null;
+
+        function fmtCur(v, cur) {
+          if (v == null || isNaN(v)) return "—";
+          return new Intl.NumberFormat(cur === "USD" ? "en-US" : "pt-BR", { style: "currency", currency: cur }).format(v);
+        }
+        function setChg(id, v) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          if (v == null || isNaN(v)) { el.textContent = "24h: —"; el.className = "p-chg"; return; }
+          el.textContent = "24h: " + (v >= 0 ? "+" : "") + v.toFixed(2).replace(".", ",") + "%";
+          el.className = "p-chg " + (v >= 0 ? "up" : "down");
+        }
+        function loadPrices() {
+          var status = document.getElementById("panelStatus");
+          if (status) status.textContent = "Atualizando cotações…";
+          fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,usd-coin&vs_currencies=usd,brl&include_24hr_change=true")
+            .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+            .then(function (d) {
+              var btc = d.bitcoin || {};
+              var usdc = d["usd-coin"] || {};
+              document.getElementById("btcUsd").textContent = fmtCur(btc.usd, "USD");
+              document.getElementById("btcBrl").textContent = fmtCur(btc.brl, "BRL");
+              document.getElementById("usdcBrl").textContent = fmtCur(usdc.brl, "BRL");
+              setChg("btcUsdChg", btc.usd_24h_change);
+              setChg("btcBrlChg", btc.brl_24h_change);
+              setChg("usdcBrlChg", usdc.brl_24h_change);
+              document.getElementById("panelUpdated").textContent = "Última atualização: " + new Date().toLocaleTimeString("pt-BR");
+              if (status) status.textContent = "Cotações ao vivo";
+            })
+            .catch(function () {
+              if (status) status.textContent = "Não foi possível carregar agora — toque em “Atualizar agora”.";
+            });
+        }
+        function openPanel() {
+          if (!panel) return;
+          panel.hidden = false;
+          document.body.classList.add("panel-open");
+          window.scrollTo(0, 0);
+          loadPrices();
+          if (panelTimer) clearInterval(panelTimer);
+          panelTimer = setInterval(loadPrices, 60000);
+        }
+        function closePanel() {
+          if (!panel) return;
+          panel.hidden = true;
+          document.body.classList.remove("panel-open");
+          if (panelTimer) { clearInterval(panelTimer); panelTimer = null; }
+          var target = document.getElementById("projetos");
+          if (target) target.scrollIntoView();
+        }
+        var openLink = document.querySelector("[data-open-panel]");
+        if (openLink) {
+          openLink.addEventListener("click", function (e) { e.preventDefault(); openPanel(); });
+        }
+        var backBtn = document.getElementById("panelBack");
+        if (backBtn) backBtn.addEventListener("click", closePanel);
+        var refreshBtn = document.getElementById("panelRefresh");
+        if (refreshBtn) refreshBtn.addEventListener("click", loadPrices);
+        if (window.location.hash === "#painel") openPanel();
       })();
     </script>
   </body>
