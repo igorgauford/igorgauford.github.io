@@ -60,7 +60,7 @@
       ::selection { background: var(--accent); color: var(--accent-ink); }
       a { color: inherit; }
       img, svg { display: block; }
-      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+      .wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 22px; }
       .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
 
       /* ---------- header ---------- */
@@ -161,7 +161,8 @@
         mask-image: radial-gradient(ellipse 90% 70% at 30% 20%, black 30%, transparent 75%);
         -webkit-mask-image: radial-gradient(ellipse 90% 70% at 30% 20%, black 30%, transparent 75%);
       }
-      .hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
+      .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 48px; align-items: center; }
+      .hero-grid > * { min-width: 0; }
       @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 36px; } .hero { padding: 48px 0 44px; } }
       .status-pill {
         display: inline-flex; align-items: center; gap: 9px;
@@ -199,6 +200,7 @@
       .terminal {
         background: var(--term-bg); border: 1px solid var(--term-line); border-radius: var(--radius);
         box-shadow: var(--shadow); overflow: hidden; font-family: "JetBrains Mono", monospace;
+        min-width: 0; max-width: 100%;
       }
       .term-bar { display: flex; align-items: center; gap: 8px; padding: 13px 16px; border-bottom: 1px solid var(--term-line); }
       .term-dot { width: 12px; height: 12px; border-radius: 50%; }
@@ -391,6 +393,52 @@
         .reveal { opacity: 1; transform: none; transition: none; }
         .status-dot, .cursor { animation: none; }
         .project { transition: none; }
+      }
+
+      /* ---------- dimensionamento para PC (telas grandes) ---------- */
+      /* Conteúdo sempre centralizado no container de 1200px, com margens
+         laterais — nada estica de ponta a ponta da tela. */
+      @media (min-width: 821px) {
+        /* cabeçalho: itens em uma linha só, sem botão quebrado */
+        .header-in { flex-wrap: nowrap; }
+        nav.main-nav a { white-space: nowrap; }
+        .header-cta, nav.main-nav .btn { white-space: nowrap; flex: none; }
+      }
+      @media (min-width: 821px) and (max-width: 1279px) {
+        /* faixa intermediária do PC: cabeçalho mais compacto p/ caber tudo */
+        .header-in { gap: 12px; }
+        .brand-name { font-size: 17.5px; }
+        nav.main-nav a { padding: 10px 9px; font-size: 14.5px; }
+        .btn-sm { padding: 9px 15px; font-size: 14.5px; }
+        .auth-user-name { max-width: 110px; }
+      }
+      @media (min-width: 901px) {
+        /* terminal do hero quebra a linha dentro do cartão, sem vazar */
+        .term-body pre { white-space: pre-wrap; overflow-wrap: break-word; }
+      }
+      @media (min-width: 1024px) {
+        .wrap { padding: 0 32px; }
+        .header-in { min-height: 72px; }
+        .hero { padding: 88px 0 80px; }
+        .hero-grid { gap: 56px; }
+        .hero-lead { font-size: 19px; }
+        .term-body { font-size: 14.5px; padding: 22px 24px 26px; }
+        section { padding: 92px 0; }
+        .sec-head { max-width: 680px; margin-bottom: 48px; }
+        .about-grid, .contact-grid { gap: 56px; }
+        .projects { gap: 24px; }
+        .pv-body { height: 176px; }
+        .project-info { padding: 24px 24px 26px; }
+        .skill-groups { gap: 24px; }
+        .skill-group { padding: 28px; }
+        .services { gap: 0 56px; }
+        .panel-grid, .game-grid { gap: 24px; }
+        .panel { padding-top: 40px; }
+        footer { padding: 40px 0 46px; }
+      }
+      @media (min-width: 1280px) {
+        h1 { font-size: 80px; }
+        .hero-role { font-size: 22px; }
       }
     </style>
   </head>
