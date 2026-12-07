@@ -285,7 +285,8 @@
       .footer-links a:hover { color: var(--accent-strong); }
 
       /* ---------- painel bitcoin (página interna) ---------- */
-      body.panel-open header, body.panel-open main, body.panel-open footer { display: none; }
+      body.panel-open header, body.panel-open main, body.panel-open footer,
+      body.game-open header, body.game-open main, body.game-open footer { display: none; }
       .panel { min-height: 100vh; padding: 30px 0 70px; }
       .panel-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 40px; }
       .panel-lead { color: var(--ink-soft); font-size: 17.5px; max-width: 40em; margin: 0 0 34px; }
@@ -300,6 +301,36 @@
       .panel-meta { color: var(--muted); font-size: 14px; margin: 22px 0 0; }
       .project-cta { border-style: dashed; }
       .project-cta .pv-body { align-items: flex-start; justify-content: center; background: var(--surface-2); font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--muted); gap: 6px; }
+      .pv-game { background: #0a0f0b; }
+      .pv-game-cap { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .05em; color: #7d8b7f; }
+
+      /* ---------- jogo do foguete (página interna) ---------- */
+      .game-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 22px; align-items: start; }
+      @media (max-width: 860px) { .game-grid { grid-template-columns: 1fr; } }
+      .stage { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+      .stage-wrap { position: relative; }
+      #gameCanvas { width: 100%; height: 340px; display: block; }
+      @media (max-width: 640px) { #gameCanvas { height: 280px; } }
+      .game-mult { position: absolute; top: 14px; left: 18px; pointer-events: none; }
+      .game-mult span { display: block; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: clamp(30px, 5vw, 44px); letter-spacing: -0.02em; line-height: 1.05; }
+      .game-mult small { font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 500; letter-spacing: .08em; color: var(--muted); }
+      .g-controls { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; gap: 15px; }
+      .g-balance { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+      .g-balance b { font-size: 25px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+      .g-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .g-chip { font-family: "JetBrains Mono", monospace; font-size: 13.5px; font-weight: 700; background: var(--surface-2); color: var(--ink-soft); border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; cursor: pointer; min-height: 40px; }
+      .g-chip:hover { border-color: var(--accent); color: var(--accent-strong); }
+      .g-chip:disabled { opacity: .45; cursor: default; }
+      .g-chip:disabled:hover { border-color: var(--line); color: var(--ink-soft); }
+      #gAction { width: 100%; }
+      .g-msg { margin: 0; min-height: 25px; font-weight: 600; font-size: 15.5px; color: var(--ink-soft); }
+      .g-msg.win { color: var(--accent-strong); }
+      .g-msg.lose { color: #e05252; }
+      .g-history { display: flex; flex-wrap: wrap; gap: 7px; }
+      .g-hist { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-soft); }
+      .g-hist.low { color: #e05252; }
+      .g-hist.high { color: var(--accent-strong); }
+      .g-none { font-size: 14px; color: var(--muted); }
 
       @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
       @media (prefers-reduced-motion: no-preference) {
@@ -494,6 +525,37 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               </div>
             </article>
 
+            <article class="project reveal">
+              <div class="preview">
+                <div class="pv-bar"><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-url">jogo · foguete crash</span></div>
+                <div class="pv-body pv-game" aria-hidden="true">
+                  <svg viewBox="0 0 280 112" width="100%" height="112" role="presentation">
+                    <circle cx="28" cy="18" r="1.6" fill="#e9eee9" opacity=".7"/>
+                    <circle cx="92" cy="10" r="1.2" fill="#e9eee9" opacity=".5"/>
+                    <circle cx="196" cy="24" r="1.4" fill="#e9eee9" opacity=".6"/>
+                    <circle cx="252" cy="52" r="1.1" fill="#e9eee9" opacity=".4"/>
+                    <circle cx="138" cy="34" r="1.1" fill="#e9eee9" opacity=".45"/>
+                    <circle cx="52" cy="52" r="1.2" fill="#e9eee9" opacity=".35"/>
+                    <path d="M6 100 C 70 96, 130 80, 176 50 C 205 31, 224 20, 238 10" fill="none" stroke="#3ddc84" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round"/>
+                    <g transform="translate(230 0) scale(1.45)" stroke="#e9eee9" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
+                      <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
+                      <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/>
+                      <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+                    </g>
+                  </svg>
+                  <span class="pv-game-cap">MULTIPLICADOR · 1,00x → 1.000.000x</span>
+                </div>
+              </div>
+              <div class="project-info">
+                <h3>Jogo do Foguete</h3>
+                <p>Joguinho estilo crash com pontos fictícios, só para brincar: o foguete sobe, o multiplicador cresce de 1x até 1.000.000x e você precisa parar e coletar antes de ele bater. Clique e jogue aqui mesmo no site.</p>
+                <div class="tags"><span class="tag">JavaScript</span><span class="tag">Canvas</span><span class="tag">Jogo</span></div>
+                <a class="project-link" href="#foguete" data-open-game>Jogar agora
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+              </div>
+            </article>
+
             <article class="project project-cta reveal">
               <div class="preview">
                 <div class="pv-bar"><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-url">e muito mais…</span></div>
@@ -675,6 +737,52 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
       </div>
     </div>
 
+    <!-- JOGO DO FOGUETE (página interna) -->
+    <div class="panel" id="gameView" hidden>
+      <div class="wrap">
+        <div class="panel-top">
+          <button class="btn btn-ghost btn-sm" id="gameBack" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            Voltar ao portfólio
+          </button>
+          <span class="status-pill"><span class="status-dot"></span>Pontos fictícios · só para brincar</span>
+        </div>
+        <p class="sec-label">projeto · jogo</p>
+        <h2>Jogo do Foguete</h2>
+        <p class="panel-lead">Um joguinho estilo crash feito só para brincar, sem dinheiro de verdade: escolha quantos pontos fictícios quer usar, o foguete decola e o multiplicador sobe de 1x até 1.000.000x. Pare e colete antes de ele bater — se bater, você perde os pontos da rodada. Detalhe: na maioria das vezes ele bate antes dos 2x, então o desafio é saber a hora certa de parar.</p>
+        <div class="game-grid">
+          <div class="stage">
+            <div class="stage-wrap">
+              <canvas id="gameCanvas" aria-label="Gráfico do foguete subindo junto com o multiplicador"></canvas>
+              <div class="game-mult"><span id="gMultVal">1,00x</span><small>MULTIPLICADOR</small></div>
+            </div>
+          </div>
+          <div class="g-controls">
+            <div class="g-balance"><span class="p-sym">SEU SALDO</span><b id="gBalance">1.000 pts</b></div>
+            <button class="btn btn-ghost btn-sm" id="gReload" type="button" hidden>Recarregar +1.000 pontos</button>
+            <div class="field" style="margin:0">
+              <label for="gBet">Pontos nesta rodada</label>
+              <input id="gBet" type="number" min="1" step="1" value="50" inputmode="numeric" />
+            </div>
+            <div class="g-chips">
+              <button type="button" class="g-chip" data-bet="10">10</button>
+              <button type="button" class="g-chip" data-bet="50">50</button>
+              <button type="button" class="g-chip" data-bet="100">100</button>
+              <button type="button" class="g-chip" data-bet="250">250</button>
+              <button type="button" class="g-chip" data-bet="max">Tudo</button>
+            </div>
+            <button class="btn btn-accent" id="gAction" type="button">Decolar</button>
+            <p class="g-msg" id="gMsg" aria-live="polite">Escolha os pontos e toque em Decolar.</p>
+            <div>
+              <p class="p-sym" style="margin:0 0 8px">ÚLTIMAS BATIDAS</p>
+              <div class="g-history" id="gHistory"><span class="g-none">Nenhuma rodada ainda.</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="panel-meta">Jogo de demonstração com pontos 100% fictícios: nada aqui vale dinheiro, não é aposta de verdade e o saldo recomeça a cada visita.</p>
+      </div>
+    </div>
+
     <footer>
       <div class="wrap footer-in">
         <p>© <span id="year">2026</span> Igor Gauford — Copyright Igor Gauford. Todos os direitos reservados.</p>
@@ -798,6 +906,269 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var refreshBtn = document.getElementById("panelRefresh");
         if (refreshBtn) refreshBtn.addEventListener("click", loadPrices);
         if (window.location.hash === "#painel") openPanel();
+
+        /* ---------- jogo do foguete (pontos fictícios) ---------- */
+        var gameView = document.getElementById("gameView");
+        var gCanvas = document.getElementById("gameCanvas");
+        var gCtx = gCanvas ? gCanvas.getContext("2d") : null;
+        var gBalanceEl = document.getElementById("gBalance");
+        var gBetInput = document.getElementById("gBet");
+        var gAction = document.getElementById("gAction");
+        var gMsg = document.getElementById("gMsg");
+        var gMultVal = document.getElementById("gMultVal");
+        var gHistEl = document.getElementById("gHistory");
+        var gReload = document.getElementById("gReload");
+        var gBalance = 1000;
+        var gState = "idle"; /* idle | flying */
+        var gCurve = ""; /* "" | "crash" | "win" */
+        var gBet = 0, gCrashPoint = 1, gMult = 1, gStartT = 0, gRaf = null;
+        var gPts = [];
+        var gBoom = null;
+
+        function fmtPts(n) { return n.toLocaleString("pt-BR"); }
+        function fmtMult(m) {
+          if (m >= 1000) return Math.floor(m).toLocaleString("pt-BR");
+          return m.toFixed(2).replace(".", ",");
+        }
+        function genCrashPoint() {
+          /* 58% das vezes bate antes dos 2x; nas outras, cauda longa até 1.000.000x */
+          if (Math.random() < 0.58) return 1 + Math.pow(Math.random(), 1.6);
+          return Math.min(1000000, 2 * Math.pow(500000, Math.pow(Math.random(), 3.2)));
+        }
+        function renderBalance() {
+          if (gBalanceEl) gBalanceEl.textContent = fmtPts(gBalance) + " pts";
+          if (gReload) gReload.hidden = gBalance >= 10;
+        }
+        function setMsg(text, cls) {
+          if (!gMsg) return;
+          gMsg.textContent = text;
+          gMsg.className = "g-msg" + (cls ? " " + cls : "");
+        }
+        function setChipsDisabled(off) {
+          var chips = document.querySelectorAll(".g-chip");
+          for (var i = 0; i < chips.length; i++) chips[i].disabled = off;
+        }
+        function sizeGameCanvas() {
+          if (!gCanvas) return;
+          var r = gCanvas.getBoundingClientRect();
+          var dpr = window.devicePixelRatio || 1;
+          gCanvas.width = Math.max(280, Math.round(r.width * dpr));
+          gCanvas.height = Math.max(220, Math.round(r.height * dpr));
+        }
+        function drawRocket(x, y, ang, now) {
+          var dpr = window.devicePixelRatio || 1;
+          gCtx.save(); gCtx.translate(x, y); gCtx.rotate(ang); gCtx.scale(dpr, dpr);
+          var fl = 9 + Math.sin(now / 45) * 3 + Math.random() * 2;
+          gCtx.beginPath(); gCtx.moveTo(-12, -4); gCtx.lineTo(-12 - fl, 0); gCtx.lineTo(-12, 4); gCtx.closePath();
+          gCtx.fillStyle = "#f59e0b"; gCtx.fill();
+          gCtx.fillStyle = "#e05252";
+          gCtx.beginPath(); gCtx.moveTo(-7, -5); gCtx.lineTo(-14, -11); gCtx.lineTo(-12, -2); gCtx.closePath(); gCtx.fill();
+          gCtx.beginPath(); gCtx.moveTo(-7, 5); gCtx.lineTo(-14, 11); gCtx.lineTo(-12, 2); gCtx.closePath(); gCtx.fill();
+          gCtx.beginPath(); gCtx.moveTo(16, 0); gCtx.quadraticCurveTo(8, -6.5, -10, -5.5); gCtx.lineTo(-10, 5.5); gCtx.quadraticCurveTo(8, 6.5, 16, 0); gCtx.closePath();
+          gCtx.fillStyle = "#eef1ee"; gCtx.fill();
+          gCtx.beginPath(); gCtx.arc(3, 0, 3.1, 0, Math.PI * 2); gCtx.fillStyle = "#38bdf8"; gCtx.fill();
+          gCtx.restore();
+        }
+        function drawBoom(x, y, now) {
+          var dpr = window.devicePixelRatio || 1;
+          var age = (now - gBoom.start) / 900;
+          if (age >= 1) { gBoom = null; return; }
+          for (var i = 0; i < gBoom.parts.length; i++) {
+            var p = gBoom.parts[i];
+            var px = x + p.vx * age * 90 * dpr;
+            var py = y + p.vy * age * 90 * dpr + age * age * 26 * dpr;
+            gCtx.beginPath();
+            gCtx.arc(px, py, Math.max(0.6, p.r * (1 - age)) * dpr, 0, Math.PI * 2);
+            gCtx.fillStyle = p.c; gCtx.globalAlpha = 1 - age; gCtx.fill();
+          }
+          gCtx.globalAlpha = 1;
+          gCtx.beginPath();
+          gCtx.arc(x, y, (6 + age * 20) * dpr, 0, Math.PI * 2);
+          gCtx.strokeStyle = "#e05252"; gCtx.globalAlpha = 0.7 * (1 - age); gCtx.lineWidth = 2 * dpr; gCtx.stroke();
+          gCtx.globalAlpha = 1;
+        }
+        function drawGame(now) {
+          if (!gCtx || !gCanvas) return;
+          var dpr = window.devicePixelRatio || 1;
+          var w = gCanvas.width, h = gCanvas.height;
+          var dark = document.documentElement.getAttribute("data-theme") === "dark";
+          gCtx.clearRect(0, 0, w, h);
+          var padL = 16 * dpr, padR = 74 * dpr, padT = 30 * dpr, padB = 24 * dpr;
+          var lastT = gPts.length ? gPts[gPts.length - 1].t : 0;
+          var xMax = Math.max(8, lastT * 1.12);
+          var yMax = Math.max(Math.log(2), Math.log(Math.max(gMult, 1.01)) * 1.25);
+          function X(t) { return padL + (t / xMax) * (w - padL - padR); }
+          function Y(m) { return h - padB - (Math.log(Math.max(m, 1)) / yMax) * (h - padT - padB); }
+          var levels = [2, 5, 10, 50, 100, 1000, 10000, 100000, 1000000];
+          gCtx.font = (11 * dpr) + "px 'JetBrains Mono', monospace";
+          for (var i = 0; i < levels.length; i++) {
+            var L = levels[i];
+            if (Math.log(L) > yMax * 1.02) continue;
+            var ly = Y(L);
+            gCtx.strokeStyle = dark ? "rgba(160,180,165,0.16)" : "rgba(60,80,65,0.14)";
+            gCtx.setLineDash([4 * dpr, 5 * dpr]);
+            gCtx.beginPath(); gCtx.moveTo(padL, ly); gCtx.lineTo(w - padR + 34 * dpr, ly); gCtx.stroke();
+            gCtx.setLineDash([]);
+            gCtx.fillStyle = dark ? "rgba(170,185,175,0.8)" : "rgba(90,105,95,0.85)";
+            gCtx.fillText(fmtMult(L) + "x", w - padR + 40 * dpr, ly + 4 * dpr);
+          }
+          if (gPts.length > 1) {
+            gCtx.beginPath();
+            for (var j = 0; j < gPts.length; j++) {
+              var px = X(gPts[j].t), py = Y(gPts[j].m);
+              if (j === 0) gCtx.moveTo(px, py); else gCtx.lineTo(px, py);
+            }
+            gCtx.strokeStyle = gCurve === "crash" ? "#e05252" : (dark ? "#3ddc84" : "#0d9d57");
+            gCtx.lineWidth = 3 * dpr; gCtx.lineJoin = "round"; gCtx.lineCap = "round";
+            gCtx.stroke();
+          }
+          var head = gPts.length ? gPts[gPts.length - 1] : { t: 0, m: 1 };
+          var hx = X(head.t), hy = Y(head.m);
+          if (gCurve === "crash") {
+            if (gBoom) drawBoom(hx, hy, now || performance.now());
+          } else {
+            var ang = -0.45;
+            if (gPts.length > 6) {
+              var a = gPts[gPts.length - 7], b = gPts[gPts.length - 1];
+              ang = Math.atan2(Y(b.m) - Y(a.m), X(b.t) - X(a.t));
+            }
+            drawRocket(hx, hy, ang, now || 0);
+          }
+        }
+        function boomTick(now) {
+          drawGame(now);
+          if (gBoom) gRaf = requestAnimationFrame(boomTick);
+          else gRaf = null;
+        }
+        function pushHist(m) {
+          if (!gHistEl) return;
+          var none = gHistEl.querySelector(".g-none");
+          if (none) none.remove();
+          var s = document.createElement("span");
+          s.className = "g-hist " + (m < 2 ? "low" : "high");
+          s.textContent = fmtMult(m) + "x";
+          gHistEl.insertBefore(s, gHistEl.firstChild);
+          while (gHistEl.children.length > 10) gHistEl.removeChild(gHistEl.lastChild);
+        }
+        function flightUI() {
+          if (gMultVal) gMultVal.textContent = fmtMult(gMult) + "x";
+          if (gAction) gAction.textContent = "Parar e coletar · " + fmtPts(Math.floor(gBet * gMult)) + " pts";
+        }
+        function endRound(crashed) {
+          if (gRaf) { cancelAnimationFrame(gRaf); gRaf = null; }
+          gState = "idle";
+          if (crashed) {
+            gCurve = "crash";
+            setMsg("O foguete bateu em " + fmtMult(gCrashPoint) + "x — você perdeu " + fmtPts(gBet) + " pontos. Tente de novo!", "lose");
+            var parts = [];
+            var cols = ["#f59e0b", "#e05252", "#f2c879", "#e9eee9"];
+            for (var i = 0; i < 26; i++) {
+              var an = Math.random() * Math.PI * 2, sp = 0.3 + Math.random();
+              parts.push({ vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, r: 1.6 + Math.random() * 2.6, c: cols[i % cols.length] });
+            }
+            gBoom = { start: performance.now(), parts: parts };
+            gRaf = requestAnimationFrame(boomTick);
+          } else {
+            var payout = Math.floor(gBet * gMult);
+            gBalance += payout;
+            gCurve = "win";
+            setMsg("Você coletou em " + fmtMult(gMult) + "x e ganhou " + fmtPts(payout) + " pontos!", "win");
+            drawGame(performance.now());
+          }
+          pushHist(gCrashPoint);
+          renderBalance();
+          if (gAction) gAction.textContent = "Decolar de novo";
+          if (gBetInput) gBetInput.disabled = false;
+          setChipsDisabled(false);
+        }
+        function tick(now) {
+          var t = (now - gStartT) / 1000;
+          gMult = Math.exp(0.15 * t);
+          if (gMult >= gCrashPoint) {
+            gMult = gCrashPoint;
+            gPts.push({ t: t, m: gMult });
+            flightUI();
+            endRound(true);
+            return;
+          }
+          if (gMult >= 1000000) {
+            gMult = 1000000;
+            gPts.push({ t: t, m: gMult });
+            flightUI();
+            endRound(false);
+            return;
+          }
+          gPts.push({ t: t, m: gMult });
+          flightUI();
+          drawGame(now);
+          gRaf = requestAnimationFrame(tick);
+        }
+        function startRound() {
+          var bet = Math.floor(Number(gBetInput.value));
+          if (!bet || bet < 1) { setMsg("Digite quantos pontos quer usar nesta rodada (mínimo 1).", "lose"); return; }
+          if (bet > gBalance) { setMsg("Você não tem pontos suficientes — seu saldo é " + fmtPts(gBalance) + " pts.", "lose"); return; }
+          if (gRaf) { cancelAnimationFrame(gRaf); gRaf = null; }
+          gBet = bet;
+          gBalance -= bet;
+          renderBalance();
+          gCrashPoint = genCrashPoint();
+          gMult = 1; gPts = [{ t: 0, m: 1 }]; gCurve = ""; gBoom = null;
+          gState = "flying";
+          gBetInput.disabled = true;
+          setChipsDisabled(true);
+          if (gMultVal) gMultVal.textContent = "1,00x";
+          setMsg("Foguete subindo… pare e colete antes de bater!", "");
+          gStartT = performance.now();
+          gRaf = requestAnimationFrame(tick);
+        }
+        if (gAction) {
+          gAction.addEventListener("click", function () {
+            if (gState === "flying") endRound(false);
+            else startRound();
+          });
+        }
+        var chipBtns = document.querySelectorAll(".g-chip");
+        for (var ci = 0; ci < chipBtns.length; ci++) {
+          chipBtns[ci].addEventListener("click", function () {
+            if (gState === "flying") return;
+            var v = this.getAttribute("data-bet");
+            gBetInput.value = v === "max" ? Math.max(gBalance, 1) : v;
+          });
+        }
+        if (gReload) {
+          gReload.addEventListener("click", function () {
+            gBalance += 1000;
+            renderBalance();
+            setMsg("Saldo recarregado: +1.000 pontos fictícios. Boa sorte!", "win");
+          });
+        }
+        function openGame() {
+          if (!gameView) return;
+          gameView.hidden = false;
+          document.body.classList.add("game-open");
+          window.scrollTo(0, 0);
+          renderBalance();
+          requestAnimationFrame(function () { sizeGameCanvas(); drawGame(performance.now()); });
+        }
+        function closeGame() {
+          if (!gameView) return;
+          if (gState === "flying") endRound(false);
+          if (gRaf) { cancelAnimationFrame(gRaf); gRaf = null; }
+          gameView.hidden = true;
+          document.body.classList.remove("game-open");
+          var target = document.getElementById("projetos");
+          if (target) target.scrollIntoView();
+        }
+        var gameLink = document.querySelector("[data-open-game]");
+        if (gameLink) {
+          gameLink.addEventListener("click", function (e) { e.preventDefault(); openGame(); });
+        }
+        var gameBack = document.getElementById("gameBack");
+        if (gameBack) gameBack.addEventListener("click", closeGame);
+        window.addEventListener("resize", function () {
+          if (gameView && !gameView.hidden) { sizeGameCanvas(); drawGame(performance.now()); }
+        });
+        if (window.location.hash === "#foguete") openGame();
       })();
     </script>
   </body>
