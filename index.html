@@ -30,7 +30,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 11;
+      var SITE_VERSION = 12;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -96,16 +96,109 @@
               tryFetch(urls.slice(1)); /* ex.: version.json servido de assets/ */
             });
         }
-        tryFetch(["version.json", "data:application/json;base64,eyJ2ZXJzaW9uIjoxMX0="]);
+        tryFetch(["version.json", "data:application/json;base64,eyJ2ZXJzaW9uIjoxMn0="]);
       })();
     </script>
-    <!-- A rolagem suave dos menus é 100% nativa do navegador:
-         "scroll-behavior: smooth" no CSS do html (ver a folha de estilos).
-         Nenhum script intercepta os cliques de âncora: as versões
-         anteriores animavam a rolagem em JavaScript (aqui morava um
-         ouvinte de cliques com animação via requestAnimationFrame) e,
-         no site publicado, o clique continuava pulando direto para a
-         seção. Com o CSS, a rolagem suave não depende de script nenhum. -->
+    <!-- Rolagem suave MANUAL (script abaixo): o Safari do iPhone ignora a
+         rolagem suave nativa ("scroll-behavior: smooth" no CSS e
+         scrollIntoView com behavior "smooth" não animam no iOS), então a
+         página NÃO usa nenhum mecanismo nativo de rolagem suave. Existe
+         UMA única animação manual — requestAnimationFrame chamando
+         window.scrollTo com behavior "instant" a cada quadro, com
+         easeInOut e duração entre 1,2s e 2s conforme a distância — e ela
+         atende TODOS os caminhos de navegação: menu do topo, logo, rodapé
+         e demais âncoras (ouvinte delegado de cliques neste script),
+         pílula flutuante, hambúrguer, busca e a função stakeGoTo (todos
+         via smoothScrollToEl no script principal, que delega para cá). -->
+    <script>
+      /* ---------- motor único de rolagem suave manual ----------
+         window.__manualScrollToY(y): anima a rolagem da página até a
+         posição y. window.__manualScrollToEl(el): anima até o elemento,
+         respeitando o scroll-margin-top dele. Cada quadro usa
+         window.scrollTo com behavior "instant" (com recuo para a forma
+         window.scrollTo(0, y) em navegadores antigos que rejeitam a
+         opção) — nunca "smooth", nunca scrollIntoView. Uma nova chamada
+         cancela a animação anterior, e girar a rodinha/tocar na tela no
+         meio do caminho também cancela, devolvendo o controle ao
+         visitante. Fica num script isolado no <head> para existir antes
+         de qualquer clique e não depender do script principal. */
+      (function () {
+        var rafId = null;
+        var instantOptsOk = true;
+        function scrollNow(y) {
+          if (instantOptsOk) {
+            try { window.scrollTo({ top: y, left: 0, behavior: "instant" }); return; }
+            catch (e) { instantOptsOk = false; }
+          }
+          window.scrollTo(0, y);
+        }
+        function cancelScroll() {
+          if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+        }
+        function easeInOut(t) {
+          return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+        function maxY() {
+          var doc = document.documentElement;
+          return Math.max(0, (doc ? doc.scrollHeight : 0) - window.innerHeight);
+        }
+        function scrollToY(targetY) {
+          cancelScroll();
+          var limit = maxY();
+          var end = Math.max(0, Math.min(targetY, limit));
+          var start = window.scrollY || window.pageYOffset || 0;
+          var dist = Math.abs(end - start);
+          if (dist < 4) { scrollNow(end); return; }
+          var duration = Math.min(2000, Math.max(1200, dist * 0.55));
+          var t0 = null;
+          function frame(ts) {
+            if (t0 === null) t0 = ts;
+            var p = (ts - t0) / duration;
+            if (p >= 1) { rafId = null; scrollNow(end); return; }
+            scrollNow(start + (end - start) * easeInOut(p));
+            rafId = requestAnimationFrame(frame);
+          }
+          rafId = requestAnimationFrame(frame);
+        }
+        function scrollToEl(el) {
+          if (!el) return;
+          var rect = el.getBoundingClientRect();
+          var margin = 0;
+          try { margin = parseFloat(window.getComputedStyle(el).scrollMarginTop) || 0; } catch (e) {}
+          scrollToY(rect.top + (window.scrollY || window.pageYOffset || 0) - margin);
+        }
+        window.__manualScrollToY = scrollToY;
+        window.__manualScrollToEl = scrollToEl;
+        window.__cancelManualScroll = cancelScroll;
+        window.addEventListener("wheel", cancelScroll, { passive: true });
+        window.addEventListener("touchstart", cancelScroll, { passive: true });
+
+        /* ---------- âncoras simples pela animação manual ----------
+           Menu do topo, menu mobile, logo, rodapé ("Voltar ao topo"),
+           botões-âncora das seções: todos os links href="#seção" que NÃO
+           têm dono próprio passam por aqui. Ficam de fora os que já têm
+           comportamento próprio: pílula flutuante e menu hambúrguer
+           (data-stake-nav / .stake-menu-link, via stakeGoTo) e os links
+           que abrem painel/jogos (data-open-*). */
+        document.addEventListener("click", function (e) {
+          if (e.defaultPrevented) return;
+          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          var t = e.target;
+          if (!t || !t.closest) return;
+          var a = t.closest('a[href^="#"]');
+          if (!a) return;
+          if (a.closest("[data-stake-nav], .stake-menu-link, [data-open-panel], [data-open-game], [data-open-dice], [data-open-mines], [data-open-mina]")) return;
+          var hash = a.getAttribute("href");
+          if (!hash || hash.length < 2) return;
+          var target = null;
+          try { target = document.querySelector(hash); } catch (err) {}
+          if (!target) return;
+          e.preventDefault();
+          scrollToEl(target);
+          try { history.replaceState(null, "", hash); } catch (err) {}
+        });
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -146,18 +239,14 @@
         --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
       }
       * { box-sizing: border-box; }
-      /* Rolagem suave dos menus 100% NATIVA do navegador: com
-         "scroll-behavior: smooth" no html, todo clique em âncora (#seção)
-         rola devagar sozinho, sem depender de nenhum JavaScript. As
-         versões anteriores animavam a rolagem em JS (requestAnimationFrame
-         + scrollTo, com ouvinte de cliques no <head>) e, no site publicado,
-         o clique continuava pulando direto para a seção — por isso a
-         animação em JS foi removida e ficou só o mecanismo do CSS, que
-         não tem como falhar enquanto a folha de estilos carregar.
-         Não declarar "scroll-behavior: auto" em nenhum outro lugar (nem
-         dentro de @media prefers-reduced-motion): o dono do site quer a
-         rolagem devagar sempre, em qualquer computador. */
-      html { scroll-behavior: smooth; }
+      /* Rolagem suave dos menus: MANUAL, via JavaScript — o motor único
+         no <head> anima com requestAnimationFrame + window.scrollTo
+         (behavior "instant" a cada quadro, 1,2s a 2s, easeInOut).
+         NENHUM "scroll-behavior: smooth" aqui de propósito: o Safari do
+         iPhone ignora a rolagem suave nativa do CSS, e a declaração ainda
+         atrapalharia a animação manual, suavizando cada scrollTo
+         instantâneo dos quadros. Sem a declaração, cada quadro da
+         animação manual é aplicado na hora, em qualquer navegador. */
       body {
         margin: 0;
         background: var(--bg);
@@ -439,14 +528,17 @@
       body.mines-open header, body.mines-open main, body.mines-open footer,
       body.mina-open header, body.mina-open main, body.mina-open footer { display: none; }
       .panel { min-height: 100vh; padding: 30px 0 70px; }
-      /* transição suave de entrada/saída das telas de jogo (Foguete, Dados,
-         Minas e Harcal Online): a animação de entrada roda sozinha toda vez
-         que a tela sai do display:none (o atributo hidden é removido); a de
-         saída usa a classe .view-leaving, que o JS aplica por 300ms antes
-         de esconder a tela de verdade — nada de troca instantânea de tela */
-      #gameView, #diceView, #minesView, #minaView { animation: screenIn .55s cubic-bezier(.22, .8, .28, 1) backwards; }
+      /* transição de entrada/saída das telas de jogo (Foguete, Dados,
+         Minas e Harcal Online): a entrada é a classe .view-enter (fade +
+         deslize de 0,9s), que o JS adiciona DEPOIS de tirar o display:none
+         e forçar um reflow — assim a animação dispara de verdade em toda
+         abertura, inclusive no Safari do iPhone, em vez de depender de o
+         navegador reiniciar a animação ao sair do display:none. A saída
+         usa a classe .view-leaving, que o JS aplica por 300ms antes de
+         esconder a tela de verdade — nada de troca instantânea de tela */
+      #gameView.view-enter, #diceView.view-enter, #minesView.view-enter, #minaView.view-enter { animation: screenIn .9s cubic-bezier(.22, .8, .28, 1) both; }
       #gameView.view-leaving, #diceView.view-leaving, #minesView.view-leaving, #minaView.view-leaving { animation: screenOut .3s ease-in both; }
-      @keyframes screenIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes screenIn { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
       @keyframes screenOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(12px); } }
       .panel-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 40px; }
       .panel-lead { color: var(--ink-soft); font-size: 17.5px; max-width: 40em; margin: 0 0 34px; }
@@ -1259,8 +1351,8 @@
         .term-body pre { white-space: pre-wrap; word-break: break-word; }
       }
       @media (prefers-reduced-motion: reduce) {
-        /* sem "scroll-behavior: auto" aqui de propósito: a rolagem suave
-           dos menus fica sempre ligada, a pedido do dono do site */
+        /* a rolagem suave dos menus é manual (motor no <head>) e fica
+           sempre ligada, a pedido do dono do site */
         .reveal { opacity: 1; transform: none; transition: none; }
         .status-dot, .cursor { animation: none; }
         .project { transition: none; }
@@ -2648,34 +2740,48 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
     <script>
       (function () {
         /* ---------- rolagem suave dos menus ----------
-           A rolagem suave é NATIVA do navegador: o CSS da página declara
-           "scroll-behavior: smooth" no html, então todo clique em âncora
-           (#seção) rola devagar sozinho, sem depender de script nenhum.
-           As tentativas anteriores com animação em JavaScript (rAF +
-           scrollTo, ouvinte de cliques no <head>) funcionavam no ambiente
-           de teste mas NÃO no site publicado, onde o clique continuava
-           pulando direto — por isso foram removidas. Aqui fica só a ponte
-           usada pelo restante da página (stakeGoTo, volta das telas de
-           jogo e afins): scrollIntoView com behavior "smooth", que o
-           navegador anima do mesmo jeito e respeita o scroll-margin-top
-           das seções. */
+           A rolagem suave é MANUAL: o motor único no <head>
+           (window.__manualScrollToY / __manualScrollToEl) anima com
+           requestAnimationFrame + window.scrollTo de behavior "instant"
+           a cada quadro, com easeInOut e duração de 1,2s a 2s conforme a
+           distância. Nada de mecanismo nativo: o Safari do iPhone ignora
+           "scroll-behavior: smooth" e o scrollIntoView com behavior
+           "smooth" (não animam no iOS), então nenhum dos dois é usado
+           aqui. TODOS os caminhos passam por este motor: menu do topo,
+           logo, rodapé e âncoras simples (ouvinte delegado no <head>),
+           pílula flutuante, hambúrguer, busca e stakeGoTo (via
+           smoothScrollToEl abaixo) e a abertura/volta das telas. */
         function smoothScrollToEl(el) {
           if (!el) return;
-          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          if (window.__manualScrollToEl) { window.__manualScrollToEl(el); return; }
+          /* recuo se o motor do <head> não existir: salto direto */
+          var rect = el.getBoundingClientRect();
+          window.scrollTo(0, rect.top + (window.scrollY || 0));
+        }
+        function manualScrollToY(y) {
+          if (window.__manualScrollToY) { window.__manualScrollToY(y); return; }
+          window.scrollTo(0, y);
         }
 
         /* ---------- transição suave das telas de jogo ----------
-           Entrada: a animação CSS screenIn roda sozinha toda vez que a
-           tela sai do display:none. Saída: hideViewSmooth aplica a classe
-           .view-leaving (fade + deslize de 300ms, animação screenOut) e só
-           depois esconde a tela de verdade e devolve a página principal;
-           showViewSmooth cancela uma saída em andamento se a mesma tela
-           reabrir antes dos 300ms. */
+           Entrada: showViewSmooth tira o display:none, FORÇA um reflow
+           (void view.offsetWidth) e só então adiciona a classe .view-enter
+           — a animação screenIn (fade + deslize de 0,9s) dispara de
+           verdade em toda abertura, sem depender de o navegador
+           reiniciar a animação ao sair do display:none. Saída:
+           hideViewSmooth aplica a classe .view-leaving (fade + deslize
+           de 300ms, animação screenOut) e só depois esconde a tela de
+           verdade e devolve a página principal; showViewSmooth cancela
+           uma saída em andamento se a mesma tela reabrir antes dos
+           300ms. */
         function showViewSmooth(view) {
           if (!view) return;
           if (view._hideTimer) { clearTimeout(view._hideTimer); view._hideTimer = null; }
           view.classList.remove("view-leaving");
+          view.classList.remove("view-enter");
           view.hidden = false;
+          void view.offsetWidth; /* força o reflow antes de animar */
+          view.classList.add("view-enter");
         }
         function hideViewSmooth(view, openClass, after) {
           if (!view) { if (after) after(); return; }
@@ -2684,6 +2790,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           view._hideTimer = setTimeout(function () {
             view._hideTimer = null;
             view.classList.remove("view-leaving");
+            view.classList.remove("view-enter");
             view.hidden = true;
             if (openClass) document.body.classList.remove(openClass);
             if (after) after();
@@ -2778,7 +2885,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (!panel) return;
           panel.hidden = false;
           document.body.classList.add("panel-open");
-          window.scrollTo(0, 0);
+          manualScrollToY(0);
           loadPrices();
           if (panelTimer) clearInterval(panelTimer);
           panelTimer = setInterval(loadPrices, 60000);
@@ -3526,7 +3633,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (!gameView) return;
           showViewSmooth(gameView);
           document.body.classList.add("game-open");
-          window.scrollTo(0, 0);
+          manualScrollToY(0);
           renderBalance();
           updateProfit();
           requestAnimationFrame(function () { sizeGameCanvas(); startCountdown(); });
@@ -3761,7 +3868,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (!diceView) return;
           showViewSmooth(diceView);
           document.body.classList.add("dice-open");
-          window.scrollTo(0, 0);
+          manualScrollToY(0);
           renderAccount();
           renderDiceBalance();
           updateDiceUI();
@@ -4036,7 +4143,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (!minesView) return;
           showViewSmooth(minesView);
           document.body.classList.add("mines-open");
-          window.scrollTo(0, 0);
+          manualScrollToY(0);
           renderAccount();
           renderBalance();
           updateMinesInfo();
@@ -6203,11 +6310,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var tab = document.querySelector('[data-pf-tab="equip"]');
             if (tab) tab.click();
             var prof = document.getElementById("sProfile");
-            if (prof) prof.scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "start" });
+            if (prof) smoothScrollToEl(prof);
             setMinaMsg("Forja: melhore seus equipamentos e pedras principais na aba Equipamentos do Perfil.", "win");
           } else if (id === "loja") {
             var shop = document.getElementById("sShop");
-            if (shop) shop.scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "start" });
+            if (shop) smoothScrollToEl(shop);
             flashEl(shop);
             flashEl(document.getElementById("sSellBtn"));
             setMinaMsg("Loja: compre equipamentos em pixel art, equipe e veja o visual no minerador. As melhorias e a venda da mochila ficam no painel da mina.", "win");
@@ -9809,7 +9916,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var el = document.getElementById(id);
           if (!el) return;
           if (pfTab) { var b = document.querySelector('.pf-tab[data-pf-tab="' + pfTab + '"]'); if (b) b.click(); }
-          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          smoothScrollToEl(el);
           if (typeof flashEl === "function") flashEl(el);
         }
         /* ---------- objetivos ---------- */
@@ -10751,7 +10858,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (!minaView) return;
           showViewSmooth(minaView);
           document.body.classList.add("mina-open");
-          window.scrollTo(0, 0);
+          manualScrollToY(0);
           minaGateCheck();
           if (!authResolved) setTimeout(markAuthResolved, 2500);
         }
