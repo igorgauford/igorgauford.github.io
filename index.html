@@ -913,7 +913,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         </div>
         <p class="sec-label">projeto · jogo</p>
         <h2>Jogo do Foguete</h2>
-        <p class="panel-lead">Crash no estilo da Stake, só para brincar e sem dinheiro de verdade: aposte pontos fictícios, o foguete decola após 5 segundos de contagem e o multiplicador sobe de 1x até 1.000.000x. Saque antes de bater — saque mínimo de 1,10x, manual ou automático no campo “Sacar em”. As probabilidades são as mesmas da Stake (RTP 99%, margem da casa de 1%): a chance de chegar em um multiplicador x é 99% ÷ x — 2,00x chega 49,5% das vezes, 10,00x só 9,9%. Entrando com sua conta Google, seus pontos ficam salvos de uma visita para outra e você ainda coleta +1.000 pontos a cada 1 hora.</p>
+        <p class="panel-lead">Crash no estilo da Stake, só para brincar e sem dinheiro de verdade: as rodadas começam sozinhas e não param: a cada batida, são 7 segundos de contagem para apostar antes da próxima decolagem — quem não apostou a tempo espera a rodada terminar para entrar na seguinte. O multiplicador sobe de 1x até 1.000.000x. Saque antes de bater — saque mínimo de 1,10x, manual ou automático no campo “Sacar em”. As probabilidades são as mesmas da Stake (RTP 99%, margem da casa de 1%): a chance de chegar em um multiplicador x é 99% ÷ x — 2,00x chega 49,5% das vezes, 10,00x só 9,9%. Entrando com sua conta Google, seus pontos ficam salvos de uma visita para outra e você ainda coleta +1.000 pontos a cada 1 hora.</p>
         <div class="stake-shell">
         <div class="game-grid">
           <div class="stage">
@@ -973,7 +973,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             <div class="g-profit"><span>LUCRO NA VITÓRIA</span><b id="gProfitVal">—</b></div>
             <button class="btn btn-accent" id="gAction" type="button">Apostar</button>
             <p class="g-pot idle" id="gPot">Prêmio ao coletar: sua aposta × o multiplicador (ex.: 100 pts × 2,50x = 250 pts)</p>
-            <p class="g-msg" id="gMsg" aria-live="polite">Escolha os pontos e toque em Apostar — a rodada começa após 5 segundos de contagem.</p>
+            <p class="g-msg" id="gMsg" aria-live="polite">As rodadas começam sozinhas: aposte durante a contagem de 7 segundos para entrar na próxima decolagem.</p>
           </div>
         </div>
           <div class="prob-strip" aria-label="Probabilidade de alcançar cada multiplicador">
@@ -1132,7 +1132,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var gHistEl = document.getElementById("gHistory");
         var gReload = document.getElementById("gReload");
         var gBalance = 1000;
-        var gState = "idle"; /* idle | waiting | flying */
+        var gState = "idle"; /* idle | countdown | flying | crashed */
+        var gHasBet = false, gCashed = false;
+        var COUNT_MS = 7000; /* contagem fixa entre rodadas */
+        var gCrashEnd = 0;
         var gCurve = ""; /* "" | "crash" | "win" */
         var gBet = 0, gCrashPoint = 1, gMult = 1, gStartT = 0, gRaf = null;
         var gPts = [];
@@ -1368,10 +1371,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function updateProfit() {
           if (!gProfitVal) return;
-          var bet = (gState === "flying" || gState === "waiting") ? gBet : (Math.floor(Number(gBetInput.value)) || 0);
+          var bet = gHasBet ? gBet : (Math.floor(Number(gBetInput.value)) || 0);
           if (!bet) { gProfitVal.textContent = "—"; return; }
-          var target = (gState === "flying" || gState === "waiting") && gAutoCash ? gAutoCash : parseAutoCash();
-          if (gState === "flying" && !target) {
+          var target = gHasBet && gAutoCash ? gAutoCash : parseAutoCash();
+          if (gState === "flying" && gHasBet && !gCashed && !target) {
             gProfitVal.textContent = "+" + fmtPts(Math.max(0, Math.floor(bet * gMult) - bet)) + " pts";
           } else if (target >= 1.10) {
             gProfitVal.textContent = "+" + fmtPts(Math.floor(bet * target) - bet) + " pts";
@@ -1472,11 +1475,6 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             drawRocket(hx, hy, ang, now || 0);
           }
         }
-        function boomTick(now) {
-          drawGame(now);
-          if (gBoom) gRaf = requestAnimationFrame(boomTick);
-          else gRaf = null;
-        }
         function pushHist(m) {
           if (!gHistEl) return;
           var none = gHistEl.querySelector(".g-none");
@@ -1489,35 +1487,48 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function flightUI() {
           if (gMultVal) gMultVal.textContent = fmtMult(gMult) + "x";
-          var canCash = gMult >= 1.10;
-          if (gAction) {
-            gAction.disabled = !canCash;
-            gAction.textContent = canCash ? "Sacar · " + fmtPts(Math.floor(gBet * gMult)) + " pts" : "Sacar libera em 1,10x";
-          }
-          if (gStageStatus) gStageStatus.textContent = "MULTIPLICADOR";
-          if (gPotEl) {
-            gPotEl.className = "g-pot";
-            gPotEl.textContent = "Coleta agora: " + fmtPts(gBet) + " pts × " + fmtMult(gMult) + "x = " + fmtPts(Math.floor(gBet * gMult)) + " pts";
+          if (gHasBet && !gCashed) {
+            var canCash = gMult >= 1.10;
+            if (gAction) {
+              gAction.disabled = !canCash;
+              gAction.textContent = canCash ? "Sacar · " + fmtPts(Math.floor(gBet * gMult)) + " pts" : "Sacar libera em 1,10x";
+            }
+            if (gPotEl) {
+              gPotEl.className = "g-pot";
+              gPotEl.textContent = "Coleta agora: " + fmtPts(gBet) + " pts × " + fmtMult(gMult) + "x = " + fmtPts(Math.floor(gBet * gMult)) + " pts";
+            }
+            if (gStageStatus) gStageStatus.textContent = "MULTIPLICADOR";
           }
           updateProfit();
         }
-        function endRound(crashed) {
+        function cashOut() {
+          if (!gHasBet || gCashed || gState !== "flying") return;
+          var payout = Math.floor(gBet * gMult);
+          gBalance += payout;
+          gCashed = true;
+          gCurve = "win";
+          if (gMultVal) gMultVal.classList.add("cashed");
+          if (gStageStatus) gStageStatus.textContent = "VOCÊ SACOU";
+          setMsg("Sacou em " + fmtMult(gMult) + "x! " + fmtPts(gBet) + " pts × " + fmtMult(gMult) + " = " + fmtPts(payout) + " pts de volta no seu saldo. O foguete segue voando — você entra de novo na próxima rodada.", "win");
+          if (gPotEl) {
+            gPotEl.className = "g-pot";
+            gPotEl.textContent = "Você recebeu: " + fmtPts(gBet) + " × " + fmtMult(gMult) + "x = " + fmtPts(payout) + " pts";
+          }
+          if (gAction) { gAction.disabled = true; gAction.textContent = "Você sacou · " + fmtPts(payout) + " pts"; }
+          renderBalance();
+          savePoints();
+          updateProfit();
+          drawGame(performance.now());
+        }
+        function endFlight(crashed) {
           if (gRaf) { cancelAnimationFrame(gRaf); gRaf = null; }
-          gState = "idle";
-          if (gAction) gAction.disabled = false;
-          if (gAutoCashInput) gAutoCashInput.disabled = false;
-          if (gCountFill) gCountFill.style.width = "0%";
+          pushHist(gCrashPoint);
           if (crashed) {
             gCurve = "crash";
             if (gMultVal) gMultVal.classList.add("crashed");
             if (gMultBox) gMultBox.classList.add("crashed");
             if (gStageStatus) gStageStatus.textContent = "CRASH";
             if (gCrashOverlay) { gCrashOverlay.classList.remove("show"); void gCrashOverlay.offsetWidth; gCrashOverlay.classList.add("show"); }
-            setMsg("CRASH em " + fmtMult(gCrashPoint) + "x — você perdeu " + fmtPts(gBet) + " pontos. Tente de novo!", "lose");
-            if (gPotEl) {
-              gPotEl.className = "g-pot idle";
-              gPotEl.textContent = "Prêmio ao coletar: sua aposta × o multiplicador (ex.: 100 pts × 2,50x = 250 pts)";
-            }
             var parts = [];
             var cols = ["#f59e0b", "#e05252", "#f2c879", "#e9eee9"];
             for (var i = 0; i < 26; i++) {
@@ -1525,28 +1536,54 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               parts.push({ vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, r: 1.6 + Math.random() * 2.6, c: cols[i % cols.length] });
             }
             gBoom = { start: performance.now(), parts: parts };
-            gRaf = requestAnimationFrame(boomTick);
-          } else {
-            var payout = Math.floor(gBet * gMult);
-            gBalance += payout;
-            gCurve = "win";
-            if (gMultVal) gMultVal.classList.add("cashed");
-            if (gStageStatus) gStageStatus.textContent = "VOCÊ SACOU";
-            setMsg("Sacou em " + fmtMult(gMult) + "x! " + fmtPts(gBet) + " pts × " + fmtMult(gMult) + " = " + fmtPts(payout) + " pts de volta no seu saldo.", "win");
-            if (gPotEl) {
-              gPotEl.className = "g-pot";
-              gPotEl.textContent = "Você recebeu: " + fmtPts(gBet) + " × " + fmtMult(gMult) + "x = " + fmtPts(payout) + " pts";
-            }
-            drawGame(performance.now());
           }
-          pushHist(gCrashPoint);
+          if (gHasBet && !gCashed) {
+            if (crashed) setMsg("CRASH em " + fmtMult(gCrashPoint) + "x — você perdeu " + fmtPts(gBet) + " pontos. A próxima rodada abre em instantes.", "lose");
+            if (gPotEl) {
+              gPotEl.className = "g-pot idle";
+              gPotEl.textContent = "Prêmio ao coletar: sua aposta × o multiplicador (ex.: 100 pts × 2,50x = 250 pts)";
+            }
+          } else if (!gHasBet) {
+            setMsg("O foguete bateu em " + fmtMult(gCrashPoint) + "x. Aposte durante a contagem de 7 segundos para entrar na próxima rodada.", "");
+            if (gPotEl) {
+              gPotEl.className = "g-pot idle";
+              gPotEl.textContent = "Prêmio ao coletar: sua aposta × o multiplicador (ex.: 100 pts × 2,50x = 250 pts)";
+            }
+          }
+          if (gAction) { gAction.disabled = true; gAction.textContent = "Aguarde a próxima rodada"; }
+          if (gCountFill) gCountFill.style.width = "0%";
           renderBalance();
           savePoints();
-          gAutoCash = 0;
           updateProfit();
-          if (gAction) gAction.textContent = "Apostar na próxima rodada";
+          gState = "crashed";
+          gCrashEnd = performance.now() + 1300;
+          gRaf = requestAnimationFrame(crashTick);
+        }
+        function crashTick(now) {
+          drawGame(now);
+          if (now >= gCrashEnd) { gRaf = null; startCountdown(); return; }
+          gRaf = requestAnimationFrame(crashTick);
+        }
+        function startCountdown() {
+          gState = "countdown";
+          gBet = 0; gAutoCash = 0; gHasBet = false; gCashed = false;
+          gMult = 1; gPts = [{ t: 0, m: 1 }]; gCurve = ""; gBoom = null;
+          resetStageVisual();
+          if (gMultVal) gMultVal.textContent = "1,00x";
           if (gBetInput) gBetInput.disabled = false;
+          if (gAutoCashInput) gAutoCashInput.disabled = false;
           setChipsDisabled(false);
+          if (gAction) { gAction.disabled = false; gAction.textContent = "Apostar"; }
+          if (gPotEl) {
+            gPotEl.className = "g-pot idle";
+            gPotEl.textContent = "Prêmio ao coletar: sua aposta × o multiplicador (ex.: 100 pts × 2,50x = 250 pts)";
+          }
+          setMsg("Contagem aberta: aposte agora para entrar nesta rodada. Se o foguete decolar sem a sua aposta, você espera a próxima.", "");
+          updateProfit();
+          drawGame(performance.now());
+          gCountEnd = performance.now() + COUNT_MS;
+          if (gRaf) { cancelAnimationFrame(gRaf); gRaf = null; }
+          gRaf = requestAnimationFrame(countTick);
         }
         function tick(now) {
           var t = (now - gStartT) / 1000;
@@ -1555,21 +1592,22 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             gMult = gCrashPoint;
             gPts.push({ t: t, m: gMult });
             flightUI();
-            endRound(true);
+            endFlight(true);
             return;
           }
-          if (gAutoCash >= 1.10 && gMult >= gAutoCash) {
+          if (gHasBet && !gCashed && gAutoCash >= 1.10 && gMult >= gAutoCash) {
             gMult = gAutoCash;
             gPts.push({ t: t, m: gMult });
-            flightUI();
-            endRound(false);
+            cashOut();
+            drawGame(now);
+            gRaf = requestAnimationFrame(tick);
             return;
           }
           if (gMult >= 1000000) {
             gMult = 1000000;
             gPts.push({ t: t, m: gMult });
-            flightUI();
-            endRound(false);
+            if (gHasBet && !gCashed) cashOut();
+            endFlight(false);
             return;
           }
           gPts.push({ t: t, m: gMult });
@@ -1577,32 +1615,26 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           drawGame(now);
           gRaf = requestAnimationFrame(tick);
         }
-        function startRound() {
+        function placeBet() {
+          if (gState !== "countdown" || gHasBet) return;
           var bet = Math.floor(Number(gBetInput.value));
           if (!bet || bet < 1) { setMsg("Digite quantos pontos quer usar nesta rodada (mínimo 1).", "lose"); return; }
           if (bet > gBalance) { setMsg("Você não tem pontos suficientes — seu saldo é " + fmtPts(gBalance) + " pts.", "lose"); return; }
           var auto = parseAutoCash();
           if (auto && auto < 1.10) { setMsg("O saque automático mínimo é 1,10x — ajuste o campo “Sacar em” ou deixe vazio para sacar na mão.", "lose"); return; }
-          if (gRaf) { cancelAnimationFrame(gRaf); gRaf = null; }
           gBet = bet;
           gAutoCash = auto;
+          gHasBet = true;
+          gCashed = false;
           gBalance -= bet;
           renderBalance();
           savePoints();
-          gCrashPoint = genCrashPoint();
-          gMult = 1; gPts = [{ t: 0, m: 1 }]; gCurve = ""; gBoom = null;
-          gState = "waiting";
           gBetInput.disabled = true;
           if (gAutoCashInput) gAutoCashInput.disabled = true;
           setChipsDisabled(true);
-          resetStageVisual();
-          if (gMultVal) gMultVal.textContent = "1,00x";
-          setMsg(auto ? "Aposta feita! Saque automático em " + fmtMult(auto) + "x. A rodada começa em 5 segundos…" : "Aposta feita! A rodada começa em 5 segundos de contagem…", "");
+          setMsg(auto ? "Aposta feita! Saque automático em " + fmtMult(auto) + "x. O foguete decola no fim da contagem." : "Aposta feita! O foguete decola no fim da contagem — saque a partir de 1,10x.", "");
           if (gAction) { gAction.disabled = false; gAction.textContent = "Cancelar aposta"; }
           updateProfit();
-          drawGame(performance.now());
-          gCountEnd = performance.now() + 5000;
-          gRaf = requestAnimationFrame(countTick);
         }
         function countTick(now) {
           var remain = gCountEnd - now;
@@ -1611,47 +1643,54 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             beginFlight();
             return;
           }
-          if (gCountFill) gCountFill.style.width = ((1 - remain / 5000) * 100) + "%";
+          if (gCountFill) gCountFill.style.width = ((1 - remain / COUNT_MS) * 100) + "%";
           if (gStageStatus) gStageStatus.textContent = "PRÓXIMA RODADA EM " + (remain / 1000).toFixed(1).replace(".", ",") + "s";
-          drawGame(now);
           gRaf = requestAnimationFrame(countTick);
         }
         function beginFlight() {
           gState = "flying";
+          gCrashPoint = genCrashPoint();
+          gMult = 1; gPts = [{ t: 0, m: 1 }]; gCurve = ""; gBoom = null;
+          if (gCountFill) gCountFill.style.width = "0%";
           if (gStageStatus) gStageStatus.textContent = "MULTIPLICADOR";
-          setMsg("Foguete subindo… saque antes de bater!" + (gAutoCash ? " Saque automático armado em " + fmtMult(gAutoCash) + "x." : ""), "");
-          if (gAction) { gAction.disabled = true; gAction.textContent = "Sacar libera em 1,10x"; }
+          if (gHasBet) {
+            setMsg("Foguete subindo… saque antes de bater!" + (gAutoCash ? " Saque automático armado em " + fmtMult(gAutoCash) + "x." : ""), "");
+            if (gAction) { gAction.disabled = true; gAction.textContent = "Sacar libera em 1,10x"; }
+          } else {
+            setMsg("Rodada em andamento — aguarde a próxima para apostar.", "");
+            if (gAction) { gAction.disabled = true; gAction.textContent = "Rodada em andamento — aguarde a próxima"; }
+            if (gBetInput) gBetInput.disabled = true;
+            if (gAutoCashInput) gAutoCashInput.disabled = true;
+            setChipsDisabled(true);
+          }
           gStartT = performance.now();
           gRaf = requestAnimationFrame(tick);
         }
         function cancelBet() {
-          if (gRaf) { cancelAnimationFrame(gRaf); gRaf = null; }
+          if (!gHasBet || gState !== "countdown") return;
           gBalance += gBet;
           gBet = 0;
           gAutoCash = 0;
-          gState = "idle";
+          gHasBet = false;
           renderBalance();
           savePoints();
           if (gBetInput) gBetInput.disabled = false;
           if (gAutoCashInput) gAutoCashInput.disabled = false;
           setChipsDisabled(false);
-          resetStageVisual();
-          if (gAction) gAction.textContent = "Apostar";
-          setMsg("Aposta cancelada — pontos devolvidos. Escolha o valor e toque em Apostar.", "");
+          if (gAction) { gAction.disabled = false; gAction.textContent = "Apostar"; }
+          setMsg("Aposta cancelada — pontos devolvidos. Você ainda pode apostar antes da decolagem.", "");
           updateProfit();
-          drawGame(performance.now());
         }
         if (gAction) {
           gAction.addEventListener("click", function () {
-            if (gState === "flying") endRound(false);
-            else if (gState === "waiting") cancelBet();
-            else startRound();
+            if (gState === "flying") cashOut();
+            else if (gState === "countdown") { if (gHasBet) cancelBet(); else placeBet(); }
           });
         }
         var chipBtns = document.querySelectorAll(".g-chip");
         for (var ci = 0; ci < chipBtns.length; ci++) {
           chipBtns[ci].addEventListener("click", function () {
-            if (gState !== "idle") return;
+            if (gState !== "countdown" || gHasBet) return;
             var v = this.getAttribute("data-bet");
             gBetInput.value = v === "max" ? Math.max(gBalance, 1) : v;
             updateProfit();
@@ -1659,7 +1698,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         if (gHalfBtn) {
           gHalfBtn.addEventListener("click", function () {
-            if (gState !== "idle") return;
+            if (gState !== "countdown" || gHasBet) return;
             var v = Math.floor(Number(gBetInput.value)) || 0;
             gBetInput.value = Math.max(1, Math.floor(v / 2));
             updateProfit();
@@ -1667,7 +1706,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         if (gDoubleBtn) {
           gDoubleBtn.addEventListener("click", function () {
-            if (gState !== "idle") return;
+            if (gState !== "countdown" || gHasBet) return;
             var v = Math.floor(Number(gBetInput.value)) || 0;
             gBetInput.value = Math.max(1, v * 2);
             updateProfit();
@@ -1689,13 +1728,18 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           window.scrollTo(0, 0);
           renderBalance();
           updateProfit();
-          requestAnimationFrame(function () { sizeGameCanvas(); drawGame(performance.now()); });
+          requestAnimationFrame(function () { sizeGameCanvas(); startCountdown(); });
         }
         function closeGame() {
           if (!gameView) return;
-          if (gState === "waiting") cancelBet();
-          else if (gState === "flying") endRound(false);
           if (gRaf) { cancelAnimationFrame(gRaf); gRaf = null; }
+          if (gHasBet && !gCashed) {
+            gBalance += gState === "flying" ? Math.floor(gBet * gMult) : gBet;
+            renderBalance();
+            savePoints();
+          }
+          gHasBet = false; gCashed = false; gBet = 0; gAutoCash = 0;
+          gState = "idle";
           gameView.hidden = true;
           document.body.classList.remove("game-open");
           var target = document.getElementById("projetos");
