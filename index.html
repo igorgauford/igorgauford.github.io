@@ -233,7 +233,7 @@
       .project-link:hover { text-decoration: underline; }
 
       /* skills */
-      .skill-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+      .skill-groups { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
       @media (max-width: 860px) { .skill-groups { grid-template-columns: 1fr; } }
       .skill-group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
       .skill-group h3 { margin: 0 0 6px; font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 11px; }
@@ -381,7 +381,7 @@
             <div class="term-body"><pre><code><span class="tk-c">// quem sou eu</span>
 <span class="tk-k">const</span> igor = {
   nome: <span class="tk-s">"Igor Gauford"</span>,
-  area: [<span class="tk-s">"programação"</span>, <span class="tk-s">"web design"</span>],
+  area: [<span class="tk-s">"programação"</span>, <span class="tk-s">"web design"</span>, <span class="tk-s">"edição de vídeo"</span>, <span class="tk-s">"automação com IA"</span>],
   stack: [<span class="tk-s">"HTML"</span>, <span class="tk-s">"CSS"</span>, <span class="tk-s">"JavaScript"</span>],
   ferramentas: [<span class="tk-s">"Git"</span>, <span class="tk-s">"GitHub"</span>, <span class="tk-s">"GitHub Pages"</span>],
   atendimento: <span class="tk-s">"todo o Brasil · remoto"</span>,
@@ -408,7 +408,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             </div>
             <ul class="fact-list reveal">
               <li><span class="k">NOME</span><span class="v">Igor Gauford</span></li>
-              <li><span class="k">ÁREA</span><span class="v">Programação &amp; Web Design</span></li>
+              <li><span class="k">ÁREA</span><span class="v">Programação, Web Design, Vídeo &amp; IA</span></li>
               <li><span class="k">ATENDIMENTO</span><span class="v">Todo o Brasil (remoto)</span></li>
               <li><span class="k">TELEFONE</span><span class="v">(81) 99773-7188</span></li>
               <li><span class="k">STATUS</span><span class="v">Aceitando projetos</span></li>
@@ -541,6 +541,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               </div>
             </div>
             <div class="skill-group reveal">
+              <h3><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l5-2.8-5-2.8z" fill="currentColor" stroke="none"/></svg></span>Vídeo &amp; Automação com IA</h3>
+              <p>Conteúdo em vídeo e processos automáticos que trabalham por você.</p>
+              <div class="chips">
+                <span class="chip">Edição de vídeo</span><span class="chip">Vídeos para redes sociais</span><span class="chip">Cortes e legendas</span>
+                <span class="chip">Automação com IA</span><span class="chip">Assistentes inteligentes</span><span class="chip">Fluxos automáticos</span>
+              </div>
+            </div>
+            <div class="skill-group reveal">
               <h3><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span>Ferramentas</h3>
               <p>Publicação, versionamento e manutenção dos projetos.</p>
               <div class="chips">
@@ -565,6 +573,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             <div class="service reveal"><span class="num">/03</span><div><h3>Landing pages</h3><p>Páginas focadas em conversão para divulgar um produto, serviço ou campanha e receber contatos direto no celular.</p></div></div>
             <div class="service reveal"><span class="num">/04</span><div><h3>Logo, redesign e manutenção</h3><p>Criação de logo e identidade visual, modernização de site antigo e atualizações de conteúdo sempre que precisar.</p></div></div>
             <div class="service reveal"><span class="num">/05</span><div><h3>Aplicativos para celular e painéis</h3><p>Aplicativos para celular, painéis de acompanhamento e ferramentas sob medida para o seu dia a dia — é só contar a ideia.</p></div></div>
+            <div class="service reveal"><span class="num">/06</span><div><h3>Edição de vídeo</h3><p>Edição de vídeos para redes sociais e divulgação do seu negócio: cortes, legendas e o formato certo para cada plataforma.</p></div></div>
+            <div class="service reveal"><span class="num">/07</span><div><h3>Automação com IA</h3><p>Crio automações com inteligência artificial para o seu negócio: atendimento, tarefas repetitivas e processos que passam a rodar sozinhos.</p></div></div>
           </div>
         </div>
       </section>
@@ -610,6 +620,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                   <option>Landing page</option>
                   <option>Logo / identidade visual</option>
                   <option>Redesign ou manutenção de site</option>
+                  <option>Edição de vídeo</option>
+                  <option>Automação com IA</option>
                   <option>Outro</option>
                 </select>
               </div>
