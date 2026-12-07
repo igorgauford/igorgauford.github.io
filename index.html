@@ -7,6 +7,91 @@
     <meta name="description" content="Portfólio de Igor Gauford — programador e web designer. Sites, lojas virtuais e web design para negócios locais." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1511'/%3E%3Ctext x='10' y='43' font-family='monospace' font-size='28' font-weight='700' fill='%23ffffff'%3EIG%3C/text%3E%3Crect x='44' y='36' width='11' height='6' fill='%233ddc84'/%3E%3C/svg%3E" />
     <title>Igor Gauford — Programador &amp; Web Designer</title>
+    <script>
+      /* ---------- verificador de versão + limpeza de cache ----------
+         Roda no carregamento da página, ANTES do jogo abrir. O navegador pode
+         guardar o index.html antigo em cache; nesse caso o GAME_VERSION novo
+         nunca chega ao jogador e ele continua vendo os sprites velhos. Este
+         verificador busca "version.json" (raiz do site, {"version": N} — o
+         mesmo número do GAME_VERSION) com cache: "no-store" e timeout de 3s;
+         se o fetch falhar, a página segue normalmente, sem travar.
+         Se a versão do servidor for MAIOR que a desta página (PAGE_VERSION),
+         ele limpa tudo: apaga todos os caches da Cache Storage API, desregistra
+         service workers (se houver) e recarrega a página com ?v=<versão nova>
+         para forçar o navegador a baixar o HTML novo. No máximo UMA navegação
+         por carregamento — sem loop infinito (o parâmetro r=1 marca que o
+         reload forçado já aconteceu). O sistema de GAME_VERSION/gameVer do
+         jogo (logout ao atualizar) continua funcionando junto com isto.
+         REGRA: ao publicar uma atualização, some +1 em PAGE_VERSION aqui,
+         em GAME_VERSION (script principal) e em version.json/assets/version.json. */
+      var PAGE_VERSION = 6;
+      (function () {
+        var navigated = false;
+        function navigateTo(url) {
+          if (navigated) return;
+          navigated = true;
+          window.location.replace(url);
+        }
+        function cleanAndReload(serverVer) {
+          var jobs = [];
+          try {
+            if (window.caches && caches.keys) {
+              jobs.push(caches.keys().then(function (keys) {
+                return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+              }).catch(function () {}));
+            }
+          } catch (e) {}
+          try {
+            if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+              jobs.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+                return Promise.all(regs.map(function (r) { return r.unregister(); }));
+              }).catch(function () {}));
+            }
+          } catch (e) {}
+          var target;
+          try { target = new URL(window.location.href); } catch (e) { return; }
+          var curV = target.searchParams.get("v");
+          function finish() {
+            if (String(serverVer) !== curV) {
+              /* primeira ida: mesma URL com ?v=<versão nova> */
+              target.searchParams.set("v", String(serverVer));
+              target.searchParams.delete("r");
+              navigateTo(target.toString());
+            } else if (!target.searchParams.get("r")) {
+              /* já está na URL com ?v=<nova> e a página continua velha:
+                 um único reload forçado, marcado com r=1 */
+              target.searchParams.set("r", "1");
+              navigateTo(target.toString());
+            }
+            /* já recarregou uma vez e continua velha: não navega de novo */
+          }
+          if (!jobs.length) { finish(); return; }
+          var timer = setTimeout(finish, 1500); /* limpeza nunca trava a navegação */
+          Promise.all(jobs).then(function () { clearTimeout(timer); finish(); }, function () { clearTimeout(timer); finish(); });
+        }
+        function checkData(data) {
+          var serverVer = data ? parseInt(data.version, 10) : NaN;
+          if (serverVer && serverVer > PAGE_VERSION) cleanAndReload(serverVer);
+        }
+        function tryFetch(urls) {
+          if (!urls.length || !window.fetch) return;
+          var ctrl = window.AbortController ? new AbortController() : null;
+          var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 3000) : null;
+          fetch(urls[0], { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+            .then(function (res) {
+              if (timer) clearTimeout(timer);
+              if (!res.ok) throw new Error("http " + res.status);
+              return res.json();
+            })
+            .then(checkData)
+            .catch(function () {
+              if (timer) clearTimeout(timer);
+              tryFetch(urls.slice(1)); /* ex.: version.json servido de assets/ */
+            });
+        }
+        tryFetch(["version.json", "data:application/json;base64,eyJ2ZXJzaW9uIjo2fQ=="]);
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -2655,8 +2740,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            Quem estiver logado com a versão antiga é deslogado sozinho ao abrir
            o site e precisa entrar de novo — assim ninguém fica preso na versão
            velha e todo mundo carrega as sprites e os conteúdos novos. A versão
-           que cada conta já viu fica salva no documento dela (users/{uid}.gameVer). */
-        var GAME_VERSION = 6;
+           que cada conta já viu fica salva no documento dela (users/{uid}.gameVer).
+           O mesmo número vive em PAGE_VERSION (verificador de cache no <head>) e
+           em version.json na raiz do site: ao abrir a página, o verificador busca
+           o version.json sem cache e, se o servidor estiver numa versão maior,
+           limpa os caches do navegador e recarrega com ?v=<nova> — assim ninguém
+           fica preso no index.html antigo guardado em cache. */
+        var GAME_VERSION = (typeof PAGE_VERSION === "number") ? PAGE_VERSION : 6;
         var UPDATE_KICK_MSG = "O jogo foi atualizado! Você saiu da conta para carregar as novas sprites e novidades — toque em “Entrar com Google” para jogar a versão nova.";
         var pendingUpdateMsg = "";
         var justLoggedInAt = 0;
