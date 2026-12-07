@@ -339,16 +339,15 @@
       .pv-game { background: #0a0f0b; }
       .pv-game-cap { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .05em; color: #7d8b7f; }
 
-      /* ---------- menu flutuante estilo Stake (duas pílulas) ---------- */
-      body { padding-top: 78px; }
-      header { top: 78px; }
-      section, .hero, #inicio { scroll-margin-top: 158px; }
+      /* ---------- menu flutuante estilo Stake (duas pílulas, fixo embaixo) ---------- */
+      body { padding-bottom: 96px; }
+      section, .hero, #inicio { scroll-margin-top: 84px; }
       .stake-topbar {
-        position: fixed; top: 0; left: 0; right: 0; z-index: 120;
-        padding: 12px 0 10px; pointer-events: none;
+        position: fixed; bottom: 0; left: 0; right: 0; z-index: 120;
+        padding: 10px 0 calc(12px + env(safe-area-inset-bottom, 0px)); pointer-events: none;
       }
       .stake-topbar-in {
-        display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+        display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
         position: relative;
       }
       .stake-pill {
@@ -366,7 +365,7 @@
       .stake-nav-btn.active { background: #2f4553; }
       .stake-nav-btn:focus-visible, .stake-menu-link:focus-visible, .stake-search-result:focus-visible { outline: 2px solid #00e701; outline-offset: 2px; }
       .stake-panel {
-        pointer-events: auto; position: absolute; top: calc(100% + 10px);
+        pointer-events: auto; position: absolute; bottom: calc(100% + 10px);
         background: #0f212e; border: 1px solid #2f4553; border-radius: 18px;
         box-shadow: 0 22px 48px rgba(0, 0, 0, .45); color: #eef4f2; padding: 14px;
       }
@@ -413,9 +412,8 @@
       body.panel-open .stake-topbar, body.game-open .stake-topbar,
       body.dice-open .stake-topbar, body.mines-open .stake-topbar { display: none; }
       @media (max-width: 560px) {
-        body { padding-top: 70px; }
-        header { top: 70px; }
-        .stake-topbar { padding: 10px 0 8px; }
+        body { padding-bottom: 88px; }
+        .stake-topbar { padding: 8px 0 calc(10px + env(safe-area-inset-bottom, 0px)); }
         .stake-topbar .wrap { padding: 0 12px; }
         .stake-pill { padding: 5px; gap: 2px; }
         .stake-nav-btn { width: 42px; height: 42px; }
@@ -2992,7 +2990,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function updateStakeSpy() {
           stakeSpyTick = false;
           if (document.body.classList.contains("panel-open") || document.body.classList.contains("game-open") || document.body.classList.contains("dice-open") || document.body.classList.contains("mines-open")) return;
-          var probe = window.scrollY + 190;
+          var probe = window.scrollY + 110;
           for (var spi = 0; spi < stakeSpyMap.length; spi++) {
             var sec = document.getElementById(stakeSpyMap[spi].id);
             if (sec && sec.offsetTop <= probe) { setStakeActive(stakeSpyMap[spi].key); return; }
