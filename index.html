@@ -106,6 +106,37 @@
       .theme-btn .ic-sun { display: none; }
       :root[data-theme="dark"] .theme-btn .ic-sun { display: block; }
       :root[data-theme="dark"] .theme-btn .ic-moon { display: none; }
+
+      /* ---------- conta Google no cabeçalho ---------- */
+      .auth-area { display: flex; align-items: center; flex: none; }
+      .auth-login { white-space: nowrap; }
+      .auth-login[hidden] { display: none; }
+      .auth-user { display: flex; align-items: center; gap: 10px; }
+      .auth-user[hidden] { display: none; }
+      .auth-user img { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid var(--line); object-fit: cover; background: var(--surface-2); }
+      .auth-user-name { font-weight: 700; font-size: 14.5px; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .auth-toast {
+        position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 200;
+        background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 12px;
+        padding: 12px 18px; font-weight: 600; font-size: 14.5px; box-shadow: var(--shadow);
+        max-width: min(92vw, 480px); text-align: center;
+      }
+      .auth-toast[hidden] { display: none; }
+      @media (max-width: 700px) {
+        .auth-login .auth-login-txt { display: none; }
+        .auth-login { padding: 10px 12px; }
+        .auth-user-name { display: none; }
+      }
+      @media (max-width: 640px) {
+        .header-in { gap: 10px; }
+        .brand { gap: 9px; }
+      }
+      .g-pot {
+        margin: 0; font-family: "JetBrains Mono", monospace; font-size: 14px; font-weight: 700;
+        color: var(--accent-strong); background: var(--surface-2); border: 1px dashed var(--line);
+        border-radius: 10px; padding: 10px 12px; text-align: center;
+      }
+      .g-pot.idle { color: var(--muted); font-weight: 500; }
       @media (max-width: 820px) {
         nav.main-nav {
           display: none; position: absolute; top: 68px; left: 0; right: 0;
@@ -379,6 +410,17 @@
           <svg class="ic-sun" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
           <svg class="ic-moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A8.5 8.5 0 1 1 9.5 3.4a7 7 0 0 0 11.1 11.1z"/></svg>
         </button>
+        <div class="auth-area">
+          <button class="btn btn-ghost btn-sm auth-login" id="hLogin" type="button">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+            <span class="auth-login-txt">Entrar com Google</span>
+          </button>
+          <div class="auth-user" id="hUser" hidden>
+            <img id="hUserPhoto" alt="" width="36" height="36" referrerpolicy="no-referrer" />
+            <span class="auth-user-name" id="hUserName"></span>
+            <button class="btn btn-ghost btn-sm" id="hLogout" type="button">Sair</button>
+          </div>
+        </div>
         <button class="menu-btn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="mainNav">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
@@ -725,6 +767,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           </button>
           <span class="status-pill"><span class="status-dot"></span><span id="panelStatus">Carregando cotações…</span></span>
           <button class="btn btn-ghost btn-sm" id="panelRefresh" type="button" style="margin-left:auto">Atualizar agora</button>
+          <div class="auth-area">
+            <button class="btn btn-ghost btn-sm auth-login" id="pLogin" type="button">
+              <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+              <span class="auth-login-txt">Entrar com Google</span>
+            </button>
+            <div class="auth-user" id="pUser" hidden>
+              <img id="pUserPhoto" alt="" width="36" height="36" referrerpolicy="no-referrer" />
+              <span class="auth-user-name" id="pUserName"></span>
+              <button class="btn btn-ghost btn-sm" id="pLogout" type="button">Sair</button>
+            </div>
+          </div>
         </div>
         <p class="sec-label">painel · cripto</p>
         <h2>Bitcoin &amp; USDC ao vivo</h2>
@@ -805,6 +858,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               <button type="button" class="g-chip" data-bet="max">Tudo</button>
             </div>
             <button class="btn btn-accent" id="gAction" type="button">Decolar</button>
+            <p class="g-pot idle" id="gPot">Prêmio ao coletar: sua aposta × o multiplicador (ex.: 100 pts × 2,50x = 250 pts)</p>
             <p class="g-msg" id="gMsg" aria-live="polite">Escolha os pontos e toque em Decolar.</p>
             <div>
               <p class="p-sym" style="margin:0 0 8px">ÚLTIMAS BATIDAS</p>
@@ -826,6 +880,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         </div>
       </div>
     </footer>
+
+    <div class="auth-toast" id="authToast" hidden role="status"></div>
 
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -974,6 +1030,26 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var gBonusBtn = document.getElementById("gBonus");
         var gBonusNote = document.getElementById("gBonusNote");
         var gAuthMsg = document.getElementById("gAuthMsg");
+        var gPotEl = document.getElementById("gPot");
+        var hLoginBtn = document.getElementById("hLogin");
+        var hLogoutBtn = document.getElementById("hLogout");
+        var hUserEl = document.getElementById("hUser");
+        var hUserPhoto = document.getElementById("hUserPhoto");
+        var hUserName = document.getElementById("hUserName");
+        var pLoginBtn = document.getElementById("pLogin");
+        var pLogoutBtn = document.getElementById("pLogout");
+        var pUserEl = document.getElementById("pUser");
+        var pUserPhoto = document.getElementById("pUserPhoto");
+        var pUserName = document.getElementById("pUserName");
+        var authToast = document.getElementById("authToast");
+        var authToastTimer = null;
+        function showAuthToast(text) {
+          if (!authToast) return;
+          authToast.textContent = text;
+          authToast.hidden = false;
+          if (authToastTimer) clearTimeout(authToastTimer);
+          authToastTimer = setTimeout(function () { authToast.hidden = true; }, 4500);
+        }
         try {
           if (typeof firebase !== "undefined") {
             firebase.initializeApp({
@@ -1014,9 +1090,22 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (gBonusNote) gBonusNote.textContent = "Você já coletou o bônus desta hora. O próximo libera em " + fmtCountdown(remain) + ".";
           }
         }
+        function syncAuthArea(loginBtn, userEl, photoEl, nameEl) {
+          if (loginBtn) loginBtn.hidden = !!fbUser;
+          if (userEl) userEl.hidden = !fbUser;
+          if (fbUser) {
+            if (nameEl) nameEl.textContent = fbUser.displayName || "Jogador";
+            if (photoEl) {
+              if (fbUser.photoURL) { photoEl.src = fbUser.photoURL; photoEl.hidden = false; }
+              else photoEl.hidden = true;
+            }
+          }
+        }
         function renderAccount() {
           if (gLoggedOutEl) gLoggedOutEl.hidden = !!fbUser;
           if (gLoggedInEl) gLoggedInEl.hidden = !fbUser;
+          syncAuthArea(hLoginBtn, hUserEl, hUserPhoto, hUserName);
+          syncAuthArea(pLoginBtn, pUserEl, pUserPhoto, pUserName);
           if (fbUser) {
             if (gUserName) gUserName.textContent = fbUser.displayName || "Jogador";
             if (gUserEmail) gUserEmail.textContent = fbUser.email || "";
@@ -1028,21 +1117,36 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
           renderBalance();
         }
-        if (gLoginBtn) {
-          gLoginBtn.addEventListener("click", function () {
-            if (!fbAuth) { setAuthMsg("Não foi possível carregar o login agora. Verifique sua conexão e tente de novo."); return; }
-            setAuthMsg("");
-            var provider = new firebase.auth.GoogleAuthProvider();
-            fbAuth.signInWithPopup(provider).catch(function (err) {
-              if (err && err.code === "auth/popup-closed-by-user") setAuthMsg("Login cancelado. Toque em “Entrar com Google” para tentar de novo.");
-              else setAuthMsg("Não foi possível entrar com o Google agora. Tente novamente em instantes.");
-            });
+        function doGoogleLogin() {
+          if (!fbAuth) {
+            setAuthMsg("Não foi possível carregar o login agora. Verifique sua conexão e tente de novo.");
+            showAuthToast("Não foi possível carregar o login agora. Verifique sua conexão e tente de novo.");
+            return;
+          }
+          setAuthMsg("");
+          var provider = new firebase.auth.GoogleAuthProvider();
+          fbAuth.signInWithPopup(provider).then(function () {
+            showAuthToast("Login feito com o Google! Seus pontos do jogo ficam salvos na sua conta.");
+          }).catch(function (err) {
+            if (err && err.code === "auth/popup-closed-by-user") {
+              setAuthMsg("Login cancelado. Toque em “Entrar com Google” para tentar de novo.");
+            } else {
+              setAuthMsg("Não foi possível entrar com o Google agora. Tente novamente em instantes.");
+              showAuthToast("Não foi possível entrar com o Google agora. Tente novamente em instantes.");
+            }
           });
         }
-        if (gLogoutBtn) {
-          gLogoutBtn.addEventListener("click", function () {
-            if (fbAuth) fbAuth.signOut().catch(function () {});
-          });
+        function doLogout() {
+          if (!fbAuth) return;
+          fbAuth.signOut().then(function () { showAuthToast("Você saiu da conta."); }).catch(function () {});
+        }
+        var loginBtns = [gLoginBtn, hLoginBtn, pLoginBtn];
+        for (var li = 0; li < loginBtns.length; li++) {
+          if (loginBtns[li]) loginBtns[li].addEventListener("click", doGoogleLogin);
+        }
+        var logoutBtns = [gLogoutBtn, hLogoutBtn, pLogoutBtn];
+        for (var lo = 0; lo < logoutBtns.length; lo++) {
+          if (logoutBtns[lo]) logoutBtns[lo].addEventListener("click", doLogout);
         }
         if (gBonusBtn) {
           gBonusBtn.addEventListener("click", function () {
@@ -1224,6 +1328,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function flightUI() {
           if (gMultVal) gMultVal.textContent = fmtMult(gMult) + "x";
           if (gAction) gAction.textContent = "Parar e coletar · " + fmtPts(Math.floor(gBet * gMult)) + " pts";
+          if (gPotEl) {
+            gPotEl.className = "g-pot";
+            gPotEl.textContent = "Coleta agora: " + fmtPts(gBet) + " pts × " + fmtMult(gMult) + "x = " + fmtPts(Math.floor(gBet * gMult)) + " pts";
+          }
         }
         function endRound(crashed) {
           if (gRaf) { cancelAnimationFrame(gRaf); gRaf = null; }
@@ -1231,6 +1339,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (crashed) {
             gCurve = "crash";
             setMsg("O foguete bateu em " + fmtMult(gCrashPoint) + "x — você perdeu " + fmtPts(gBet) + " pontos. Tente de novo!", "lose");
+            if (gPotEl) {
+              gPotEl.className = "g-pot idle";
+              gPotEl.textContent = "Prêmio ao coletar: sua aposta × o multiplicador (ex.: 100 pts × 2,50x = 250 pts)";
+            }
             var parts = [];
             var cols = ["#f59e0b", "#e05252", "#f2c879", "#e9eee9"];
             for (var i = 0; i < 26; i++) {
@@ -1243,7 +1355,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var payout = Math.floor(gBet * gMult);
             gBalance += payout;
             gCurve = "win";
-            setMsg("Você coletou em " + fmtMult(gMult) + "x e ganhou " + fmtPts(payout) + " pontos!", "win");
+            setMsg("Coletou em " + fmtMult(gMult) + "x! " + fmtPts(gBet) + " pts × " + fmtMult(gMult) + " = " + fmtPts(payout) + " pts de volta no seu saldo.", "win");
+            if (gPotEl) {
+              gPotEl.className = "g-pot";
+              gPotEl.textContent = "Você recebeu: " + fmtPts(gBet) + " × " + fmtMult(gMult) + "x = " + fmtPts(payout) + " pts";
+            }
             drawGame(performance.now());
           }
           pushHist(gCrashPoint);
