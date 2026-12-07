@@ -10,21 +10,28 @@
     <script>
       /* ---------- verificador de versão + limpeza de cache ----------
          Roda no carregamento da página, ANTES do jogo abrir. O navegador pode
-         guardar o index.html antigo em cache; nesse caso o GAME_VERSION novo
-         nunca chega ao jogador e ele continua vendo os sprites velhos. Este
+         guardar o index.html antigo em cache; nesse caso a página nova nunca
+         chega ao visitante e ele continua vendo a versão velha do site. Este
          verificador busca "version.json" (raiz do site, {"version": N} — o
-         mesmo número do GAME_VERSION) com cache: "no-store" e timeout de 3s;
+         número é o SITE_VERSION abaixo) com cache: "no-store" e timeout de 3s;
          se o fetch falhar, a página segue normalmente, sem travar.
          Se a versão do servidor for MAIOR que a desta página (PAGE_VERSION),
          ele limpa tudo: apaga todos os caches da Cache Storage API, desregistra
          service workers (se houver) e recarrega a página com ?v=<versão nova>
          para forçar o navegador a baixar o HTML novo. No máximo UMA navegação
          por carregamento — sem loop infinito (o parâmetro r=1 marca que o
-         reload forçado já aconteceu). O sistema de GAME_VERSION/gameVer do
-         jogo (logout ao atualizar) continua funcionando junto com isto.
-         REGRA: ao publicar uma atualização, some +1 em PAGE_VERSION aqui,
-         em GAME_VERSION (script principal) e em version.json/assets/version.json. */
-      var PAGE_VERSION = 6;
+         reload forçado já aconteceu).
+         SITE_VERSION é a versão DO SITE, independente da versão do jogo:
+         o GAME_VERSION do Harcal Stone (script principal, hoje 6) controla
+         só o logout do jogo ao atualizar (users/{uid}.gameVer) e NÃO entra
+         nesta comparação. Antes os dois números eram o mesmo, e uma
+         atualização só do site (sem mexer no jogo) não subia o version.json —
+         o navegador nunca percebia a página nova e ficava com o HTML antigo.
+         REGRA: ao publicar QUALQUER atualização do site, some +1 em
+         SITE_VERSION aqui e em version.json/assets/version.json. O
+         GAME_VERSION só sobe quando a atualização é do jogo. */
+      var SITE_VERSION = 7;
+      var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
         function navigateTo(url) {
@@ -89,7 +96,7 @@
               tryFetch(urls.slice(1)); /* ex.: version.json servido de assets/ */
             });
         }
-        tryFetch(["version.json", "data:application/json;base64,eyJ2ZXJzaW9uIjo2fQ=="]);
+        tryFetch(["version.json", "data:application/json;base64,eyJ2ZXJzaW9uIjo3fQ=="]);
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2805,12 +2812,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            o site e precisa entrar de novo — assim ninguém fica preso na versão
            velha e todo mundo carrega as sprites e os conteúdos novos. A versão
            que cada conta já viu fica salva no documento dela (users/{uid}.gameVer).
-           O mesmo número vive em PAGE_VERSION (verificador de cache no <head>) e
-           em version.json na raiz do site: ao abrir a página, o verificador busca
-           o version.json sem cache e, se o servidor estiver numa versão maior,
-           limpa os caches do navegador e recarrega com ?v=<nova> — assim ninguém
-           fica preso no index.html antigo guardado em cache. */
-        var GAME_VERSION = (typeof PAGE_VERSION === "number") ? PAGE_VERSION : 6;
+           GAME_VERSION é só do jogo e NÃO tem relação com a versão do site:
+           o verificador de cache no <head> compara o version.json com o
+           SITE_VERSION (PAGE_VERSION), que é um número próprio do site e sobe
+           a cada publicação, com ou sem atualização do jogo. */
+        var GAME_VERSION = 6;
         var UPDATE_KICK_MSG = "O jogo foi atualizado! Você saiu da conta para carregar as novas sprites e novidades — toque em “Entrar com Google” para jogar a versão nova.";
         var pendingUpdateMsg = "";
         var justLoggedInAt = 0;
