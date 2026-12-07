@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="Portfólio de Igor Gauford — programador e web designer em Camaragibe/PE. Sites, lojas virtuais e web design para negócios locais." />
+    <meta name="description" content="Portfólio de Igor Gauford — programador e web designer. Sites, lojas virtuais e web design para negócios locais." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1511'/%3E%3Ctext x='10' y='43' font-family='monospace' font-size='28' font-weight='700' fill='%23ffffff'%3EIG%3C/text%3E%3Crect x='44' y='36' width='11' height='6' fill='%233ddc84'/%3E%3C/svg%3E" />
     <title>Igor Gauford — Programador &amp; Web Designer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -29,24 +29,22 @@
         --shadow: 0 18px 40px rgba(19, 30, 22, 0.10);
         --radius: 18px;
       }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          color-scheme: dark;
-          --bg: #0a0e0b;
-          --bg-soft: #0e130f;
-          --surface: #121713;
-          --surface-2: #171d18;
-          --ink: #e9eee9;
-          --ink-soft: #c3ccc3;
-          --muted: #8b978c;
-          --line: #232b24;
-          --accent: #3ddc84;
-          --accent-strong: #5eeaa0;
-          --accent-ink: #06130b;
-          --term-bg: #0a0f0b;
-          --term-line: #223028;
-          --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-        }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0a0e0b;
+        --bg-soft: #0e130f;
+        --surface: #121713;
+        --surface-2: #171d18;
+        --ink: #e9eee9;
+        --ink-soft: #c3ccc3;
+        --muted: #8b978c;
+        --line: #232b24;
+        --accent: #3ddc84;
+        --accent-strong: #5eeaa0;
+        --accent-ink: #06130b;
+        --term-bg: #0a0f0b;
+        --term-line: #223028;
+        --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
       }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; }
@@ -100,6 +98,14 @@
         display: none; width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--line);
         background: var(--surface); color: var(--ink); align-items: center; justify-content: center; cursor: pointer;
       }
+      .theme-btn {
+        width: 48px; height: 48px; flex: none; border-radius: 12px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      }
+      .theme-btn:hover { border-color: var(--accent); color: var(--accent-strong); }
+      .theme-btn .ic-sun { display: none; }
+      :root[data-theme="dark"] .theme-btn .ic-sun { display: block; }
+      :root[data-theme="dark"] .theme-btn .ic-moon { display: none; }
       @media (max-width: 820px) {
         nav.main-nav {
           display: none; position: absolute; top: 68px; left: 0; right: 0;
@@ -307,6 +313,10 @@
           </svg>
           <span class="brand-name">Igor Gauford<small>Programação · Web Design</small></span>
         </a>
+        <button class="theme-btn" id="themeBtn" type="button" aria-label="Mudar para tema claro" title="Alternar tema claro/escuro">
+          <svg class="ic-sun" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+          <svg class="ic-moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A8.5 8.5 0 1 1 9.5 3.4a7 7 0 0 0 11.1 11.1z"/></svg>
+        </button>
         <button class="menu-btn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="mainNav">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
@@ -339,8 +349,8 @@
               </a>
             </div>
             <div class="hero-stats">
-              <div class="stat"><b>3</b><span>projetos no ar</span></div>
-              <div class="stat"><b>2</b><span>lojas atendidas</span></div>
+              <div class="stat"><b>43</b><span>projetos no ar</span></div>
+              <div class="stat"><b>57</b><span>lojas atendidas</span></div>
               <div class="stat"><b>100%</b><span>responsivo</span></div>
             </div>
           </div>
@@ -357,7 +367,7 @@
   area: [<span class="tk-s">"programação"</span>, <span class="tk-s">"web design"</span>],
   stack: [<span class="tk-s">"HTML"</span>, <span class="tk-s">"CSS"</span>, <span class="tk-s">"JavaScript"</span>],
   ferramentas: [<span class="tk-s">"Git"</span>, <span class="tk-s">"GitHub"</span>, <span class="tk-s">"GitHub Pages"</span>],
-  cidade: <span class="tk-s">"Camaragibe · PE"</span>,
+  atendimento: <span class="tk-s">"todo o Brasil · remoto"</span>,
   disponivel: <span class="tk-n">true</span>
 };
 
@@ -375,14 +385,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           </div>
           <div class="about-grid">
             <div class="reveal">
-              <p>Sou <b>Igor Gauford</b>, programador e web designer em <b>Camaragibe, na Região Metropolitana do Recife</b>. Trabalho criando sites para empresas e lojas que precisam aparecer bem na internet e transformar visita em pedido.</p>
+              <p>Sou <b>Igor Gauford</b>, programador e web designer. Trabalho criando sites para empresas e lojas que precisam aparecer bem na internet e transformar visita em pedido.</p>
               <p>Meu foco é o que funciona de verdade para o pequeno negócio: <b>loja virtual com catálogo, carrinho e checkout pelo WhatsApp</b>, site rápido no celular, visual profissional e publicação no ar com GitHub Pages — sem mensalidade de plataforma.</p>
-              <p>Já coloquei no ar o site de um mercado com delivery local e de uma loja de moda masculina, além de ferramentas próprias de acompanhamento de cotações. Cada projeto é feito sob medida, do design ao código.</p>
+              <p>Cada projeto é feito sob medida, do design ao código.</p>
             </div>
             <ul class="fact-list reveal">
               <li><span class="k">NOME</span><span class="v">Igor Gauford</span></li>
               <li><span class="k">ÁREA</span><span class="v">Programação &amp; Web Design</span></li>
-              <li><span class="k">BASE</span><span class="v">Camaragibe · PE</span></li>
               <li><span class="k">ATENDIMENTO</span><span class="v">Todo o Brasil (remoto)</span></li>
               <li><span class="k">TELEFONE</span><span class="v">(81) 99773-7188</span></li>
               <li><span class="k">STATUS</span><span class="v">Aceitando projetos</span></li>
@@ -417,7 +426,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               </div>
               <div class="project-info">
                 <h3>Mercadinho Opção</h3>
-                <p>Loja virtual completa de um mercado em Camaragibe: catálogo de produtos, carrinho, pedido mínimo para delivery e checkout pelo WhatsApp, com bloqueio automático fora do horário de entrega.</p>
+                <p>Loja virtual completa de um mercado: catálogo de produtos, carrinho, pedido mínimo para delivery e checkout pelo WhatsApp, com bloqueio automático fora do horário de entrega.</p>
                 <div class="tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span><span class="tag">WhatsApp</span></div>
                 <a class="project-link" href="https://mercadinhoopcao.github.io/mercadinho-opcao/" target="_blank" rel="noopener">Visitar site
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
@@ -601,6 +610,16 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
 
     <script>
       (function () {
+        var themeBtn = document.getElementById("themeBtn");
+        if (themeBtn) {
+          themeBtn.addEventListener("click", function () {
+            var root = document.documentElement;
+            var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            themeBtn.setAttribute("aria-label", next === "dark" ? "Mudar para tema claro" : "Mudar para tema escuro");
+          });
+        }
+
         var yearEl = document.getElementById("year");
         if (yearEl) yearEl.textContent = new Date().getFullYear();
 
