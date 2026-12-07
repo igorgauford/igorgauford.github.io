@@ -30,7 +30,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 9;
+      var SITE_VERSION = 10;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -96,7 +96,83 @@
               tryFetch(urls.slice(1)); /* ex.: version.json servido de assets/ */
             });
         }
-        tryFetch(["version.json", "data:application/json;base64,eyJ2ZXJzaW9uIjo5fQ=="]);
+        tryFetch(["version.json", "data:application/json;base64,eyJ2ZXJzaW9uIjoxMH0="]);
+      })();
+    </script>
+    <script>
+      /* ---------- rolagem suave e DEVAGAR dos menus (script próprio, no <head>) ----------
+         Pedido expresso do dono do site: ao clicar em qualquer menu, a página
+         tem que ROLAR DEVAGAR até a seção escolhida — nunca pular direto.
+         Este código roda num script separado, registrado ANTES de todo o
+         resto da página (antes mesmo do corpo existir): nas versões
+         anteriores a animação morava no fim do script principal, junto com
+         os jogos e o login — qualquer erro de execução naquele script
+         gigante, no navegador do visitante, derrubava junto o ouvinte de
+         cliques, e aí o clique no menu caía no comportamento padrão do
+         navegador: o salto instantâneo da âncora. Isolado aqui no <head>,
+         o ouvinte de cliques é registrado sempre, aconteça o que acontecer
+         com o restante da página.
+         A animação NÃO usa scrollTo com behavior (nem "smooth" nem
+         "instant"): cada quadro chama window.scrollTo(0, y) na forma
+         simples de dois argumentos — o passo é aplicado na hora, sem
+         nenhuma camada do navegador poder reinterpretar, suavizar em cima
+         ou descartar o passo. Duração de 1,5s a 2,6s conforme a distância,
+         com easing easeInOutCubic (sai devagar, desliza e freia no fim).
+         Girar a rodinha do mouse ou tocar na tela no meio do caminho
+         cancela a animação na hora. */
+      (function () {
+        var navRaf = null;
+        function cancelNavScroll() {
+          if (navRaf !== null) { cancelAnimationFrame(navRaf); navRaf = null; }
+        }
+        function navScrollToEl(el) {
+          if (!el) return;
+          var marginTop = 0;
+          try { marginTop = parseFloat(window.getComputedStyle(el).scrollMarginTop) || 0; } catch (e) {}
+          var maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          var targetY = el.getBoundingClientRect().top + window.pageYOffset - marginTop;
+          targetY = Math.max(0, Math.min(maxY, targetY));
+          var startY = window.pageYOffset;
+          var dist = targetY - startY;
+          cancelNavScroll();
+          if (Math.abs(dist) < 2) { window.scrollTo(0, targetY); return; }
+          if (!window.requestAnimationFrame) { window.scrollTo(0, targetY); return; }
+          /* bem devagar: no mínimo 1,5s; trechos longos levam até 2,6s */
+          var duration = Math.round(Math.min(2600, Math.max(1500, 1000 + Math.abs(dist) * 0.38)));
+          var startT = null;
+          function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+          function step(now) {
+            if (startT === null) startT = now;
+            var p = Math.min(1, (now - startT) / duration);
+            window.scrollTo(0, startY + dist * easeInOutCubic(p));
+            if (p < 1) navRaf = requestAnimationFrame(step);
+            else navRaf = null;
+          }
+          navRaf = requestAnimationFrame(step);
+        }
+        window.__navScrollTo = navScrollToEl;
+        window.addEventListener("wheel", cancelNavScroll, { passive: true });
+        window.addEventListener("touchstart", cancelNavScroll, { passive: true });
+        /* Intercepta TODO link interno (#seção) na fase de CAPTURA: cancela
+           o salto padrão da âncora e rola devagar. Vale para o cabeçalho, o
+           menu flutuante (pílulas e menu completo), a busca do site, o
+           herói e o rodapé. Ficam de fora só os links que abrem as telas
+           internas (painel e jogos), que têm tratamento próprio. */
+        document.addEventListener("click", function (e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+          if (!a) return;
+          if (a.hasAttribute("data-open-panel") || a.hasAttribute("data-open-game") ||
+              a.hasAttribute("data-open-dice") || a.hasAttribute("data-open-mines") ||
+              a.hasAttribute("data-open-mina")) return;
+          var hash = a.getAttribute("href");
+          if (!hash || hash.length < 2) return;
+          var target = null;
+          try { target = document.querySelector(hash); } catch (err) {}
+          if (!target) return;
+          e.preventDefault();
+          navScrollToEl(target);
+          try { history.replaceState(null, "", hash); } catch (err) {}
+        }, true);
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1704,8 +1780,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <span>Minas</span>
               </button>
               <button type="button" class="games-pill-btn" data-game-pill="mina" aria-pressed="false">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5 20 3l-1.2 4.2M13 6 4.6 16.4a2.1 2.1 0 0 0 3 3L18 11"/><path d="M13.5 5.5c2.8.4 5 2.6 5.4 5.4L13 6z" fill="currentColor" stroke="none" opacity=".55"/></svg>
-                <span>Harcal</span>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h4"/><path d="M8 10v4"/><path d="M15 13h.01"/><path d="M18 11h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>
+                <span>Harcal Online</span>
               </button>
             </div>
             <p class="games-pill-hint">Toque em um jogo para abrir e jogar. Entrando com sua conta Google, seus pontos ficam salvos de uma visita para outra, você coleta +1.000 pontos a cada 1 hora e o progresso no Harcal Stone Online continua de onde parou.</p>
@@ -2622,31 +2698,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script>
       (function () {
-        /* ---------- rolagem suave e DEVAGAR com easing (menus e links internos) ----------
-           Pedido expresso do dono do site: ao clicar em qualquer menu, a página
-           tem que ROLAR DEVAGAR até a seção escolhida — nunca pular direto.
-           Duas causas do "pulo instantâneo" no PC foram removidas:
-           1) a duração antiga (700–900ms) era curta demais para uma página
-              longa: atravessar 4.000–6.000px em menos de 1s parecia um salto.
-              Agora a rolagem dura de 1,5s a 2,6s, conforme a distância, com
-              easing easeInOutCubic (começa devagar, desliza e freia no fim);
-           2) se o Windows/navegador do visitante está com "reduzir animações"
-              ligado (prefers-reduced-motion), o código antigo desistia da
-              animação e pulava direto para a seção. Como o dono pediu a
-              rolagem lenta em qualquer PC, o clique num menu SEMPRE anima —
-              essa preferência do sistema não é mais consultada aqui.
-           Cada frame usa window.scrollTo com behavior:"instant" para o
-           navegador nunca trocar o passo controlado por um salto próprio.
-           Vale para o menu do topo, o menu hambúrguer, o menu flutuante, a
-           busca do site e qualquer outro link interno (#seção). Girar a
-           rodinha do mouse ou tocar na tela no meio do caminho cancela a
-           animação na hora. */
-        var navScrollRaf = null;
-        function cancelNavScroll() {
-          if (navScrollRaf !== null) { cancelAnimationFrame(navScrollRaf); navScrollRaf = null; }
-        }
+        /* ---------- rolagem suave dos menus ----------
+           A animação e o ouvinte de cliques que cancela o salto padrão das
+           âncoras vivem num script próprio no <head> da página
+           (window.__navScrollTo), registrado antes de todo o resto — assim a
+           rolagem lenta dos menus não depende deste script principal rodar
+           sem erros no navegador do visitante. Aqui fica só a ponte usada
+           pelo restante da página (stakeGoTo e afins), com uma animação
+           reserva caso o script do <head> não tenha rodado. */
         function smoothScrollToEl(el) {
           if (!el) return;
+          if (typeof window.__navScrollTo === "function") { window.__navScrollTo(el); return; }
           var marginTop = 0;
           try { marginTop = parseFloat(window.getComputedStyle(el).scrollMarginTop) || 0; } catch (e) {}
           var maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
@@ -2654,12 +2716,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           targetY = Math.max(0, Math.min(maxY, targetY));
           var startY = window.pageYOffset;
           var dist = targetY - startY;
-          cancelNavScroll();
-          if (Math.abs(dist) < 2) { window.scrollTo(0, targetY); return; }
-          if (!window.requestAnimationFrame) {
-            try { el.scrollIntoView({ behavior: "smooth", block: "start" }); return; } catch (e) {}
-            window.scrollTo(0, targetY); return;
-          }
+          if (Math.abs(dist) < 2 || !window.requestAnimationFrame) { window.scrollTo(0, targetY); return; }
           /* bem devagar: no mínimo 1,5s; trechos longos levam até 2,6s */
           var duration = Math.round(Math.min(2600, Math.max(1500, 1000 + Math.abs(dist) * 0.38)));
           var startT = null;
@@ -2667,42 +2724,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           function step(now) {
             if (startT === null) startT = now;
             var p = Math.min(1, (now - startT) / duration);
-            var y = startY + dist * easeInOutCubic(p);
-            try { window.scrollTo({ top: y, left: 0, behavior: "instant" }); }
-            catch (e) { window.scrollTo(0, y); }
-            if (p < 1) navScrollRaf = requestAnimationFrame(step);
-            else navScrollRaf = null;
+            window.scrollTo(0, startY + dist * easeInOutCubic(p));
+            if (p < 1) requestAnimationFrame(step);
           }
-          navScrollRaf = requestAnimationFrame(step);
+          requestAnimationFrame(step);
         }
-        window.addEventListener("wheel", cancelNavScroll, { passive: true });
-        window.addEventListener("touchstart", cancelNavScroll, { passive: true });
-
-        /* Links internos (#seção): rolagem suave em vez do comportamento do
-           navegador. O ouvinte roda na fase de CAPTURA (último argumento
-           true): ele intercepta o clique e cancela o salto padrão da âncora
-           antes de qualquer outro tratador da página, então nenhum clique em
-           menu consegue pular direto para a seção. Ficam de fora os links
-           que abrem as telas internas (painel e jogos — têm tratamento
-           próprio) e os do menu flutuante, que já rolam pelo stakeGoTo com
-           a mesma função. */
-        document.addEventListener("click", function (e) {
-          var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
-          if (!a) return;
-          if (a.hasAttribute("data-open-panel") || a.hasAttribute("data-open-game") ||
-              a.hasAttribute("data-open-dice") || a.hasAttribute("data-open-mines") ||
-              a.hasAttribute("data-open-mina")) return;
-          var bar = document.getElementById("stakeTopbar");
-          if (bar && bar.contains(a)) return;
-          var hash = a.getAttribute("href");
-          if (!hash || hash.length < 2) return;
-          var target = null;
-          try { target = document.querySelector(hash); } catch (err) {}
-          if (!target) return;
-          e.preventDefault();
-          smoothScrollToEl(target);
-          try { history.replaceState(null, "", hash); } catch (err) {}
-        }, true);
 
         var themeBtn = document.getElementById("themeBtn");
         if (themeBtn) {
