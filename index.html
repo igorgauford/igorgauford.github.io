@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Portfólio de Igor Gauford — programador e web designer em Camaragibe/PE. Sites, lojas virtuais e web design para negócios locais." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1511'/%3E%3Ctext x='10' y='43' font-family='monospace' font-size='28' font-weight='700' fill='%23ffffff'%3EIG%3C/text%3E%3Crect x='44' y='36' width='11' height='6' fill='%233ddc84'/%3E%3C/svg%3E" />
+    <title>Igor Gauford — Programador &amp; Web Designer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f4f6f2;
+        --bg-soft: #ecefe9;
+        --surface: #ffffff;
+        --surface-2: #eef1ea;
+        --ink: #131713;
+        --ink-soft: #3d4740;
+        --muted: #68736a;
+        --line: #d9ded4;
+        --accent: #0d9d57;
+        --accent-strong: #0a7c44;
+        --accent-ink: #ffffff;
+        --term-bg: #0d130f;
+        --term-line: #223028;
+        --shadow: 0 18px 40px rgba(19, 30, 22, 0.10);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --bg: #0a0e0b;
+          --bg-soft: #0e130f;
+          --surface: #121713;
+          --surface-2: #171d18;
+          --ink: #e9eee9;
+          --ink-soft: #c3ccc3;
+          --muted: #8b978c;
+          --line: #232b24;
+          --accent: #3ddc84;
+          --accent-strong: #5eeaa0;
+          --accent-ink: #06130b;
+          --term-bg: #0a0f0b;
+          --term-line: #223028;
+          --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 17px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      ::selection { background: var(--accent); color: var(--accent-ink); }
+      a { color: inherit; }
+      img, svg { display: block; }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+      /* ---------- header ---------- */
+      header {
+        position: sticky; top: 0; z-index: 50;
+        background: color-mix(in srgb, var(--bg) 86%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--line);
+      }
+      .header-in { display: flex; align-items: center; gap: 18px; min-height: 68px; }
+      .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-right: auto; min-height: 48px; }
+      .brand-name { font-weight: 800; font-size: 19px; letter-spacing: -0.02em; line-height: 1.1; }
+      .brand-name small { display: block; font-family: "JetBrains Mono", monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; color: var(--accent); text-transform: uppercase; }
+      nav.main-nav { display: flex; align-items: center; gap: 4px; }
+      nav.main-nav a {
+        text-decoration: none; font-weight: 600; font-size: 15px; color: var(--ink-soft);
+        padding: 10px 14px; border-radius: 10px; min-height: 44px; display: inline-flex; align-items: center;
+      }
+      nav.main-nav a:hover { color: var(--ink); background: var(--surface-2); }
+      @media (min-width: 821px) { nav.main-nav .btn { display: none; } }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+        min-height: 48px; padding: 12px 22px; border-radius: 12px;
+        font-weight: 700; font-size: 16px; text-decoration: none; border: 1px solid transparent;
+        cursor: pointer; transition: transform .15s ease, background .15s ease, border-color .15s ease;
+      }
+      .btn:active { transform: scale(.98); }
+      .btn-accent { background: var(--accent); color: var(--accent-ink); }
+      .btn-accent:hover { background: var(--accent-strong); }
+      .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+      .btn-ghost:hover { border-color: var(--accent); color: var(--accent-strong); }
+      .btn-sm { min-height: 44px; padding: 9px 18px; font-size: 15px; }
+      .menu-btn {
+        display: none; width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink); align-items: center; justify-content: center; cursor: pointer;
+      }
+      @media (max-width: 820px) {
+        nav.main-nav {
+          display: none; position: absolute; top: 68px; left: 0; right: 0;
+          flex-direction: column; align-items: stretch; gap: 2px;
+          background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 22px 18px;
+        }
+        nav.main-nav.open { display: flex; }
+        nav.main-nav a { padding: 12px 10px; }
+        nav.main-nav .btn { margin-top: 8px; }
+        .menu-btn { display: inline-flex; }
+        .header-cta { display: none; }
+      }
+
+      /* ---------- hero ---------- */
+      .hero { padding: 72px 0 64px; position: relative; overflow: hidden; }
+      .hero::before {
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+        background-image:
+          linear-gradient(var(--line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--line) 1px, transparent 1px);
+        background-size: 56px 56px; opacity: .35;
+        mask-image: radial-gradient(ellipse 90% 70% at 30% 20%, black 30%, transparent 75%);
+        -webkit-mask-image: radial-gradient(ellipse 90% 70% at 30% 20%, black 30%, transparent 75%);
+      }
+      .hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
+      @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 36px; } .hero { padding: 48px 0 44px; } }
+      .status-pill {
+        display: inline-flex; align-items: center; gap: 9px;
+        font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 500;
+        border: 1px solid var(--line); background: var(--surface);
+        padding: 8px 14px; border-radius: 999px; color: var(--ink-soft);
+      }
+      .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); animation: pulse 2.2s infinite; }
+      @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); }
+        70% { box-shadow: 0 0 0 9px transparent; }
+        100% { box-shadow: 0 0 0 0 transparent; }
+      }
+      h1 {
+        font-size: clamp(44px, 7.2vw, 76px); line-height: 1.02; letter-spacing: -0.035em;
+        font-weight: 900; margin: 22px 0 6px;
+      }
+      h1 .accent { color: var(--accent); }
+      .hero-role {
+        font-family: "JetBrains Mono", monospace; font-size: clamp(16px, 2.4vw, 21px);
+        color: var(--ink-soft); margin: 10px 0 18px; font-weight: 500;
+      }
+      .hero-role .prompt { color: var(--accent); font-weight: 700; }
+      .cursor { display: inline-block; width: 10px; height: 1.05em; background: var(--accent); vertical-align: text-bottom; margin-left: 3px; animation: blink 1.05s steps(1) infinite; }
+      @keyframes blink { 50% { opacity: 0; } }
+      .hero-lead { font-size: 18.5px; color: var(--ink-soft); max-width: 34em; margin: 0 0 30px; }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+      .hero-stats { display: flex; flex-wrap: wrap; gap: 0; margin-top: 40px; border-top: 1px solid var(--line); padding-top: 24px; }
+      .stat { padding-right: 30px; margin-right: 30px; border-right: 1px solid var(--line); }
+      .stat:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
+      .stat b { display: block; font-size: 27px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+      .stat span { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+
+      /* terminal card */
+      .terminal {
+        background: var(--term-bg); border: 1px solid var(--term-line); border-radius: var(--radius);
+        box-shadow: var(--shadow); overflow: hidden; font-family: "JetBrains Mono", monospace;
+      }
+      .term-bar { display: flex; align-items: center; gap: 8px; padding: 13px 16px; border-bottom: 1px solid var(--term-line); }
+      .term-dot { width: 12px; height: 12px; border-radius: 50%; }
+      .term-title { margin-left: 8px; font-size: 12.5px; color: #7d8b7f; }
+      .term-body { padding: 20px 22px 24px; font-size: 14.5px; line-height: 1.75; color: #c9d4ca; overflow-x: auto; }
+      .term-body pre { margin: 0; font: inherit; white-space: pre; }
+      .tk-k { color: #7ee2a8; } .tk-s { color: #f2c879; } .tk-p { color: #8ab8ff; } .tk-n { color: #f29d7e; } .tk-c { color: #63735f; }
+
+      /* ---------- sections ---------- */
+      section { padding: 76px 0; }
+      section.alt { background: var(--bg-soft); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+      .sec-head { max-width: 640px; margin-bottom: 42px; }
+      .sec-label { font-family: "JetBrains Mono", monospace; font-size: 13.5px; font-weight: 700; color: var(--accent); margin: 0 0 10px; }
+      h2 { font-size: clamp(30px, 4.4vw, 42px); font-weight: 800; letter-spacing: -0.028em; line-height: 1.12; margin: 0 0 12px; }
+      .sec-head p { color: var(--ink-soft); margin: 0; font-size: 17.5px; }
+
+      /* about */
+      .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+      @media (max-width: 860px) { .about-grid { grid-template-columns: 1fr; gap: 30px; } }
+      .about-grid p { color: var(--ink-soft); margin: 0 0 16px; font-size: 17.5px; }
+      .about-grid p b { color: var(--ink); }
+      .fact-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+      .fact-list li {
+        display: flex; justify-content: space-between; gap: 16px; padding: 13px 2px;
+        border-bottom: 1px solid var(--line); font-size: 15.5px;
+      }
+      .fact-list li:first-child { border-top: 1px solid var(--line); }
+      .fact-list .k { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--muted); padding-top: 3px; white-space: nowrap; }
+      .fact-list .v { font-weight: 700; text-align: right; }
+
+      /* projects */
+      .projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+      @media (max-width: 980px) { .projects { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 640px) { .projects { grid-template-columns: 1fr; } }
+      .project {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        overflow: hidden; display: flex; flex-direction: column;
+        transition: border-color .2s ease, transform .2s ease;
+      }
+      .project:hover { border-color: var(--accent); transform: translateY(-3px); }
+      .preview { border-bottom: 1px solid var(--line); }
+      .pv-bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+      .pv-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+      .pv-url { margin-left: 6px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pv-body { height: 168px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+      /* mini site sketches */
+      .sk-line { border-radius: 5px; }
+      .sk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: 1; }
+      .sk-card { border-radius: 8px; padding: 7px; display: flex; flex-direction: column; gap: 5px; }
+      .pv-mercadinho { background: #f2f7ee; }
+      .pv-mercadinho .sk-head { background: #1d7a3a; height: 24px; border-radius: 6px; display: flex; align-items: center; padding: 0 9px; gap: 6px; }
+      .pv-mercadinho .sk-card { background: #ffffff; border: 1px solid #dde8d5; }
+      .pv-elpatron { background: #101c2e; }
+      .pv-elpatron .sk-head { background: #f3ead8; height: 24px; border-radius: 6px; display: flex; align-items: center; padding: 0 9px; gap: 6px; }
+      .pv-elpatron .sk-card { background: #182740; border: 1px solid #26395a; }
+      .pv-crypto { background: #0a0f0b; font-family: "JetBrains Mono", monospace; }
+      .project-info { padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+      .project-info h3 { margin: 0; font-size: 20.5px; font-weight: 800; letter-spacing: -0.015em; }
+      .project-info p { margin: 0; color: var(--ink-soft); font-size: 15.5px; flex: 1; }
+      .tags { display: flex; flex-wrap: wrap; gap: 7px; }
+      .tag { font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 500; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-soft); padding: 4px 10px; border-radius: 999px; }
+      .project-link { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 15.5px; color: var(--accent-strong); text-decoration: none; min-height: 40px; padding-top: 4px; }
+      .project-link:hover { text-decoration: underline; }
+
+      /* skills */
+      .skill-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+      @media (max-width: 860px) { .skill-groups { grid-template-columns: 1fr; } }
+      .skill-group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+      .skill-group h3 { margin: 0 0 6px; font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 11px; }
+      .skill-group h3 .ic { width: 38px; height: 38px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; color: var(--accent-strong); flex: none; }
+      .skill-group > p { margin: 0 0 18px; color: var(--muted); font-size: 14.5px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip { font-weight: 600; font-size: 14.5px; background: var(--surface-2); border: 1px solid var(--line); padding: 8px 14px; border-radius: 10px; }
+
+      /* services */
+      .services { display: grid; grid-template-columns: 1fr 1fr; gap: 0 44px; }
+      @media (max-width: 760px) { .services { grid-template-columns: 1fr; } }
+      .service { display: flex; gap: 18px; padding: 24px 0; border-bottom: 1px solid var(--line); }
+      .service .num { font-family: "JetBrains Mono", monospace; font-weight: 700; color: var(--accent); font-size: 15px; padding-top: 4px; }
+      .service h3 { margin: 0 0 5px; font-size: 19.5px; font-weight: 800; }
+      .service p { margin: 0; color: var(--ink-soft); font-size: 15.5px; }
+
+      /* contact */
+      .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+      @media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; gap: 34px; } }
+      .contact-cards { display: grid; gap: 12px; }
+      .contact-card {
+        display: flex; align-items: center; gap: 16px; text-decoration: none;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+        min-height: 72px; transition: border-color .2s ease;
+      }
+      .contact-card:hover { border-color: var(--accent); }
+      .contact-card .ic { width: 46px; height: 46px; flex: none; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--accent-strong); }
+      .contact-card b { display: block; font-size: 16.5px; line-height: 1.25; }
+      .contact-card span { font-size: 13.5px; color: var(--muted); font-family: "JetBrains Mono", monospace; }
+      .contact-card .go { margin-left: auto; color: var(--muted); flex: none; }
+      form.budget { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+      form.budget h3 { margin: 0 0 4px; font-size: 20px; font-weight: 800; }
+      form.budget > p { margin: 0 0 20px; color: var(--muted); font-size: 14.5px; }
+      .field { margin-bottom: 14px; }
+      .field label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+      .field input, .field select, .field textarea {
+        width: 100%; font: inherit; font-size: 16px; color: var(--ink);
+        background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-height: 48px;
+      }
+      .field textarea { min-height: 96px; resize: vertical; }
+      .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+      form.budget .btn { width: 100%; }
+
+      footer { border-top: 1px solid var(--line); padding: 34px 0 40px; background: var(--bg-soft); }
+      .footer-in { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; justify-content: space-between; }
+      .footer-in p { margin: 0; color: var(--muted); font-size: 14px; }
+      .footer-links { display: flex; gap: 6px; flex-wrap: wrap; }
+      .footer-links a { text-decoration: none; font-weight: 600; font-size: 14.5px; color: var(--ink-soft); padding: 10px 12px; border-radius: 8px; min-height: 40px; display: inline-flex; align-items: center; }
+      .footer-links a:hover { color: var(--accent-strong); }
+
+      @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: no-preference) {
+        .hero-grid > * { animation: riseIn .7s ease both; }
+        .hero-grid > *:last-child { animation-delay: .12s; }
+      }
+      @media (max-width: 640px) {
+        .term-body { font-size: 12.5px; padding: 16px; }
+        .term-body pre { white-space: pre-wrap; word-break: break-word; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .reveal { opacity: 1; transform: none; transition: none; }
+        .status-dot, .cursor { animation: none; }
+        .project { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap header-in">
+        <a class="brand" href="#inicio" aria-label="Igor Gauford — início">
+          <svg width="44" height="44" viewBox="0 0 64 64" role="img" aria-label="Logo IG">
+            <rect width="64" height="64" rx="14" fill="#0e1511"/>
+            <text x="9" y="43" font-family="'JetBrains Mono', monospace" font-size="27" font-weight="700" fill="#ffffff">IG</text>
+            <rect x="43" y="35" width="12" height="7" fill="#3ddc84"/>
+            <rect x="9" y="50" width="30" height="3" rx="1.5" fill="#3ddc84" opacity="0.45"/>
+          </svg>
+          <span class="brand-name">Igor Gauford<small>Programação · Web Design</small></span>
+        </a>
+        <button class="menu-btn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="mainNav">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <nav class="main-nav" id="mainNav" aria-label="Navegação principal">
+          <a href="#sobre">Sobre</a>
+          <a href="#projetos">Projetos</a>
+          <a href="#habilidades">Habilidades</a>
+          <a href="#servicos">Serviços</a>
+          <a href="#contato">Contato</a>
+          <a class="btn btn-accent btn-sm" href="https://wa.me/5581997737188?text=Ol%C3%A1%2C%20Igor!%20Vim%20pelo%20seu%20portf%C3%B3lio%20e%20quero%20falar%20sobre%20um%20projeto." target="_blank" rel="noopener">Pedir orçamento</a>
+        </nav>
+        <a class="btn btn-accent btn-sm header-cta" href="https://wa.me/5581997737188?text=Ol%C3%A1%2C%20Igor!%20Vim%20pelo%20seu%20portf%C3%B3lio%20e%20quero%20falar%20sobre%20um%20projeto." target="_blank" rel="noopener">Pedir orçamento</a>
+      </div>
+    </header>
+
+    <main>
+      <!-- HERO -->
+      <div class="hero" id="inicio">
+        <div class="wrap hero-grid">
+          <div>
+            <span class="status-pill"><span class="status-dot"></span> Disponível para novos projetos</span>
+            <h1>Igor<br />Gauford<span class="accent">.</span></h1>
+            <p class="hero-role"><span class="prompt">&gt;</span> programador &amp; web designer<span class="cursor" aria-hidden="true"></span></p>
+            <p class="hero-lead">Eu crio sites e lojas virtuais rápidas, bonitas e feitas para vender — do layout ao código, com pedido direto no WhatsApp do seu negócio.</p>
+            <div class="hero-actions">
+              <a class="btn btn-accent" href="#projetos">Ver projetos</a>
+              <a class="btn btn-ghost" href="https://wa.me/5581997737188?text=Ol%C3%A1%2C%20Igor!%20Vim%20pelo%20seu%20portf%C3%B3lio%20e%20quero%20falar%20sobre%20um%20projeto." target="_blank" rel="noopener">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91A9.87 9.87 0 0 0 12.04 2m0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.23-8.24 8.23m4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.38-2-1.23-.73-.66-1.23-1.47-1.38-1.72-.13-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.16-.48-.29"/></svg>
+                (81) 99773-7188
+              </a>
+            </div>
+            <div class="hero-stats">
+              <div class="stat"><b>3</b><span>projetos no ar</span></div>
+              <div class="stat"><b>2</b><span>lojas atendidas</span></div>
+              <div class="stat"><b>100%</b><span>responsivo</span></div>
+            </div>
+          </div>
+          <div class="terminal" aria-label="Cartão de apresentação em formato de código">
+            <div class="term-bar">
+              <span class="term-dot" style="background:#ff5f57"></span>
+              <span class="term-dot" style="background:#febc2e"></span>
+              <span class="term-dot" style="background:#28c840"></span>
+              <span class="term-title">igor-gauford.js</span>
+            </div>
+            <div class="term-body"><pre><code><span class="tk-c">// quem sou eu</span>
+<span class="tk-k">const</span> igor = {
+  nome: <span class="tk-s">"Igor Gauford"</span>,
+  area: [<span class="tk-s">"programação"</span>, <span class="tk-s">"web design"</span>],
+  stack: [<span class="tk-s">"HTML"</span>, <span class="tk-s">"CSS"</span>, <span class="tk-s">"JavaScript"</span>],
+  ferramentas: [<span class="tk-s">"Git"</span>, <span class="tk-s">"GitHub"</span>, <span class="tk-s">"GitHub Pages"</span>],
+  cidade: <span class="tk-s">"Camaragibe · PE"</span>,
+  disponivel: <span class="tk-n">true</span>
+};
+
+igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOBRE -->
+      <section id="sobre">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <p class="sec-label">01 · sobre</p>
+            <h2>Programação com foco em negócio local</h2>
+          </div>
+          <div class="about-grid">
+            <div class="reveal">
+              <p>Sou <b>Igor Gauford</b>, programador e web designer em <b>Camaragibe, na Região Metropolitana do Recife</b>. Trabalho criando sites para empresas e lojas que precisam aparecer bem na internet e transformar visita em pedido.</p>
+              <p>Meu foco é o que funciona de verdade para o pequeno negócio: <b>loja virtual com catálogo, carrinho e checkout pelo WhatsApp</b>, site rápido no celular, visual profissional e publicação no ar com GitHub Pages — sem mensalidade de plataforma.</p>
+              <p>Já coloquei no ar o site de um mercado com delivery local e de uma loja de moda masculina, além de ferramentas próprias de acompanhamento de cotações. Cada projeto é feito sob medida, do design ao código.</p>
+            </div>
+            <ul class="fact-list reveal">
+              <li><span class="k">NOME</span><span class="v">Igor Gauford</span></li>
+              <li><span class="k">ÁREA</span><span class="v">Programação &amp; Web Design</span></li>
+              <li><span class="k">BASE</span><span class="v">Camaragibe · PE</span></li>
+              <li><span class="k">ATENDIMENTO</span><span class="v">Todo o Brasil (remoto)</span></li>
+              <li><span class="k">TELEFONE</span><span class="v">(81) 99773-7188</span></li>
+              <li><span class="k">STATUS</span><span class="v">Aceitando projetos</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROJETOS -->
+      <section class="alt" id="projetos">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <p class="sec-label">02 · projetos</p>
+            <h2>Trabalhos que já estão no ar</h2>
+            <p>Sites reais, publicados e funcionando. Clique para visitar cada um ao vivo.</p>
+          </div>
+          <div class="projects">
+            <article class="project reveal">
+              <div class="preview">
+                <div class="pv-bar"><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-url">mercadinhoopcao.github.io</span></div>
+                <div class="pv-body pv-mercadinho" aria-hidden="true">
+                  <div class="sk-head"><span class="sk-line" style="width:34%;height:8px;background:#ffffff"></span><span class="sk-line" style="width:16%;height:8px;background:#e23b3b;margin-left:auto"></span></div>
+                  <div class="sk-grid">
+                    <div class="sk-card"><span class="sk-line" style="height:26px;background:#cfe3c2"></span><span class="sk-line" style="height:7px;background:#9db98d;width:80%"></span><span class="sk-line" style="height:7px;background:#1d7a3a;width:55%"></span></div>
+                    <div class="sk-card"><span class="sk-line" style="height:26px;background:#f6d9d9"></span><span class="sk-line" style="height:7px;background:#c99;width:80%"></span><span class="sk-line" style="height:7px;background:#e23b3b;width:55%"></span></div>
+                    <div class="sk-card"><span class="sk-line" style="height:26px;background:#f3e5c3"></span><span class="sk-line" style="height:7px;background:#c9b183;width:80%"></span><span class="sk-line" style="height:7px;background:#1d7a3a;width:55%"></span></div>
+                    <div class="sk-card"><span class="sk-line" style="height:26px;background:#d9e8f3"></span><span class="sk-line" style="height:7px;background:#93aec4;width:80%"></span><span class="sk-line" style="height:7px;background:#1d7a3a;width:55%"></span></div>
+                    <div class="sk-card"><span class="sk-line" style="height:26px;background:#e8dcf3"></span><span class="sk-line" style="height:7px;background:#b39dc9;width:80%"></span><span class="sk-line" style="height:7px;background:#e23b3b;width:55%"></span></div>
+                    <div class="sk-card"><span class="sk-line" style="height:26px;background:#fdeeda"></span><span class="sk-line" style="height:7px;background:#d9b98c;width:80%"></span><span class="sk-line" style="height:7px;background:#1d7a3a;width:55%"></span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="project-info">
+                <h3>Mercadinho Opção</h3>
+                <p>Loja virtual completa de um mercado em Camaragibe: catálogo de produtos, carrinho, pedido mínimo para delivery e checkout pelo WhatsApp, com bloqueio automático fora do horário de entrega.</p>
+                <div class="tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span><span class="tag">WhatsApp</span></div>
+                <a class="project-link" href="https://mercadinhoopcao.github.io/mercadinho-opcao/" target="_blank" rel="noopener">Visitar site
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+              </div>
+            </article>
+
+            <article class="project reveal">
+              <div class="preview">
+                <div class="pv-bar"><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-url">elpatronoficial.github.io</span></div>
+                <div class="pv-body pv-elpatron" aria-hidden="true">
+                  <div class="sk-head"><span class="sk-line" style="width:38%;height:8px;background:#101c2e"></span><span class="sk-line" style="width:14%;height:8px;background:#c96f2e;margin-left:auto"></span></div>
+                  <div class="sk-grid">
+                    <div class="sk-card"><span class="sk-line" style="height:26px;background:#2b4a73"></span><span class="sk-line" style="height:7px;background:#5f7ba3;width:80%"></span><span class="sk-line" style="height:7px;background:#c96f2e;width:55%"></span></div>
+                    <div class="sk-card"><span class="sk-line" style="height:26px;background:#3d3d3d"></span><span class="sk-line" style="height:7px;background:#8a8a8a;width:80%"></span><span class="sk-line" style="height:7px;background:#f3ead8;width:55%"></span></div>
+                    <div class="sk-card"><span class="sk-line" style="height:26px;background:#5a4632"></span><span class="sk-line" style="height:7px;background:#a68a67;width:80%"></span><span class="sk-line" style="height:7px;background:#c96f2e;width:55%"></span></div>
+                    <div class="sk-card"><span class="sk-line" style="height:26px;background:#274b3a"></span><span class="sk-line" style="height:7px;background:#5f8a72;width:80%"></span><span class="sk-line" style="height:7px;background:#f3ead8;width:55%"></span></div>
+                    <div class="sk-card"><span class="sk-line" style="height:26px;background:#713f2a"></span><span class="sk-line" style="height:7px;background:#b3815f;width:80%"></span><span class="sk-line" style="height:7px;background:#c96f2e;width:55%"></span></div>
+                    <div class="sk-card"><span class="sk-line" style="height:26px;background:#1f3350"></span><span class="sk-line" style="height:7px;background:#54708f;width:80%"></span><span class="sk-line" style="height:7px;background:#f3ead8;width:55%"></span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="project-info">
+                <h3>El Patron — Moda Masculina</h3>
+                <p>Vitrine de loja de roupas masculinas com identidade visual própria (marinho, creme e laranja queimado), escolha de tamanho P ao GG, sacola de compras e pedido finalizado pelo WhatsApp.</p>
+                <div class="tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span><span class="tag">Identidade visual</span></div>
+                <a class="project-link" href="https://elpatronoficial.github.io/" target="_blank" rel="noopener">Visitar site
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+              </div>
+            </article>
+
+            <article class="project reveal">
+              <div class="preview">
+                <div class="pv-bar"><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-url">painel · bitcoin &amp; usdc</span></div>
+                <div class="pv-body pv-crypto" aria-hidden="true">
+                  <span style="font-size:11px;color:#7d8b7f;letter-spacing:.06em">COTAÇÕES · AO VIVO</span>
+                  <span style="font-size:21px;font-weight:700;color:#3ddc84">BTC <span style="color:#e9eee9">US$ —</span></span>
+                  <span style="font-size:13px;color:#c9d4ca">USDC <span style="color:#3ddc84">R$ —</span> · atualização automática</span>
+                  <span class="sk-line" style="height:8px;background:#1c2a20;width:72%"></span>
+                  <span class="sk-line" style="height:8px;background:#1c2a20;width:48%"></span>
+                </div>
+              </div>
+              <div class="project-info">
+                <h3>Painel Bitcoin &amp; USDC</h3>
+                <p>Widget de cotações que acompanha Bitcoin em dólares e em reais e o USDC em reais, com atualização automática e alerta quando a variação passa de 2% em uma hora.</p>
+                <div class="tags"><span class="tag">JavaScript</span><span class="tag">APIs</span><span class="tag">Dados ao vivo</span></div>
+                <a class="project-link" href="https://github.com/mercadinhoopcao" target="_blank" rel="noopener">Ver no GitHub
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- HABILIDADES -->
+      <section id="habilidades">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <p class="sec-label">03 · habilidades</p>
+            <h2>Linguagens, design e ferramentas</h2>
+            <p>Da ideia ao site publicado: código, visual e as ferramentas do dia a dia.</p>
+          </div>
+          <div class="skill-groups">
+            <div class="skill-group reveal">
+              <h3><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg></span>Desenvolvimento</h3>
+              <p>Linguagens e tecnologias que uso para construir os sites.</p>
+              <div class="chips">
+                <span class="chip">HTML5</span><span class="chip">CSS3</span><span class="chip">JavaScript</span>
+                <span class="chip">Sites responsivos</span><span class="chip">Integração com WhatsApp</span><span class="chip">APIs e dados ao vivo</span>
+              </div>
+            </div>
+            <div class="skill-group reveal">
+              <h3><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7a4.95 4.95 0 1 0-7-7l-7 7v7h7z"/><path d="M18 13l-7-7"/><path d="M5 21l3.5-1.5L7 16 5 21z"/></svg></span>Web Design</h3>
+              <p>O visual que faz o cliente confiar e comprar.</p>
+              <div class="chips">
+                <span class="chip">Layout &amp; UI</span><span class="chip">Identidade visual</span><span class="chip">Criação de logo</span>
+                <span class="chip">Mobile-first</span><span class="chip">Tipografia</span><span class="chip">Experiência do usuário</span>
+              </div>
+            </div>
+            <div class="skill-group reveal">
+              <h3><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span>Ferramentas</h3>
+              <p>Publicação, versionamento e manutenção dos projetos.</p>
+              <div class="chips">
+                <span class="chip">Git</span><span class="chip">GitHub</span><span class="chip">GitHub Pages</span>
+                <span class="chip">VS Code</span><span class="chip">Hospedagem de sites</span><span class="chip">SEO básico</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SERVIÇOS -->
+      <section class="alt" id="servicos">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <p class="sec-label">04 · serviços</p>
+            <h2>O que eu posso fazer pelo seu negócio</h2>
+          </div>
+          <div class="services">
+            <div class="service reveal"><span class="num">/01</span><div><h3>Sites para empresas</h3><p>Site institucional completo, com serviços, fotos, localização e contato — a vitrine profissional do seu negócio na internet.</p></div></div>
+            <div class="service reveal"><span class="num">/02</span><div><h3>Lojas virtuais com WhatsApp</h3><p>Catálogo com carrinho e pedido que chega pronto no seu WhatsApp, sem mensalidade de plataforma e sem comissão por venda.</p></div></div>
+            <div class="service reveal"><span class="num">/03</span><div><h3>Landing pages</h3><p>Páginas focadas em conversão para divulgar um produto, serviço ou campanha e receber contatos direto no celular.</p></div></div>
+            <div class="service reveal"><span class="num">/04</span><div><h3>Logo, redesign e manutenção</h3><p>Criação de logo e identidade visual, modernização de site antigo e atualizações de conteúdo sempre que precisar.</p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTATO -->
+      <section id="contato">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <p class="sec-label">05 · contato</p>
+            <h2>Vamos tirar seu projeto do papel?</h2>
+            <p>Me chama no WhatsApp, no Instagram ou monta o pedido de orçamento aqui do lado — a mensagem chega pronta no meu WhatsApp.</p>
+          </div>
+          <div class="contact-grid">
+            <div class="contact-cards reveal">
+              <a class="contact-card" href="https://wa.me/5581997737188?text=Ol%C3%A1%2C%20Igor!%20Vim%20pelo%20seu%20portf%C3%B3lio%20e%20quero%20falar%20sobre%20um%20projeto." target="_blank" rel="noopener">
+                <span class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91A9.87 9.87 0 0 0 12.04 2m0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.23-8.24 8.23m4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.38-2-1.23-.73-.66-1.23-1.47-1.38-1.72-.13-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.16-.48-.29"/></svg></span>
+                <span><b>WhatsApp</b><span>(81) 99773-7188</span></span>
+                <svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="contact-card" href="https://www.instagram.com/igor_gaufordd/" target="_blank" rel="noopener">
+                <span class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.15" fill="currentColor" stroke="none"/></svg></span>
+                <span><b>Instagram</b><span>@igor_gaufordd</span></span>
+                <svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="contact-card" href="https://github.com/mercadinhoopcao" target="_blank" rel="noopener">
+                <span class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7l-2 2.5L9 12M13 7l2 2.5L13 12" stroke-width="1.8"/></svg></span>
+                <span><b>GitHub</b><span>github.com/mercadinhoopcao</span></span>
+                <svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+              <a class="contact-card" href="mailto:igorgauford@gmail.com">
+                <span class="ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M3 7l9 6 9-6"/></svg></span>
+                <span><b>E-mail</b><span>igorgauford@gmail.com</span></span>
+                <svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </a>
+            </div>
+            <form class="budget reveal" id="budgetForm">
+              <h3>Pedido de orçamento</h3>
+              <p>Preencha e envie — a mensagem abre pronta no WhatsApp.</p>
+              <div class="field">
+                <label for="fName">Seu nome</label>
+                <input id="fName" name="name" type="text" autocomplete="name" placeholder="Como posso te chamar?" required />
+              </div>
+              <div class="field">
+                <label for="fType">Tipo de projeto</label>
+                <select id="fType" name="type">
+                  <option>Site para minha empresa</option>
+                  <option>Loja virtual com pedidos no WhatsApp</option>
+                  <option>Landing page</option>
+                  <option>Logo / identidade visual</option>
+                  <option>Redesign ou manutenção de site</option>
+                  <option>Outro</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fMsg">Sobre o projeto</label>
+                <textarea id="fMsg" name="message" placeholder="Me conta o que você precisa: tipo de negócio, o que o site deve ter..."></textarea>
+              </div>
+              <button class="btn btn-accent" type="submit">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91A9.87 9.87 0 0 0 12.04 2m0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.23-8.24 8.23m4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.38-2-1.23-.73-.66-1.23-1.47-1.38-1.72-.13-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.16-.48-.29"/></svg>
+                Enviar pelo WhatsApp
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap footer-in">
+        <p>© <span id="year">2026</span> Igor Gauford — Copyright Igor Gauford. Todos os direitos reservados.</p>
+        <div class="footer-links">
+          <a href="https://www.instagram.com/igor_gaufordd/" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://github.com/mercadinhoopcao" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://wa.me/5581997737188" target="_blank" rel="noopener">WhatsApp</a>
+          <a href="#inicio">Voltar ao topo</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var yearEl = document.getElementById("year");
+        if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+        var menuBtn = document.getElementById("menuBtn");
+        var nav = document.getElementById("mainNav");
+        if (menuBtn && nav) {
+          menuBtn.addEventListener("click", function () {
+            var open = nav.classList.toggle("open");
+            menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+            menuBtn.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+          });
+          nav.addEventListener("click", function (e) {
+            if (e.target.closest("a")) {
+              nav.classList.remove("open");
+              menuBtn.setAttribute("aria-expanded", "false");
+            }
+          });
+        }
+
+        var form = document.getElementById("budgetForm");
+        if (form) {
+          form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var name = document.getElementById("fName").value.trim();
+            var type = document.getElementById("fType").value;
+            var msg = document.getElementById("fMsg").value.trim();
+            var lines = [
+              "Olá, Igor! Vim pelo seu portfólio e quero um orçamento.",
+              "",
+              "Nome: " + name,
+              "Tipo de projeto: " + type
+            ];
+            if (msg) lines.push("Sobre o projeto: " + msg);
+            var url = "https://wa.me/5581997737188?text=" + encodeURIComponent(lines.join("\n"));
+            window.open(url, "_blank", "noopener");
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
