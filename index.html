@@ -338,15 +338,63 @@
       .pv-game-cap { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .05em; color: #7d8b7f; }
 
       /* ---------- jogo do foguete (página interna) ---------- */
-      .game-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 22px; align-items: start; }
+      .game-grid { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 0; align-items: stretch; }
       @media (max-width: 860px) { .game-grid { grid-template-columns: 1fr; } }
-      .stage { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-      .stage-wrap { position: relative; }
-      #gameCanvas { width: 100%; height: 340px; display: block; }
-      @media (max-width: 640px) { #gameCanvas { height: 280px; } }
-      .game-mult { position: absolute; top: 14px; left: 18px; pointer-events: none; }
-      .game-mult span { display: block; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: clamp(30px, 5vw, 44px); letter-spacing: -0.02em; line-height: 1.05; }
-      .game-mult small { font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 500; letter-spacing: .08em; color: var(--muted); }
+      .stake-shell { background: #0f212e; border: 1px solid #213743; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+      .stage { background: #0f212e; overflow: hidden; order: 2; display: flex; flex-direction: column; min-width: 0; }
+      .stake-shell .g-controls { order: 1; background: #213743; border: 0; border-radius: 0; color: #eef4f2; }
+      @media (max-width: 860px) { .stage { order: 1; } .stake-shell .g-controls { order: 2; } }
+      .stage-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid #213743; }
+      .stage-head-label { font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: #9fb6ad; white-space: nowrap; }
+      .stage-head .g-none { color: #9fb6ad; }
+      .stake-shell .g-hist { background: #0f212e; border-color: #2f4553; color: #d7e4de; }
+      .stake-shell .g-hist.low { color: #ff7b7b; }
+      .stake-shell .g-hist.high { color: #3ddc84; }
+      .stage-wrap { position: relative; flex: 1; }
+      #gameCanvas { width: 100%; height: 420px; display: block; }
+      @media (max-width: 640px) { #gameCanvas { height: 300px; } }
+      .game-mult { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; text-align: center; width: 100%; padding: 0 12px; }
+      .game-mult span { display: block; font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: clamp(46px, 7vw, 76px); letter-spacing: -0.02em; line-height: 1.05; color: #ffffff; text-shadow: 0 4px 24px rgba(0, 0, 0, .45); }
+      .game-mult span.crashed { color: #ff4d4d; }
+      .game-mult span.cashed { color: #00e701; }
+      .game-mult small { display: block; margin-top: 6px; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; letter-spacing: .14em; color: rgba(255, 255, 255, .65); }
+      .game-mult.crashed small { font-size: clamp(22px, 4vw, 34px); font-weight: 900; letter-spacing: .12em; color: #ff5252; }
+      .crash-overlay { position: absolute; inset: 0; background: rgba(190, 25, 25, .30); opacity: 0; pointer-events: none; }
+      .crash-overlay.show { animation: crashPulse .95s ease forwards; }
+      @keyframes crashPulse { 0% { opacity: 0; } 12% { opacity: 1; } 65% { opacity: 1; } 100% { opacity: 0; } }
+      .count-bar { height: 6px; background: rgba(255, 255, 255, .10); flex: none; }
+      .count-fill { height: 100%; width: 0%; background: #00e701; }
+      .stake-shell .g-controls .p-sym { color: #9fb6ad; }
+      .stake-shell .field label { color: #eef4f2; }
+      .stake-shell .field input { background: #0f212e; border-color: #2f4553; color: #ffffff; }
+      .stake-shell .field input:focus { outline-color: #00e701; border-color: #00e701; }
+      .stake-shell .field input:disabled { opacity: .55; }
+      .stake-shell .g-chip { background: #0f212e; border-color: #2f4553; color: #d7e4de; }
+      .stake-shell .g-chip:hover { border-color: #00e701; color: #00e701; }
+      .stake-shell .g-msg { color: #c8d8d1; }
+      .stake-shell .g-msg.win { color: #00e701; }
+      .stake-shell .g-msg.lose { color: #ff7b7b; }
+      .stake-shell .g-pot { background: #0f212e; border-color: #2f4553; color: #00e701; }
+      .stake-shell .g-pot.idle { color: #9fb6ad; }
+      .stake-shell .g-account { border-bottom-color: #2f4553; }
+      .stake-shell .g-acc-note { color: #9fb6ad; }
+      .stake-shell .g-google { background: #0f212e; color: #ffffff; border-color: #2f4553; }
+      .stake-shell .btn-ghost { color: #ffffff; border-color: #2f4553; }
+      .stake-shell .btn-ghost:hover { border-color: #00e701; color: #00e701; }
+      .stake-shell .g-user img { border-color: #2f4553; background: #0f212e; }
+      .stake-shell .g-user-info span { color: #9fb6ad; }
+      .bet-row { display: flex; }
+      .bet-row input { flex: 1; min-width: 0; border-radius: 10px 0 0 10px !important; }
+      .bet-adj { flex: none; width: 52px; min-height: 48px; background: #2f4553; color: #ffffff; border: 1px solid #2f4553; border-left: 0; font-family: "JetBrains Mono", monospace; font-size: 15px; font-weight: 700; cursor: pointer; }
+      .bet-adj:last-child { border-radius: 0 10px 10px 0; }
+      .bet-adj:hover { background: #3a5a6d; }
+      .bet-adj:disabled { opacity: .45; cursor: default; }
+      .g-profit { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; background: #0f212e; border: 1px solid #2f4553; border-radius: 10px; padding: 12px 14px; }
+      .g-profit span { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; letter-spacing: .06em; color: #9fb6ad; }
+      .g-profit b { font-family: "JetBrains Mono", monospace; font-size: 17px; font-weight: 700; color: #00e701; white-space: nowrap; }
+      .prob-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 16px; border-top: 1px solid #213743; background: #0f212e; }
+      .prob-strip .prob-title { font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; color: #9fb6ad; margin-right: 2px; }
+      .prob-strip span:not(.prob-title) { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; color: #d7e4de; background: #213743; border: 1px solid #2f4553; padding: 4px 10px; border-radius: 999px; }
       .g-controls { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; gap: 15px; }
       .g-balance { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
       .g-balance b { font-size: 25px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
@@ -865,13 +913,20 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         </div>
         <p class="sec-label">projeto · jogo</p>
         <h2>Jogo do Foguete</h2>
-        <p class="panel-lead">Um joguinho estilo crash feito só para brincar, sem dinheiro de verdade: escolha quantos pontos fictícios quer usar, o foguete decola e o multiplicador sobe de 1x até 1.000.000x. Pare e colete antes de ele bater — se bater, você perde os pontos da rodada. Detalhe: na maioria das vezes ele bate antes dos 2x, então o desafio é saber a hora certa de parar. Entrando com sua conta Google, seus pontos ficam salvos de uma visita para outra e você ainda coleta +1.000 pontos a cada 1 hora.</p>
+        <p class="panel-lead">Crash no estilo da Stake, só para brincar e sem dinheiro de verdade: aposte pontos fictícios, o foguete decola após 5 segundos de contagem e o multiplicador sobe de 1x até 1.000.000x. Saque antes de bater — saque mínimo de 1,10x, manual ou automático no campo “Sacar em”. As probabilidades são as mesmas da Stake (RTP 99%, margem da casa de 1%): a chance de chegar em um multiplicador x é 99% ÷ x — 2,00x chega 49,5% das vezes, 10,00x só 9,9%. Entrando com sua conta Google, seus pontos ficam salvos de uma visita para outra e você ainda coleta +1.000 pontos a cada 1 hora.</p>
+        <div class="stake-shell">
         <div class="game-grid">
           <div class="stage">
-            <div class="stage-wrap">
-              <canvas id="gameCanvas" aria-label="Gráfico do foguete subindo junto com o multiplicador"></canvas>
-              <div class="game-mult"><span id="gMultVal">1,00x</span><small>MULTIPLICADOR</small></div>
+            <div class="stage-head">
+              <span class="stage-head-label">ÚLTIMAS RODADAS</span>
+              <div class="g-history" id="gHistory"><span class="g-none">Nenhuma rodada ainda.</span></div>
             </div>
+            <div class="stage-wrap" id="stageWrap">
+              <canvas id="gameCanvas" aria-label="Gráfico do foguete subindo junto com o multiplicador"></canvas>
+              <div class="crash-overlay" id="crashOverlay" aria-hidden="true"></div>
+              <div class="game-mult" id="gameMultBox"><span id="gMultVal">1,00x</span><small id="gStageStatus">MULTIPLICADOR</small></div>
+            </div>
+            <div class="count-bar"><div class="count-fill" id="gCountFill"></div></div>
           </div>
           <div class="g-controls">
             <div class="g-account">
@@ -896,8 +951,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             <div class="g-balance"><span class="p-sym">SEU SALDO</span><b id="gBalance">1.000 pts</b></div>
             <button class="btn btn-ghost btn-sm" id="gReload" type="button" hidden>Recarregar +1.000 pontos</button>
             <div class="field" style="margin:0">
-              <label for="gBet">Pontos nesta rodada</label>
-              <input id="gBet" type="number" min="1" step="1" value="50" inputmode="numeric" />
+              <label for="gBet">Valor da aposta (pontos)</label>
+              <div class="bet-row">
+                <input id="gBet" type="number" min="1" step="1" value="50" inputmode="numeric" />
+                <button type="button" class="bet-adj" id="gHalf" aria-label="Reduzir a aposta pela metade">½</button>
+                <button type="button" class="bet-adj" id="gDouble" aria-label="Dobrar a aposta">2x</button>
+              </div>
             </div>
             <div class="g-chips">
               <button type="button" class="g-chip" data-bet="10">10</button>
@@ -906,13 +965,26 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               <button type="button" class="g-chip" data-bet="250">250</button>
               <button type="button" class="g-chip" data-bet="max">Tudo</button>
             </div>
-            <button class="btn btn-accent" id="gAction" type="button">Decolar</button>
-            <p class="g-pot idle" id="gPot">Prêmio ao coletar: sua aposta × o multiplicador (ex.: 100 pts × 2,50x = 250 pts)</p>
-            <p class="g-msg" id="gMsg" aria-live="polite">Escolha os pontos e toque em Decolar.</p>
-            <div>
-              <p class="p-sym" style="margin:0 0 8px">ÚLTIMAS BATIDAS</p>
-              <div class="g-history" id="gHistory"><span class="g-none">Nenhuma rodada ainda.</span></div>
+            <div class="field" style="margin:0">
+              <label for="gAutoCash">Sacar em (automático)</label>
+              <input id="gAutoCash" type="number" min="1.10" step="0.01" placeholder="Vazio = saque manual" inputmode="decimal" />
+              <p class="g-acc-note" style="margin-top:6px">Saque mínimo de 1,10x. Preencha para o jogo sacar sozinho ao chegar nesse multiplicador; deixe vazio para sacar na mão.</p>
             </div>
+            <div class="g-profit"><span>LUCRO NA VITÓRIA</span><b id="gProfitVal">—</b></div>
+            <button class="btn btn-accent" id="gAction" type="button">Apostar</button>
+            <p class="g-pot idle" id="gPot">Prêmio ao coletar: sua aposta × o multiplicador (ex.: 100 pts × 2,50x = 250 pts)</p>
+            <p class="g-msg" id="gMsg" aria-live="polite">Escolha os pontos e toque em Apostar — a rodada começa após 5 segundos de contagem.</p>
+          </div>
+        </div>
+          <div class="prob-strip" aria-label="Probabilidade de alcançar cada multiplicador">
+            <span class="prob-title">CHANCE DE CHEGAR · RTP 99%</span>
+            <span>1,10x · 90%</span>
+            <span>1,50x · 66%</span>
+            <span>2,00x · 49,5%</span>
+            <span>3,00x · 33%</span>
+            <span>5,00x · 19,8%</span>
+            <span>10,00x · 9,9%</span>
+            <span>100x · 0,99%</span>
           </div>
         </div>
         <p class="panel-meta">Jogo de demonstração com pontos 100% fictícios: nada aqui vale dinheiro e não é aposta de verdade. Sem entrar, o saldo recomeça a cada visita; com a conta Google, os pontos ficam salvos para você continuar de onde parou.</p>
@@ -1060,7 +1132,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var gHistEl = document.getElementById("gHistory");
         var gReload = document.getElementById("gReload");
         var gBalance = 1000;
-        var gState = "idle"; /* idle | flying */
+        var gState = "idle"; /* idle | waiting | flying */
         var gCurve = ""; /* "" | "crash" | "win" */
         var gBet = 0, gCrashPoint = 1, gMult = 1, gStartT = 0, gRaf = null;
         var gPts = [];
@@ -1080,6 +1152,16 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var gBonusNote = document.getElementById("gBonusNote");
         var gAuthMsg = document.getElementById("gAuthMsg");
         var gPotEl = document.getElementById("gPot");
+        var gAutoCashInput = document.getElementById("gAutoCash");
+        var gProfitVal = document.getElementById("gProfitVal");
+        var gStageStatus = document.getElementById("gStageStatus");
+        var gMultBox = document.getElementById("gameMultBox");
+        var gCountFill = document.getElementById("gCountFill");
+        var gCrashOverlay = document.getElementById("crashOverlay");
+        var gHalfBtn = document.getElementById("gHalf");
+        var gDoubleBtn = document.getElementById("gDouble");
+        var gAutoCash = 0;
+        var gCountEnd = 0;
         var hLoginBtn = document.getElementById("hLogin");
         var hLogoutBtn = document.getElementById("hLogout");
         var hUserEl = document.getElementById("hUser");
@@ -1255,9 +1337,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           return m.toFixed(2).replace(".", ",");
         }
         function genCrashPoint() {
-          /* 70% das vezes bate antes dos 2x; nas outras, cauda longa até 1.000.000x */
-          if (Math.random() < 0.70) return 1 + Math.pow(Math.random(), 1.6);
-          return Math.min(1000000, 2 * Math.pow(500000, Math.pow(Math.random(), 3.2)));
+          /* Stake Crash — RTP 99% (margem da casa de 1%):
+             ponto = max(1,00; 0,99 / (1 - aleatório)), teto de 1.000.000x.
+             Chance teórica de chegar em x = 99% / x (2,00x = 49,5% · 10,00x = 9,9%). */
+          var r = Math.random();
+          var point = 0.99 / (1 - r);
+          if (point < 1) point = 1;
+          point = Math.floor(point * 100) / 100;
+          return Math.min(1000000, Math.max(1, point));
         }
         function renderBalance() {
           if (gBalanceEl) gBalanceEl.textContent = fmtPts(gBalance) + " pts";
@@ -1271,6 +1358,32 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function setChipsDisabled(off) {
           var chips = document.querySelectorAll(".g-chip");
           for (var i = 0; i < chips.length; i++) chips[i].disabled = off;
+          if (gHalfBtn) gHalfBtn.disabled = off;
+          if (gDoubleBtn) gDoubleBtn.disabled = off;
+        }
+        function parseAutoCash() {
+          if (!gAutoCashInput) return 0;
+          var v = parseFloat(String(gAutoCashInput.value).replace(",", "."));
+          return isNaN(v) ? 0 : v;
+        }
+        function updateProfit() {
+          if (!gProfitVal) return;
+          var bet = (gState === "flying" || gState === "waiting") ? gBet : (Math.floor(Number(gBetInput.value)) || 0);
+          if (!bet) { gProfitVal.textContent = "—"; return; }
+          var target = (gState === "flying" || gState === "waiting") && gAutoCash ? gAutoCash : parseAutoCash();
+          if (gState === "flying" && !target) {
+            gProfitVal.textContent = "+" + fmtPts(Math.max(0, Math.floor(bet * gMult) - bet)) + " pts";
+          } else if (target >= 1.10) {
+            gProfitVal.textContent = "+" + fmtPts(Math.floor(bet * target) - bet) + " pts";
+          } else {
+            gProfitVal.textContent = "—";
+          }
+        }
+        function resetStageVisual() {
+          if (gMultVal) { gMultVal.classList.remove("crashed"); gMultVal.classList.remove("cashed"); }
+          if (gMultBox) gMultBox.classList.remove("crashed");
+          if (gStageStatus) gStageStatus.textContent = "MULTIPLICADOR";
+          if (gCountFill) gCountFill.style.width = "0%";
         }
         function sizeGameCanvas() {
           if (!gCanvas) return;
@@ -1315,7 +1428,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (!gCtx || !gCanvas) return;
           var dpr = window.devicePixelRatio || 1;
           var w = gCanvas.width, h = gCanvas.height;
-          var dark = document.documentElement.getAttribute("data-theme") === "dark";
+          var dark = true; /* palco do crash é sempre escuro, estilo Stake */
           gCtx.clearRect(0, 0, w, h);
           var padL = 16 * dpr, padR = 74 * dpr, padT = 30 * dpr, padB = 24 * dpr;
           var lastT = gPts.length ? gPts[gPts.length - 1].t : 0;
@@ -1376,18 +1489,31 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function flightUI() {
           if (gMultVal) gMultVal.textContent = fmtMult(gMult) + "x";
-          if (gAction) gAction.textContent = "Parar e coletar · " + fmtPts(Math.floor(gBet * gMult)) + " pts";
+          var canCash = gMult >= 1.10;
+          if (gAction) {
+            gAction.disabled = !canCash;
+            gAction.textContent = canCash ? "Sacar · " + fmtPts(Math.floor(gBet * gMult)) + " pts" : "Sacar libera em 1,10x";
+          }
+          if (gStageStatus) gStageStatus.textContent = "MULTIPLICADOR";
           if (gPotEl) {
             gPotEl.className = "g-pot";
             gPotEl.textContent = "Coleta agora: " + fmtPts(gBet) + " pts × " + fmtMult(gMult) + "x = " + fmtPts(Math.floor(gBet * gMult)) + " pts";
           }
+          updateProfit();
         }
         function endRound(crashed) {
           if (gRaf) { cancelAnimationFrame(gRaf); gRaf = null; }
           gState = "idle";
+          if (gAction) gAction.disabled = false;
+          if (gAutoCashInput) gAutoCashInput.disabled = false;
+          if (gCountFill) gCountFill.style.width = "0%";
           if (crashed) {
             gCurve = "crash";
-            setMsg("O foguete bateu em " + fmtMult(gCrashPoint) + "x — você perdeu " + fmtPts(gBet) + " pontos. Tente de novo!", "lose");
+            if (gMultVal) gMultVal.classList.add("crashed");
+            if (gMultBox) gMultBox.classList.add("crashed");
+            if (gStageStatus) gStageStatus.textContent = "CRASH";
+            if (gCrashOverlay) { gCrashOverlay.classList.remove("show"); void gCrashOverlay.offsetWidth; gCrashOverlay.classList.add("show"); }
+            setMsg("CRASH em " + fmtMult(gCrashPoint) + "x — você perdeu " + fmtPts(gBet) + " pontos. Tente de novo!", "lose");
             if (gPotEl) {
               gPotEl.className = "g-pot idle";
               gPotEl.textContent = "Prêmio ao coletar: sua aposta × o multiplicador (ex.: 100 pts × 2,50x = 250 pts)";
@@ -1404,7 +1530,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var payout = Math.floor(gBet * gMult);
             gBalance += payout;
             gCurve = "win";
-            setMsg("Coletou em " + fmtMult(gMult) + "x! " + fmtPts(gBet) + " pts × " + fmtMult(gMult) + " = " + fmtPts(payout) + " pts de volta no seu saldo.", "win");
+            if (gMultVal) gMultVal.classList.add("cashed");
+            if (gStageStatus) gStageStatus.textContent = "VOCÊ SACOU";
+            setMsg("Sacou em " + fmtMult(gMult) + "x! " + fmtPts(gBet) + " pts × " + fmtMult(gMult) + " = " + fmtPts(payout) + " pts de volta no seu saldo.", "win");
             if (gPotEl) {
               gPotEl.className = "g-pot";
               gPotEl.textContent = "Você recebeu: " + fmtPts(gBet) + " × " + fmtMult(gMult) + "x = " + fmtPts(payout) + " pts";
@@ -1414,7 +1542,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           pushHist(gCrashPoint);
           renderBalance();
           savePoints();
-          if (gAction) gAction.textContent = "Decolar de novo";
+          gAutoCash = 0;
+          updateProfit();
+          if (gAction) gAction.textContent = "Apostar na próxima rodada";
           if (gBetInput) gBetInput.disabled = false;
           setChipsDisabled(false);
         }
@@ -1426,6 +1556,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             gPts.push({ t: t, m: gMult });
             flightUI();
             endRound(true);
+            return;
+          }
+          if (gAutoCash >= 1.10 && gMult >= gAutoCash) {
+            gMult = gAutoCash;
+            gPts.push({ t: t, m: gMult });
+            flightUI();
+            endRound(false);
             return;
           }
           if (gMult >= 1000000) {
@@ -1444,35 +1581,100 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var bet = Math.floor(Number(gBetInput.value));
           if (!bet || bet < 1) { setMsg("Digite quantos pontos quer usar nesta rodada (mínimo 1).", "lose"); return; }
           if (bet > gBalance) { setMsg("Você não tem pontos suficientes — seu saldo é " + fmtPts(gBalance) + " pts.", "lose"); return; }
+          var auto = parseAutoCash();
+          if (auto && auto < 1.10) { setMsg("O saque automático mínimo é 1,10x — ajuste o campo “Sacar em” ou deixe vazio para sacar na mão.", "lose"); return; }
           if (gRaf) { cancelAnimationFrame(gRaf); gRaf = null; }
           gBet = bet;
+          gAutoCash = auto;
           gBalance -= bet;
           renderBalance();
           savePoints();
           gCrashPoint = genCrashPoint();
           gMult = 1; gPts = [{ t: 0, m: 1 }]; gCurve = ""; gBoom = null;
-          gState = "flying";
+          gState = "waiting";
           gBetInput.disabled = true;
+          if (gAutoCashInput) gAutoCashInput.disabled = true;
           setChipsDisabled(true);
+          resetStageVisual();
           if (gMultVal) gMultVal.textContent = "1,00x";
-          setMsg("Foguete subindo… pare e colete antes de bater!", "");
+          setMsg(auto ? "Aposta feita! Saque automático em " + fmtMult(auto) + "x. A rodada começa em 5 segundos…" : "Aposta feita! A rodada começa em 5 segundos de contagem…", "");
+          if (gAction) { gAction.disabled = false; gAction.textContent = "Cancelar aposta"; }
+          updateProfit();
+          drawGame(performance.now());
+          gCountEnd = performance.now() + 5000;
+          gRaf = requestAnimationFrame(countTick);
+        }
+        function countTick(now) {
+          var remain = gCountEnd - now;
+          if (remain <= 0) {
+            if (gCountFill) gCountFill.style.width = "100%";
+            beginFlight();
+            return;
+          }
+          if (gCountFill) gCountFill.style.width = ((1 - remain / 5000) * 100) + "%";
+          if (gStageStatus) gStageStatus.textContent = "PRÓXIMA RODADA EM " + (remain / 1000).toFixed(1).replace(".", ",") + "s";
+          drawGame(now);
+          gRaf = requestAnimationFrame(countTick);
+        }
+        function beginFlight() {
+          gState = "flying";
+          if (gStageStatus) gStageStatus.textContent = "MULTIPLICADOR";
+          setMsg("Foguete subindo… saque antes de bater!" + (gAutoCash ? " Saque automático armado em " + fmtMult(gAutoCash) + "x." : ""), "");
+          if (gAction) { gAction.disabled = true; gAction.textContent = "Sacar libera em 1,10x"; }
           gStartT = performance.now();
           gRaf = requestAnimationFrame(tick);
+        }
+        function cancelBet() {
+          if (gRaf) { cancelAnimationFrame(gRaf); gRaf = null; }
+          gBalance += gBet;
+          gBet = 0;
+          gAutoCash = 0;
+          gState = "idle";
+          renderBalance();
+          savePoints();
+          if (gBetInput) gBetInput.disabled = false;
+          if (gAutoCashInput) gAutoCashInput.disabled = false;
+          setChipsDisabled(false);
+          resetStageVisual();
+          if (gAction) gAction.textContent = "Apostar";
+          setMsg("Aposta cancelada — pontos devolvidos. Escolha o valor e toque em Apostar.", "");
+          updateProfit();
+          drawGame(performance.now());
         }
         if (gAction) {
           gAction.addEventListener("click", function () {
             if (gState === "flying") endRound(false);
+            else if (gState === "waiting") cancelBet();
             else startRound();
           });
         }
         var chipBtns = document.querySelectorAll(".g-chip");
         for (var ci = 0; ci < chipBtns.length; ci++) {
           chipBtns[ci].addEventListener("click", function () {
-            if (gState === "flying") return;
+            if (gState !== "idle") return;
             var v = this.getAttribute("data-bet");
             gBetInput.value = v === "max" ? Math.max(gBalance, 1) : v;
+            updateProfit();
           });
         }
+        if (gHalfBtn) {
+          gHalfBtn.addEventListener("click", function () {
+            if (gState !== "idle") return;
+            var v = Math.floor(Number(gBetInput.value)) || 0;
+            gBetInput.value = Math.max(1, Math.floor(v / 2));
+            updateProfit();
+          });
+        }
+        if (gDoubleBtn) {
+          gDoubleBtn.addEventListener("click", function () {
+            if (gState !== "idle") return;
+            var v = Math.floor(Number(gBetInput.value)) || 0;
+            gBetInput.value = Math.max(1, v * 2);
+            updateProfit();
+          });
+        }
+        if (gBetInput) gBetInput.addEventListener("input", updateProfit);
+        if (gAutoCashInput) gAutoCashInput.addEventListener("input", updateProfit);
         if (gReload) {
           gReload.addEventListener("click", function () {
             gBalance += 1000;
@@ -1486,11 +1688,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           document.body.classList.add("game-open");
           window.scrollTo(0, 0);
           renderBalance();
+          updateProfit();
           requestAnimationFrame(function () { sizeGameCanvas(); drawGame(performance.now()); });
         }
         function closeGame() {
           if (!gameView) return;
-          if (gState === "flying") endRound(false);
+          if (gState === "waiting") cancelBet();
+          else if (gState === "flying") endRound(false);
           if (gRaf) { cancelAnimationFrame(gRaf); gRaf = null; }
           gameView.hidden = true;
           document.body.classList.remove("game-open");
