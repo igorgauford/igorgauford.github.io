@@ -30,7 +30,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 7;
+      var SITE_VERSION = 8;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -96,7 +96,7 @@
               tryFetch(urls.slice(1)); /* ex.: version.json servido de assets/ */
             });
         }
-        tryFetch(["version.json", "data:application/json;base64,eyJ2ZXJzaW9uIjo3fQ=="]);
+        tryFetch(["version.json", "data:application/json;base64,eyJ2ZXJzaW9uIjo4fQ=="]);
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -140,7 +140,8 @@
       }
       * { box-sizing: border-box; }
       /* a rolagem suave dos menus é feita em JS, com easing e duração
-         controlados (~700–900ms) — ver smoothScrollToEl no script principal */
+         controlados e bem devagar (~1,5–2,6s) — ver smoothScrollToEl no
+         script principal */
       html { scroll-behavior: auto; }
       body {
         margin: 0;
@@ -2608,22 +2609,31 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script>
       (function () {
-        /* ---------- rolagem suave com easing (menus e links internos) ----------
-           Substitui o "scroll-behavior: smooth" do navegador, cuja duração não
-           dá para controlar e no PC fica rápida e brusca: aqui a página desliza
-           com easing suave (easeInOutCubic) num ritmo calmo de ~700–900ms,
-           conforme a distância até a seção. Vale para o menu do topo, o menu
-           hambúrguer, o menu flutuante, a busca do site e qualquer outro link
-           interno (#seção). Quem ativou "reduzir movimento" no sistema recebe
-           o pulo instantâneo, e girar a rodinha do mouse ou tocar na tela no
-           meio do caminho cancela a animação na hora. */
+        /* ---------- rolagem suave e DEVAGAR com easing (menus e links internos) ----------
+           Pedido expresso do dono do site: ao clicar em qualquer menu, a página
+           tem que ROLAR DEVAGAR até a seção escolhida — nunca pular direto.
+           Duas causas do "pulo instantâneo" no PC foram removidas:
+           1) a duração antiga (700–900ms) era curta demais para uma página
+              longa: atravessar 4.000–6.000px em menos de 1s parecia um salto.
+              Agora a rolagem dura de 1,5s a 2,6s, conforme a distância, com
+              easing easeInOutCubic (começa devagar, desliza e freia no fim);
+           2) se o Windows/navegador do visitante está com "reduzir animações"
+              ligado (prefers-reduced-motion), o código antigo desistia da
+              animação e pulava direto para a seção. Como o dono pediu a
+              rolagem lenta em qualquer PC, o clique num menu SEMPRE anima —
+              essa preferência do sistema não é mais consultada aqui.
+           Cada frame usa window.scrollTo com behavior:"instant" para o
+           navegador nunca trocar o passo controlado por um salto próprio.
+           Vale para o menu do topo, o menu hambúrguer, o menu flutuante, a
+           busca do site e qualquer outro link interno (#seção). Girar a
+           rodinha do mouse ou tocar na tela no meio do caminho cancela a
+           animação na hora. */
         var navScrollRaf = null;
         function cancelNavScroll() {
           if (navScrollRaf !== null) { cancelAnimationFrame(navScrollRaf); navScrollRaf = null; }
         }
         function smoothScrollToEl(el) {
           if (!el) return;
-          var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           var marginTop = 0;
           try { marginTop = parseFloat(window.getComputedStyle(el).scrollMarginTop) || 0; } catch (e) {}
           var maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
@@ -2632,14 +2642,21 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var startY = window.pageYOffset;
           var dist = targetY - startY;
           cancelNavScroll();
-          if (reduce || Math.abs(dist) < 2) { window.scrollTo(0, targetY); return; }
-          var duration = Math.min(900, Math.max(700, Math.abs(dist) * 0.45));
+          if (Math.abs(dist) < 2) { window.scrollTo(0, targetY); return; }
+          if (!window.requestAnimationFrame) {
+            try { el.scrollIntoView({ behavior: "smooth", block: "start" }); return; } catch (e) {}
+            window.scrollTo(0, targetY); return;
+          }
+          /* bem devagar: no mínimo 1,5s; trechos longos levam até 2,6s */
+          var duration = Math.round(Math.min(2600, Math.max(1500, 1000 + Math.abs(dist) * 0.38)));
           var startT = null;
           function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
           function step(now) {
             if (startT === null) startT = now;
             var p = Math.min(1, (now - startT) / duration);
-            window.scrollTo(0, startY + dist * easeInOutCubic(p));
+            var y = startY + dist * easeInOutCubic(p);
+            try { window.scrollTo({ top: y, left: 0, behavior: "instant" }); }
+            catch (e) { window.scrollTo(0, y); }
             if (p < 1) navScrollRaf = requestAnimationFrame(step);
             else navScrollRaf = null;
           }
@@ -2649,9 +2666,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         window.addEventListener("touchstart", cancelNavScroll, { passive: true });
 
         /* Links internos (#seção): rolagem suave em vez do comportamento do
-           navegador. Ficam de fora os links que abrem as telas internas
-           (painel e jogos — têm tratamento próprio) e os do menu flutuante,
-           que já rolam pelo stakeGoTo com a mesma função. */
+           navegador. O ouvinte roda na fase de CAPTURA (último argumento
+           true): ele intercepta o clique e cancela o salto padrão da âncora
+           antes de qualquer outro tratador da página, então nenhum clique em
+           menu consegue pular direto para a seção. Ficam de fora os links
+           que abrem as telas internas (painel e jogos — têm tratamento
+           próprio) e os do menu flutuante, que já rolam pelo stakeGoTo com
+           a mesma função. */
         document.addEventListener("click", function (e) {
           var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
           if (!a) return;
@@ -2668,7 +2689,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           e.preventDefault();
           smoothScrollToEl(target);
           try { history.replaceState(null, "", hash); } catch (err) {}
-        });
+        }, true);
 
         var themeBtn = document.getElementById("themeBtn");
         if (themeBtn) {
