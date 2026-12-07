@@ -205,8 +205,8 @@
       .term-bar { display: flex; align-items: center; gap: 8px; padding: 13px 16px; border-bottom: 1px solid var(--term-line); }
       .term-dot { width: 12px; height: 12px; border-radius: 50%; }
       .term-title { margin-left: 8px; font-size: 12.5px; color: #7d8b7f; }
-      .term-body { padding: 20px 22px 24px; font-size: 14.5px; line-height: 1.75; color: #c9d4ca; overflow-x: auto; }
-      .term-body pre { margin: 0; font: inherit; white-space: pre; }
+      .term-body { padding: 20px 22px 24px; font-size: 14.5px; line-height: 1.75; color: #c9d4ca; }
+      .term-body pre { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: break-word; }
       .tk-k { color: #7ee2a8; } .tk-s { color: #f2c879; } .tk-p { color: #8ab8ff; } .tk-n { color: #f29d7e; } .tk-c { color: #63735f; }
 
       /* ---------- sections ---------- */
@@ -516,7 +516,8 @@
             <div class="term-body"><pre><code><span class="tk-c">// quem sou eu</span>
 <span class="tk-k">const</span> igor = {
   nome: <span class="tk-s">"Igor Gauford"</span>,
-  area: [<span class="tk-s">"programação"</span>, <span class="tk-s">"web design"</span>, <span class="tk-s">"edição de vídeo"</span>, <span class="tk-s">"automação com IA"</span>],
+  area: [<span class="tk-s">"programação"</span>, <span class="tk-s">"web design"</span>,
+         <span class="tk-s">"edição de vídeo"</span>, <span class="tk-s">"automação com IA"</span>],
   stack: [<span class="tk-s">"HTML"</span>, <span class="tk-s">"CSS"</span>, <span class="tk-s">"JavaScript"</span>],
   ferramentas: [<span class="tk-s">"Git"</span>, <span class="tk-s">"GitHub"</span>, <span class="tk-s">"GitHub Pages"</span>],
   atendimento: <span class="tk-s">"todo o Brasil · remoto"</span>,
