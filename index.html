@@ -776,6 +776,35 @@
       .chat-form input:focus { outline: 2px solid #ffb340; outline-offset: 1px; }
       .chat-form .btn { flex: none; min-height: 44px; }
 
+      /* ---------- social da mina: deslogar, jogadores online e amigos ---------- */
+      .mina-top-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .mina-online-pill { display: inline-flex; align-items: center; gap: 8px; font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700; background: #17110b; border: 1px solid #3a2c1c; color: #f3e9d7; padding: 9px 14px; border-radius: 999px; }
+      .mina-online-pill .dot { width: 9px; height: 9px; border-radius: 50%; background: #7dff8a; box-shadow: 0 0 8px rgba(125,255,138,.8); flex: none; }
+      .mina-logout-top { background: #571c1c; border-color: #8a2b2b; color: #ffd9d9; }
+      .mina-logout-top:hover { border-color: #ff5252; color: #ffffff; }
+      .mina-logout-top[hidden] { display: none; }
+      .mina-social { border-top: 1px solid #3a2c1c; padding-top: 16px; display: flex; flex-direction: column; gap: 16px; }
+      .friend-form { display: flex; gap: 8px; }
+      .friend-form input { flex: 1; min-width: 0; min-height: 44px; padding: 9px 13px; border-radius: 10px; border: 1px solid #3a2c1c; background: #17110b; color: #f3e9d7; font: inherit; font-size: 14px; }
+      .friend-form input:focus { outline: 2px solid #ffb340; outline-offset: 1px; }
+      .friend-form .btn { flex: none; min-height: 44px; }
+      .friend-msg { margin: 8px 0 0; font-size: 13px; color: #a68d5f; line-height: 1.45; min-height: 18px; }
+      .friend-msg:empty { min-height: 0; margin: 0; }
+      .friend-msg.ok { color: #7dff8a; }
+      .friend-msg.err { color: #ff8a7b; }
+      .social-list { display: grid; gap: 7px; margin-top: 9px; }
+      .social-row { display: flex; align-items: center; gap: 10px; background: #17110b; border: 1px solid #3a2c1c; border-radius: 11px; padding: 8px 11px; min-height: 48px; }
+      .social-row .sdot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: #6b5a3e; }
+      .social-row .sdot.on { background: #7dff8a; box-shadow: 0 0 8px rgba(125,255,138,.8); }
+      .social-row .tx { flex: 1; min-width: 0; }
+      .social-row .tx b { display: block; font-size: 14.5px; color: #f3e9d7; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .social-row .tx span { display: block; font-size: 11.5px; color: #a68d5f; font-family: "JetBrains Mono", monospace; line-height: 1.3; }
+      .social-row .mini-btn { flex: none; min-height: 38px; padding: 7px 12px; font-size: 13px; border-radius: 9px; }
+      .social-row .friend-ok { flex: none; font-size: 12px; color: #7dff8a; font-family: "JetBrains Mono", monospace; font-weight: 700; }
+      .social-empty { margin: 0; font-size: 13px; color: #a68d5f; line-height: 1.5; }
+      .gate-logout { margin-top: 14px; background: transparent; color: #ffb3a8; border-color: #8a2b2b; }
+      .gate-logout:hover { border-color: #ff5252; color: #ffffff; }
+
       /* ---------- pedras de evolução ---------- */
       .stone-eq { margin: 0 0 12px; font-family: "JetBrains Mono", monospace; font-size: 13px; color: #a68d5f; line-height: 1.5; }
       .stone-eq b { color: #ffd97a; }
@@ -1821,6 +1850,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             Voltar ao portfólio
           </button>
           <span class="status-pill"><span class="status-dot"></span>Jogo online · progresso salvo no login</span>
+          <div class="mina-top-actions">
+            <span class="mina-online-pill" role="status"><span class="dot" aria-hidden="true"></span><span id="minaOnlineTotal">Jogadores online: entre para ver</span></span>
+            <button class="btn btn-ghost btn-sm mina-logout-top" id="minaLogoutTop" type="button" hidden>Deslogar</button>
+          </div>
         </div>
         <div class="mina-hero">
           <p class="sec-label">projeto · jogo online</p>
@@ -1847,6 +1880,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               <button class="btn btn-accent" id="gateCreateBtn" type="submit">Criar personagem</button>
             </form>
             <p class="gate-err" id="gateNameErr" aria-live="polite"></p>
+            <button class="btn btn-ghost btn-sm gate-logout" id="gateLogout" type="button">Deslogar e trocar de conta</button>
           </div>
         </div>
         <div class="mina-shell">
@@ -1908,6 +1942,21 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <p class="g-acc-note" id="sSaveNote" style="margin-top:10px">Progresso da mina salvo automaticamente na sua conta.</p>
               </div>
               <p class="g-auth-msg" id="sAuthMsg" aria-live="polite"></p>
+            </div>
+            <div class="mina-social" id="sSocial">
+              <div>
+                <p class="p-sym" style="margin:0">AMIGOS · <span id="sFriendsCount">0</span></p>
+                <form class="friend-form" id="sFriendForm" style="margin-top:9px">
+                  <input id="sFriendInput" type="text" maxlength="16" placeholder="Nome do personagem" autocomplete="off" aria-label="Nome do personagem para adicionar como amigo" />
+                  <button class="btn btn-accent btn-sm" type="submit">Adicionar</button>
+                </form>
+                <p class="friend-msg" id="sFriendMsg" aria-live="polite"></p>
+                <div class="social-list" id="sFriendList"></div>
+              </div>
+              <div>
+                <p class="p-sym" style="margin:0">ONLINE AGORA NO JOGO · <span id="sOnlineTotal2">0</span></p>
+                <div class="social-list" id="sOnlineAllList"></div>
+              </div>
             </div>
             <div class="g-balance"><span class="p-sym">MINERADOR</span><b id="sLevelLabel">Nível 1</b></div>
             <div>
@@ -2296,6 +2345,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (sIn) sIn.hidden = !fbUser;
           syncAuthArea(hLoginBtn, hUserEl, hUserPhoto, hUserName);
           syncAuthArea(pLoginBtn, pUserEl, pUserPhoto, pUserName);
+          var mtLogout = document.getElementById("minaLogoutTop");
+          if (mtLogout) mtLogout.hidden = !fbUser;
           if (fbUser) {
             if (gUserName) gUserName.textContent = fbUser.displayName || "Jogador";
             if (gUserEmail) gUserEmail.textContent = fbUser.email || "";
@@ -2394,6 +2445,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                   fbLastBonus = d.lastBonusAt && typeof d.lastBonusAt.toMillis === "function" ? d.lastBonusAt.toMillis() : 0;
                   if (typeof applyMinaSave === "function") applyMinaSave(d.minaGame);
                   if (typeof applyCharName === "function") applyCharName(d.charName);
+                  if (typeof applyFriends === "function") applyFriends(d.friends);
                 } else {
                   gBalance = 1000;
                   fbLastBonus = 0;
@@ -2414,6 +2466,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               renderBalance();
               if (typeof resetMinaSave === "function") resetMinaSave();
               if (typeof applyCharName === "function") applyCharName("");
+              if (typeof applyFriends === "function") applyFriends([]);
               if (typeof minaGateCheck === "function") minaGateCheck();
             }
           });
@@ -3848,6 +3901,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var remotePlayers = {};
         var presenceTimer = null, presenceUnsub = null, chatUnsub = null;
         var presenceBeatNow = null;
+        var allOnline = {};
+        var friendsList = [];
         var REMOTE_SKINS = [
           { hat: "#57a639", shirt: "#2f7d32", belt: "#5d4020", beard: "#5a3a1c" },
           { hat: "#c96a2c", shirt: "#8a4a22", belt: "#3a2c1c", beard: "#2c1c10" },
@@ -3937,12 +3992,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           presenceUnsub = fbDb.collection("presence").onSnapshot(function (snap) {
             var now = Date.now();
             var seen = {};
+            var freshAll = {};
             snap.forEach(function (doc) {
               if (doc.id === fbUser.uid) return;
               var d = doc.data() || {};
               var ts = d.ts && typeof d.ts.toMillis === "function" ? d.ts.toMillis() : 0;
               if (!ts || now - ts > 45000) return;
               var dArea = typeof d.area === "string" ? d.area : (d.zone === 0 ? "cidade" : "mina");
+              freshAll[doc.id] = { name: d.name || "Jogador", area: dArea, zone: typeof d.zone === "number" ? d.zone : 0 };
               if (dArea !== area) return;
               if (!inCity() && d.zone !== effZone()) return;
               seen[doc.id] = true;
@@ -3951,7 +4008,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               else { rp.tx = d.x || rp.tx; rp.ty = d.y || rp.ty; rp.name = d.name || rp.name; }
             });
             for (var k in remotePlayers) if (!seen[k]) delete remotePlayers[k];
+            allOnline = freshAll;
             renderOnlineList();
+            renderSocial();
           }, function () {});
         }
         function stopPresence() {
@@ -3960,7 +4019,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (presenceUnsub) { presenceUnsub(); presenceUnsub = null; }
           if (fbDb && fbUser) fbDb.collection("presence").doc(fbUser.uid).delete().catch(function () {});
           remotePlayers = {};
+          allOnline = {};
           renderOnlineList();
+          renderSocial();
         }
         function renderOnlineList() {
           var el = document.getElementById("sOnlineList");
@@ -3970,6 +4031,122 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var where = inCity() ? "na cidade" : "nesta zona da mina";
           if (cnt) cnt.textContent = (names.length + 1) + " online " + where;
           if (el) el.textContent = names.length ? "Com você " + where + ": " + names.join(", ") + "." : "Só você " + where + " por enquanto — quem entrar aparece andando ao seu lado e nesta lista.";
+        }
+        /* ---------- amigos e total de jogadores online no jogo todo ----------
+           A lista de amigos fica salva no documento do próprio usuário
+           (users/{uid}.friends, nomes de personagem). Quem está online e
+           onde (cidade ou zona da mina) vem da coleção presence, a mesma
+           que desenha os outros jogadores no mundo. */
+        function friendKey(n) { return (n || "").trim().toLowerCase(); }
+        function isFriend(n) {
+          var k = friendKey(n);
+          for (var i = 0; i < friendsList.length; i++) if (friendKey(friendsList[i]) === k) return true;
+          return false;
+        }
+        function applyFriends(list) {
+          friendsList = [];
+          if (Array.isArray(list)) for (var i = 0; i < list.length; i++) if (typeof list[i] === "string" && list[i]) friendsList.push(list[i]);
+          renderSocial();
+        }
+        function saveFriends() {
+          if (!fbDb || !fbUser) return;
+          userRef().set({ friends: friendsList }, { merge: true }).catch(function () {});
+        }
+        function setFriendMsg(text, cls) {
+          var el = document.getElementById("sFriendMsg");
+          if (!el) return;
+          el.textContent = text || "";
+          el.className = "friend-msg" + (cls ? " " + cls : "");
+        }
+        function addFriend(name) {
+          name = (name || "").trim().replace(/\s+/g, " ");
+          if (!fbUser || !charName) { setFriendMsg("Entre no jogo para adicionar amigos.", "err"); return; }
+          if (name.length < 3) { setFriendMsg("Digite o nome do personagem (mínimo 3 letras).", "err"); return; }
+          if (friendKey(name) === friendKey(charName)) { setFriendMsg("Esse é o seu próprio personagem.", "err"); return; }
+          if (isFriend(name)) { setFriendMsg(name + " já está na sua lista de amigos.", "err"); return; }
+          friendsList.push(name);
+          saveFriends();
+          renderSocial();
+          setFriendMsg(name + " adicionado à sua lista de amigos!", "ok");
+        }
+        function removeFriend(name) {
+          var k = friendKey(name);
+          friendsList = friendsList.filter(function (f) { return friendKey(f) !== k; });
+          saveFriends();
+          renderSocial();
+          setFriendMsg(name + " removido da lista de amigos.", "");
+        }
+        function onlineWhere(d) {
+          if (!d) return "Online";
+          if (d.area === "cidade") return "Online · Praça de Harcal (cidade)";
+          return "Online · Mina · Zona " + (d.zone || "?");
+        }
+        function findOnlineByName(name) {
+          var k = friendKey(name);
+          for (var uid in allOnline) if (friendKey(allOnline[uid].name) === k) return allOnline[uid];
+          return null;
+        }
+        function renderSocial() {
+          var inGame = !!fbUser && !!charName;
+          var total = Object.keys(allOnline).length + (inGame ? 1 : 0);
+          var pill = document.getElementById("minaOnlineTotal");
+          if (pill) pill.textContent = inGame ? ("Jogadores online: " + total) : "Jogadores online: entre para ver";
+          var t2 = document.getElementById("sOnlineTotal2");
+          if (t2) t2.textContent = total;
+          var fc = document.getElementById("sFriendsCount");
+          if (fc) fc.textContent = friendsList.length;
+          var fl = document.getElementById("sFriendList");
+          if (fl) {
+            fl.innerHTML = "";
+            if (!friendsList.length) {
+              var e = document.createElement("p");
+              e.className = "social-empty";
+              e.textContent = "Nenhum amigo ainda — adicione pelo nome do personagem ou toque em “+ Amigo” na lista de quem está online.";
+              fl.appendChild(e);
+            } else {
+              friendsList.slice().sort(function (a, b) { return a.localeCompare(b); }).forEach(function (fname) {
+                var on = findOnlineByName(fname);
+                var row = document.createElement("div"); row.className = "social-row";
+                var dot = document.createElement("span"); dot.className = "sdot" + (on ? " on" : ""); row.appendChild(dot);
+                var tx = document.createElement("div"); tx.className = "tx";
+                var b = document.createElement("b"); b.textContent = fname; tx.appendChild(b);
+                var sp = document.createElement("span"); sp.textContent = on ? onlineWhere(on) : "Offline no momento"; tx.appendChild(sp);
+                row.appendChild(tx);
+                var rm = document.createElement("button"); rm.type = "button"; rm.className = "btn btn-ghost btn-sm mini-btn"; rm.textContent = "Remover";
+                rm.addEventListener("click", function () { removeFriend(fname); });
+                row.appendChild(rm);
+                fl.appendChild(row);
+              });
+            }
+          }
+          var ol = document.getElementById("sOnlineAllList");
+          if (ol) {
+            ol.innerHTML = "";
+            var uids = Object.keys(allOnline);
+            if (!uids.length) {
+              var e2 = document.createElement("p");
+              e2.className = "social-empty";
+              e2.textContent = inGame ? "Só você online no jogo por enquanto — quem entrar aparece aqui, andando na cidade e na mina." : "Entre no jogo para ver quem está online.";
+              ol.appendChild(e2);
+            } else {
+              uids.map(function (u) { return allOnline[u]; }).sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (d) {
+                var row = document.createElement("div"); row.className = "social-row";
+                var dot = document.createElement("span"); dot.className = "sdot on"; row.appendChild(dot);
+                var tx = document.createElement("div"); tx.className = "tx";
+                var b = document.createElement("b"); b.textContent = d.name; tx.appendChild(b);
+                var sp = document.createElement("span"); sp.textContent = onlineWhere(d); tx.appendChild(sp);
+                row.appendChild(tx);
+                if (!isFriend(d.name)) {
+                  var ad = document.createElement("button"); ad.type = "button"; ad.className = "btn btn-accent btn-sm mini-btn"; ad.textContent = "+ Amigo";
+                  ad.addEventListener("click", function () { addFriend(d.name); });
+                  row.appendChild(ad);
+                } else {
+                  var ok = document.createElement("span"); ok.className = "friend-ok"; ok.textContent = "Amigo ✓"; row.appendChild(ok);
+                }
+                ol.appendChild(row);
+              });
+            }
+          }
         }
         function remoteSkin(name) {
           var h = 0;
@@ -5984,6 +6161,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         if (sLoginBtn) sLoginBtn.addEventListener("click", doGoogleLogin);
         var sLogoutBtn = document.getElementById("sLogout");
         if (sLogoutBtn) sLogoutBtn.addEventListener("click", doLogout);
+        var minaLogoutTopBtn = document.getElementById("minaLogoutTop");
+        if (minaLogoutTopBtn) minaLogoutTopBtn.addEventListener("click", doLogout);
+        var gateLogoutBtn = document.getElementById("gateLogout");
+        if (gateLogoutBtn) gateLogoutBtn.addEventListener("click", doLogout);
+        var sFriendForm = document.getElementById("sFriendForm");
+        if (sFriendForm) sFriendForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var inp = document.getElementById("sFriendInput");
+          addFriend(inp ? inp.value : "");
+          if (inp) inp.value = "";
+        });
         var pfTabs = document.querySelectorAll("[data-pf-tab]");
         for (var pt = 0; pt < pfTabs.length; pt++) {
           pfTabs[pt].addEventListener("click", function () {
