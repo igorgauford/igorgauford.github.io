@@ -321,7 +321,8 @@
       body.panel-open header, body.panel-open main, body.panel-open footer,
       body.game-open header, body.game-open main, body.game-open footer,
       body.dice-open header, body.dice-open main, body.dice-open footer,
-      body.mines-open header, body.mines-open main, body.mines-open footer { display: none; }
+      body.mines-open header, body.mines-open main, body.mines-open footer,
+      body.mina-open header, body.mina-open main, body.mina-open footer { display: none; }
       .panel { min-height: 100vh; padding: 30px 0 70px; }
       .panel-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 40px; }
       .panel-lead { color: var(--ink-soft); font-size: 17.5px; max-width: 40em; margin: 0 0 34px; }
@@ -410,7 +411,8 @@
       .stake-menu-cta { margin-top: 10px; width: 100%; background: #00e701; color: #04140a; }
       .stake-menu-cta:hover { background: #1fff20; }
       body.panel-open .stake-topbar, body.game-open .stake-topbar,
-      body.dice-open .stake-topbar, body.mines-open .stake-topbar { display: none; }
+      body.dice-open .stake-topbar, body.mines-open .stake-topbar,
+      body.mina-open .stake-topbar { display: none; }
       @media (max-width: 560px) {
         body { padding-bottom: 88px; }
         .stake-topbar { padding: 8px 0 calc(10px + env(safe-area-inset-bottom, 0px)); }
@@ -613,6 +615,168 @@
       .pv-mines .sk-mtile { border-radius: 5px; background: #2f4553; }
       .pv-mines .sk-mtile.gem { background: #0d3520; border: 1px solid #00e701; }
       .pv-mines .sk-mtile.mine { background: #571c1c; border: 1px solid #ff5252; }
+
+      /* ---------- mina de cristais (jogo idle, página interna) ---------- */
+      .mina-shell { background: #17110b; border: 1px solid #3a2c1c; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+      .mina-shell .g-controls { background: #241a10; border: 0; border-radius: 0; color: #f3e9d7; order: 1; }
+      .mina-shell .g-controls .p-sym { color: #c9a86a; }
+      .mina-shell .g-msg { color: #d8c9a8; }
+      .mina-shell .g-msg.win { color: #ffb340; }
+      .mina-shell .g-msg.lose { color: #ff8a7b; }
+      .mina-shell .g-pot { background: #17110b; border-color: #3a2c1c; color: #ffb340; }
+      .mina-shell .g-pot.idle { color: #a68d5f; }
+      .mina-shell .g-account { border-bottom-color: #3a2c1c; }
+      .mina-shell .g-acc-note { color: #a68d5f; }
+      .mina-shell .g-google { background: #17110b; color: #ffffff; border-color: #3a2c1c; }
+      .mina-shell .btn-ghost { color: #ffffff; border-color: #3a2c1c; }
+      .mina-shell .btn-ghost:hover { border-color: #ffb340; color: #ffb340; }
+      .mina-shell .g-user img { border-color: #3a2c1c; background: #17110b; }
+      .mina-shell .g-user-info span { color: #a68d5f; }
+      .mina-shell .btn-accent { background: #ffb340; color: #241300; }
+      .mina-shell .btn-accent:hover { background: #ffc266; }
+      .mina-stage { background: #17110b; display: flex; flex-direction: column; min-width: 0; order: 2; }
+      @media (max-width: 860px) { .mina-stage { order: 1; } .mina-shell .g-controls { order: 2; } }
+      .mina-cave { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 26px 18px 0; min-height: 380px; overflow: hidden;
+        background:
+          radial-gradient(ellipse 70% 46% at 50% 0%, rgba(255, 179, 64, .14), transparent 70%),
+          radial-gradient(ellipse 90% 60% at 50% 115%, rgba(120, 72, 20, .35), transparent 70%),
+          linear-gradient(180deg, #100b06 0%, #1d1409 55%, #2a1c0e 100%); }
+      .mina-zone { position: absolute; top: 14px; left: 0; right: 0; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; letter-spacing: .12em; color: #c9a86a; }
+      .mina-zone b { display: block; font-size: 16px; letter-spacing: .02em; color: #f3e9d7; margin-top: 3px; }
+      .mina-scene { position: relative; display: flex; align-items: flex-end; gap: 6px; margin-top: 64px; }
+      .mina-miner { width: 108px; flex: none; transform-origin: 70% 30%; }
+      .mina-miner.swing { animation: minerSwing .28s ease; }
+      @keyframes minerSwing { 0% { transform: rotate(0deg); } 45% { transform: rotate(-9deg) translateY(2px); } 100% { transform: rotate(0deg); } }
+      .mina-rock-btn { position: relative; border: 0; background: transparent; padding: 0; cursor: pointer; width: 190px; max-width: 46vw; -webkit-tap-highlight-color: transparent; }
+      .mina-rock-btn:focus-visible { outline: 2px solid #ffb340; outline-offset: 4px; border-radius: 16px; }
+      .mina-rock-btn svg { width: 100%; height: auto; }
+      .mina-rock-btn.hit { animation: rockHit .18s ease; }
+      .mina-rock-btn.break { animation: rockBreak .45s ease; }
+      @keyframes rockHit { 0% { transform: translateX(0); } 30% { transform: translateX(-4px) rotate(-1.2deg); } 65% { transform: translateX(4px) rotate(1deg); } 100% { transform: translateX(0); } }
+      @keyframes rockBreak { 0% { transform: scale(1); opacity: 1; } 40% { transform: scale(1.07); } 100% { transform: scale(.82); opacity: .25; } }
+      .mina-ground { width: 100%; height: 34px; margin-top: 10px; background: linear-gradient(180deg, #3a2812, #241708); border-top: 3px solid #54401f; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+      .mina-floats { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+      .mina-float { position: absolute; font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: 19px; color: #ffd97a; text-shadow: 0 2px 8px rgba(0,0,0,.7); animation: floatUp 0.95s ease-out forwards; white-space: nowrap; }
+      .mina-float.gold { color: #ffb340; font-size: 16px; }
+      .mina-float.drop { color: #7dd8ff; font-size: 14.5px; }
+      @keyframes floatUp { 0% { opacity: 0; transform: translateY(8px) scale(.85); } 15% { opacity: 1; transform: translateY(0) scale(1.05); } 100% { opacity: 0; transform: translateY(-64px) scale(1); } }
+      .mina-hp { width: min(430px, 92%); margin: 16px auto 4px; }
+      .mina-hp-label { display: flex; justify-content: space-between; gap: 10px; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; color: #c9a86a; margin-bottom: 6px; }
+      .mina-hp-label b { color: #f3e9d7; }
+      .mina-hp-bar { height: 14px; border-radius: 999px; background: #0d0906; border: 1px solid #3a2c1c; overflow: hidden; }
+      .mina-hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #b3541e, #ffb340); transition: width .15s ease; }
+      .mina-xp-bar { height: 10px; border-radius: 999px; background: #17110b; border: 1px solid #3a2c1c; overflow: hidden; }
+      .mina-xp-fill { height: 100%; width: 0%; background: #7dd8ff; transition: width .25s ease; }
+      .mina-wallet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+      .mina-wallet div { background: #17110b; border: 1px solid #3a2c1c; border-radius: 12px; padding: 10px 8px; text-align: center; }
+      .mina-wallet span { display: block; font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: #a68d5f; }
+      .mina-wallet b { display: block; font-family: "JetBrains Mono", monospace; font-size: 17px; color: #ffd97a; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .mina-upgrades { display: grid; gap: 9px; }
+      .mina-up { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #17110b; border: 1px solid #3a2c1c; border-radius: 12px; padding: 12px 13px; color: #f3e9d7; font: inherit; cursor: pointer; min-height: 62px; }
+      .mina-up:hover:not(:disabled) { border-color: #ffb340; }
+      .mina-up:disabled { opacity: .48; cursor: default; }
+      .mina-up .ic { width: 42px; height: 42px; flex: none; border-radius: 10px; background: #241a10; border: 1px solid #3a2c1c; display: inline-flex; align-items: center; justify-content: center; color: #ffb340; }
+      .mina-up .tx { flex: 1; min-width: 0; }
+      .mina-up .tx b { display: block; font-size: 15px; line-height: 1.25; }
+      .mina-up .tx span { display: block; font-size: 12.5px; color: #a68d5f; line-height: 1.35; }
+      .mina-up .cost { flex: none; font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700; color: #ffd97a; text-align: right; }
+      .mina-up .cost small { display: block; font-size: 10.5px; color: #a68d5f; font-weight: 500; }
+      .mina-bag { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .mina-item { background: #17110b; border: 1px solid #3a2c1c; border-radius: 11px; padding: 9px 5px 7px; text-align: center; }
+      .mina-item svg { width: 30px; height: 30px; margin: 0 auto 4px; }
+      .mina-item b { display: block; font-family: "JetBrains Mono", monospace; font-size: 14px; color: #f3e9d7; line-height: 1.2; }
+      .mina-item span { display: block; font-size: 10.5px; color: #a68d5f; line-height: 1.25; }
+      .mina-item.empty { opacity: .38; }
+      #sMineBtn { width: 100%; }
+      .pv-mina { background: #17110b; font-family: "JetBrains Mono", monospace; }
+
+      /* placa de nome (NameTag) sobre o minerador */
+      .mina-nameplate { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); z-index: 3; display: inline-flex; align-items: center; gap: 7px; max-width: 92%; padding: 6px 16px; border-radius: 8px; font-family: "JetBrains Mono", monospace; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #6b4a26; border: 2px solid #8a5a2b; color: #ffe9bd; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+      .mina-nameplate .emblem-ic { display: inline-flex; flex: none; }
+      .mina-nameplate .emblem-ic svg { width: 19px; height: 19px; }
+      .mina-nameplate.nt-ferro { background: #3c4650; border-color: #9aa7b0; color: #eef4f8; border-radius: 4px; }
+      .mina-nameplate.nt-gelo { background: #0e2c40; border-color: #57c8f2; color: #c9efff; box-shadow: 0 0 16px rgba(87,200,242,.45); }
+      .mina-nameplate.nt-asas { background: #4a3410; border-color: #ffd97a; color: #ffedb5; border-radius: 999px; padding-left: 22px; padding-right: 22px; }
+      .mina-nameplate.nt-negro { background: #0a0a0c; border-color: #55565e; color: #d8d8de; border-radius: 2px; box-shadow: inset 0 0 0 1px #232329, 0 4px 14px rgba(0,0,0,.6); }
+      .mina-nameplate.nt-chama { background: linear-gradient(90deg, #571c1c, #8a2b12, #571c1c); border-color: #ff8a3c; color: #ffd9a8; box-shadow: 0 0 18px rgba(255,120,40,.5); }
+      /* partículas do rastro (Trail) */
+      .mina-particle { position: absolute; border-radius: 50%; pointer-events: none; animation: trailPop .8s ease-out forwards; }
+      @keyframes trailPop { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(var(--tx, 0px), var(--ty, -46px)) scale(.3); } }
+      /* skins de dano (Damage Skin) */
+      .floats-dmg-impacto .mina-float { font-size: 25px; font-weight: 900; -webkit-text-stroke: 1px rgba(36,23,8,.85); }
+      .floats-dmg-fogo .mina-float { color: #ff7a2f; text-shadow: 0 0 12px rgba(255,90,20,.8), 0 2px 6px rgba(0,0,0,.7); }
+      .floats-dmg-gelo .mina-float { color: #8fe3ff; text-shadow: 0 0 12px rgba(110,200,255,.85), 0 2px 6px rgba(0,0,0,.7); }
+      .floats-dmg-toxico .mina-float { color: #8dff57; text-shadow: 0 0 12px rgba(90,255,90,.7), 0 2px 6px rgba(0,0,0,.7); }
+      .floats-dmg-lendario .mina-float { color: #ffe259; font-size: 23px; font-weight: 900; text-shadow: 0 0 16px rgba(255,210,63,.95), 0 0 30px rgba(255,110,199,.55), 0 2px 6px rgba(0,0,0,.7); }
+
+      /* ---------- perfil do minerador (Stats · Equipamentos · Skins · Casal) ---------- */
+      .mina-profile { margin-top: 22px; background: #17110b; border: 1px solid #3a2c1c; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+      .mina-profile-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid #3a2c1c; background: #241a10; }
+      .mina-profile-head b { font-size: 17px; color: #f3e9d7; margin-right: auto; }
+      .mina-profile-head b span { display: block; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 500; color: #a68d5f; }
+      .pf-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+      .pf-tab { min-height: 42px; padding: 9px 16px; border-radius: 10px; border: 1px solid #3a2c1c; background: #17110b; color: #d8c9a8; font: inherit; font-weight: 700; font-size: 14.5px; cursor: pointer; }
+      .pf-tab:hover { border-color: #ffb340; color: #ffd97a; }
+      .pf-tab.active { background: #ffb340; border-color: #ffb340; color: #241300; }
+      .pf-body { padding: 18px 16px 20px; }
+      .pf-pane[hidden] { display: none; }
+      .pf-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 26px; margin: 0; }
+      @media (max-width: 640px) { .pf-stats { grid-template-columns: 1fr; } }
+      .pf-stats div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 2px; border-bottom: 1px solid #2b2013; font-size: 14.5px; }
+      .pf-stats dt { color: #a68d5f; font-family: "JetBrains Mono", monospace; font-size: 12.5px; padding-top: 2px; }
+      .pf-stats dd { margin: 0; font-weight: 700; color: #f3e9d7; text-align: right; font-family: "JetBrains Mono", monospace; font-size: 14px; }
+      .pf-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      @media (max-width: 760px) { .pf-cols { grid-template-columns: 1fr; } }
+      .pf-sec-title { font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 700; letter-spacing: .1em; color: #c9a86a; margin: 0 0 10px; }
+      .pf-gear { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+      .pf-slot { position: relative; background: #241a10; border: 1px solid #3a2c1c; border-radius: 12px; padding: 10px 6px 8px; text-align: center; color: #f3e9d7; font: inherit; cursor: pointer; min-height: 92px; }
+      .pf-slot:hover { border-color: #ffb340; }
+      .pf-slot.sel { border-color: #ffb340; box-shadow: 0 0 0 1px #ffb340; }
+      .pf-slot svg { width: 34px; height: 34px; margin: 0 auto 5px; }
+      .pf-slot b { display: block; font-size: 12px; line-height: 1.25; }
+      .pf-slot span { display: block; font-size: 11px; color: #a68d5f; }
+      .pf-plus { position: absolute; top: 5px; left: 7px; font-family: "JetBrains Mono", monospace; font-size: 12.5px; font-weight: 800; color: #7dff8a; }
+      .pf-stones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+      .pf-stone { position: relative; background: #241a10; border: 1px solid #3a2c1c; border-radius: 12px; padding: 10px 5px 8px; text-align: center; color: #f3e9d7; font: inherit; cursor: pointer; min-height: 92px; }
+      .pf-stone:hover { border-color: #ffb340; }
+      .pf-stone.sel { border-color: #ffb340; box-shadow: 0 0 0 1px #ffb340; }
+      .pf-stone svg { width: 32px; height: 32px; margin: 0 auto 5px; }
+      .pf-stone b { display: block; font-size: 11.5px; line-height: 1.25; }
+      .pf-stone span { display: block; font-size: 11px; color: #a68d5f; }
+      .pf-stone.locked { opacity: .42; cursor: default; }
+      .pf-stone.locked:hover { border-color: #3a2c1c; }
+      .pf-rar-comum { color: #c9c9c9 !important; } .pf-rar-incomum { color: #7dff8a !important; }
+      .pf-rar-raro { color: #57c8f2 !important; } .pf-rar-epico { color: #c98aff !important; } .pf-rar-lendario { color: #ffb340 !important; }
+      .pf-enhance { margin-top: 16px; background: #241a10; border: 1px solid #3a2c1c; border-radius: 12px; padding: 14px; }
+      .pf-enhance h4 { margin: 0 0 4px; font-size: 16px; color: #f3e9d7; }
+      .pf-enhance p { margin: 0 0 12px; font-size: 13.5px; color: #a68d5f; }
+      .pf-enhance .btn { width: 100%; }
+      .pf-substones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+      @media (max-width: 640px) { .pf-substones, .pf-stones { grid-template-columns: repeat(3, 1fr); } }
+      .pf-skin-cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+      .pf-skin-cat { min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid #3a2c1c; background: #241a10; color: #d8c9a8; font: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+      .pf-skin-cat.active { background: #57c8f2; border-color: #57c8f2; color: #08222f; }
+      .pf-skin-list { display: grid; gap: 9px; }
+      .pf-skin { display: flex; align-items: center; gap: 13px; background: #241a10; border: 1px solid #3a2c1c; border-radius: 12px; padding: 12px 13px; }
+      .pf-skin .prev { width: 54px; height: 40px; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700; overflow: hidden; }
+      .pf-skin .prev svg { width: 30px; height: 30px; }
+      .pf-skin .tx { flex: 1; min-width: 0; }
+      .pf-skin .tx b { display: block; font-size: 15px; color: #ffd97a; line-height: 1.3; }
+      .pf-skin .tx span { display: block; font-size: 13px; color: #d8c9a8; line-height: 1.4; }
+      .pf-skin .tx small { display: block; font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: #a68d5f; margin-top: 2px; }
+      .pf-skin .btn { flex: none; min-height: 44px; padding: 9px 16px; font-size: 14px; }
+      .pf-skin .btn-equipped { background: #2e7d32; color: #eaffea; }
+      @media (max-width: 560px) { .pf-skin { flex-wrap: wrap; } .pf-skin .btn { width: 100%; } }
+      .pf-casal { display: grid; gap: 12px; }
+      .pf-partner { display: flex; align-items: center; gap: 14px; background: #241a10; border: 1px solid #3a2c1c; border-radius: 12px; padding: 13px; text-align: left; color: #f3e9d7; font: inherit; cursor: pointer; width: 100%; }
+      .pf-partner:hover { border-color: #ff7ba9; }
+      .pf-partner.sel { border-color: #ff7ba9; box-shadow: 0 0 0 1px #ff7ba9; }
+      .pf-partner svg { width: 52px; height: 52px; flex: none; }
+      .pf-partner .tx { flex: 1; min-width: 0; }
+      .pf-partner .tx b { display: block; font-size: 15.5px; line-height: 1.3; }
+      .pf-partner .tx span { display: block; font-size: 13px; color: #a68d5f; line-height: 1.4; }
+      .pf-partner .bond { flex: none; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; color: #ff9dbd; text-align: right; }
+      .pf-note { margin: 12px 0 0; font-size: 13.5px; color: #a68d5f; line-height: 1.5; }
 
       @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
       @media (prefers-reduced-motion: no-preference) {
@@ -1005,6 +1169,41 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               </div>
             </article>
 
+            <article class="project reveal">
+              <div class="preview">
+                <div class="pv-bar"><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-url">jogo · mina idle rpg</span></div>
+                <div class="pv-body pv-mina" aria-hidden="true">
+                  <span style="font-size:11px;color:#c9a86a;letter-spacing:.06em">ZONA 5 · VEIO DE FERRO</span>
+                  <svg viewBox="0 0 280 74" width="100%" height="74" role="presentation">
+                    <path d="M118 62 L140 22 L168 14 L196 30 L202 62 Z" fill="#5b6670"/>
+                    <path d="M140 22 L158 40 L150 62 L132 48 Z" fill="#78838c"/>
+                    <path d="M168 14 L178 34 L164 44 L156 26 Z" fill="#7dd8ff" opacity=".85"/>
+                    <circle cx="182" cy="48" r="4" fill="#ffb340"/>
+                    <circle cx="146" cy="56" r="3" fill="#ffd97a"/>
+                    <rect x="104" y="60" width="104" height="5" rx="2.5" fill="#3a2c1c"/>
+                    <rect x="104" y="60" width="78" height="5" rx="2.5" fill="#ffb340"/>
+                    <g transform="translate(52 8)">
+                      <circle cx="20" cy="14" r="10" fill="#f2c879"/>
+                      <path d="M8 12 a12 9 0 0 1 24 0 Z" fill="#ffb340"/>
+                      <rect x="6" y="11" width="28" height="4" rx="2" fill="#b3541e"/>
+                      <rect x="16" y="24" width="9" height="16" rx="3" fill="#2e6da4"/>
+                      <path d="M24 28 L44 14" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/>
+                      <path d="M44 14 l7 -6 M44 14 l9 1" stroke="#9aa7b0" stroke-width="4" stroke-linecap="round"/>
+                    </g>
+                  </svg>
+                  <span style="font-size:12.5px;color:#d8c9a8">Clique para minerar · colete itens · evolua</span>
+                  <span class="pv-game-cap">PROGRESSO SALVO NA SUA CONTA GOOGLE</span>
+                </div>
+              </div>
+              <div class="project-info">
+                <h3>Mina de Cristais</h3>
+                <p>Jogo idle de mineração no estilo Grow Stone, com visual próprio: clique para quebrar rochas, colete pedras principais e secundárias de várias raridades, melhore equipamentos até +15, troque skins do personagem (placa de nome, visual, rastro, dano e emblema) e avance de zona com ajudantes automáticos. O progresso fica salvo na sua conta Google. Clique e jogue aqui mesmo no site.</p>
+                <div class="tags"><span class="tag">JavaScript</span><span class="tag">Jogo idle</span><span class="tag">RPG</span></div>
+                <a class="project-link" href="#mina" data-open-mina>Jogar agora
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+              </div>
+            </article>
+
             <article class="project project-cta reveal">
               <div class="preview">
                 <div class="pv-bar"><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-url">e muito mais…</span></div>
@@ -1032,7 +1231,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           <div class="sec-head reveal">
             <p class="sec-label">jogos criados</p>
             <h2>Jogos criados por mim</h2>
-            <p>Três joguinhos no estilo da Stake, com pontos 100% fictícios e as mesmas probabilidades do original (RTP 99%). Escolha um na pílula abaixo e jogue aqui mesmo no site — os três usam o mesmo saldo de pontos.</p>
+            <p>Três joguinhos no estilo da Stake, com pontos 100% fictícios e as mesmas probabilidades do original (RTP 99%) — Foguete, Dados e Minas usam o mesmo saldo de pontos. E a Mina de Cristais é um idle de mineração com progresso próprio, salvo na sua conta Google a cada login. Escolha um na pílula abaixo e jogue aqui mesmo no site.</p>
           </div>
           <div class="games-pill-wrap reveal">
             <div class="games-pill" role="group" aria-label="Escolher um jogo para jogar">
@@ -1048,8 +1247,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 3h11L21 9l-9 12L3 9l3.5-6z"/></svg>
                 <span>Minas</span>
               </button>
+              <button type="button" class="games-pill-btn" data-game-pill="mina" aria-pressed="false">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5 20 3l-1.2 4.2M13 6 4.6 16.4a2.1 2.1 0 0 0 3 3L18 11"/><path d="M13.5 5.5c2.8.4 5 2.6 5.4 5.4L13 6z" fill="currentColor" stroke="none" opacity=".55"/></svg>
+                <span>Mina</span>
+              </button>
             </div>
-            <p class="games-pill-hint">Toque em um jogo para abrir e jogar. Entrando com sua conta Google, seus pontos ficam salvos de uma visita para outra e você coleta +1.000 pontos a cada 1 hora.</p>
+            <p class="games-pill-hint">Toque em um jogo para abrir e jogar. Entrando com sua conta Google, seus pontos ficam salvos de uma visita para outra, você coleta +1.000 pontos a cada 1 hora e o progresso da Mina de Cristais continua de onde parou.</p>
           </div>
         </div>
       </section>
@@ -1509,6 +1712,176 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
       </div>
     </div>
 
+    <!-- MINA DE CRISTAIS (página interna) -->
+    <div class="panel" id="minaView" hidden>
+      <div class="wrap">
+        <div class="panel-top">
+          <button class="btn btn-ghost btn-sm" id="minaBack" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            Voltar ao portfólio
+          </button>
+          <span class="status-pill"><span class="status-dot"></span>Jogo idle · progresso salvo no login</span>
+        </div>
+        <p class="sec-label">projeto · jogo idle</p>
+        <h2>Mina de Cristais</h2>
+        <p class="panel-lead">Um idle de mineração inspirado no Grow Stone, com personagens e itens desenhados por mim: toque na rocha (ou no botão Minerar) para quebrar pedra com a picareta, junte ouro a cada rocha quebrada e colete os itens que caem na mochila — pedra, carvão, ferro, cobre e, com sorte, cristais, rubis, esmeraldas e diamantes. Venda a mochila por ouro, suba de nível, avance de zona e compre melhorias: picareta mais forte, ajudantes que mineram sozinhos sem parar e o amuleto da sorte, que aumenta as chances de item raro. No <b>Perfil</b> você vê seus Stats, melhora seus <b>equipamentos</b> até +15 para ganhar poder de mineração, coleciona <b>pedras principais e secundárias</b> de várias raridades e troca as <b>skins</b> do personagem — placa de nome, visual, rastro, números de dano e emblema — além de escolher um parceiro na aba Casal. <b>Entrando com sua conta Google, todo o progresso da mina — ouro, nível, zona, melhorias, equipamentos, pedras, skins e mochila — fica salvo e continua de onde parou no próximo login.</b> Sem entrar, a mina vale só nesta visita.</p>
+        <div class="mina-shell">
+        <div class="game-grid">
+          <div class="mina-stage">
+            <div class="stage-head">
+              <span class="stage-head-label">SUA MINA</span>
+              <div class="g-history" id="sHistory"><span class="g-none">Quebre a primeira rocha para começar.</span></div>
+            </div>
+            <div class="mina-cave">
+              <div class="mina-zone"><span id="sZoneLabel">ZONA 1</span><b id="sZoneName">Pedreira Cinzenta</b></div>
+              <div class="mina-nameplate" id="sNameplate"><span class="emblem-ic" id="sEmblemIcon" aria-hidden="true"></span><span id="sPlateName">Minerador</span></div>
+              <div class="mina-scene">
+                <svg class="mina-miner" id="sMiner" viewBox="0 0 120 120" aria-hidden="true">
+                  <ellipse id="sAura" cx="53" cy="62" rx="46" ry="52" fill="rgba(125,216,255,.20)" hidden="hidden"/>
+                  <ellipse cx="52" cy="112" rx="30" ry="5" fill="rgba(0,0,0,.35)"/>
+                  <rect x="38" y="72" width="11" height="34" rx="5" fill="#31435c"/>
+                  <rect x="56" y="72" width="11" height="34" rx="5" fill="#26344a"/>
+                  <rect x="33" y="100" width="18" height="8" rx="4" fill="#17110b"/>
+                  <rect x="53" y="100" width="18" height="8" rx="4" fill="#17110b"/>
+                  <rect data-part="shirt" x="34" y="38" width="38" height="40" rx="10" fill="#2e6da4"/>
+                  <rect data-part="belt" x="34" y="62" width="38" height="7" fill="#b3541e"/>
+                  <circle cx="53" cy="71" r="3.4" fill="#ffd97a"/>
+                  <path d="M68 46 L96 26" stroke="#f2c879" stroke-width="9" stroke-linecap="round"/>
+                  <path d="M94 27 L112 8 M94 27 L116 24" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M108 4 q10 8 4 16 M120 20 q-10 6 -18 0" fill="none" stroke="#c7d2da" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M40 46 L26 62" stroke="#f2c879" stroke-width="9" stroke-linecap="round"/>
+                  <circle cx="53" cy="24" r="15" fill="#f2c879"/>
+                  <path data-part="hat" d="M36 22 a17 13 0 0 1 34 0 Z" fill="#ffb340"/>
+                  <g id="sCrown" hidden="hidden"><path d="M38 12 L44 4 L50 10 L56 2 L62 10 L68 4 L70 14 L38 14 Z" fill="#ffd23f" stroke="#b8860b" stroke-width="1.4"/><circle cx="53" cy="10" r="2.4" fill="#e05252"/></g>
+                  <rect x="34" y="20" width="38" height="5" rx="2.5" fill="#b3541e"/>
+                  <rect x="47" y="6" width="12" height="8" rx="3" fill="#ffd97a"/>
+                  <circle cx="48" cy="25" r="2.2" fill="#241708"/>
+                  <circle cx="59" cy="25" r="2.2" fill="#241708"/>
+                  <path d="M48 32 q5 3 10 0" fill="none" stroke="#241708" stroke-width="2" stroke-linecap="round"/>
+                  <path data-part="beard" d="M40 36 q13 6 26 0 l-3 8 H43 Z" fill="#8a5a2b"/>
+                </svg>
+                <button type="button" class="mina-rock-btn" id="sRockBtn" aria-label="Minerar: tocar na rocha para quebrar">
+                  <svg viewBox="0 0 200 150" aria-hidden="true">
+                    <ellipse cx="100" cy="140" rx="82" ry="8" fill="rgba(0,0,0,.35)"/>
+                    <path id="sRockBody" d="M28 138 L48 62 L86 26 L128 14 L168 44 L180 138 Z" fill="#5b6670"/>
+                    <path d="M48 62 L92 84 L82 138 L40 118 Z" fill="#6d7880"/>
+                    <path d="M128 14 L146 66 L124 96 L104 52 Z" fill="#78838c"/>
+                    <g id="sRockGems"></g>
+                    <path id="sRockCracks" d="M96 40 L86 66 L98 82 M132 60 L118 84 L126 104 M66 92 L82 108" fill="none" stroke="rgba(16,10,4,.55)" stroke-width="3" stroke-linecap="round" opacity="0"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="mina-floats" id="sFloats" aria-hidden="true"></div>
+              <div class="mina-hp">
+                <div class="mina-hp-label"><span id="sRockName">Rocha comum</span><b id="sRockHp">20 / 20</b></div>
+                <div class="mina-hp-bar"><div class="mina-hp-fill" id="sRockFill"></div></div>
+              </div>
+              <div class="mina-ground"></div>
+            </div>
+          </div>
+          <div class="g-controls">
+            <div class="g-account">
+              <div id="sLoggedOut">
+                <button class="btn btn-ghost g-google" id="sLogin" type="button">
+                  <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+                  Entrar com Google
+                </button>
+                <p class="g-acc-note" style="margin-top:10px">Entre para salvar o progresso da sua mina na sua conta: ouro, nível, zona, melhorias e mochila continuam no próximo login. Sem entrar, a mina recomeça a cada visita.</p>
+              </div>
+              <div id="sLoggedIn" hidden>
+                <div class="g-user">
+                  <img id="sUserPhoto" alt="" width="42" height="42" referrerpolicy="no-referrer" />
+                  <div class="g-user-info"><b id="sUserName"></b><span id="sUserEmail"></span></div>
+                  <button class="btn btn-ghost btn-sm" id="sLogout" type="button">Sair</button>
+                </div>
+                <p class="g-acc-note" id="sSaveNote" style="margin-top:10px">Progresso da mina salvo automaticamente na sua conta.</p>
+              </div>
+              <p class="g-auth-msg" id="sAuthMsg" aria-live="polite"></p>
+            </div>
+            <div class="g-balance"><span class="p-sym">MINERADOR</span><b id="sLevelLabel">Nível 1</b></div>
+            <div>
+              <div class="mina-hp-label" style="color:#a68d5f"><span>Experiência</span><b id="sXpLabel" style="color:#f3e9d7">0 / 40 XP</b></div>
+              <div class="mina-xp-bar"><div class="mina-xp-fill" id="sXpFill"></div></div>
+            </div>
+            <div class="mina-wallet">
+              <div><span>OURO</span><b id="sGold">0</b></div>
+              <div><span>DANO / TOQUE</span><b id="sDmg">1</b></div>
+              <div><span>AUTO / SEG</span><b id="sDps">0</b></div>
+            </div>
+            <button class="btn btn-accent" id="sMineBtn" type="button">Minerar</button>
+            <div>
+              <p class="p-sym" style="margin:0 0 9px">MELHORIAS · LOJA DA MINA</p>
+              <div class="mina-upgrades" id="sUpgrades"></div>
+            </div>
+            <div>
+              <p class="p-sym" style="margin:0 0 9px">MOCHILA · ITENS COLETADOS</p>
+              <div class="mina-bag" id="sBag"></div>
+              <button class="btn btn-ghost" id="sSellBtn" type="button" style="width:100%;margin-top:10px">Vender a mochila toda</button>
+              <p class="g-acc-note" id="sSellNote" style="margin-top:7px">Sua mochila está vazia — quebre rochas para coletar itens.</p>
+            </div>
+            <p class="g-pot idle" id="sPot">Rochas quebradas: 0 · Zonas avançam a cada 5 rochas</p>
+            <p class="g-msg" id="sMsg" aria-live="polite">Toque na rocha para minerar. Cada rocha quebrada rende ouro, XP e pode derrubar um item para a mochila.</p>
+          </div>
+        </div>
+        </div>
+
+        <!-- PERFIL DO MINERADOR -->
+        <div class="mina-profile" id="sProfile">
+          <div class="mina-profile-head">
+            <b>Perfil<span>STATS · EQUIPAMENTOS · SKINS · CASAL</span></b>
+            <div class="pf-tabs" role="tablist" aria-label="Abas do perfil">
+              <button type="button" class="pf-tab active" data-pf-tab="stats" role="tab" aria-selected="true">Stats</button>
+              <button type="button" class="pf-tab" data-pf-tab="equip" role="tab" aria-selected="false">Equipamentos</button>
+              <button type="button" class="pf-tab" data-pf-tab="skin" role="tab" aria-selected="false">Skins</button>
+              <button type="button" class="pf-tab" data-pf-tab="casal" role="tab" aria-selected="false">Casal</button>
+            </div>
+          </div>
+          <div class="pf-body">
+            <div class="pf-pane" data-pf-pane="stats">
+              <dl class="pf-stats" id="sStatsList"></dl>
+              <p class="pf-note">O Poder de Mineração soma o nível, a picareta da loja e todos os equipamentos e pedras principais melhorados — quanto maior, mais dano por toque e mais ouro por rocha.</p>
+            </div>
+            <div class="pf-pane" data-pf-pane="equip" hidden>
+              <div class="pf-cols">
+                <div>
+                  <p class="pf-sec-title">EQUIPAMENTOS · TOQUE PARA MELHORAR</p>
+                  <div class="pf-gear" id="sGearGrid"></div>
+                </div>
+                <div>
+                  <p class="pf-sec-title">PEDRAS PRINCIPAIS · COLEÇÃO RARA</p>
+                  <div class="pf-stones" id="sMainStones"></div>
+                </div>
+              </div>
+              <div class="pf-enhance" id="sEnhanceBox">
+                <h4 id="sEnhTitle">Melhorar item</h4>
+                <p id="sEnhDesc">Toque em um equipamento ou em uma pedra principal que você já coletou para ver o custo e a chance de melhoria. Cada nível (+1, +2, … até +15) aumenta o poder do item.</p>
+                <button class="btn btn-accent" id="sEnhBtn" type="button" disabled>Selecione um item</button>
+              </div>
+              <p class="pf-sec-title" style="margin-top:18px">PEDRAS SECUNDÁRIAS · MATERIAIS DA MOCHILA</p>
+              <div class="pf-substones" id="sSubStones"></div>
+              <p class="pf-note">Pedras principais caem de rochas quebradas (chance maior com o Amuleto da Sorte e nas zonas profundas) e cada uma dá poder permanente. Pedras secundárias são os materiais comuns: junte e venda a mochila por ouro no painel da mina.</p>
+            </div>
+            <div class="pf-pane" data-pf-pane="skin" hidden>
+              <div class="pf-skin-cats" role="group" aria-label="Categorias de skin">
+                <button type="button" class="pf-skin-cat active" data-skin-cat="nametag">NameTag</button>
+                <button type="button" class="pf-skin-cat" data-skin-cat="avatar">AvatarSkin</button>
+                <button type="button" class="pf-skin-cat" data-skin-cat="trail">Trail</button>
+                <button type="button" class="pf-skin-cat" data-skin-cat="dano">Damage Skin</button>
+                <button type="button" class="pf-skin-cat" data-skin-cat="emblema">Emblem</button>
+              </div>
+              <div class="pf-skin-list" id="sSkinList"></div>
+              <p class="pf-note">Skins são visuais: compre com o ouro da mina e equipe na hora. A placa de nome, o emblema e o visual aparecem na caverna; o rastro surge a cada rocha quebrada e a skin de dano muda os números que sobem da rocha. Tudo fica salvo na sua conta.</p>
+            </div>
+            <div class="pf-pane" data-pf-pane="casal" hidden>
+              <div class="pf-casal" id="sCasalList"></div>
+              <p class="pf-note">Escolha um parceiro ou parceira de mineração: o vínculo cresce a cada rocha que vocês quebram “juntos” e cada nível de vínculo aumenta o bônus do parceiro. É um companheiro do próprio jogo — a escolha e o vínculo ficam salvos no seu login.</p>
+            </div>
+          </div>
+        </div>
+        <p class="panel-meta">Jogo idle de demonstração, sem dinheiro de verdade: o ouro, os itens e os níveis são fictícios e valem só dentro do jogo. Com a conta Google, o progresso da mina fica salvo por login; sem entrar, ele recomeça a cada visita.</p>
+      </div>
+    </div>
+
     <footer>
       <div class="wrap footer-in">
         <p>© <span id="year">2026</span> Igor Gauford — Copyright Igor Gauford. Todos os direitos reservados.</p>
@@ -1722,6 +2095,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (dm) dm.textContent = text || "";
           var mm = document.getElementById("mAuthMsg");
           if (mm) mm.textContent = text || "";
+          var sm = document.getElementById("sAuthMsg");
+          if (sm) sm.textContent = text || "";
         }
         function userRef() { return fbDb.collection("users").doc(fbUser.uid); }
         function savePoints() {
@@ -1778,6 +2153,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var mIn = document.getElementById("mLoggedIn");
           if (mOut) mOut.hidden = !!fbUser;
           if (mIn) mIn.hidden = !fbUser;
+          var sOut = document.getElementById("sLoggedOut");
+          var sIn = document.getElementById("sLoggedIn");
+          if (sOut) sOut.hidden = !!fbUser;
+          if (sIn) sIn.hidden = !fbUser;
           syncAuthArea(hLoginBtn, hUserEl, hUserPhoto, hUserName);
           syncAuthArea(pLoginBtn, pUserEl, pUserPhoto, pUserName);
           if (fbUser) {
@@ -1804,6 +2183,15 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (mPhoto) {
               if (fbUser.photoURL) { mPhoto.src = fbUser.photoURL; mPhoto.hidden = false; }
               else mPhoto.hidden = true;
+            }
+            var sName = document.getElementById("sUserName");
+            var sEmail = document.getElementById("sUserEmail");
+            var sPhoto = document.getElementById("sUserPhoto");
+            if (sName) sName.textContent = fbUser.displayName || "Jogador";
+            if (sEmail) sEmail.textContent = fbUser.email || "";
+            if (sPhoto) {
+              if (fbUser.photoURL) { sPhoto.src = fbUser.photoURL; sPhoto.hidden = false; }
+              else sPhoto.hidden = true;
             }
             updateBonusUI();
           }
@@ -1866,6 +2254,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                   var d = snap.data() || {};
                   gBalance = typeof d.points === "number" ? Math.floor(d.points) : 1000;
                   fbLastBonus = d.lastBonusAt && typeof d.lastBonusAt.toMillis === "function" ? d.lastBonusAt.toMillis() : 0;
+                  if (typeof applyMinaSave === "function") applyMinaSave(d.minaGame);
                 } else {
                   gBalance = 1000;
                   fbLastBonus = 0;
@@ -1883,6 +2272,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               gBalance = 1000;
               fbLastBonus = 0;
               renderBalance();
+              if (typeof resetMinaSave === "function") resetMinaSave();
             }
           });
         } else if (gLoginBtn) {
@@ -2823,6 +3213,768 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         updateMinesInfo();
         if (window.location.hash === "#minas") openMines();
 
+        /* ---------- mina de cristais (idle · salvo por login) ---------- */
+        var minaView = document.getElementById("minaView");
+        var sRockBtn = document.getElementById("sRockBtn");
+        var sMiner = document.getElementById("sMiner");
+        var sRockBody = document.getElementById("sRockBody");
+        var sRockGems = document.getElementById("sRockGems");
+        var sRockCracks = document.getElementById("sRockCracks");
+        var sFloats = document.getElementById("sFloats");
+        var sHistEl = document.getElementById("sHistory");
+        var sMsgEl = document.getElementById("sMsg");
+        var sPotEl = document.getElementById("sPot");
+
+        var MINA_ZONES = ["Pedreira Cinzenta", "Veio de Carvão", "Mina de Ferro", "Filão de Cobre", "Caverna de Quartzo", "Galeria de Cristal", "Veio de Rubi", "Profundezas de Diamante"];
+        var MINA_ROCKNAMES = ["Rocha comum", "Rocha de carvão", "Rocha de ferro", "Rocha de cobre", "Rocha de quartzo", "Rocha cristalina", "Rocha de rubi", "Rocha de diamante"];
+        var MINA_ROCKFILL = ["#5b6670", "#4c4c52", "#5d5a55", "#6b5138", "#5f6270", "#44586e", "#5e3a44", "#3f4a5e"];
+        var MINA_ROCKGEM = ["#9aa7b0", "#2c2c30", "#c96a2c", "#e08a4c", "#e8e4f5", "#7dd8ff", "#ff5a76", "#dff6ff"];
+        var RAR_LABEL = { comum: "Comum", incomum: "Incomum", raro: "Raro", epico: "Épico", lendario: "Lendário" };
+        var SUB_STONES = [
+          { id: "pedra", name: "Pedra Comum", rar: "comum", value: 2, color: "#9aa7b0", minZone: 1, w: 100 },
+          { id: "carvao", name: "Carvão", rar: "comum", value: 5, color: "#43434c", minZone: 1, w: 70 },
+          { id: "ferro", name: "Minério de Ferro", rar: "incomum", value: 12, color: "#c96a2c", minZone: 2, w: 55 },
+          { id: "cobre", name: "Minério de Cobre", rar: "incomum", value: 26, color: "#e08a4c", minZone: 3, w: 42 },
+          { id: "quartzo", name: "Quartzo Bruto", rar: "raro", value: 55, color: "#e8e4f5", minZone: 4, w: 26 },
+          { id: "obsidiana", name: "Obsidiana", rar: "epico", value: 120, color: "#6a4a8e", minZone: 6, w: 12 }
+        ];
+        var MAIN_STONES = [
+          { id: "cristal", name: "Cristal Azul", rar: "raro", power: 8, color: "#57c8f2" },
+          { id: "rubi", name: "Rubi Bruto", rar: "raro", power: 14, color: "#ff5a76" },
+          { id: "esmeralda", name: "Esmeralda Viva", rar: "epico", power: 22, color: "#3ddc84" },
+          { id: "topazio", name: "Topázio Solar", rar: "epico", power: 32, color: "#ffb340" },
+          { id: "safira", name: "Safira Profunda", rar: "epico", power: 45, color: "#4f7ddf" },
+          { id: "ametista", name: "Ametista Real", rar: "lendario", power: 60, color: "#c98aff" },
+          { id: "diamante", name: "Diamante Puro", rar: "lendario", power: 85, color: "#dff6ff" },
+          { id: "coracao", name: "Coração da Montanha", rar: "lendario", power: 120, color: "#ff8a3c" }
+        ];
+        function gearIcon(kind, color) {
+          var p = {
+            capacete: '<path d="M7 15a5 5 0 0 1 10 0v1H7v-1z" fill="' + color + '"/><rect x="5" y="16" width="14" height="2.6" rx="1.3" fill="' + color + '"/>',
+            peitoral: '<path d="M8 4l4 2 4-2 2 5-3 2v9H9v-9L6 9l2-5z" fill="' + color + '"/>',
+            calcas: '<path d="M8 3h8l1 18h-4l-1-9-1 9H7L8 3z" fill="' + color + '"/>',
+            botas: '<path d="M7 3h5v9l5 3v4H7V3z" fill="' + color + '"/><rect x="6" y="19" width="12" height="2" rx="1" fill="' + color + '"/>',
+            picaretaeq: '<path d="M12 3c4 0 7 2 9 5l-2 1c-1-2-3-3-5-3l-4 10-3-1 4-10c-2 0-4 1-5 3L4 7c2-2 5-4 8-4z" fill="' + color + '"/>',
+            amuletoeq: '<path d="M12 3l5 6-5 12L7 9l5-6z" fill="' + color + '"/><path d="M7 9h10M12 3L9.5 9 12 21 14.5 9 12 3z" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="1"/>'
+          };
+          return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (p[kind] || p.amuletoeq) + "</svg>";
+        }
+        var GEAR = [
+          { id: "capacete", name: "Capacete de Couro", base: 4, color: "#b3814a" },
+          { id: "peitoral", name: "Peitoral de Ferro", base: 6, color: "#9aa7b0" },
+          { id: "calcas", name: "Calças Reforçadas", base: 4, color: "#5a6e8c" },
+          { id: "botas", name: "Botas de Aço", base: 3, color: "#78838c" },
+          { id: "picaretaeq", name: "Picareta de Aço", base: 10, color: "#c7d2da" },
+          { id: "amuletoeq", name: "Amuleto de Âmbar", base: 5, color: "#ffb340" }
+        ];
+        function gemIcon(color) {
+          return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11L21 9l-9 12L3 9l3.5-6z" fill="' + color + '"/><path d="M3 9h18M6.5 3L12 9l5.5-6M12 9v12" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1.1"/></svg>';
+        }
+        function emblemIcon(kind, color) {
+          var p = {
+            bronze: '<path d="M12 3c4 0 7 2 9 5l-2 1c-1-2-3-3-5-3l-4 10-3-1 4-10c-2 0-4 1-5 3L4 7c2-2 5-4 8-4z" fill="' + color + '"/>',
+            prata: '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9 2.9-6z" fill="' + color + '"/>',
+            caveira: '<circle cx="12" cy="10" r="7" fill="' + color + '"/><rect x="8.5" y="15" width="7" height="4" rx="1" fill="' + color + '"/><circle cx="9.2" cy="10" r="1.8" fill="#17110b"/><circle cx="14.8" cy="10" r="1.8" fill="#17110b"/>',
+            dragao: '<path d="M12 2l3 6 7-3-4 6 4 6-7-3-3 8-3-8-7 3 4-6-4-6 7 3 3-6z" fill="' + color + '"/>',
+            coroa: '<path d="M3 18h18M4 17L3 7l6 4 3-7 3 7 6-4-1 10H4z" fill="' + color + '"/>'
+          };
+          return p[kind] ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + p[kind] + "</svg>" : "";
+        }
+        var SKINS = {
+          nametag: [
+            { id: "madeira", name: "Placa de Madeira", desc: "A placa clássica de todo minerador.", cost: 0, prev: "background:#6b4a26;border:2px solid #8a5a2b;color:#ffe9bd" },
+            { id: "ferro", name: "Placa de Ferro", desc: "Fria, pesada e respeitada.", cost: 500, prev: "background:#3c4650;border:2px solid #9aa7b0;color:#eef4f8" },
+            { id: "gelo", name: "Gelo Azul", desc: "Decorada com gelo das profundezas.", cost: 2000, prev: "background:#0e2c40;border:2px solid #57c8f2;color:#c9efff" },
+            { id: "asas", name: "Asas Douradas", desc: "Com asas douradas dos dois lados.", cost: 7500, prev: "background:#4a3410;border:2px solid #ffd97a;color:#ffedb5;border-radius:999px" },
+            { id: "negro", name: "Metal Negro", desc: "Metal negro das minas profundas.", cost: 20000, prev: "background:#0a0a0c;border:2px solid #55565e;color:#d8d8de" },
+            { id: "chama", name: "Chama Viva", desc: "Queima sem nunca apagar.", cost: 60000, prev: "background:#571c1c;border:2px solid #ff8a3c;color:#ffd9a8" }
+          ],
+          avatar: [
+            { id: "classico", name: "Minerador Clássico", desc: "Capacete amarelo e camisa azul, o de sempre.", cost: 0, hat: "#ffb340", shirt: "#2e6da4", belt: "#b3541e", beard: "#8a5a2b" },
+            { id: "verde", name: "Uniforme Verde", desc: "Para quem minera no meio do mato.", cost: 800, hat: "#57a639", shirt: "#2f7d32", belt: "#5d4020", beard: "#5a3a1c" },
+            { id: "cobre", name: "Armadura de Cobre", desc: "Brilho de cobre da cabeça aos pés.", cost: 3000, hat: "#c96a2c", shirt: "#8a4a22", belt: "#3a2c1c", beard: "#2c1c10" },
+            { id: "cristal", name: "Traje de Cristal", desc: "Cristais vivos e uma aura gelada.", cost: 10000, hat: "#7dd8ff", shirt: "#2c6e9e", belt: "#57c8f2", beard: "#d9ecff", aura: true },
+            { id: "sombra", name: "Sombra da Mina", desc: "Ninguém vê chegando nas profundezas.", cost: 30000, hat: "#232329", shirt: "#17171c", belt: "#000000", beard: "#0c0c0e" },
+            { id: "rei", name: "Rei da Montanha", desc: "Coroa de ouro para o dono da mina.", cost: 90000, hat: "#ffb340", shirt: "#7a1f2b", belt: "#ffd23f", beard: "#e8e0d0", crown: true }
+          ],
+          trail: [
+            { id: "nenhum", name: "Sem Rastro", desc: "Mineração limpa, sem efeito.", cost: 0, color: "" },
+            { id: "poeira", name: "Poeira Dourada", desc: "Poeira dourada a cada rocha quebrada.", cost: 600, color: "#ffd97a" },
+            { id: "faiscas", name: "Faíscas Azuis", desc: "Faíscas elétricas azuis no ar.", cost: 2500, color: "#57c8f2" },
+            { id: "chamas", name: "Chamas da Forja", desc: "Brasas vivas voando da rocha.", cost: 8000, color: "#ff7a2f" },
+            { id: "cristais", name: "Cristais Flutuantes", desc: "Fragmentos de cristal roxo flutuando.", cost: 25000, color: "#c98aff" }
+          ],
+          dano: [
+            { id: "classico", name: "Dano Clássico", desc: "Os números amarelos de sempre.", cost: 0, prev: "color:#ffd97a" },
+            { id: "impacto", name: "Impacto Pesado", desc: "Números grandes, com contorno forte.", cost: 700, prev: "color:#ffd97a;font-size:17px;font-weight:900" },
+            { id: "fogo", name: "Dano de Fogo", desc: "Números em chamas alaranjadas.", cost: 2800, prev: "color:#ff7a2f" },
+            { id: "gelo", name: "Dano de Gelo", desc: "Números gelados em azul claro.", cost: 9000, prev: "color:#8fe3ff" },
+            { id: "toxico", name: "Dano Tóxico", desc: "Números verdes venenosos.", cost: 28000, prev: "color:#8dff57" },
+            { id: "lendario", name: "Dano Lendário", desc: "Dourado brilhante, digno de lenda.", cost: 80000, prev: "color:#ffe259;font-size:16px;font-weight:900" }
+          ],
+          emblema: [
+            { id: "nenhum", name: "Sem Emblema", desc: "Nome limpo, sem emblema.", cost: 0, color: "" },
+            { id: "bronze", name: "Picareta de Bronze", desc: "O primeiro emblema de todo minerador.", cost: 400, color: "#c96a2c" },
+            { id: "prata", name: "Estrela de Prata", desc: "Para quem já brilha na mina.", cost: 1800, color: "#d9d9e2" },
+            { id: "caveira", name: "Caveira da Mina", desc: "Respeito nas profundezas.", cost: 6500, color: "#e8e8e8" },
+            { id: "dragao", name: "Dragão de Cristal", desc: "O guardião das pedras principais.", cost: 18000, color: "#57c8f2" },
+            { id: "coroa", name: "Coroa Real", desc: "O emblema máximo da montanha.", cost: 55000, color: "#ffd23f" }
+          ]
+        };
+        var PARTNERS = [
+          { id: "luna", name: "Luna, a Geóloga", desc: "Estuda as rochas e acha os veios mais ricos.", bonus: "gold", bonusLabel: "+1% de ouro por nível de vínculo", hair: "#7a4fd0", shirt: "#2c6e9e" },
+          { id: "theo", name: "Theo, o Ferreiro", desc: "Mantém as picaretas sempre afiadas.", bonus: "dmg", bonusLabel: "+1% de dano por nível de vínculo", hair: "#3a2c1c", shirt: "#8a4a22" },
+          { id: "mia", name: "Mia, a Exploradora", desc: "Tem faro para pedra rara escondida.", bonus: "luck", bonusLabel: "+0,15% de chance de pedra principal por nível", hair: "#c94f2c", shirt: "#2f7d32" }
+        ];
+        function partnerAvatar(p) {
+          return '<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="24" r="13" fill="#f2c879"/><path d="M16 22a14 12 0 0 1 28 0l-2-8H18l-2 8z" fill="' + p.hair + '"/><circle cx="25" cy="24" r="1.8" fill="#241708"/><circle cx="35" cy="24" r="1.8" fill="#241708"/><path d="M25 30q5 3 10 0" fill="none" stroke="#241708" stroke-width="1.8" stroke-linecap="round"/><path d="M14 58c1-11 8-16 16-16s15 5 16 16z" fill="' + p.shirt + '"/></svg>';
+        }
+
+        function minaFresh() {
+          return {
+            gold: 0, totalGold: 0, level: 1, xp: 0, totalRocks: 0, totalItems: 0, rockHp: -1,
+            pick: 0, auto: 0, luck: 0,
+            inv: { pedra: 0, carvao: 0, ferro: 0, cobre: 0, quartzo: 0, obsidiana: 0 },
+            gear: { capacete: 0, peitoral: 0, calcas: 0, botas: 0, picaretaeq: 0, amuletoeq: 0 },
+            stones: {},
+            skinsOwned: { nametag: ["madeira"], avatar: ["classico"], trail: ["nenhum"], dano: ["classico"], emblema: ["nenhum"] },
+            skinsEq: { nametag: "madeira", avatar: "classico", trail: "nenhum", dano: "classico", emblema: "nenhum" },
+            casal: { partner: "", bondXp: 0 }
+          };
+        }
+        var S = minaFresh();
+        var rockMax = 20, minaTimer = null, minaSaveTimer = null, autoAcc = 0, autoFloatAcc = 0;
+        var selEnh = null, pfSkinCat = "nametag";
+
+        function mNum(v, d) { var n = Number(v); return isFinite(n) && n >= 0 ? Math.floor(n) : d; }
+        function minaZone() { return Math.floor(S.totalRocks / 5) + 1; }
+        function xpNext() { return Math.round(40 * Math.pow(S.level, 1.5)); }
+        function gearPowerOf(g) { return Math.round(g.base * (1 + 0.35 * (S.gear[g.id] || 0))); }
+        function stonePowerOf(st) { var rec = S.stones[st.id]; return rec ? Math.round(st.power * (1 + 0.30 * (rec.plus || 0))) : 0; }
+        function totalPower() {
+          var p = 0, i;
+          for (i = 0; i < GEAR.length; i++) p += gearPowerOf(GEAR[i]);
+          for (i = 0; i < MAIN_STONES.length; i++) p += stonePowerOf(MAIN_STONES[i]);
+          return p;
+        }
+        function bondLevel() { return Math.min(20, Math.floor(Math.sqrt(S.casal.bondXp))); }
+        function partnerDef() { for (var i = 0; i < PARTNERS.length; i++) if (PARTNERS[i].id === S.casal.partner) return PARTNERS[i]; return null; }
+        function dmgMult() {
+          var m = 1 + totalPower() * 0.02;
+          var p = partnerDef();
+          if (p && p.bonus === "dmg") m += bondLevel() * 0.01;
+          return m;
+        }
+        function clickDmg() { return Math.max(1, Math.round((1 + S.pick * 2 + (S.level - 1)) * dmgMult())); }
+        function autoDps() { return Math.round(S.auto * 2 * dmgMult() * 10) / 10; }
+        function goldMult() {
+          var m = 1 + totalPower() * 0.01;
+          var p = partnerDef();
+          if (p && p.bonus === "gold") m += bondLevel() * 0.01;
+          return m;
+        }
+        function mainStoneChance() {
+          var c = 0.05 + S.luck * 0.004 + minaZone() * 0.002;
+          var p = partnerDef();
+          if (p && p.bonus === "luck") c += bondLevel() * 0.0015;
+          return Math.min(0.30, c);
+        }
+        function calcRockMax() {
+          var z = minaZone();
+          return Math.round(20 * Math.pow(1.62, z - 1) * (1 + (S.totalRocks % 5) * 0.08));
+        }
+        function setMinaMsg(text, cls) {
+          if (!sMsgEl) return;
+          sMsgEl.textContent = text;
+          sMsgEl.className = "g-msg" + (cls ? " " + cls : "");
+        }
+        function pushMinaHist(text, high) {
+          if (!sHistEl) return;
+          var none = sHistEl.querySelector(".g-none");
+          if (none) none.remove();
+          var s = document.createElement("span");
+          s.className = "g-hist" + (high ? " high" : "");
+          s.textContent = text;
+          sHistEl.insertBefore(s, sHistEl.firstChild);
+          while (sHistEl.children.length > 8) sHistEl.removeChild(sHistEl.lastChild);
+        }
+        function spawnFloat(text, cls) {
+          if (!sFloats) return;
+          var el = document.createElement("span");
+          el.className = "mina-float" + (cls ? " " + cls : "");
+          el.textContent = text;
+          el.style.left = (34 + Math.random() * 34) + "%";
+          el.style.top = (26 + Math.random() * 16) + "%";
+          sFloats.appendChild(el);
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1000);
+        }
+        function spawnTrail() {
+          if (!sFloats) return;
+          var def = null;
+          for (var i = 0; i < SKINS.trail.length; i++) if (SKINS.trail[i].id === S.skinsEq.trail) def = SKINS.trail[i];
+          if (!def || !def.color) return;
+          for (var j = 0; j < 7; j++) {
+            var p = document.createElement("span");
+            p.className = "mina-particle";
+            var sz = 4 + Math.random() * 6;
+            p.style.width = sz + "px"; p.style.height = sz + "px";
+            p.style.background = def.color;
+            p.style.left = (52 + Math.random() * 26) + "%";
+            p.style.top = (44 + Math.random() * 18) + "%";
+            p.style.setProperty("--tx", (Math.random() * 90 - 45) + "px");
+            p.style.setProperty("--ty", (-30 - Math.random() * 50) + "px");
+            sFloats.appendChild(p);
+            (function (node) { setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 850); })(p);
+          }
+        }
+        function minaSnapshot() {
+          return {
+            gold: S.gold, totalGold: S.totalGold, level: S.level, xp: S.xp, totalRocks: S.totalRocks,
+            totalItems: S.totalItems, rockHp: S.rockHp, pick: S.pick, auto: S.auto, luck: S.luck,
+            inv: S.inv, gear: S.gear, stones: S.stones, skinsOwned: S.skinsOwned, skinsEq: S.skinsEq, casal: S.casal
+          };
+        }
+        function saveMinaNow() {
+          if (!fbDb || !fbUser || !fbLoaded) return;
+          userRef().set({ minaGame: minaSnapshot() }, { merge: true }).then(function () {
+            var note = document.getElementById("sSaveNote");
+            if (note) note.textContent = "Progresso da mina salvo na sua conta às " + new Date().toLocaleTimeString("pt-BR") + ".";
+          }).catch(function () {});
+        }
+        function scheduleMinaSave() {
+          if (minaSaveTimer) clearTimeout(minaSaveTimer);
+          minaSaveTimer = setTimeout(saveMinaNow, 700);
+        }
+        function applyMinaSave(data) {
+          if (!data || typeof data !== "object") { scheduleMinaSave(); return; }
+          var f = minaFresh();
+          S.gold = mNum(data.gold, 0); S.totalGold = mNum(data.totalGold, 0);
+          S.level = Math.max(1, mNum(data.level, 1)); S.xp = mNum(data.xp, 0);
+          S.totalRocks = mNum(data.totalRocks, 0); S.totalItems = mNum(data.totalItems, 0);
+          S.pick = mNum(data.pick, 0); S.auto = mNum(data.auto, 0); S.luck = Math.min(25, mNum(data.luck, 0));
+          if (data.inv) for (var k in f.inv) S.inv[k] = mNum(data.inv[k], 0);
+          if (data.gear) for (var g in f.gear) S.gear[g] = Math.min(15, mNum(data.gear[g], 0));
+          if (data.stones) for (var si = 0; si < MAIN_STONES.length; si++) {
+            var rec = data.stones[MAIN_STONES[si].id];
+            if (rec) S.stones[MAIN_STONES[si].id] = { plus: Math.min(15, mNum(rec.plus, 0)) };
+          }
+          if (data.skinsOwned) for (var cat in f.skinsOwned) {
+            if (Array.isArray(data.skinsOwned[cat]) && data.skinsOwned[cat].length) S.skinsOwned[cat] = data.skinsOwned[cat].slice();
+          }
+          if (data.skinsEq) for (var cat2 in f.skinsEq) {
+            if (typeof data.skinsEq[cat2] === "string" && S.skinsOwned[cat2].indexOf(data.skinsEq[cat2]) !== -1) S.skinsEq[cat2] = data.skinsEq[cat2];
+          }
+          if (data.casal) { S.casal.partner = typeof data.casal.partner === "string" ? data.casal.partner : ""; S.casal.bondXp = mNum(data.casal.bondXp, 0); }
+          rockMax = calcRockMax();
+          S.rockHp = typeof data.rockHp === "number" && data.rockHp > 0 ? Math.min(data.rockHp, rockMax) : rockMax;
+          selEnh = null;
+          renderMinaAll();
+        }
+        function resetMinaSave() {
+          S = minaFresh();
+          rockMax = calcRockMax();
+          S.rockHp = rockMax;
+          selEnh = null;
+          renderMinaAll();
+        }
+        function findSkin(cat, id) { var l = SKINS[cat] || []; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+        function applySkinVisuals() {
+          var plate = document.getElementById("sNameplate");
+          if (plate) plate.className = "mina-nameplate" + (S.skinsEq.nametag === "madeira" ? "" : " nt-" + S.skinsEq.nametag);
+          var nameEl = document.getElementById("sPlateName");
+          if (nameEl) nameEl.textContent = fbUser && fbUser.displayName ? fbUser.displayName : "Minerador";
+          var emb = findSkin("emblema", S.skinsEq.emblema);
+          var embEl = document.getElementById("sEmblemIcon");
+          if (embEl) embEl.innerHTML = emb && emb.color ? emblemIcon(emb.id, emb.color) : "";
+          var av = findSkin("avatar", S.skinsEq.avatar);
+          if (av && sMiner) {
+            var parts = { hat: av.hat, shirt: av.shirt, belt: av.belt, beard: av.beard };
+            for (var pk in parts) {
+              var node = sMiner.querySelector('[data-part="' + pk + '"]');
+              if (node) node.setAttribute("fill", parts[pk]);
+            }
+            var crown = document.getElementById("sCrown");
+            if (crown) { if (av.crown) { crown.removeAttribute("hidden"); crown.style.display = ""; } else { crown.setAttribute("hidden", "hidden"); crown.style.display = "none"; } }
+            var aura = document.getElementById("sAura");
+            if (aura) { if (av.aura) { aura.removeAttribute("hidden"); aura.style.display = ""; } else { aura.setAttribute("hidden", "hidden"); aura.style.display = "none"; } }
+          }
+          if (sFloats) sFloats.className = "mina-floats floats-dmg-" + S.skinsEq.dano;
+        }
+        function renderRock() {
+          var z = minaZone();
+          var zi = (z - 1) % 8;
+          var zl = document.getElementById("sZoneLabel");
+          var zn = document.getElementById("sZoneName");
+          if (zl) zl.textContent = "ZONA " + z;
+          if (zn) zn.textContent = MINA_ZONES[zi] + (z > 8 ? " · ciclo " + (Math.floor((z - 1) / 8) + 1) : "");
+          if (sRockBody) sRockBody.setAttribute("fill", MINA_ROCKFILL[zi]);
+          if (sRockGems) {
+            var gc = MINA_ROCKGEM[zi];
+            sRockGems.innerHTML = '<circle cx="150" cy="52" r="6" fill="' + gc + '"/><circle cx="96" cy="104" r="5" fill="' + gc + '"/><circle cx="66" cy="70" r="4" fill="' + gc + '"/><path d="M128 22 l7 10 -7 10 -7 -10 z" fill="' + gc + '" opacity=".9"/>';
+          }
+          var rn = document.getElementById("sRockName");
+          if (rn) rn.textContent = MINA_ROCKNAMES[zi];
+          var hpEl = document.getElementById("sRockHp");
+          if (hpEl) hpEl.textContent = fmtPts(Math.max(0, Math.ceil(S.rockHp))) + " / " + fmtPts(rockMax);
+          var fill = document.getElementById("sRockFill");
+          if (fill) fill.style.width = Math.max(0, Math.min(100, (S.rockHp / rockMax) * 100)) + "%";
+          if (sRockCracks) sRockCracks.setAttribute("opacity", S.rockHp < rockMax * 0.7 ? String(Math.min(1, 1 - S.rockHp / rockMax + 0.25)) : "0");
+        }
+        function renderWallet() {
+          var g = document.getElementById("sGold"); if (g) g.textContent = fmtPts(S.gold);
+          var d = document.getElementById("sDmg"); if (d) d.textContent = fmtPts(clickDmg());
+          var dp = document.getElementById("sDps"); if (dp) dp.textContent = fmtPts(Math.round(autoDps()));
+          var lv = document.getElementById("sLevelLabel"); if (lv) lv.textContent = "Nível " + S.level;
+          var xl = document.getElementById("sXpLabel"); if (xl) xl.textContent = fmtPts(S.xp) + " / " + fmtPts(xpNext()) + " XP";
+          var xf = document.getElementById("sXpFill"); if (xf) xf.style.width = Math.min(100, (S.xp / xpNext()) * 100) + "%";
+          if (sPotEl) sPotEl.textContent = "Rochas quebradas: " + fmtPts(S.totalRocks) + " · Poder de mineração: " + fmtPts(totalPower()) + " · próxima zona em " + (5 - (S.totalRocks % 5)) + (S.totalRocks % 5 === 4 ? " rocha" : " rochas");
+        }
+        var UPGRADES = [
+          { id: "pick", name: "Picareta Reforçada", desc: "+2 de dano base por toque", icon: "picaretaeq", color: "#c7d2da", cost: function () { return Math.round(30 * Math.pow(1.6, S.pick)); }, lvl: function () { return S.pick; } },
+          { id: "auto", name: "Ajudante Mineiro", desc: "+2 de dano automático por segundo, sem parar", icon: "capacete", color: "#ffb340", cost: function () { return Math.round(50 * Math.pow(1.65, S.auto)); }, lvl: function () { return S.auto; } },
+          { id: "luck", name: "Amuleto da Sorte", desc: "+0,4% de chance de pedra principal por nível (máx. 25)", icon: "amuletoeq", color: "#c98aff", cost: function () { return S.luck >= 25 ? 0 : Math.round(80 * Math.pow(1.7, S.luck)); }, lvl: function () { return S.luck; } }
+        ];
+        function renderUpgrades() {
+          var box = document.getElementById("sUpgrades");
+          if (!box) return;
+          box.innerHTML = "";
+          UPGRADES.forEach(function (u) {
+            var maxed = u.id === "luck" && S.luck >= 25;
+            var cost = u.cost();
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "mina-up";
+            b.disabled = maxed || S.gold < cost;
+            b.innerHTML = '<span class="ic">' + gearIcon(u.icon, u.color) + '</span><span class="tx"><b></b><span></span></span><span class="cost"></span>';
+            b.querySelector(".tx b").textContent = u.name + " · Nv. " + u.lvl();
+            b.querySelector(".tx span").textContent = u.desc;
+            b.querySelector(".cost").innerHTML = maxed ? "MÁXIMO" : fmtPts(cost) + "<small>ouro</small>";
+            b.addEventListener("click", function () {
+              var c = u.cost();
+              if (S.gold < c) return;
+              S.gold -= c;
+              S[u.id] += 1;
+              setMinaMsg(u.name + " agora está no nível " + S[u.id] + "!", "win");
+              scheduleMinaSave();
+              renderMinaAll();
+            });
+            box.appendChild(b);
+          });
+        }
+        function bagTotalValue() {
+          var v = 0;
+          for (var i = 0; i < SUB_STONES.length; i++) v += (S.inv[SUB_STONES[i].id] || 0) * SUB_STONES[i].value;
+          return v;
+        }
+        function renderBag() {
+          var box = document.getElementById("sBag");
+          if (box) {
+            box.innerHTML = "";
+            SUB_STONES.forEach(function (st) {
+              var n = S.inv[st.id] || 0;
+              var d = document.createElement("div");
+              d.className = "mina-item" + (n ? "" : " empty");
+              d.innerHTML = gemIcon(st.color) + "<b>" + fmtPts(n) + "</b><span>" + st.name + "<br>" + st.value + " ouro</span>";
+              box.appendChild(d);
+            });
+          }
+          var note = document.getElementById("sSellNote");
+          var val = bagTotalValue();
+          if (note) note.textContent = val > 0 ? "Sua mochila vale " + fmtPts(val) + " de ouro se vender tudo." : "Sua mochila está vazia — quebre rochas para coletar itens.";
+          var sell = document.getElementById("sSellBtn");
+          if (sell) sell.disabled = val <= 0;
+        }
+        function renderStats() {
+          var list = document.getElementById("sStatsList");
+          if (!list) return;
+          var p = partnerDef();
+          var rows = [
+            ["Nível do minerador", S.level],
+            ["Experiência", fmtPts(S.xp) + " / " + fmtPts(xpNext()) + " XP"],
+            ["Poder de mineração", fmtPts(totalPower())],
+            ["Dano por toque", fmtPts(clickDmg())],
+            ["Dano automático / seg", fmtPts(Math.round(autoDps()))],
+            ["Chance de pedra principal", (mainStoneChance() * 100).toFixed(1).replace(".", ",") + "%"],
+            ["Ouro atual", fmtPts(S.gold)],
+            ["Ouro total ganho", fmtPts(S.totalGold)],
+            ["Zona atual", minaZone() + " · " + MINA_ZONES[(minaZone() - 1) % 8]],
+            ["Rochas quebradas", fmtPts(S.totalRocks)],
+            ["Itens coletados", fmtPts(S.totalItems)],
+            ["Pedras principais", MAIN_STONES.filter(function (st) { return !!S.stones[st.id]; }).length + " de " + MAIN_STONES.length],
+            ["Parceiro(a)", p ? p.name + " · vínculo Nv. " + bondLevel() : "Ninguém ainda"]
+          ];
+          list.innerHTML = "";
+          rows.forEach(function (r) {
+            var div = document.createElement("div");
+            var dt = document.createElement("dt"); dt.textContent = r[0];
+            var dd = document.createElement("dd"); dd.textContent = r[1];
+            div.appendChild(dt); div.appendChild(dd);
+            list.appendChild(div);
+          });
+        }
+        function enhanceCost(base, plus) { return Math.round(25 * Math.pow(plus + 1, 1.8) * (base / 5)); }
+        function enhanceChance(plus) { return plus <= 4 ? 100 : Math.max(30, 100 - (plus - 4) * 8); }
+        function renderGear() {
+          var grid = document.getElementById("sGearGrid");
+          if (grid) {
+            grid.innerHTML = "";
+            GEAR.forEach(function (g) {
+              var plus = S.gear[g.id] || 0;
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "pf-slot" + (selEnh && selEnh.kind === "gear" && selEnh.id === g.id ? " sel" : "");
+              b.innerHTML = '<span class="pf-plus">+' + plus + "</span>" + gearIcon(g.id, g.color) + "<b>" + g.name + "</b><span>Poder " + fmtPts(gearPowerOf(g)) + "</span>";
+              b.addEventListener("click", function () { selEnh = { kind: "gear", id: g.id }; renderGear(); renderMainStones(); renderEnhance(); });
+              grid.appendChild(b);
+            });
+          }
+          var sub = document.getElementById("sSubStones");
+          if (sub) {
+            sub.innerHTML = "";
+            SUB_STONES.forEach(function (st) {
+              var d = document.createElement("div");
+              d.className = "pf-stone" + ((S.inv[st.id] || 0) ? "" : " locked");
+              d.innerHTML = gemIcon(st.color) + "<b>" + st.name + '</b><span class="pf-rar-' + st.rar + '">' + RAR_LABEL[st.rar] + "</span><span>× " + fmtPts(S.inv[st.id] || 0) + " · " + st.value + " ouro</span>";
+              sub.appendChild(d);
+            });
+          }
+        }
+        function renderMainStones() {
+          var box = document.getElementById("sMainStones");
+          if (!box) return;
+          box.innerHTML = "";
+          MAIN_STONES.forEach(function (st) {
+            var rec = S.stones[st.id];
+            if (!rec) {
+              var d = document.createElement("div");
+              d.className = "pf-stone locked";
+              d.innerHTML = gemIcon("#4a3b28") + "<b>???</b><span>Ainda não coletada</span><span>Zona " + (MAIN_STONES.indexOf(st) + 2) + "+</span>";
+              box.appendChild(d);
+              return;
+            }
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "pf-stone" + (selEnh && selEnh.kind === "stone" && selEnh.id === st.id ? " sel" : "");
+            b.innerHTML = '<span class="pf-plus">+' + (rec.plus || 0) + "</span>" + gemIcon(st.color) + "<b>" + st.name + '</b><span class="pf-rar-' + st.rar + '">' + RAR_LABEL[st.rar] + "</span><span>Poder " + fmtPts(stonePowerOf(st)) + "</span>";
+            b.addEventListener("click", function () { selEnh = { kind: "stone", id: st.id }; renderGear(); renderMainStones(); renderEnhance(); });
+            box.appendChild(b);
+          });
+        }
+        function renderEnhance() {
+          var title = document.getElementById("sEnhTitle");
+          var desc = document.getElementById("sEnhDesc");
+          var btn = document.getElementById("sEnhBtn");
+          if (!title || !desc || !btn) return;
+          if (!selEnh) {
+            title.textContent = "Melhorar item";
+            desc.textContent = "Toque em um equipamento ou em uma pedra principal que você já coletou para ver o custo e a chance de melhoria. Cada nível (+1, +2, … até +15) aumenta o poder do item.";
+            btn.disabled = true;
+            btn.textContent = "Selecione um item";
+            return;
+          }
+          var name, base, plus, powerNow, powerNext;
+          if (selEnh.kind === "gear") {
+            var g = null;
+            for (var i = 0; i < GEAR.length; i++) if (GEAR[i].id === selEnh.id) g = GEAR[i];
+            name = g.name; base = g.base; plus = S.gear[g.id] || 0;
+            powerNow = gearPowerOf(g); powerNext = Math.round(g.base * (1 + 0.35 * (plus + 1)));
+          } else {
+            var st = null;
+            for (var j = 0; j < MAIN_STONES.length; j++) if (MAIN_STONES[j].id === selEnh.id) st = MAIN_STONES[j];
+            name = st.name; base = st.power; plus = (S.stones[st.id] && S.stones[st.id].plus) || 0;
+            powerNow = stonePowerOf(st); powerNext = Math.round(st.power * (1 + 0.30 * (plus + 1)));
+          }
+          title.textContent = name + " · +" + plus;
+          if (plus >= 15) {
+            desc.textContent = "Este item já está no nível máximo (+15), com poder " + fmtPts(powerNow) + ".";
+            btn.disabled = true;
+            btn.textContent = "Nível máximo (+15)";
+            return;
+          }
+          var cost = enhanceCost(base, plus);
+          var chance = enhanceChance(plus);
+          desc.textContent = "Melhorar para +" + (plus + 1) + ": poder " + fmtPts(powerNow) + " → " + fmtPts(powerNext) + " · custo " + fmtPts(cost) + " de ouro · chance de sucesso " + chance + "% (se falhar, o ouro é gasto e o nível não muda).";
+          btn.disabled = S.gold < cost;
+          btn.textContent = S.gold < cost ? "Ouro insuficiente · " + fmtPts(cost) : "Melhorar para +" + (plus + 1) + " · " + fmtPts(cost) + " ouro";
+        }
+        function doEnhance() {
+          if (!selEnh) return;
+          var base, plus;
+          if (selEnh.kind === "gear") {
+            for (var i = 0; i < GEAR.length; i++) if (GEAR[i].id === selEnh.id) base = GEAR[i].base;
+            plus = S.gear[selEnh.id] || 0;
+          } else {
+            for (var j = 0; j < MAIN_STONES.length; j++) if (MAIN_STONES[j].id === selEnh.id) base = MAIN_STONES[j].power;
+            plus = (S.stones[selEnh.id] && S.stones[selEnh.id].plus) || 0;
+          }
+          if (plus >= 15) return;
+          var cost = enhanceCost(base, plus);
+          if (S.gold < cost) return;
+          S.gold -= cost;
+          var ok = Math.random() * 100 < enhanceChance(plus);
+          if (ok) {
+            if (selEnh.kind === "gear") S.gear[selEnh.id] = plus + 1;
+            else S.stones[selEnh.id].plus = plus + 1;
+            setMinaMsg("Melhoria feita! Item agora está +" + (plus + 1) + " — poder de mineração subiu.", "win");
+            pushMinaHist("Item +" + (plus + 1), true);
+          } else {
+            setMinaMsg("A melhoria falhou desta vez — o item continua +" + plus + ". O ouro da tentativa foi gasto.", "lose");
+          }
+          scheduleMinaSave();
+          renderMinaAll();
+        }
+        function skinPreview(cat, sk) {
+          if (cat === "nametag") return '<span class="prev" style="' + sk.prev + '">Nome</span>';
+          if (cat === "avatar") return '<span class="prev" style="background:#241a10"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="26" r="12" fill="#f2c879"/><path d="M17 24a13 10 0 0 1 26 0z" fill="' + sk.hat + '"/><path d="M14 58c1-12 8-18 16-18s15 6 16 18z" fill="' + sk.shirt + '"/></svg></span>';
+          if (cat === "trail") return '<span class="prev" style="background:#241a10">' + (sk.color ? '<svg viewBox="0 0 54 40" aria-hidden="true"><circle cx="12" cy="26" r="5" fill="' + sk.color + '"/><circle cx="27" cy="16" r="4" fill="' + sk.color + '" opacity=".7"/><circle cx="41" cy="24" r="3" fill="' + sk.color + '" opacity=".45"/></svg>' : '<span style="color:#a68d5f;font-size:11px">—</span>') + "</span>";
+          if (cat === "dano") return '<span class="prev" style="background:#241a10;font-family:\'JetBrains Mono\',monospace"><span style="' + sk.prev + '">248</span></span>';
+          return '<span class="prev" style="background:#241a10">' + (sk.color ? emblemIcon(sk.id, sk.color) : '<span style="color:#a68d5f;font-size:11px">—</span>') + "</span>";
+        }
+        function renderSkins() {
+          var list = document.getElementById("sSkinList");
+          if (!list) return;
+          var cat = pfSkinCat;
+          list.innerHTML = "";
+          SKINS[cat].forEach(function (sk) {
+            var owned = S.skinsOwned[cat].indexOf(sk.id) !== -1;
+            var equipped = S.skinsEq[cat] === sk.id;
+            var row = document.createElement("div");
+            row.className = "pf-skin";
+            row.innerHTML = skinPreview(cat, sk) + '<span class="tx"><b></b><span></span><small></small></span>';
+            row.querySelector(".tx b").textContent = sk.name;
+            row.querySelector(".tx span").textContent = sk.desc;
+            row.querySelector(".tx small").textContent = equipped ? "Equipado agora · seu para sempre" : owned ? "Seu · toque em Equipar para usar" : sk.cost > 0 ? "Preço: " + fmtPts(sk.cost) + " de ouro" : "Grátis";
+            var btn = document.createElement("button");
+            btn.type = "button";
+            if (equipped) {
+              btn.className = "btn btn-equipped";
+              btn.textContent = "Equipado";
+              btn.disabled = true;
+            } else if (owned) {
+              btn.className = "btn btn-accent";
+              btn.textContent = "Equipar";
+              btn.addEventListener("click", function () {
+                S.skinsEq[cat] = sk.id;
+                setMinaMsg("Skin equipada: " + sk.name + ".", "win");
+                scheduleMinaSave();
+                renderMinaAll();
+              });
+            } else {
+              btn.className = "btn btn-accent";
+              btn.textContent = "Comprar · " + fmtPts(sk.cost);
+              btn.disabled = S.gold < sk.cost;
+              if (S.gold < sk.cost) btn.textContent = "Falta ouro · " + fmtPts(sk.cost);
+              btn.addEventListener("click", function () {
+                if (S.gold < sk.cost) return;
+                S.gold -= sk.cost;
+                S.skinsOwned[cat].push(sk.id);
+                S.skinsEq[cat] = sk.id;
+                setMinaMsg("Você comprou e equipou: " + sk.name + "!", "win");
+                scheduleMinaSave();
+                renderMinaAll();
+              });
+            }
+            row.appendChild(btn);
+            list.appendChild(row);
+          });
+        }
+        function renderCasal() {
+          var box = document.getElementById("sCasalList");
+          if (!box) return;
+          box.innerHTML = "";
+          PARTNERS.forEach(function (p) {
+            var sel = S.casal.partner === p.id;
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "pf-partner" + (sel ? " sel" : "");
+            b.innerHTML = partnerAvatar(p) + '<span class="tx"><b></b><span></span><span></span></span><span class="bond"></span>';
+            var spans = b.querySelectorAll(".tx span");
+            b.querySelector(".tx b").textContent = p.name;
+            spans[0].textContent = p.desc;
+            spans[1].textContent = "Bônus: " + p.bonusLabel + ".";
+            b.querySelector(".bond").innerHTML = sel ? "Vínculo<br>Nv. " + bondLevel() : "Escolher";
+            b.addEventListener("click", function () {
+              S.casal.partner = p.id;
+              setMinaMsg(p.name + " agora minera com você! O vínculo cresce a cada rocha quebrada.", "win");
+              scheduleMinaSave();
+              renderMinaAll();
+            });
+            box.appendChild(b);
+          });
+        }
+        function renderMinaAll() {
+          renderRock();
+          renderWallet();
+          renderUpgrades();
+          renderBag();
+          renderStats();
+          renderGear();
+          renderMainStones();
+          renderEnhance();
+          renderSkins();
+          renderCasal();
+          applySkinVisuals();
+        }
+        function rollSubStone() {
+          var z = minaZone();
+          var pool = SUB_STONES.filter(function (st) { return st.minZone <= z; });
+          var total = 0, i;
+          for (i = 0; i < pool.length; i++) total += pool[i].w;
+          var r = Math.random() * total;
+          for (i = 0; i < pool.length; i++) { r -= pool[i].w; if (r <= 0) return pool[i]; }
+          return pool[0];
+        }
+        function breakRock() {
+          var z = minaZone();
+          var goldGain = Math.round(rockMax * 0.32 * (0.9 + Math.random() * 0.3) * goldMult());
+          S.gold += goldGain;
+          S.totalGold += goldGain;
+          S.totalRocks += 1;
+          if (partnerDef()) S.casal.bondXp += 1;
+          var xpGain = 6 + z * 3;
+          S.xp += xpGain;
+          var leveled = false;
+          while (S.xp >= xpNext()) { S.xp -= xpNext(); S.level += 1; leveled = true; }
+          var sub = rollSubStone();
+          S.inv[sub.id] = (S.inv[sub.id] || 0) + 1;
+          S.totalItems += 1;
+          spawnFloat("+" + fmtPts(goldGain) + " ouro", "gold");
+          spawnFloat(sub.name + " +1", "drop");
+          spawnTrail();
+          var extra = "";
+          if (Math.random() < mainStoneChance()) {
+            var missing = MAIN_STONES.filter(function (st) { return !S.stones[st.id]; });
+            if (missing.length) {
+              var got = missing[Math.floor(Math.random() * missing.length)];
+              S.stones[got.id] = { plus: 0 };
+              extra = " Pedra principal coletada: " + got.name + " (" + RAR_LABEL[got.rar] + ")! Veja na aba Equipamentos.";
+              pushMinaHist(got.name + "!", true);
+            } else {
+              var bonus = 150 * z;
+              S.gold += bonus; S.totalGold += bonus;
+              extra = " Você já tem todas as pedras principais — a rocha rendeu +" + fmtPts(bonus) + " de ouro extra.";
+            }
+          }
+          pushMinaHist("+" + fmtPts(goldGain) + " ouro", false);
+          if (leveled) {
+            setMinaMsg("Subiu para o nível " + S.level + "! Dano base aumentado." + extra, "win");
+            pushMinaHist("Nível " + S.level, true);
+          } else {
+            setMinaMsg("Rocha quebrada: +" + fmtPts(goldGain) + " ouro, +" + xpGain + " XP e " + sub.name + " na mochila." + extra, extra ? "win" : "");
+          }
+          if (sRockBtn) { sRockBtn.classList.remove("break"); void sRockBtn.offsetWidth; sRockBtn.classList.add("break"); }
+          rockMax = calcRockMax();
+          S.rockHp = rockMax;
+          scheduleMinaSave();
+          renderMinaAll();
+        }
+        function applyRockDamage(dmg, manual) {
+          if (dmg <= 0) return;
+          S.rockHp -= dmg;
+          if (S.rockHp <= 0) { breakRock(); return; }
+          if (manual) {
+            spawnFloat("-" + fmtPts(dmg), "");
+            if (sMiner) { sMiner.classList.remove("swing"); void sMiner.getBoundingClientRect(); sMiner.classList.add("swing"); }
+            if (sRockBtn) { sRockBtn.classList.remove("hit"); void sRockBtn.offsetWidth; sRockBtn.classList.add("hit"); }
+          }
+          renderRock();
+          renderWallet();
+        }
+        function mineClick() {
+          var crit = Math.random() < 0.10;
+          applyRockDamage(clickDmg() * (crit ? 3 : 1), true);
+          if (crit && S.rockHp > 0) setMinaMsg("Golpe crítico! Dano triplicado nesta picaretada.", "win");
+        }
+        function tickMina() {
+          var dps = autoDps();
+          if (dps <= 0) return;
+          autoAcc += dps * 0.25;
+          var whole = Math.floor(autoAcc);
+          if (whole >= 1) {
+            autoAcc -= whole;
+            autoFloatAcc += whole;
+            applyRockDamage(whole, false);
+          }
+          if (autoFloatAcc >= Math.max(2, dps)) {
+            spawnFloat("-" + fmtPts(autoFloatAcc) + " auto", "");
+            autoFloatAcc = 0;
+            if (sMiner) { sMiner.classList.remove("swing"); void sMiner.getBoundingClientRect(); sMiner.classList.add("swing"); }
+          }
+        }
+        if (sRockBtn) sRockBtn.addEventListener("click", mineClick);
+        var sMineBtn = document.getElementById("sMineBtn");
+        if (sMineBtn) sMineBtn.addEventListener("click", mineClick);
+        var sSellBtn = document.getElementById("sSellBtn");
+        if (sSellBtn) sSellBtn.addEventListener("click", function () {
+          var val = bagTotalValue();
+          if (val <= 0) return;
+          for (var i = 0; i < SUB_STONES.length; i++) S.inv[SUB_STONES[i].id] = 0;
+          S.gold += val;
+          S.totalGold += val;
+          setMinaMsg("Mochila vendida por " + fmtPts(val) + " de ouro!", "win");
+          pushMinaHist("Venda +" + fmtPts(val), true);
+          scheduleMinaSave();
+          renderMinaAll();
+        });
+        var sEnhBtn = document.getElementById("sEnhBtn");
+        if (sEnhBtn) sEnhBtn.addEventListener("click", doEnhance);
+        var sLoginBtn = document.getElementById("sLogin");
+        if (sLoginBtn) sLoginBtn.addEventListener("click", doGoogleLogin);
+        var sLogoutBtn = document.getElementById("sLogout");
+        if (sLogoutBtn) sLogoutBtn.addEventListener("click", doLogout);
+        var pfTabs = document.querySelectorAll("[data-pf-tab]");
+        for (var pt = 0; pt < pfTabs.length; pt++) {
+          pfTabs[pt].addEventListener("click", function () {
+            var key = this.getAttribute("data-pf-tab");
+            for (var a = 0; a < pfTabs.length; a++) {
+              var on = pfTabs[a].getAttribute("data-pf-tab") === key;
+              pfTabs[a].classList.toggle("active", on);
+              pfTabs[a].setAttribute("aria-selected", on ? "true" : "false");
+            }
+            var panes = document.querySelectorAll("[data-pf-pane]");
+            for (var b = 0; b < panes.length; b++) panes[b].hidden = panes[b].getAttribute("data-pf-pane") !== key;
+            if (key === "stats") renderStats();
+          });
+        }
+        var skinCats = document.querySelectorAll("[data-skin-cat]");
+        for (var sc = 0; sc < skinCats.length; sc++) {
+          skinCats[sc].addEventListener("click", function () {
+            pfSkinCat = this.getAttribute("data-skin-cat");
+            for (var a2 = 0; a2 < skinCats.length; a2++) skinCats[a2].classList.toggle("active", skinCats[a2].getAttribute("data-skin-cat") === pfSkinCat);
+            renderSkins();
+          });
+        }
+        function openMina() {
+          if (!minaView) return;
+          minaView.hidden = false;
+          document.body.classList.add("mina-open");
+          window.scrollTo(0, 0);
+          renderAccount();
+          if (S.rockHp <= 0) { rockMax = calcRockMax(); S.rockHp = rockMax; }
+          renderMinaAll();
+          if (minaTimer) clearInterval(minaTimer);
+          minaTimer = setInterval(tickMina, 250);
+        }
+        function closeMina() {
+          if (!minaView) return;
+          if (minaTimer) { clearInterval(minaTimer); minaTimer = null; }
+          saveMinaNow();
+          minaView.hidden = true;
+          document.body.classList.remove("mina-open");
+          var target = document.getElementById("projetos");
+          if (target) target.scrollIntoView();
+        }
+        var minaLinks = document.querySelectorAll("[data-open-mina]");
+        for (var mnl = 0; mnl < minaLinks.length; mnl++) {
+          minaLinks[mnl].addEventListener("click", function (e) { e.preventDefault(); openMina(); });
+        }
+        var minaBack = document.getElementById("minaBack");
+        if (minaBack) minaBack.addEventListener("click", closeMina);
+        rockMax = calcRockMax();
+        if (S.rockHp <= 0) S.rockHp = rockMax;
+        renderMinaAll();
+        if (window.location.hash === "#mina") openMina();
+
         /* ---------- aba de jogos: pílula de seleção ---------- */
         var gamePills = document.querySelectorAll("[data-game-pill]");
         function setActivePill(key) {
@@ -2839,6 +3991,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (key === "foguete") openGame();
             else if (key === "dados") openDice();
             else if (key === "minas") openMines();
+            else if (key === "mina") openMina();
           });
         }
 
@@ -2920,10 +4073,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           { label: "Sobre", desc: "Quem é Igor Gauford", hash: "#sobre", keys: "sobre quem sou biografia" },
           { label: "Projetos", desc: "Trabalhos que já estão no ar", hash: "#projetos", keys: "projetos trabalhos portfolio sites mercadinho el patron" },
           { label: "Painel Bitcoin & USDC", desc: "Cotações ao vivo · abre o painel", action: "painel", keys: "bitcoin btc usdc cripto cotacao painel preco dolar" },
-          { label: "Jogos", desc: "Foguete, Dados e Minas", hash: "#jogos", keys: "jogos games brincar" },
+          { label: "Jogos", desc: "Foguete, Dados, Minas e Mina de Cristais", hash: "#jogos", keys: "jogos games brincar" },
           { label: "Jogo do Foguete", desc: "Crash com pontos fictícios · jogar agora", action: "foguete", keys: "foguete crash rocket jogo multiplicador" },
           { label: "Jogo de Dados", desc: "Dice com pontos fictícios · jogar agora", action: "dados", keys: "dados dice dado rolar jogo" },
           { label: "Jogo de Minas", desc: "Mines com pontos fictícios · jogar agora", action: "minas", keys: "minas mines mina bomba diamante jogo" },
+          { label: "Mina de Cristais", desc: "Idle de mineração salvo no login · jogar agora", action: "mina", keys: "mina cristais grow stone mineracao idle rpg picareta skins equipamentos perfil" },
           { label: "Habilidades", desc: "Linguagens, design e ferramentas", hash: "#habilidades", keys: "habilidades skills html css javascript design ferramentas video ia" },
           { label: "Serviços", desc: "O que eu posso fazer pelo seu negócio", hash: "#servicos", keys: "servicos servico preco site loja landing logo video automacao" },
           { label: "Contato", desc: "WhatsApp, Instagram e orçamento", hash: "#contato", keys: "contato whatsapp instagram email orcamento telefone falar" }
@@ -2960,6 +4114,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               else if (item.action === "foguete") { setActivePill("foguete"); openGame(); }
               else if (item.action === "dados") { setActivePill("dados"); openDice(); }
               else if (item.action === "minas") { setActivePill("minas"); openMines(); }
+              else if (item.action === "mina") { setActivePill("mina"); openMina(); }
               else if (item.hash) stakeGoTo(item.hash);
             });
             stakeSearchResults.appendChild(b);
@@ -2989,7 +4144,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var stakeSpyTick = false;
         function updateStakeSpy() {
           stakeSpyTick = false;
-          if (document.body.classList.contains("panel-open") || document.body.classList.contains("game-open") || document.body.classList.contains("dice-open") || document.body.classList.contains("mines-open")) return;
+          if (document.body.classList.contains("panel-open") || document.body.classList.contains("game-open") || document.body.classList.contains("dice-open") || document.body.classList.contains("mines-open") || document.body.classList.contains("mina-open")) return;
           var probe = window.scrollY + 110;
           for (var spi = 0; spi < stakeSpyMap.length; spi++) {
             var sec = document.getElementById(stakeSpyMap[spi].id);
