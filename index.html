@@ -319,7 +319,8 @@
 
       /* ---------- painel bitcoin (página interna) ---------- */
       body.panel-open header, body.panel-open main, body.panel-open footer,
-      body.game-open header, body.game-open main, body.game-open footer { display: none; }
+      body.game-open header, body.game-open main, body.game-open footer,
+      body.dice-open header, body.dice-open main, body.dice-open footer { display: none; }
       .panel { min-height: 100vh; padding: 30px 0 70px; }
       .panel-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 40px; }
       .panel-lead { color: var(--ink-soft); font-size: 17.5px; max-width: 40em; margin: 0 0 34px; }
@@ -426,6 +427,55 @@
       .btn-ghost:disabled:hover { background: transparent; border-color: var(--line); color: var(--ink); }
       .g-auth-msg { margin: 0; font-size: 13.5px; font-weight: 600; color: #e05252; }
       .g-auth-msg:empty { display: none; }
+
+      /* ---------- jogo de dados (página interna) ---------- */
+      .dice-shell { background: #0f212e; border: 1px solid #213743; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+      .dice-shell .g-controls { background: #213743; border: 0; border-radius: 0; color: #eef4f2; }
+      .dice-shell .g-controls .p-sym { color: #9fb6ad; }
+      .dice-shell .field label { color: #eef4f2; }
+      .dice-shell .field input { background: #0f212e; border-color: #2f4553; color: #ffffff; }
+      .dice-shell .field input:focus { outline-color: #00e701; border-color: #00e701; }
+      .dice-shell .field input:disabled { opacity: .55; }
+      .dice-shell .g-chip { background: #0f212e; border-color: #2f4553; color: #d7e4de; }
+      .dice-shell .g-chip:hover { border-color: #00e701; color: #00e701; }
+      .dice-shell .g-msg { color: #c8d8d1; }
+      .dice-shell .g-msg.win { color: #00e701; }
+      .dice-shell .g-msg.lose { color: #ff7b7b; }
+      .dice-shell .g-pot { background: #0f212e; border-color: #2f4553; color: #00e701; }
+      .dice-shell .g-pot.idle { color: #9fb6ad; }
+      .dice-shell .g-account { border-bottom-color: #2f4553; }
+      .dice-shell .g-acc-note { color: #9fb6ad; }
+      .dice-shell .g-google { background: #0f212e; color: #ffffff; border-color: #2f4553; }
+      .dice-shell .btn-ghost { color: #ffffff; border-color: #2f4553; }
+      .dice-shell .btn-ghost:hover { border-color: #00e701; color: #00e701; }
+      .dice-shell .g-user img { border-color: #2f4553; background: #0f212e; }
+      .dice-shell .g-user-info span { color: #9fb6ad; }
+      .dice-shell .g-hist { background: #0f212e; border-color: #2f4553; color: #d7e4de; }
+      .dice-shell .g-hist.low { color: #ff7b7b; }
+      .dice-shell .g-hist.high { color: #3ddc84; }
+      .dice-stage { background: #0f212e; display: flex; flex-direction: column; min-width: 0; order: 2; }
+      .dice-shell .g-controls { order: 1; }
+      @media (max-width: 860px) { .dice-stage { order: 1; } .dice-shell .g-controls { order: 2; } }
+      .dice-result { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 34px 18px 10px; min-height: 240px; }
+      .dice-result-num { font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: clamp(58px, 8vw, 92px); letter-spacing: -0.02em; line-height: 1.05; color: #ffffff; text-shadow: 0 4px 24px rgba(0,0,0,.45); }
+      .dice-result-num.win { color: #00e701; }
+      .dice-result-num.lose { color: #ff4d4d; }
+      .dice-result small { display: block; margin-top: 8px; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; letter-spacing: .14em; color: rgba(255,255,255,.65); }
+      .dice-result .dice-pay { margin-top: 10px; font-family: "JetBrains Mono", monospace; font-size: 17px; font-weight: 700; color: #00e701; min-height: 25px; }
+      .dice-result .dice-pay.lose { color: #ff7b7b; }
+      .dice-slider-zone { padding: 18px 26px 26px; }
+      .dice-slider-labels { display: flex; justify-content: space-between; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; color: #9fb6ad; margin-bottom: 10px; }
+      .dice-slider-labels .dice-target-label { color: #ffffff; font-size: 13.5px; }
+      input[type="range"].dice-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; border-radius: 999px; background: #2f4553; outline: none; cursor: pointer; margin: 6px 0 4px; }
+      input[type="range"].dice-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 34px; height: 34px; border-radius: 9px; background: #ffffff; border: 3px solid #0f212e; box-shadow: 0 2px 10px rgba(0,0,0,.5); cursor: grab; }
+      input[type="range"].dice-slider::-moz-range-thumb { width: 28px; height: 28px; border-radius: 9px; background: #ffffff; border: 3px solid #0f212e; box-shadow: 0 2px 10px rgba(0,0,0,.5); cursor: grab; }
+      .dice-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 0; background: #0f212e; border: 1px solid #2f4553; border-radius: 10px; overflow: hidden; }
+      .dice-mode button { min-height: 48px; background: transparent; border: 0; color: #9fb6ad; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; padding: 10px 8px; }
+      .dice-mode button.active { background: #00e701; color: #04140a; }
+      .dice-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .dice-pair .field { margin: 0; }
+      .pv-dice { background: #0f212e; font-family: "JetBrains Mono", monospace; }
+      #dAction { width: 100%; }
 
       @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
       @media (prefers-reduced-motion: no-preference) {
@@ -705,6 +755,29 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <p>Joguinho estilo crash com pontos fictícios, só para brincar: o foguete sobe, o multiplicador cresce de 1x até 1.000.000x e você precisa parar e coletar antes de ele bater. Clique e jogue aqui mesmo no site.</p>
                 <div class="tags"><span class="tag">JavaScript</span><span class="tag">Canvas</span><span class="tag">Jogo</span></div>
                 <a class="project-link" href="#foguete" data-open-game>Jogar agora
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+              </div>
+            </article>
+
+            <article class="project reveal">
+              <div class="preview">
+                <div class="pv-bar"><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-url">jogo · dados dice</span></div>
+                <div class="pv-body pv-dice" aria-hidden="true">
+                  <span style="font-size:11px;color:#7d8b7f;letter-spacing:.06em">DADO · 0,00 — 100,00</span>
+                  <span style="font-size:30px;font-weight:700;color:#3ddc84">50,50<span style="font-size:14px;color:#e9eee9"> · alvo</span></span>
+                  <span style="display:flex;gap:5px;align-items:center">
+                    <span class="sk-line" style="height:12px;background:#e05252;flex:50"></span>
+                    <span class="sk-line" style="height:12px;background:#00c701;flex:50;border-radius:5px"></span>
+                  </span>
+                  <span style="font-size:12.5px;color:#c9d4ca">Chance 49,5% · Multiplicador 2,00x</span>
+                  <span class="pv-game-cap">ROLAR ACIMA OU ABAIXO · RTP 99%</span>
+                </div>
+              </div>
+              <div class="project-info">
+                <h3>Jogo de Dados</h3>
+                <p>Jogo de dados estilo Stake, só para brincar com pontos fictícios: escolha rolar acima ou abaixo de um alvo no slider, ajuste a chance e o multiplicador (RTP 99%) e role o dado de 0 a 100. Usa o mesmo saldo de pontos do Jogo do Foguete. Clique e jogue aqui mesmo no site.</p>
+                <div class="tags"><span class="tag">JavaScript</span><span class="tag">Jogo</span><span class="tag">Probabilidade</span></div>
+                <a class="project-link" href="#dados" data-open-dice>Jogar agora
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
               </div>
             </article>
@@ -991,6 +1064,112 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
       </div>
     </div>
 
+    <!-- JOGO DE DADOS (página interna) -->
+    <div class="panel" id="diceView" hidden>
+      <div class="wrap">
+        <div class="panel-top">
+          <button class="btn btn-ghost btn-sm" id="diceBack" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            Voltar ao portfólio
+          </button>
+          <span class="status-pill"><span class="status-dot"></span>Pontos fictícios · só para brincar</span>
+        </div>
+        <p class="sec-label">projeto · jogo</p>
+        <h2>Jogo de Dados</h2>
+        <p class="panel-lead">Dados no estilo da Stake, só para brincar e sem dinheiro de verdade: um dado virtual de 100 faces sorteia um número de 0,00 a 100,00. Mova o slider para escolher o alvo, decida rolar <b>abaixo</b> ou <b>acima</b> dele e ajuste a chance de vitória ou o multiplicador — os dois andam juntos. As probabilidades são as mesmas da Stake (RTP 99%, margem da casa de 1%): multiplicador = 0,99 ÷ chance de vitória — acima de 50,50 a chance é 49,5% e paga 2,00x; acima de 98 a chance é só 2% e paga 49,50x; o prêmio máximo é 9.900x. O saldo é o mesmo do Jogo do Foguete: entrando com sua conta Google, seus pontos ficam salvos de uma visita para outra e você coleta +1.000 pontos a cada 1 hora.</p>
+        <div class="dice-shell">
+        <div class="game-grid">
+          <div class="dice-stage">
+            <div class="stage-head">
+              <span class="stage-head-label">ÚLTIMAS JOGADAS</span>
+              <div class="g-history" id="dHistory"><span class="g-none">Nenhuma jogada ainda.</span></div>
+            </div>
+            <div class="dice-result">
+              <span class="dice-result-num" id="dResultVal">—</span>
+              <small id="dResultStatus">ROLE O DADO PARA COMEÇAR</small>
+              <span class="dice-pay" id="dResultPay"></span>
+            </div>
+            <div class="dice-slider-zone">
+              <div class="dice-slider-labels"><span>0</span><span class="dice-target-label" id="dTargetLabel">Rolar acima de 50,50</span><span>100</span></div>
+              <input type="range" class="dice-slider" id="dSlider" min="2" max="98" step="0.01" value="50.5" aria-label="Alvo do dado" />
+              <div class="dice-slider-labels"><span id="dWinRange">Vence se sair maior que 50,50</span><span id="dChanceLabel">Chance 49,50%</span></div>
+            </div>
+          </div>
+          <div class="g-controls">
+            <div class="g-account">
+              <div id="dLoggedOut">
+                <button class="btn btn-ghost g-google" id="dLogin" type="button">
+                  <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+                  Entrar com Google
+                </button>
+                <p class="g-acc-note" style="margin-top:10px">Entre para salvar seus pontos na sua conta e ganhar +1.000 pontos a cada 1 hora. É o mesmo saldo do Jogo do Foguete. Sem entrar, os pontos valem só nesta visita.</p>
+              </div>
+              <div id="dLoggedIn" hidden>
+                <div class="g-user">
+                  <img id="dUserPhoto" alt="" width="42" height="42" referrerpolicy="no-referrer" />
+                  <div class="g-user-info"><b id="dUserName"></b><span id="dUserEmail"></span></div>
+                  <button class="btn btn-ghost btn-sm" id="dLogout" type="button">Sair</button>
+                </div>
+                <button class="btn btn-accent" id="dBonus" type="button" style="margin-top:12px">Ganhar +1.000 pontos</button>
+                <p class="g-acc-note" id="dBonusNote" style="margin-top:8px">Bônus de +1.000 pontos liberado a cada 1 hora — o mesmo bônus do Jogo do Foguete.</p>
+              </div>
+              <p class="g-auth-msg" id="dAuthMsg" aria-live="polite"></p>
+            </div>
+            <div class="g-balance"><span class="p-sym">SEU SALDO</span><b id="dBalance">1.000 pts</b></div>
+            <button class="btn btn-ghost btn-sm" id="dReload" type="button" hidden>Recarregar +1.000 pontos</button>
+            <div class="field" style="margin:0">
+              <label for="dBet">Valor da aposta (pontos)</label>
+              <div class="bet-row">
+                <input id="dBet" type="number" min="1" step="1" value="50" inputmode="numeric" />
+                <button type="button" class="bet-adj" id="dHalf" aria-label="Reduzir a aposta pela metade">½</button>
+                <button type="button" class="bet-adj" id="dDouble" aria-label="Dobrar a aposta">2x</button>
+              </div>
+            </div>
+            <div class="g-chips">
+              <button type="button" class="g-chip" data-dbet="10">10</button>
+              <button type="button" class="g-chip" data-dbet="50">50</button>
+              <button type="button" class="g-chip" data-dbet="100">100</button>
+              <button type="button" class="g-chip" data-dbet="250">250</button>
+              <button type="button" class="g-chip" data-dbet="max">Tudo</button>
+            </div>
+            <div class="field" style="margin:0">
+              <label>Rolar abaixo ou acima do alvo</label>
+              <div class="dice-mode" role="group" aria-label="Rolar abaixo ou acima">
+                <button type="button" id="dModeUnder">← Abaixo</button>
+                <button type="button" id="dModeOver" class="active">Acima →</button>
+              </div>
+            </div>
+            <div class="dice-pair">
+              <div class="field">
+                <label for="dChance">Chance de vitória (%)</label>
+                <input id="dChance" type="number" min="2" max="98" step="0.01" value="49.5" inputmode="decimal" />
+              </div>
+              <div class="field">
+                <label for="dMult">Multiplicador (x)</label>
+                <input id="dMult" type="number" min="1.0102" max="49.5" step="0.0001" value="2" inputmode="decimal" />
+              </div>
+            </div>
+            <div class="g-profit"><span>LUCRO NA VITÓRIA</span><b id="dProfitVal">—</b></div>
+            <button class="btn btn-accent" id="dAction" type="button">Apostar</button>
+            <p class="g-pot idle" id="dPot">Prêmio ao vencer: sua aposta × o multiplicador (ex.: 100 pts × 2,00x = 200 pts)</p>
+            <p class="g-msg" id="dMsg" aria-live="polite">Escolha o alvo no slider, o lado da rolagem e clique em Apostar — o dado rola na hora.</p>
+          </div>
+        </div>
+          <div class="prob-strip" aria-label="Exemplos de alvo, chance e multiplicador">
+            <span class="prob-title">ALVO ACIMA DE · RTP 99%</span>
+            <span>2 · 98% · 1,0102x</span>
+            <span>20 · 80% · 1,2375x</span>
+            <span>35 · 65% · 1,5231x</span>
+            <span>50,50 · 49,5% · 2,00x</span>
+            <span>65 · 35% · 2,8286x</span>
+            <span>80 · 20% · 4,95x</span>
+            <span>98 · 2% · 49,50x</span>
+          </div>
+        </div>
+        <p class="panel-meta">Jogo de demonstração com pontos 100% fictícios: nada aqui vale dinheiro e não é aposta de verdade. O saldo é compartilhado com o Jogo do Foguete — sem entrar, ele recomeça a cada visita; com a conta Google, os pontos ficam salvos para você continuar de onde parou.</p>
+      </div>
+    </div>
+
     <footer>
       <div class="wrap footer-in">
         <p>© <span id="year">2026</span> Igor Gauford — Copyright Igor Gauford. Todos os direitos reservados.</p>
@@ -1198,7 +1377,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             fbDb = firebase.firestore();
           }
         } catch (e) { fbAuth = null; fbDb = null; }
-        function setAuthMsg(text) { if (gAuthMsg) gAuthMsg.textContent = text || ""; }
+        function setAuthMsg(text) {
+          if (gAuthMsg) gAuthMsg.textContent = text || "";
+          var dm = document.getElementById("dAuthMsg");
+          if (dm) dm.textContent = text || "";
+        }
         function userRef() { return fbDb.collection("users").doc(fbUser.uid); }
         function savePoints() {
           if (!fbDb || !fbUser || !fbLoaded) return;
@@ -1211,17 +1394,23 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           return m + ":" + (r < 10 ? "0" : "") + r;
         }
         function updateBonusUI() {
-          if (!gBonusBtn) return;
           if (!fbUser) return;
           var remain = BONUS_MS - (Date.now() - fbLastBonus);
-          if (remain <= 0) {
-            gBonusBtn.disabled = false;
-            gBonusBtn.textContent = "Ganhar +1.000 pontos";
-            if (gBonusNote) gBonusNote.textContent = "Bônus liberado! Toque no botão para coletar +1.000 pontos.";
-          } else {
-            gBonusBtn.disabled = true;
-            gBonusBtn.textContent = "Próximo bônus em " + fmtCountdown(remain);
-            if (gBonusNote) gBonusNote.textContent = "Você já coletou o bônus desta hora. O próximo libera em " + fmtCountdown(remain) + ".";
+          var dBonusBtn = document.getElementById("dBonus");
+          var dBonusNote = document.getElementById("dBonusNote");
+          var btns = [gBonusBtn, dBonusBtn];
+          var notes = [gBonusNote, dBonusNote];
+          for (var bi = 0; bi < btns.length; bi++) {
+            if (!btns[bi]) continue;
+            if (remain <= 0) {
+              btns[bi].disabled = false;
+              btns[bi].textContent = "Ganhar +1.000 pontos";
+              if (notes[bi]) notes[bi].textContent = "Bônus liberado! Toque no botão para coletar +1.000 pontos.";
+            } else {
+              btns[bi].disabled = true;
+              btns[bi].textContent = "Próximo bônus em " + fmtCountdown(remain);
+              if (notes[bi]) notes[bi].textContent = "Você já coletou o bônus desta hora. O próximo libera em " + fmtCountdown(remain) + ".";
+            }
           }
         }
         function syncAuthArea(loginBtn, userEl, photoEl, nameEl) {
@@ -1238,6 +1427,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function renderAccount() {
           if (gLoggedOutEl) gLoggedOutEl.hidden = !!fbUser;
           if (gLoggedInEl) gLoggedInEl.hidden = !fbUser;
+          var dOut = document.getElementById("dLoggedOut");
+          var dIn = document.getElementById("dLoggedIn");
+          if (dOut) dOut.hidden = !!fbUser;
+          if (dIn) dIn.hidden = !fbUser;
           syncAuthArea(hLoginBtn, hUserEl, hUserPhoto, hUserName);
           syncAuthArea(pLoginBtn, pUserEl, pUserPhoto, pUserName);
           if (fbUser) {
@@ -1246,6 +1439,15 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (gUserPhoto) {
               if (fbUser.photoURL) { gUserPhoto.src = fbUser.photoURL; gUserPhoto.hidden = false; }
               else gUserPhoto.hidden = true;
+            }
+            var dName = document.getElementById("dUserName");
+            var dEmail = document.getElementById("dUserEmail");
+            var dPhoto = document.getElementById("dUserPhoto");
+            if (dName) dName.textContent = fbUser.displayName || "Jogador";
+            if (dEmail) dEmail.textContent = fbUser.email || "";
+            if (dPhoto) {
+              if (fbUser.photoURL) { dPhoto.src = fbUser.photoURL; dPhoto.hidden = false; }
+              else dPhoto.hidden = true;
             }
             updateBonusUI();
           }
@@ -1352,6 +1554,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function renderBalance() {
           if (gBalanceEl) gBalanceEl.textContent = fmtPts(gBalance) + " pts";
           if (gReload) gReload.hidden = !!fbUser || gBalance >= 10;
+          var dBal = document.getElementById("dBalance");
+          if (dBal) dBal.textContent = fmtPts(gBalance) + " pts";
+          var dRel = document.getElementById("dReload");
+          if (dRel) dRel.hidden = !!fbUser || gBalance >= 10;
         }
         function setMsg(text, cls) {
           if (!gMsg) return;
@@ -1755,6 +1961,226 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (gameView && !gameView.hidden) { sizeGameCanvas(); drawGame(performance.now()); }
         });
         if (window.location.hash === "#foguete") openGame();
+
+        /* ---------- jogo de dados (pontos fictícios, saldo compartilhado) ---------- */
+        var diceView = document.getElementById("diceView");
+        var dBalanceEl = document.getElementById("dBalance");
+        var dBetInput = document.getElementById("dBet");
+        var dAction = document.getElementById("dAction");
+        var dMsg = document.getElementById("dMsg");
+        var dPotEl = document.getElementById("dPot");
+        var dProfitVal = document.getElementById("dProfitVal");
+        var dHistEl = document.getElementById("dHistory");
+        var dReloadBtn = document.getElementById("dReload");
+        var dSlider = document.getElementById("dSlider");
+        var dChanceInput = document.getElementById("dChance");
+        var dMultInput = document.getElementById("dMult");
+        var dResultVal = document.getElementById("dResultVal");
+        var dResultStatus = document.getElementById("dResultStatus");
+        var dResultPay = document.getElementById("dResultPay");
+        var dTargetLabel = document.getElementById("dTargetLabel");
+        var dWinRange = document.getElementById("dWinRange");
+        var dChanceLabel = document.getElementById("dChanceLabel");
+        var dModeUnder = document.getElementById("dModeUnder");
+        var dModeOver = document.getElementById("dModeOver");
+        var dHalfBtn = document.getElementById("dHalf");
+        var dDoubleBtn = document.getElementById("dDouble");
+        var dMode = "over"; /* "over" | "under" */
+        var dTarget = 50.5;
+
+        function fmtNum2(v) { return v.toFixed(2).replace(".", ","); }
+        function fmtDiceMult(m) {
+          var s = m.toFixed(4);
+          s = s.replace(/0+$/, "").replace(/\.$/, ".00");
+          if (s.split(".")[1].length === 1) s += "0";
+          return s.replace(".", ",");
+        }
+        function diceChance() { return dMode === "over" ? 100 - dTarget : dTarget; }
+        function diceMult() { return Math.min(9900, 0.99 / (diceChance() / 100)); }
+        function setDiceMsg(text, cls) {
+          if (!dMsg) return;
+          dMsg.textContent = text;
+          dMsg.className = "g-msg" + (cls ? " " + cls : "");
+        }
+        function renderDiceBalance() { renderBalance(); }
+        function updateDiceUI(skip) {
+          var chance = diceChance();
+          var mult = diceMult();
+          if (dSlider) {
+            dSlider.value = dTarget;
+            var pct = dTarget;
+            if (dMode === "over") {
+              dSlider.style.background = "linear-gradient(to right, #e05252 0%, #e05252 " + pct + "%, #00e701 " + pct + "%, #00e701 100%)";
+            } else {
+              dSlider.style.background = "linear-gradient(to right, #00e701 0%, #00e701 " + pct + "%, #e05252 " + pct + "%, #e05252 100%)";
+            }
+          }
+          if (skip !== "chance" && dChanceInput) dChanceInput.value = chance.toFixed(2);
+          if (skip !== "mult" && dMultInput) dMultInput.value = mult.toFixed(4);
+          if (dModeUnder) dModeUnder.classList.toggle("active", dMode === "under");
+          if (dModeOver) dModeOver.classList.toggle("active", dMode === "over");
+          if (dTargetLabel) dTargetLabel.textContent = (dMode === "over" ? "Rolar acima de " : "Rolar abaixo de ") + fmtNum2(dTarget);
+          if (dWinRange) dWinRange.textContent = dMode === "over" ? "Vence se sair maior que " + fmtNum2(dTarget) : "Vence se sair menor que " + fmtNum2(dTarget);
+          if (dChanceLabel) dChanceLabel.textContent = "Chance " + fmtNum2(chance) + "% · " + fmtDiceMult(mult) + "x";
+          updateDiceProfit();
+        }
+        function updateDiceProfit() {
+          if (!dProfitVal) return;
+          var bet = Math.floor(Number(dBetInput.value)) || 0;
+          if (!bet) { dProfitVal.textContent = "—"; return; }
+          dProfitVal.textContent = "+" + fmtPts(Math.floor(bet * diceMult()) - bet) + " pts";
+        }
+        function setDiceTargetFromChance(chance) {
+          chance = Math.min(98, Math.max(2, chance));
+          dTarget = dMode === "over" ? 100 - chance : chance;
+          dTarget = Math.round(dTarget * 100) / 100;
+        }
+        function pushDiceHist(roll, win, delta) {
+          if (!dHistEl) return;
+          var none = dHistEl.querySelector(".g-none");
+          if (none) none.remove();
+          var s = document.createElement("span");
+          s.className = "g-hist " + (win ? "high" : "low");
+          s.textContent = fmtNum2(roll) + (win ? " · +" + fmtPts(delta) : " · −" + fmtPts(delta));
+          dHistEl.insertBefore(s, dHistEl.firstChild);
+          while (dHistEl.children.length > 10) dHistEl.removeChild(dHistEl.lastChild);
+        }
+        function rollDice() {
+          var bet = Math.floor(Number(dBetInput.value));
+          if (!bet || bet < 1) { setDiceMsg("Digite quantos pontos quer usar nesta jogada (mínimo 1).", "lose"); return; }
+          if (bet > gBalance) { setDiceMsg("Você não tem pontos suficientes — seu saldo é " + fmtPts(gBalance) + " pts.", "lose"); return; }
+          var chance = diceChance();
+          var mult = diceMult();
+          var roll = Math.floor(Math.random() * 10000) / 100; /* 0,00 a 99,99 */
+          var win = dMode === "over" ? roll > dTarget : roll < dTarget;
+          gBalance -= bet;
+          var payout = 0;
+          if (win) { payout = Math.floor(bet * mult); gBalance += payout; }
+          if (dResultVal) {
+            dResultVal.textContent = fmtNum2(roll);
+            dResultVal.classList.remove("win"); dResultVal.classList.remove("lose");
+            void dResultVal.offsetWidth;
+            dResultVal.classList.add(win ? "win" : "lose");
+          }
+          if (dResultStatus) dResultStatus.textContent = win ? "VOCÊ GANHOU" : "VOCÊ PERDEU";
+          if (dResultPay) {
+            dResultPay.className = "dice-pay" + (win ? "" : " lose");
+            dResultPay.textContent = win ? "+" + fmtPts(payout - bet) + " pts de lucro · recebeu " + fmtPts(payout) + " pts" : "−" + fmtPts(bet) + " pts";
+          }
+          if (win) {
+            setDiceMsg("Saiu " + fmtNum2(roll) + " — você ganhou! " + fmtPts(bet) + " pts × " + fmtDiceMult(mult) + "x = " + fmtPts(payout) + " pts de volta no seu saldo.", "win");
+            if (dPotEl) { dPotEl.className = "g-pot"; dPotEl.textContent = "Você recebeu: " + fmtPts(bet) + " × " + fmtDiceMult(mult) + "x = " + fmtPts(payout) + " pts"; }
+          } else {
+            setDiceMsg("Saiu " + fmtNum2(roll) + " — não foi dessa vez, você perdeu " + fmtPts(bet) + " pontos. Ajuste o alvo e tente de novo.", "lose");
+            if (dPotEl) { dPotEl.className = "g-pot idle"; dPotEl.textContent = "Prêmio ao vencer: sua aposta × o multiplicador (ex.: 100 pts × 2,00x = 200 pts)"; }
+          }
+          pushDiceHist(roll, win, win ? payout - bet : bet);
+          renderDiceBalance();
+          savePoints();
+          updateDiceProfit();
+        }
+        if (dSlider) {
+          dSlider.addEventListener("input", function () {
+            dTarget = Math.round(parseFloat(dSlider.value) * 100) / 100;
+            updateDiceUI();
+          });
+        }
+        if (dChanceInput) {
+          dChanceInput.addEventListener("input", function () {
+            var v = parseFloat(String(dChanceInput.value).replace(",", "."));
+            if (isNaN(v)) return;
+            setDiceTargetFromChance(v);
+            updateDiceUI("chance");
+          });
+          dChanceInput.addEventListener("change", function () { updateDiceUI(); });
+        }
+        if (dMultInput) {
+          dMultInput.addEventListener("input", function () {
+            var v = parseFloat(String(dMultInput.value).replace(",", "."));
+            if (isNaN(v) || v <= 0) return;
+            setDiceTargetFromChance(99 / v);
+            updateDiceUI("mult");
+          });
+          dMultInput.addEventListener("change", function () { updateDiceUI(); });
+        }
+        function setDiceMode(mode) {
+          if (dMode === mode) return;
+          dMode = mode;
+          dTarget = Math.round((100 - dTarget) * 100) / 100;
+          dTarget = Math.min(98, Math.max(2, dTarget));
+          updateDiceUI();
+        }
+        if (dModeUnder) dModeUnder.addEventListener("click", function () { setDiceMode("under"); });
+        if (dModeOver) dModeOver.addEventListener("click", function () { setDiceMode("over"); });
+        if (dAction) dAction.addEventListener("click", rollDice);
+        var dChipBtns = document.querySelectorAll("[data-dbet]");
+        for (var di = 0; di < dChipBtns.length; di++) {
+          dChipBtns[di].addEventListener("click", function () {
+            var v = this.getAttribute("data-dbet");
+            dBetInput.value = v === "max" ? Math.max(gBalance, 1) : v;
+            updateDiceProfit();
+          });
+        }
+        if (dHalfBtn) dHalfBtn.addEventListener("click", function () {
+          var v = Math.floor(Number(dBetInput.value)) || 0;
+          dBetInput.value = Math.max(1, Math.floor(v / 2));
+          updateDiceProfit();
+        });
+        if (dDoubleBtn) dDoubleBtn.addEventListener("click", function () {
+          var v = Math.floor(Number(dBetInput.value)) || 0;
+          dBetInput.value = Math.max(1, v * 2);
+          updateDiceProfit();
+        });
+        if (dBetInput) dBetInput.addEventListener("input", updateDiceProfit);
+        if (dReloadBtn) {
+          dReloadBtn.addEventListener("click", function () {
+            gBalance += 1000;
+            renderDiceBalance();
+            savePoints();
+            setDiceMsg("Saldo recarregado: +1.000 pontos fictícios. Boa sorte!", "win");
+          });
+        }
+        var dLoginBtn = document.getElementById("dLogin");
+        if (dLoginBtn) dLoginBtn.addEventListener("click", doGoogleLogin);
+        var dLogoutBtn = document.getElementById("dLogout");
+        if (dLogoutBtn) dLogoutBtn.addEventListener("click", doLogout);
+        var dBonusBtn = document.getElementById("dBonus");
+        if (dBonusBtn) {
+          dBonusBtn.addEventListener("click", function () {
+            if (!fbDb || !fbUser || !fbLoaded) return;
+            if (Date.now() - fbLastBonus < BONUS_MS) { updateBonusUI(); return; }
+            gBalance += 1000;
+            fbLastBonus = Date.now();
+            renderDiceBalance();
+            updateBonusUI();
+            userRef().set({ points: gBalance, lastBonusAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
+              .then(function () { setDiceMsg("Bônus coletado: +1.000 pontos salvos na sua conta!", "win"); })
+              .catch(function () { setDiceMsg("Bônus coletado: +1.000 pontos!", "win"); });
+          });
+        }
+        function openDice() {
+          if (!diceView) return;
+          diceView.hidden = false;
+          document.body.classList.add("dice-open");
+          window.scrollTo(0, 0);
+          renderAccount();
+          renderDiceBalance();
+          updateDiceUI();
+        }
+        function closeDice() {
+          if (!diceView) return;
+          diceView.hidden = true;
+          document.body.classList.remove("dice-open");
+          var target = document.getElementById("projetos");
+          if (target) target.scrollIntoView();
+        }
+        var diceLink = document.querySelector("[data-open-dice]");
+        if (diceLink) {
+          diceLink.addEventListener("click", function (e) { e.preventDefault(); openDice(); });
+        }
+        var diceBack = document.getElementById("diceBack");
+        if (diceBack) diceBack.addEventListener("click", closeDice);
+        if (window.location.hash === "#dados") openDice();
       })();
     </script>
   </body>
