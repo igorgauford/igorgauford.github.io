@@ -331,6 +331,20 @@
       .g-hist.low { color: #e05252; }
       .g-hist.high { color: var(--accent-strong); }
       .g-none { font-size: 14px; color: var(--muted); }
+      .g-account { display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+      .g-google { width: 100%; background: var(--surface); }
+      .g-acc-note { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+      .g-user { display: flex; align-items: center; gap: 12px; }
+      .g-user img { width: 42px; height: 42px; flex: none; border-radius: 50%; border: 1px solid var(--line); object-fit: cover; background: var(--surface-2); }
+      .g-user-info { flex: 1; min-width: 0; }
+      .g-user-info b { display: block; font-size: 15.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .g-user-info span { display: block; font-size: 12.5px; color: var(--muted); font-family: "JetBrains Mono", monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #gBonus { width: 100%; }
+      .btn:disabled { opacity: .55; cursor: default; }
+      .btn:disabled:hover { background: var(--accent); }
+      .btn-ghost:disabled:hover { background: transparent; border-color: var(--line); color: var(--ink); }
+      .g-auth-msg { margin: 0; font-size: 13.5px; font-weight: 600; color: #e05252; }
+      .g-auth-msg:empty { display: none; }
 
       @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
       @media (prefers-reduced-motion: no-preference) {
@@ -749,7 +763,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         </div>
         <p class="sec-label">projeto · jogo</p>
         <h2>Jogo do Foguete</h2>
-        <p class="panel-lead">Um joguinho estilo crash feito só para brincar, sem dinheiro de verdade: escolha quantos pontos fictícios quer usar, o foguete decola e o multiplicador sobe de 1x até 1.000.000x. Pare e colete antes de ele bater — se bater, você perde os pontos da rodada. Detalhe: na maioria das vezes ele bate antes dos 2x, então o desafio é saber a hora certa de parar.</p>
+        <p class="panel-lead">Um joguinho estilo crash feito só para brincar, sem dinheiro de verdade: escolha quantos pontos fictícios quer usar, o foguete decola e o multiplicador sobe de 1x até 1.000.000x. Pare e colete antes de ele bater — se bater, você perde os pontos da rodada. Detalhe: na maioria das vezes ele bate antes dos 2x, então o desafio é saber a hora certa de parar. Entrando com sua conta Google, seus pontos ficam salvos de uma visita para outra e você ainda coleta +1.000 pontos a cada 1 hora.</p>
         <div class="game-grid">
           <div class="stage">
             <div class="stage-wrap">
@@ -758,6 +772,25 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             </div>
           </div>
           <div class="g-controls">
+            <div class="g-account">
+              <div id="gLoggedOut">
+                <button class="btn btn-ghost g-google" id="gLogin" type="button">
+                  <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+                  Entrar com Google
+                </button>
+                <p class="g-acc-note" style="margin-top:10px">Entre para salvar seus pontos na sua conta e ganhar +1.000 pontos a cada 1 hora. Sem entrar, os pontos valem só nesta visita.</p>
+              </div>
+              <div id="gLoggedIn" hidden>
+                <div class="g-user">
+                  <img id="gUserPhoto" alt="" width="42" height="42" referrerpolicy="no-referrer" />
+                  <div class="g-user-info"><b id="gUserName"></b><span id="gUserEmail"></span></div>
+                  <button class="btn btn-ghost btn-sm" id="gLogout" type="button">Sair</button>
+                </div>
+                <button class="btn btn-accent" id="gBonus" type="button" style="margin-top:12px">Ganhar +1.000 pontos</button>
+                <p class="g-acc-note" id="gBonusNote" style="margin-top:8px">Bônus de +1.000 pontos liberado a cada 1 hora.</p>
+              </div>
+              <p class="g-auth-msg" id="gAuthMsg" aria-live="polite"></p>
+            </div>
             <div class="g-balance"><span class="p-sym">SEU SALDO</span><b id="gBalance">1.000 pts</b></div>
             <button class="btn btn-ghost btn-sm" id="gReload" type="button" hidden>Recarregar +1.000 pontos</button>
             <div class="field" style="margin:0">
@@ -779,7 +812,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             </div>
           </div>
         </div>
-        <p class="panel-meta">Jogo de demonstração com pontos 100% fictícios: nada aqui vale dinheiro, não é aposta de verdade e o saldo recomeça a cada visita.</p>
+        <p class="panel-meta">Jogo de demonstração com pontos 100% fictícios: nada aqui vale dinheiro e não é aposta de verdade. Sem entrar, o saldo recomeça a cada visita; com a conta Google, os pontos ficam salvos para você continuar de onde parou.</p>
       </div>
     </div>
 
@@ -794,6 +827,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
       </div>
     </footer>
 
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script>
       (function () {
         var themeBtn = document.getElementById("themeBtn");
@@ -925,6 +961,141 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var gPts = [];
         var gBoom = null;
 
+        /* ---------- conta Google + pontos salvos (Firebase) ---------- */
+        var fbAuth = null, fbDb = null, fbUser = null, fbLoaded = false, fbLastBonus = 0;
+        var BONUS_MS = 60 * 60 * 1000;
+        var gLoginBtn = document.getElementById("gLogin");
+        var gLogoutBtn = document.getElementById("gLogout");
+        var gLoggedOutEl = document.getElementById("gLoggedOut");
+        var gLoggedInEl = document.getElementById("gLoggedIn");
+        var gUserPhoto = document.getElementById("gUserPhoto");
+        var gUserName = document.getElementById("gUserName");
+        var gUserEmail = document.getElementById("gUserEmail");
+        var gBonusBtn = document.getElementById("gBonus");
+        var gBonusNote = document.getElementById("gBonusNote");
+        var gAuthMsg = document.getElementById("gAuthMsg");
+        try {
+          if (typeof firebase !== "undefined") {
+            firebase.initializeApp({
+              apiKey: "AIzaSyDa6SgW8-bnSuXOrFbz5tm4eWFKCthXdGk",
+              authDomain: "igor-gauford-portfolio.firebaseapp.com",
+              projectId: "igor-gauford-portfolio",
+              storageBucket: "igor-gauford-portfolio.firebasestorage.app",
+              messagingSenderId: "832532122638",
+              appId: "1:832532122638:web:4e9bd21f0e17183921c05f"
+            });
+            fbAuth = firebase.auth();
+            fbDb = firebase.firestore();
+          }
+        } catch (e) { fbAuth = null; fbDb = null; }
+        function setAuthMsg(text) { if (gAuthMsg) gAuthMsg.textContent = text || ""; }
+        function userRef() { return fbDb.collection("users").doc(fbUser.uid); }
+        function savePoints() {
+          if (!fbDb || !fbUser || !fbLoaded) return;
+          userRef().set({ points: gBalance }, { merge: true }).catch(function () {});
+        }
+        function fmtCountdown(ms) {
+          var s = Math.max(0, Math.ceil(ms / 1000));
+          var m = Math.floor(s / 60);
+          var r = s % 60;
+          return m + ":" + (r < 10 ? "0" : "") + r;
+        }
+        function updateBonusUI() {
+          if (!gBonusBtn) return;
+          if (!fbUser) return;
+          var remain = BONUS_MS - (Date.now() - fbLastBonus);
+          if (remain <= 0) {
+            gBonusBtn.disabled = false;
+            gBonusBtn.textContent = "Ganhar +1.000 pontos";
+            if (gBonusNote) gBonusNote.textContent = "Bônus liberado! Toque no botão para coletar +1.000 pontos.";
+          } else {
+            gBonusBtn.disabled = true;
+            gBonusBtn.textContent = "Próximo bônus em " + fmtCountdown(remain);
+            if (gBonusNote) gBonusNote.textContent = "Você já coletou o bônus desta hora. O próximo libera em " + fmtCountdown(remain) + ".";
+          }
+        }
+        function renderAccount() {
+          if (gLoggedOutEl) gLoggedOutEl.hidden = !!fbUser;
+          if (gLoggedInEl) gLoggedInEl.hidden = !fbUser;
+          if (fbUser) {
+            if (gUserName) gUserName.textContent = fbUser.displayName || "Jogador";
+            if (gUserEmail) gUserEmail.textContent = fbUser.email || "";
+            if (gUserPhoto) {
+              if (fbUser.photoURL) { gUserPhoto.src = fbUser.photoURL; gUserPhoto.hidden = false; }
+              else gUserPhoto.hidden = true;
+            }
+            updateBonusUI();
+          }
+          renderBalance();
+        }
+        if (gLoginBtn) {
+          gLoginBtn.addEventListener("click", function () {
+            if (!fbAuth) { setAuthMsg("Não foi possível carregar o login agora. Verifique sua conexão e tente de novo."); return; }
+            setAuthMsg("");
+            var provider = new firebase.auth.GoogleAuthProvider();
+            fbAuth.signInWithPopup(provider).catch(function (err) {
+              if (err && err.code === "auth/popup-closed-by-user") setAuthMsg("Login cancelado. Toque em “Entrar com Google” para tentar de novo.");
+              else setAuthMsg("Não foi possível entrar com o Google agora. Tente novamente em instantes.");
+            });
+          });
+        }
+        if (gLogoutBtn) {
+          gLogoutBtn.addEventListener("click", function () {
+            if (fbAuth) fbAuth.signOut().catch(function () {});
+          });
+        }
+        if (gBonusBtn) {
+          gBonusBtn.addEventListener("click", function () {
+            if (!fbDb || !fbUser || !fbLoaded) return;
+            if (Date.now() - fbLastBonus < BONUS_MS) { updateBonusUI(); return; }
+            gBalance += 1000;
+            fbLastBonus = Date.now();
+            renderBalance();
+            updateBonusUI();
+            userRef().set({ points: gBalance, lastBonusAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
+              .then(function () { setMsg("Bônus coletado: +1.000 pontos salvos na sua conta!", "win"); })
+              .catch(function () { setMsg("Bônus coletado: +1.000 pontos!", "win"); });
+          });
+        }
+        if (fbAuth && fbDb) {
+          fbAuth.onAuthStateChanged(function (user) {
+            fbUser = user || null;
+            fbLoaded = false;
+            setAuthMsg("");
+            renderAccount();
+            if (user) {
+              var ref = userRef();
+              ref.get().then(function (snap) {
+                if (snap.exists) {
+                  var d = snap.data() || {};
+                  gBalance = typeof d.points === "number" ? Math.floor(d.points) : 1000;
+                  fbLastBonus = d.lastBonusAt && typeof d.lastBonusAt.toMillis === "function" ? d.lastBonusAt.toMillis() : 0;
+                } else {
+                  gBalance = 1000;
+                  fbLastBonus = 0;
+                  ref.set({ points: 1000, lastBonusAt: null }).catch(function () {});
+                }
+                fbLoaded = true;
+                renderBalance();
+                updateBonusUI();
+                setMsg("Olá, " + (user.displayName || "jogador") + "! Seus pontos estão salvos na sua conta.", "win");
+              }).catch(function () {
+                fbLoaded = false;
+                setAuthMsg("Entrou, mas não foi possível carregar seus pontos salvos. Saia e entre de novo.");
+              });
+            } else {
+              gBalance = 1000;
+              fbLastBonus = 0;
+              renderBalance();
+            }
+          });
+        } else if (gLoginBtn) {
+          gLoginBtn.addEventListener("click", function () {
+            setAuthMsg("Não foi possível carregar o login agora. Verifique sua conexão e tente de novo.");
+          });
+        }
+        setInterval(updateBonusUI, 1000);
+
         function fmtPts(n) { return n.toLocaleString("pt-BR"); }
         function fmtMult(m) {
           if (m >= 1000) return Math.floor(m).toLocaleString("pt-BR");
@@ -937,7 +1108,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function renderBalance() {
           if (gBalanceEl) gBalanceEl.textContent = fmtPts(gBalance) + " pts";
-          if (gReload) gReload.hidden = gBalance >= 10;
+          if (gReload) gReload.hidden = !!fbUser || gBalance >= 10;
         }
         function setMsg(text, cls) {
           if (!gMsg) return;
@@ -1077,6 +1248,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
           pushHist(gCrashPoint);
           renderBalance();
+          savePoints();
           if (gAction) gAction.textContent = "Decolar de novo";
           if (gBetInput) gBetInput.disabled = false;
           setChipsDisabled(false);
@@ -1111,6 +1283,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           gBet = bet;
           gBalance -= bet;
           renderBalance();
+          savePoints();
           gCrashPoint = genCrashPoint();
           gMult = 1; gPts = [{ t: 0, m: 1 }]; gCurve = ""; gBoom = null;
           gState = "flying";
