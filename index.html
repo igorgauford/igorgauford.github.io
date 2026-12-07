@@ -339,6 +339,91 @@
       .pv-game { background: #0a0f0b; }
       .pv-game-cap { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .05em; color: #7d8b7f; }
 
+      /* ---------- menu flutuante estilo Stake (duas pílulas) ---------- */
+      body { padding-top: 78px; }
+      header { top: 78px; }
+      section, .hero, #inicio { scroll-margin-top: 158px; }
+      .stake-topbar {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 120;
+        padding: 12px 0 10px; pointer-events: none;
+      }
+      .stake-topbar-in {
+        display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+        position: relative;
+      }
+      .stake-pill {
+        pointer-events: auto; display: inline-flex; align-items: center; gap: 4px;
+        background: #0f212e; border: 1px solid #2f4553; border-radius: 999px;
+        padding: 6px; box-shadow: 0 14px 34px rgba(0, 0, 0, .38);
+      }
+      .stake-nav-btn {
+        width: 48px; height: 48px; flex: none; border: 0; border-radius: 50%;
+        background: transparent; color: #ffffff; display: inline-flex; align-items: center; justify-content: center;
+        cursor: pointer; text-decoration: none; transition: background .15s ease, transform .12s ease;
+      }
+      .stake-nav-btn:hover { background: rgba(255, 255, 255, .10); }
+      .stake-nav-btn:active { transform: scale(.94); }
+      .stake-nav-btn.active { background: #2f4553; }
+      .stake-nav-btn:focus-visible, .stake-menu-link:focus-visible, .stake-search-result:focus-visible { outline: 2px solid #00e701; outline-offset: 2px; }
+      .stake-panel {
+        pointer-events: auto; position: absolute; top: calc(100% + 10px);
+        background: #0f212e; border: 1px solid #2f4553; border-radius: 18px;
+        box-shadow: 0 22px 48px rgba(0, 0, 0, .45); color: #eef4f2; padding: 14px;
+      }
+      .stake-panel[hidden] { display: none; }
+      .stake-search-panel { left: 0; right: 0; max-width: 560px; margin: 0 auto; }
+      .stake-search-panel label { display: block; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: #9fb6ad; margin: 0 0 8px; }
+      .stake-search-row { display: flex; gap: 8px; }
+      .stake-search-row input {
+        flex: 1; min-width: 0; font: inherit; font-size: 16px; color: #ffffff;
+        background: #213743; border: 1px solid #2f4553; border-radius: 12px; padding: 12px 14px; min-height: 48px;
+      }
+      .stake-search-row input:focus { outline: 2px solid #00e701; outline-offset: 1px; border-color: #00e701; }
+      .stake-search-row input::placeholder { color: #9fb6ad; }
+      .stake-search-close, .stake-menu-close {
+        flex: none; width: 48px; height: 48px; border-radius: 12px; border: 1px solid #2f4553;
+        background: #213743; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      }
+      .stake-search-results { display: grid; gap: 4px; margin-top: 12px; max-height: 320px; overflow: auto; }
+      .stake-search-result {
+        display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+        background: transparent; border: 0; border-radius: 12px; padding: 11px 12px;
+        color: #eef4f2; font: inherit; cursor: pointer; min-height: 48px;
+      }
+      .stake-search-result:hover { background: #213743; }
+      .stake-search-result b { display: block; font-size: 15.5px; line-height: 1.25; }
+      .stake-search-result span { display: block; font-size: 13px; color: #9fb6ad; }
+      .stake-search-result .go { margin-left: auto; color: #9fb6ad; flex: none; }
+      .stake-search-empty { margin: 6px 2px 2px; color: #9fb6ad; font-size: 14.5px; }
+      .stake-menu-panel { right: 0; width: min(320px, calc(100vw - 32px)); }
+      .stake-menu-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+      .stake-menu-head b { font-size: 16px; }
+      .stake-menu-head span { display: block; font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .08em; color: #9fb6ad; }
+      .stake-menu-close { width: 42px; height: 42px; border-radius: 50%; }
+      .stake-menu-list { display: grid; gap: 2px; }
+      .stake-menu-link {
+        display: flex; align-items: center; gap: 12px; text-decoration: none; color: #eef4f2;
+        font-weight: 700; font-size: 15.5px; padding: 11px 12px; border-radius: 12px; min-height: 48px;
+      }
+      .stake-menu-link:hover { background: #213743; }
+      .stake-menu-link .ic { width: 34px; height: 34px; flex: none; border-radius: 50%; background: #213743; display: inline-flex; align-items: center; justify-content: center; color: #ffffff; }
+      .stake-menu-link:hover .ic { background: #2f4553; }
+      .stake-menu-cta { margin-top: 10px; width: 100%; background: #00e701; color: #04140a; }
+      .stake-menu-cta:hover { background: #1fff20; }
+      body.panel-open .stake-topbar, body.game-open .stake-topbar,
+      body.dice-open .stake-topbar, body.mines-open .stake-topbar { display: none; }
+      @media (max-width: 560px) {
+        body { padding-top: 70px; }
+        header { top: 70px; }
+        .stake-topbar { padding: 10px 0 8px; }
+        .stake-topbar .wrap { padding: 0 12px; }
+        .stake-pill { padding: 5px; gap: 2px; }
+        .stake-nav-btn { width: 42px; height: 42px; }
+        .stake-nav-btn svg { width: 21px; height: 21px; }
+        .stake-search-panel { left: 0; right: 0; }
+        .stake-menu-panel { right: 0; }
+      }
+
       /* ---------- jogo do foguete (página interna) ---------- */
       .game-grid { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 0; align-items: stretch; }
       @media (max-width: 860px) { .game-grid { grid-template-columns: 1fr; } }
@@ -595,6 +680,67 @@
     </style>
   </head>
   <body>
+    <!-- MENU FLUTUANTE ESTILO STAKE -->
+    <div class="stake-topbar" id="stakeTopbar">
+      <div class="wrap stake-topbar-in">
+        <nav class="stake-pill" aria-label="Atalhos principais">
+          <a class="stake-nav-btn active" href="#inicio" data-stake-nav="home" aria-label="Início" title="Início" aria-current="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 11.3 12 3.8l9 7.5V20a1.6 1.6 0 0 1-1.6 1.6H14v-6.2H10v6.2H4.6A1.6 1.6 0 0 1 3 20v-8.7z"/></svg>
+          </a>
+          <a class="stake-nav-btn" href="#jogos" data-stake-nav="cards" aria-label="Jogos" title="Jogos">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="3.5" width="12" height="17" rx="2" fill="currentColor" stroke="none"/><path d="M12.2 12.1c-1.9-1.1-2.7-2.1-2.7-3.2 0-.9.7-1.6 1.5-1.6.5 0 1 .3 1.2.7.2-.4.7-.7 1.2-.7.8 0 1.5.7 1.5 1.6 0 1.1-.8 2.1-2.7 3.2z" fill="#0f212e"/><rect x="3" y="5.5" width="11" height="15" rx="2" transform="rotate(-8 8.5 13)" fill="none"/></svg>
+          </a>
+          <a class="stake-nav-btn" href="#habilidades" data-stake-nav="ball" aria-label="Habilidades" title="Habilidades">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3.6 8.5c2.8 1.8 5.6 2.6 8.4 2.6s5.6-.8 8.4-2.6M3.6 15.5c2.8-1.8 5.6-2.6 8.4-2.6s5.6.8 8.4 2.6M5.8 5.2c2.2 2 3.4 4.3 3.4 6.8s-1.2 4.8-3.4 6.8M18.2 5.2c-2.2 2-3.4 4.3-3.4 6.8s1.2 4.8 3.4 6.8"/></svg>
+          </a>
+        </nav>
+        <nav class="stake-pill" aria-label="Atalhos e menu">
+          <a class="stake-nav-btn" href="#projetos" data-stake-nav="flame" aria-label="Projetos em destaque" title="Projetos em destaque">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.2 2.9c.2 3 1.4 4.9 2.9 6.6 1.3 1.5 2.6 3.1 2.6 5.4a6.8 6.8 0 1 1-13.6 0c0-1.8.7-3.3 1.7-4.7.4.9 1 1.7 1.8 2.2-.2-2.8.7-6.4 4.6-9.5z"/></svg>
+          </a>
+          <a class="stake-nav-btn" href="#contato" data-stake-nav="chat" aria-label="Contato" title="Contato">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5c-5.2 0-9.5 3.6-9.5 8.1 0 2.5 1.3 4.8 3.5 6.3-.2 1-.6 2.1-1.3 3.1 2.1-.1 3.7-.8 4.7-1.6.9.2 1.8.4 2.8.4 5.2 0 9.3-3.6 9.3-8.2S17.2 3.5 12 3.5z"/><circle cx="7.4" cy="11.6" r="1.45" fill="#0f212e"/><circle cx="12" cy="11.6" r="1.45" fill="#0f212e"/><circle cx="16.6" cy="11.6" r="1.45" fill="#0f212e"/></svg>
+          </a>
+          <button class="stake-nav-btn" type="button" id="stakeSearchBtn" aria-label="Buscar no site" title="Buscar no site" aria-expanded="false" aria-controls="stakeSearchPanel">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="M16 16l5.2 5.2"/></svg>
+          </button>
+          <button class="stake-nav-btn" type="button" id="stakeMenuBtn" aria-label="Abrir menu completo" title="Menu completo" aria-expanded="false" aria-controls="stakeMenuPanel">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+        </nav>
+
+        <div class="stake-panel stake-search-panel" id="stakeSearchPanel" hidden role="dialog" aria-label="Buscar no site">
+          <label for="stakeSearchInput">BUSCAR NO SITE</label>
+          <div class="stake-search-row">
+            <input id="stakeSearchInput" type="search" placeholder="Ex.: foguete, dados, projetos, contato…" autocomplete="off" />
+            <button class="stake-search-close" type="button" id="stakeSearchClose" aria-label="Fechar busca">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <div class="stake-search-results" id="stakeSearchResults"></div>
+        </div>
+
+        <div class="stake-panel stake-menu-panel" id="stakeMenuPanel" hidden role="dialog" aria-label="Menu completo">
+          <div class="stake-menu-head">
+            <div><b>Menu</b><span>NAVEGAÇÃO DO PORTFÓLIO</span></div>
+            <button class="stake-menu-close" type="button" id="stakeMenuClose" aria-label="Fechar menu">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <div class="stake-menu-list">
+            <a class="stake-menu-link" href="#inicio"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 3 10.6V21h6v-6h6v6h6V10.6L12 3z"/></svg></span>Início</a>
+            <a class="stake-menu-link" href="#sobre"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-3.6 4.2-5.4 8-5.4s6.8 1.8 8 5.4"/></svg></span>Sobre</a>
+            <a class="stake-menu-link" href="#projetos"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.9 2.6c.3 3.2 1.6 5.2 3.1 7 1.3 1.6 2.7 3.3 2.7 5.7A6.7 6.7 0 0 1 12 22a6.7 6.7 0 0 1-6.7-6.7c0-1.9.8-3.5 1.8-5 .4 1 1 1.8 1.9 2.3-.3-2.9.6-6.8 4-10z"/></svg></span>Projetos</a>
+            <a class="stake-menu-link" href="#jogos"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7.5" y="3.5" width="12" height="17" rx="2" fill="currentColor" stroke="none"/><rect x="3" y="5.5" width="11" height="15" rx="2" transform="rotate(-8 8.5 13)"/></svg></span>Jogos</a>
+            <a class="stake-menu-link" href="#habilidades"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3.6 8.5c2.8 1.8 5.6 2.6 8.4 2.6s5.6-.8 8.4-2.6M3.6 15.5c2.8-1.8 5.6-2.6 8.4-2.6s5.6.8 8.4 2.6"/></svg></span>Habilidades</a>
+            <a class="stake-menu-link" href="#servicos"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span>Serviços</a>
+            <a class="stake-menu-link" href="#contato"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.7 1.4 5.1 3.7 6.7-.1 1.1-.6 2.3-1.4 3.3 2.2-.1 3.9-.9 5-1.7 1 .3 2 .4 3.1.4 5.5 0 9.5-3.9 9.5-8.7S17.5 3 12 3z"/></svg></span>Contato</a>
+          </div>
+          <a class="btn stake-menu-cta" href="https://wa.me/5581997737188?text=Ol%C3%A1%2C%20Igor!%20Vim%20pelo%20seu%20portf%C3%B3lio%20e%20quero%20falar%20sobre%20um%20projeto." target="_blank" rel="noopener">Pedir orçamento</a>
+        </div>
+      </div>
+    </div>
+
     <header>
       <div class="wrap header-in">
         <a class="brand" href="#inicio" aria-label="Igor Gauford — início">
@@ -2697,6 +2843,166 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             else if (key === "minas") openMines();
           });
         }
+
+        /* ---------- menu flutuante estilo Stake ---------- */
+        var stakeSearchBtn = document.getElementById("stakeSearchBtn");
+        var stakeMenuBtn = document.getElementById("stakeMenuBtn");
+        var stakeSearchPanel = document.getElementById("stakeSearchPanel");
+        var stakeMenuPanel = document.getElementById("stakeMenuPanel");
+        var stakeSearchInput = document.getElementById("stakeSearchInput");
+        var stakeSearchResults = document.getElementById("stakeSearchResults");
+        var stakeSearchClose = document.getElementById("stakeSearchClose");
+        var stakeMenuClose = document.getElementById("stakeMenuClose");
+        var stakeNavBtns = document.querySelectorAll("[data-stake-nav]");
+
+        function closeStakePanels(except) {
+          if (stakeSearchPanel && except !== "search") stakeSearchPanel.hidden = true;
+          if (stakeMenuPanel && except !== "menu") stakeMenuPanel.hidden = true;
+          if (stakeSearchBtn && except !== "search") stakeSearchBtn.setAttribute("aria-expanded", "false");
+          if (stakeMenuBtn && except !== "menu") stakeMenuBtn.setAttribute("aria-expanded", "false");
+        }
+        function setStakeActive(key) {
+          for (var si = 0; si < stakeNavBtns.length; si++) {
+            var on = stakeNavBtns[si].getAttribute("data-stake-nav") === key;
+            stakeNavBtns[si].classList.toggle("active", on);
+            if (on) stakeNavBtns[si].setAttribute("aria-current", "true");
+            else stakeNavBtns[si].removeAttribute("aria-current");
+          }
+        }
+        function stakeGoTo(hash) {
+          closeStakePanels();
+          var target = document.querySelector(hash);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          try { history.replaceState(null, "", hash); } catch (e) {}
+        }
+        for (var sn = 0; sn < stakeNavBtns.length; sn++) {
+          stakeNavBtns[sn].addEventListener("click", function (e) {
+            var href = this.getAttribute("href");
+            if (href && href.charAt(0) === "#") { e.preventDefault(); setStakeActive(this.getAttribute("data-stake-nav")); stakeGoTo(href); }
+          });
+        }
+        if (stakeMenuPanel) {
+          var menuLinks = stakeMenuPanel.querySelectorAll(".stake-menu-link");
+          for (var mli = 0; mli < menuLinks.length; mli++) {
+            menuLinks[mli].addEventListener("click", function (e) {
+              var href = this.getAttribute("href");
+              if (href && href.charAt(0) === "#") { e.preventDefault(); stakeGoTo(href); }
+            });
+          }
+          var menuCta = stakeMenuPanel.querySelector(".stake-menu-cta");
+          if (menuCta) menuCta.addEventListener("click", function () { closeStakePanels(); });
+        }
+        if (stakeSearchBtn && stakeSearchPanel) {
+          stakeSearchBtn.addEventListener("click", function () {
+            var willOpen = stakeSearchPanel.hidden;
+            closeStakePanels(willOpen ? "search" : null);
+            stakeSearchPanel.hidden = !willOpen;
+            stakeSearchBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+            if (willOpen) { renderStakeSearch(""); setTimeout(function () { if (stakeSearchInput) stakeSearchInput.focus(); }, 30); }
+          });
+        }
+        if (stakeMenuBtn && stakeMenuPanel) {
+          stakeMenuBtn.addEventListener("click", function () {
+            var willOpen = stakeMenuPanel.hidden;
+            closeStakePanels(willOpen ? "menu" : null);
+            stakeMenuPanel.hidden = !willOpen;
+            stakeMenuBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+          });
+        }
+        if (stakeSearchClose) stakeSearchClose.addEventListener("click", function () { closeStakePanels(); if (stakeSearchBtn) stakeSearchBtn.focus(); });
+        if (stakeMenuClose) stakeMenuClose.addEventListener("click", function () { closeStakePanels(); if (stakeMenuBtn) stakeMenuBtn.focus(); });
+        document.addEventListener("click", function (e) {
+          var bar = document.getElementById("stakeTopbar");
+          if (bar && !bar.contains(e.target)) closeStakePanels();
+        });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeStakePanels(); });
+
+        var stakeSearchItems = [
+          { label: "Início", desc: "Topo do portfólio", hash: "#inicio", keys: "inicio home topo igor" },
+          { label: "Sobre", desc: "Quem é Igor Gauford", hash: "#sobre", keys: "sobre quem sou biografia" },
+          { label: "Projetos", desc: "Trabalhos que já estão no ar", hash: "#projetos", keys: "projetos trabalhos portfolio sites mercadinho el patron" },
+          { label: "Painel Bitcoin & USDC", desc: "Cotações ao vivo · abre o painel", action: "painel", keys: "bitcoin btc usdc cripto cotacao painel preco dolar" },
+          { label: "Jogos", desc: "Foguete, Dados e Minas", hash: "#jogos", keys: "jogos games brincar" },
+          { label: "Jogo do Foguete", desc: "Crash com pontos fictícios · jogar agora", action: "foguete", keys: "foguete crash rocket jogo multiplicador" },
+          { label: "Jogo de Dados", desc: "Dice com pontos fictícios · jogar agora", action: "dados", keys: "dados dice dado rolar jogo" },
+          { label: "Jogo de Minas", desc: "Mines com pontos fictícios · jogar agora", action: "minas", keys: "minas mines mina bomba diamante jogo" },
+          { label: "Habilidades", desc: "Linguagens, design e ferramentas", hash: "#habilidades", keys: "habilidades skills html css javascript design ferramentas video ia" },
+          { label: "Serviços", desc: "O que eu posso fazer pelo seu negócio", hash: "#servicos", keys: "servicos servico preco site loja landing logo video automacao" },
+          { label: "Contato", desc: "WhatsApp, Instagram e orçamento", hash: "#contato", keys: "contato whatsapp instagram email orcamento telefone falar" }
+        ];
+        function normText(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+        function renderStakeSearch(query) {
+          if (!stakeSearchResults) return;
+          var q = normText(query).trim();
+          var matches = stakeSearchItems.filter(function (item) {
+            if (!q) return true;
+            return normText(item.label + " " + item.desc + " " + item.keys).indexOf(q) !== -1 || q.split(/\s+/).every(function (w) { return normText(item.label + " " + item.desc + " " + item.keys).indexOf(w) !== -1; });
+          });
+          stakeSearchResults.innerHTML = "";
+          if (!matches.length) {
+            var empty = document.createElement("p");
+            empty.className = "stake-search-empty";
+            empty.textContent = "Nada encontrado para “" + query + "”. Tente: foguete, dados, minas, projetos ou contato.";
+            stakeSearchResults.appendChild(empty);
+            return;
+          }
+          matches.forEach(function (item) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "stake-search-result";
+            b.innerHTML = "<span><b></b><span></span></span>";
+            b.querySelector("b").textContent = item.label;
+            b.querySelectorAll("span")[1].textContent = item.desc;
+            var go = document.createElement("span");
+            go.className = "go"; go.setAttribute("aria-hidden", "true"); go.textContent = "→";
+            b.appendChild(go);
+            b.addEventListener("click", function () {
+              closeStakePanels();
+              if (item.action === "painel") openPanel();
+              else if (item.action === "foguete") { setActivePill("foguete"); openGame(); }
+              else if (item.action === "dados") { setActivePill("dados"); openDice(); }
+              else if (item.action === "minas") { setActivePill("minas"); openMines(); }
+              else if (item.hash) stakeGoTo(item.hash);
+            });
+            stakeSearchResults.appendChild(b);
+          });
+        }
+        if (stakeSearchInput) {
+          stakeSearchInput.addEventListener("input", function () { renderStakeSearch(stakeSearchInput.value); });
+          stakeSearchInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              var first = stakeSearchResults ? stakeSearchResults.querySelector(".stake-search-result") : null;
+              if (first) first.click();
+            }
+          });
+        }
+
+        /* destaque da seção atual (scroll spy) */
+        var stakeSpyMap = [
+          { id: "contato", key: "chat" },
+          { id: "servicos", key: "ball" },
+          { id: "habilidades", key: "ball" },
+          { id: "jogos", key: "cards" },
+          { id: "projetos", key: "flame" },
+          { id: "sobre", key: "home" },
+          { id: "inicio", key: "home" }
+        ];
+        var stakeSpyTick = false;
+        function updateStakeSpy() {
+          stakeSpyTick = false;
+          if (document.body.classList.contains("panel-open") || document.body.classList.contains("game-open") || document.body.classList.contains("dice-open") || document.body.classList.contains("mines-open")) return;
+          var probe = window.scrollY + 190;
+          for (var spi = 0; spi < stakeSpyMap.length; spi++) {
+            var sec = document.getElementById(stakeSpyMap[spi].id);
+            if (sec && sec.offsetTop <= probe) { setStakeActive(stakeSpyMap[spi].key); return; }
+          }
+          setStakeActive("home");
+        }
+        window.addEventListener("scroll", function () {
+          if (!stakeSpyTick) { stakeSpyTick = true; requestAnimationFrame(updateStakeSpy); }
+        }, { passive: true });
+        updateStakeSpy();
       })();
     </script>
   </body>
