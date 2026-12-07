@@ -689,9 +689,9 @@
       .mina-item.empty { opacity: .38; }
       #sMineBtn { width: 100%; }
       .pv-mina { background: #17110b; font-family: "JetBrains Mono", monospace; }
-      /* ---------- mundo 2D andável da mina (canvas pincelado) ---------- */
+      /* ---------- mundo 2D andável da mina (canvas pixel art estilo Tibia) ---------- */
       .mina-world { position: relative; flex: none; overflow: hidden; background: #100b06; }
-      #sCanvas { display: block; width: 100%; height: auto; touch-action: none; cursor: pointer; }
+      #sCanvas { display: block; width: 100%; height: auto; touch-action: none; cursor: pointer; image-rendering: pixelated; image-rendering: crisp-edges; }
       .mina-world .mina-zone { z-index: 3; pointer-events: none; text-shadow: 0 2px 10px rgba(0,0,0,.9); background: linear-gradient(180deg, rgba(10,6,3,.45), transparent); padding-bottom: 10px; }
       .mina-station-tip { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); z-index: 3; background: rgba(23,16,8,.9); border: 1px solid #ffb340; color: #ffd97a; font-family: "JetBrains Mono", monospace; font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-radius: 999px; pointer-events: none; white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; }
       .mina-station-tip[hidden] { display: none; }
@@ -718,6 +718,65 @@
       @media (prefers-reduced-motion: reduce) { .mina-flash { animation: none; } }
       @media (max-width: 560px) { .mina-joy { width: 104px; height: 104px; right: 10px; bottom: 10px; } .mina-joy-knob { width: 48px; height: 48px; } }
 
+
+      /* ---------- loja de equipamentos em pixel art ---------- */
+      .mina-shop { margin-top: 22px; background: #17110b; border: 1px solid #3a2c1c; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+      .shop-body { padding: 16px; }
+      .shop-gold { font-family: "JetBrains Mono", monospace; font-size: 13px; color: #a68d5f; }
+      .shop-gold b { color: #ffb340; font-size: 15px; }
+      .shop-note { margin: 0 0 14px; font-size: 13.5px; color: #a68d5f; line-height: 1.55; }
+      .shop-note b { color: #ffd97a; }
+      .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+      .shop-cell { position: relative; background: #241a10; border: 2px solid #3a2c1c; border-radius: 6px; padding: 8px 4px 6px; cursor: pointer; color: #f3e9d7; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; min-height: 88px; }
+      .shop-cell:hover { filter: brightness(1.25); }
+      .shop-cell.sel { box-shadow: 0 0 0 2px #ffb340; }
+      .shop-cell.equipped { background: #2e2410; }
+      .shop-icon { width: 44px; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
+      .shop-icon.big { width: 68px; }
+      .shop-cell-tag { font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 700; color: #c9a86a; line-height: 1.25; text-align: center; }
+      .shop-cell.equipped .shop-cell-tag { color: #7dff8a; }
+      .shop-detail { margin-top: 14px; display: flex; gap: 16px; align-items: center; background: #241a10; border: 1px solid #3a2c1c; border-radius: 12px; padding: 14px; flex-wrap: wrap; }
+      .shop-detail-info { flex: 1; min-width: 210px; }
+      .shop-detail-info > b { display: block; font-size: 16.5px; color: #f3e9d7; margin-bottom: 2px; }
+      .shop-rar { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; margin-right: 8px; }
+      .shop-slot { font-size: 12.5px; color: #a68d5f; }
+      .shop-stats { margin-top: 6px; }
+      .shop-detail .btn { flex: none; min-height: 46px; }
+      @media (max-width: 560px) { .shop-detail .btn { width: 100%; } }
+      /* ---------- portão de login e chat da mina online ---------- */
+      .mina-gate { margin-top: 18px; }
+      .gate-box { background: #17110b; border: 1px solid #ffb340; border-radius: var(--radius); padding: 26px 20px; text-align: center; color: #f3e9d7; box-shadow: var(--shadow); }
+      .gate-box > b { font-size: 19px; }
+      .gate-box > p { color: #a68d5f; max-width: 540px; margin: 8px auto 16px; line-height: 1.55; font-size: 14.5px; }
+      .gate-box .btn { min-height: 48px; padding: 10px 22px; }
+      #gateForm { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+      #gateNameInput { min-height: 48px; padding: 10px 14px; border-radius: 10px; border: 1px solid #3a2c1c; background: #241a10; color: #f3e9d7; font: inherit; min-width: min(280px, 100%); }
+      #gateNameInput:focus { outline: 2px solid #ffb340; outline-offset: 1px; }
+      .gate-err { color: #ff8a7b; min-height: 20px; margin: 10px auto 0; font-size: 13.5px; max-width: 540px; line-height: 1.45; }
+      .mina-chat { padding: 12px 16px 16px; border-top: 1px solid #3a2c1c; background: #1d1409; }
+      .chat-online { margin: 0 0 8px; font-size: 12.5px; color: #a68d5f; line-height: 1.45; }
+      .chat-msgs { max-height: 168px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; background: #17110b; border: 1px solid #3a2c1c; border-radius: 10px; padding: 10px 12px; }
+      .chat-msg { margin: 0; font-size: 13.5px; color: #e8dcc2; line-height: 1.45; overflow-wrap: anywhere; }
+      .chat-msg b { color: #ffd97a; }
+      .chat-msg.mine b { color: #7dff8a; }
+      .chat-empty { margin: 0; font-size: 13px; color: #a68d5f; }
+      .chat-form { display: flex; gap: 8px; margin-top: 10px; }
+      .chat-form input { flex: 1; min-width: 0; min-height: 44px; padding: 9px 13px; border-radius: 10px; border: 1px solid #3a2c1c; background: #241a10; color: #f3e9d7; font: inherit; font-size: 14px; }
+      .chat-form input:focus { outline: 2px solid #ffb340; outline-offset: 1px; }
+      .chat-form .btn { flex: none; min-height: 44px; }
+
+      /* ---------- pedras de evolução ---------- */
+      .stone-eq { margin: 0 0 12px; font-family: "JetBrains Mono", monospace; font-size: 13px; color: #a68d5f; line-height: 1.5; }
+      .stone-eq b { color: #ffd97a; }
+      .stone-grid { display: grid; gap: 8px; }
+      .stone-row { display: flex; align-items: center; gap: 12px; background: #241a10; border: 1px solid #3a2c1c; border-radius: 10px; padding: 8px 12px; flex-wrap: wrap; }
+      .stone-row.equipped { border-color: #ffb340; box-shadow: 0 0 0 1px #ffb340; }
+      .stone-row.locked { opacity: .45; }
+      .stone-row .tx { flex: 1; min-width: 150px; }
+      .stone-row .tx b { display: block; font-size: 14.5px; color: #f3e9d7; line-height: 1.3; }
+      .stone-row .tx span { display: block; font-size: 12px; color: #a68d5f; font-family: "JetBrains Mono", monospace; margin-top: 2px; }
+      .stone-count { font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: 15px; color: #ffd97a; }
+      .stone-row .btn { min-height: 40px; }
 
       /* placa de nome (NameTag) sobre o minerador */
       .mina-nameplate { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); z-index: 3; display: inline-flex; align-items: center; gap: 7px; max-width: 92%; padding: 6px 16px; border-radius: 8px; font-family: "JetBrains Mono", monospace; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #6b4a26; border: 2px solid #8a5a2b; color: #ffe9bd; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
@@ -1753,7 +1812,27 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         </div>
         <p class="sec-label">projeto · jogo idle</p>
         <h2>Mina de Cristais</h2>
-        <p class="panel-lead">Um RPG de mineração 2D inspirado no Grow Stone, com cenário e personagens pincelados desenhados por mim: agora você <b>anda com o minerador pela mina</b> — no PC com <b>WASD</b> ou as setas, no celular com o <b>joystick</b> na tela — até as rochas, a forja, a loja e o portal de viagem. Quebre rochas para juntar ouro e coletar os itens que caem na mochila — pedra, carvão, ferro, cobre e, com sorte, cristais, rubis, esmeraldas e diamantes. Venda a mochila por ouro, suba de nível e compre melhorias: picareta mais forte, ajudantes que aparecem na mina minerando sozinhos e o amuleto da sorte, que aumenta as chances de item raro. Andando até a <b>forja</b> você abre os equipamentos do Perfil para melhorar itens até +15; na <b>loja</b> ficam as melhorias e a venda da mochila; e no <b>portal</b> você viaja entre as 8 zonas já desbloqueadas. No <b>Perfil</b> você ainda vê seus Stats, coleciona <b>pedras principais e secundárias</b> de várias raridades, troca as <b>skins</b> do personagem — placa de nome que segue o boneco, visual, rastro, números de dano e emblema — e escolhe um parceiro na aba Casal, que passa a andar ao seu lado na mina. <b>Entrando com sua conta Google, todo o progresso da mina — ouro, nível, zona, melhorias, equipamentos, pedras, skins e mochila — fica salvo e continua de onde parou no próximo login.</b> Sem entrar, a mina vale só nesta visita.</p>
+        <p class="panel-lead">Um RPG de mineração 2D inspirado no Grow Stone, agora com <b>gráficos em pixel art no estilo Tibia</b> — mapa em ladrilhos, sprites blocados e minimapa no canto: você <b>anda com o minerador pela mina</b> — no PC com <b>WASD</b> ou as setas, no celular com o <b>joystick</b> na tela — até as rochas, a forja, a loja e o portal de viagem. Quebre rochas para juntar ouro e coletar os itens que caem na mochila — pedra, carvão, ferro, cobre e, com sorte, cristais, rubis, esmeraldas e diamantes. Venda a mochila por ouro, suba de nível e compre melhorias: picareta mais forte, ajudantes que aparecem na mina minerando sozinhos e o amuleto da sorte, que aumenta as chances de item raro. Andando até a <b>forja</b> você abre os equipamentos do Perfil para melhorar itens até +15; na <b>loja</b> ficam as melhorias e a venda da mochila; e no <b>portal</b> você viaja entre as 8 zonas já desbloqueadas. No <b>Perfil</b> você ainda vê seus Stats, coleciona <b>pedras principais e secundárias</b> de várias raridades, troca as <b>skins</b> do personagem — placa de nome que segue o boneco, visual, rastro, números de dano e emblema — e escolhe um parceiro na aba Casal, que passa a andar ao seu lado na mina. <b>A mina é online e só abre com login:</b> você entra com o Google, cria seu personagem com um nome único, vê os outros jogadores andando na mesma zona e conversa com eles no chat. Todo o progresso — ouro, nível, zona, melhorias, equipamentos, pedras, skins e mochila — fica salvo na sua conta e continua de onde parou no próximo login.</p>
+        <div class="mina-gate" id="minaGate">
+          <div class="gate-box" id="gateLoading">
+            <b>Verificando sua conta…</b>
+            <p>Só um instante enquanto confirmamos o seu login.</p>
+          </div>
+          <div class="gate-box" id="gateLogin" hidden>
+            <b>A Mina de Cristais é online</b>
+            <p>Para entrar na mina, ver os outros jogadores e conversar no chat, você precisa entrar com a sua conta Google. Seu personagem, seu progresso, suas pedras e seus equipamentos ficam salvos na conta.</p>
+            <button class="btn btn-accent" id="gateLoginBtn" type="button">Entrar com Google</button>
+          </div>
+          <div class="gate-box" id="gateCreate" hidden>
+            <b>Crie seu personagem</b>
+            <p>Escolha o nome do seu minerador: ele aparece sobre o boneco para os outros jogadores e no chat. Precisa ser um nome que ninguém esteja usando — a gente verifica na hora.</p>
+            <form id="gateForm">
+              <input id="gateNameInput" type="text" maxlength="16" placeholder="Nome do personagem" autocomplete="off" />
+              <button class="btn btn-accent" id="gateCreateBtn" type="submit">Criar personagem</button>
+            </form>
+            <p class="gate-err" id="gateNameErr" aria-live="polite"></p>
+          </div>
+        </div>
         <div class="mina-shell">
         <div class="game-grid">
           <div class="mina-stage">
@@ -1773,10 +1852,19 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <div class="mina-travel-list" id="sTravelList"></div>
               </div>
             </div>
-            <p class="mina-howto">Ande com <b>WASD</b> ou as <b>setas</b> — no celular, arraste o <b>joystick</b> no canto da mina. Chegue perto de uma rocha e aperte <b>E</b> ou <b>Espaço</b> (ou toque nela) para minerar. A <b>forja</b>, a <b>loja</b> e o <b>portal</b> ficam no topo da mina: é só andar até eles.</p>
+            <p class="mina-howto">Ande com <b>WASD</b> ou as <b>setas</b> — no celular, arraste o <b>joystick</b> no canto da mina. Chegue perto de uma rocha e aperte <b>E</b> ou <b>Espaço</b> (ou toque nela) para minerar. A <b>forja</b>, a <b>loja</b> e o <b>portal</b> ficam no topo da mina: é só andar até eles. Cada rocha quebrada derruba uma <b>pedra</b>: ela é o seu ataque — junte <b>duas iguais</b> na seção Pedras de Evolução para criar a próxima, mais forte.</p>
             <div class="mina-hp">
               <div class="mina-hp-label"><span id="sRockName">Rocha comum</span><b id="sRockHp">20 / 20</b></div>
               <div class="mina-hp-bar"><div class="mina-hp-fill" id="sRockFill"></div></div>
+            </div>
+            <div class="mina-chat" id="sChat">
+              <p class="p-sym" style="margin:0 0 6px">CHAT DA MINA · <span id="sOnlineCount">1 online nesta zona</span></p>
+              <p class="chat-online" id="sOnlineList">Só você nesta zona por enquanto.</p>
+              <div class="chat-msgs" id="sChatMsgs"><p class="chat-empty">Sem mensagens ainda — diga oi para quem estiver na mina!</p></div>
+              <form class="chat-form" id="sChatForm">
+                <input id="sChatInput" type="text" maxlength="200" placeholder="Conversar com quem está na mina…" autocomplete="off" aria-label="Mensagem do chat" />
+                <button class="btn btn-accent btn-sm" type="submit">Enviar</button>
+              </form>
             </div>
           </div>
           <div class="g-controls">
@@ -1823,6 +1911,32 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             <p class="g-msg" id="sMsg" aria-live="polite">Toque na rocha para minerar. Cada rocha quebrada rende ouro, XP e pode derrubar um item para a mochila.</p>
           </div>
         </div>
+        </div>
+
+        <!-- LOJA DE EQUIPAMENTOS -->
+        <div class="mina-shop" id="sShop">
+          <div class="mina-profile-head">
+            <b>Loja de Equipamentos<span>COMPRE · EQUIPE · APAREÇA NA MINA</span></b>
+            <span class="shop-gold">Ouro: <b id="sShopGold">0</b></span>
+          </div>
+          <div class="shop-body">
+            <p class="shop-note">Equipamentos em <b>pixel art</b> no estilo dos RPGs clássicos — elmos, armaduras, calças, botas, espadas, machados, arcos, escudos, amuletos e tomos — em cinco raridades: <span class="pf-rar-comum"><b>Comum</b></span>, <span class="pf-rar-incomum"><b>Incomum</b></span>, <span class="pf-rar-raro"><b>Raro</b></span>, <span class="pf-rar-epico"><b>Épico</b></span> e <span class="pf-rar-lendario"><b>Lendário</b></span>. Os status valem na mineração: <b>Dano</b> fortalece a picaretada, <b>Defesa</b> rende XP extra, <b>Sorte</b> aumenta o ouro e as pedras raras e <b>Velocidade</b> acelera você e os ajudantes. Tudo que você equipa <b>aparece no minerador</b> dentro da mina.</p>
+            <div class="shop-grid" id="sShopGrid"></div>
+            <div class="shop-detail" id="sShopDetail"></div>
+          </div>
+        </div>
+
+        <!-- PEDRAS DE EVOLUÇÃO -->
+        <div class="mina-shop" id="sStones">
+          <div class="mina-profile-head">
+            <b>Pedras de Evolução<span>SEU ATAQUE PRINCIPAL · JUNTE PARES IGUAIS PARA EVOLUIR</span></b>
+            <button class="btn btn-accent btn-sm" id="sCombineAll" type="button">Combinar tudo</button>
+          </div>
+          <div class="shop-body">
+            <p class="shop-note">Toda rocha quebrada derruba uma <b>pedra</b> na mochila — e é a <b>pedra equipada</b> que bate nas rochas: o dano vem dela. Junte <b>duas pedras iguais</b> no botão <b>Combinar</b> e elas viram <b>uma da próxima pedra</b> da grade, bem mais forte. Zonas mais profundas derrubam pedras melhores, e a sorte dos equipamentos aumenta a chance de pedra rara. A grade completa, em ordem, com o ataque de cada uma:</p>
+            <p class="stone-eq" id="sStoneEq"></p>
+            <div class="stone-grid" id="sStoneGrid"></div>
+          </div>
         </div>
 
         <!-- PERFIL DO MINERADOR -->
@@ -2245,6 +2359,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           fbAuth.onAuthStateChanged(function (user) {
             fbUser = user || null;
             fbLoaded = false;
+            if (typeof markAuthResolved === "function") markAuthResolved();
             setAuthMsg("");
             renderAccount();
             if (user) {
@@ -2255,6 +2370,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                   gBalance = typeof d.points === "number" ? Math.floor(d.points) : 1000;
                   fbLastBonus = d.lastBonusAt && typeof d.lastBonusAt.toMillis === "function" ? d.lastBonusAt.toMillis() : 0;
                   if (typeof applyMinaSave === "function") applyMinaSave(d.minaGame);
+                  if (typeof applyCharName === "function") applyCharName(d.charName);
                 } else {
                   gBalance = 1000;
                   fbLastBonus = 0;
@@ -2263,6 +2379,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 fbLoaded = true;
                 renderBalance();
                 updateBonusUI();
+                if (typeof minaGateCheck === "function") minaGateCheck();
                 setMsg("Olá, " + (user.displayName || "jogador") + "! Seus pontos estão salvos na sua conta.", "win");
               }).catch(function () {
                 fbLoaded = false;
@@ -2273,6 +2390,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               fbLastBonus = 0;
               renderBalance();
               if (typeof resetMinaSave === "function") resetMinaSave();
+              if (typeof applyCharName === "function") applyCharName("");
+              if (typeof minaGateCheck === "function") minaGateCheck();
             }
           });
         } else if (gLoginBtn) {
@@ -3330,6 +3449,535 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           return '<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="24" r="13" fill="#f2c879"/><path d="M16 22a14 12 0 0 1 28 0l-2-8H18l-2 8z" fill="' + p.hair + '"/><circle cx="25" cy="24" r="1.8" fill="#241708"/><circle cx="35" cy="24" r="1.8" fill="#241708"/><path d="M25 30q5 3 10 0" fill="none" stroke="#241708" stroke-width="1.8" stroke-linecap="round"/><path d="M14 58c1-11 8-16 16-16s15 5 16 16z" fill="' + p.shirt + '"/></svg>';
         }
 
+        /* ---------- loja de equipamentos em pixel art (estilo clássico, desenhos próprios) ---------- */
+        var RARITIES = {
+          comum: { label: "Comum", color: "#c9c9c9" },
+          incomum: { label: "Incomum", color: "#7dff8a" },
+          raro: { label: "Raro", color: "#57c8f2" },
+          epico: { label: "Épico", color: "#c98aff" },
+          lendario: { label: "Lendário", color: "#ffb340" }
+        };
+        var SLOT_LABEL = { elmo: "Elmo", peito: "Armadura", pernas: "Calças", pes: "Botas", arma: "Arma", escudo: "Escudo", amuleto: "Amuleto", tomo: "Tomo" };
+        var ITEM_MAPS = {
+          elmo1: [".....GG.....", "....MMMM....", "..MMMMMMMM..", ".MMMMMMMMMM.", ".MMLMMMMDMM.", ".MMMMMMMMMM.", "..MMMMMMMM..", "..MM.MM.MM..", "..MMMMMMMM.."],
+          elmo2: ["..M..GG..M..", "..M.MMMM.M..", "...MMMMMM...", "..MMMMMMMM..", ".MMMMMMMMMM.", ".MMDDDDDDMM.", ".MMMMMMMMMM.", "..MMRRRRMM..", "..MMMMMMMM..", "...MMMMMM...", "....MMMM...."],
+          armadura1: [".MM......MM.", ".MMM....MMM.", "..MMMMMMMM..", "..MLMMMMDM..", "..MMMMMMMM..", "..MMDDDDMM..", "..MMMMMMMM..", "...MMMMMM...", "...MMMMMM...", "....MMMM...."],
+          armadura2: [".GG......GG.", ".MMMMMMMMMM.", "MMMMMMMMMMMM", "MMMLMMMMDMMM", "MMMMMMMMMMMM", "MMMMGGGGMMMM", "MMMMMMMMMMMM", ".MMMMMMMMMM.", ".MMDDDDDDMM.", "..MMMMMMMM..", "...MMMMMM..."],
+          calcas1: ["..MMMMMMMM..", "..MMMMMMMM..", "..MMMMMMMM..", "...MM..MM...", "...MM..MM...", "...MM..MM...", "...MM..MM...", "...MM..MM...", "..MMM..MMM..", "..DDD..DDD.."],
+          calcas2: ["..GGGGGGGG..", "..MMMMMMMM..", "..MMMMMMMM..", "...MM..MM...", "..MMMMMMMM..", "..MGG..GGM..", "...MM..MM...", "...MM..MM...", "..MMM..MMM..", "..DDD..DDD.."],
+          botas1: ["...MM..MM...", "...MM..MM...", "...MM..MM...", "...MM..MM...", "...MM..MM...", "...MM..MM...", "..MMM..MM...", "..MMMM.MMM..", ".MMMMM.MMMM.", ".DDDDD.DDDD."],
+          botas2: ["...MM..MM...", "...MM..MM...", "..GMM..MMG..", "..GMM..MMG..", "...MM..MM...", "...MM..MM...", "..MMM..MM...", ".MMMMM.MMMM.", ".MMMMM.MMMM.", ".DDDDD.DDDD."],
+          espada1: ["...........L", "..........LM", ".........LMM", "........LMM.", ".......MMD..", "......MMD...", ".....MMD....", "..GGGG......", ".WW.........", "WW.........."],
+          espada2: ["..........LL", ".........LML", "........LMML", ".......LMMD.", "......LMMD..", ".....LMMD...", "....MMMD....", "..GGRRGG....", "...WW.......", "..WW........", ".GG........."],
+          machado1: [".....MMMM...", "....MMMMMM..", "...MMWWMMD..", "...M.WW.MD..", ".....WW.....", ".....WW.....", "....WW......", "....WW......", "...WW.......", "...WW......."],
+          machado2: ["..MMM..MMM..", ".MMMM..MMMM.", ".MMDMMMMDMM.", "..MMWWWWMM..", "....WWWW....", ".....WW.....", ".....WW.....", ".....WW.....", "....WW......", "....GG......"],
+          arco1: ["....MMMM....", "...MM..SS...", "..MM...SS...", "..MM....S...", ".MM.....S...", ".M......S...", ".MM.....S...", "..MM....S...", "..MM...SS...", "...MM..SS...", "....MMMM...."],
+          arco2: ["....MMMM....", "...MMGGSS...", "..MM...SS...", ".GMM....S...", ".MM.....S...", "MM......S...", ".MM.....S...", ".GMM....S...", "..MM...SS...", "...MMGGSS...", "....MMMM...."],
+          escudo1: ["..WWWWWWWW..", ".WWWWWWWWWW.", "WWWWWWWWWWWW", "WWWWWDDWWWWW", "WWWWDDDDWWWW", ".WWWWDDWWWW.", "..WWWWWWWW..", "...WWWWWW...", "....WWWW....", ".....WW....."],
+          escudo2: [".MMMMMMMMMM.", "MMMMMMMMMMMM", "MMMLMMMMDMMM", "MMMMMMMMMMMM", "MMMMRRRRMMMM", "MMMMRGGRMMMM", "MMMMRRRRMMMM", ".MMMMMMMMMM.", ".MMMMMMMMMM.", "..MMMMMMMM..", "...MMMMMM...", "....MMMM...."],
+          amuleto1: ["....SSSS....", "...S....S...", "..S......S..", "..S..RR..S..", "...S.RR.S...", "....S..S....", ".....RR.....", ".....RR.....", "....RRRR....", ".....RR....."],
+          amuleto2: ["....SSSS....", "...S....S...", "..S......S..", "..S..GG..S..", "...SGGGGS...", "....GRRG....", "....GRRG....", "....GGGG....", ".....GG....."],
+          tomo1: ["..MMMMMMMM..", ".MMPPPPPPMM.", ".MPPPPPPPPM.", ".MPPDDPPPPM.", ".MPPPPPPPPM.", ".MPPDDPPPPM.", ".MPPPPPPPPM.", ".MMPPPPPPMM.", "..MMMMMMMM..", "..MMMMMMMM.."],
+          tomo2: ["..MMMMMMMM..", ".MMMMMMMMMM.", "MMPPPPPPPPMM", "MMPPPPPPPPMM", "MMPPPRRPPPMM", "MMPPPGGPPPMM", "MMPPPPPPPPMM", "MMPPPPPPPPMM", ".MMMMMMMMMM.", "..MMMMMMMM..", "..MGGGGGGM.."]
+        };
+        var SHOP_ITEMS = [
+          { id: "capuz-couro", name: "Capuz de Couro", slot: "elmo", rar: "comum", map: "elmo1", m: "#8a5a2b", price: 60, st: { def: 1 } },
+          { id: "elmo-ferro", name: "Elmo de Ferro", slot: "elmo", rar: "incomum", map: "elmo1", m: "#9aa7b0", price: 240, st: { def: 3, dmg: 1 } },
+          { id: "elmo-vigia", name: "Elmo do Vigia Real", slot: "elmo", rar: "raro", map: "elmo2", m: "#57c8f2", price: 900, st: { def: 5, luck: 2 } },
+          { id: "elmo-dragao", name: "Elmo do Dragão Menor", slot: "elmo", rar: "epico", map: "elmo2", m: "#8a4fd0", r: "#ff5a76", price: 3200, st: { def: 8, dmg: 3, luck: 3 } },
+          { id: "coroa-rei", name: "Coroa do Rei da Montanha", slot: "elmo", rar: "lendario", map: "elmo2", m: "#ffd23f", r: "#e05252", price: 12000, st: { def: 12, dmg: 5, luck: 6, spd: 5 } },
+          { id: "gibao-couro", name: "Gibão de Couro", slot: "peito", rar: "comum", map: "armadura1", m: "#7a5226", price: 80, st: { def: 2 } },
+          { id: "cota-malha", name: "Cota de Malha", slot: "peito", rar: "incomum", map: "armadura1", m: "#8f979e", price: 300, st: { def: 4 } },
+          { id: "peitoral-azul", name: "Peitoral de Aço Azul", slot: "peito", rar: "raro", map: "armadura2", m: "#3f6fb5", price: 1100, st: { def: 7, spd: 3 } },
+          { id: "armadura-obsidiana", name: "Armadura de Obsidiana", slot: "peito", rar: "epico", map: "armadura2", m: "#3a3a44", r: "#c98aff", price: 4200, st: { def: 11, dmg: 4 } },
+          { id: "peitoral-sol", name: "Peitoral do Sol Nascente", slot: "peito", rar: "lendario", map: "armadura2", m: "#e08a2c", r: "#ffd23f", price: 15000, st: { def: 16, dmg: 6, luck: 5 } },
+          { id: "calcas-lona", name: "Calças de Lona", slot: "pernas", rar: "comum", map: "calcas1", m: "#5d6b7a", price: 50, st: { def: 1, spd: 2 } },
+          { id: "perneiras-ferro", name: "Perneiras de Ferro", slot: "pernas", rar: "incomum", map: "calcas1", m: "#9aa7b0", price: 220, st: { def: 3 } },
+          { id: "calcas-explorador", name: "Calças do Explorador", slot: "pernas", rar: "raro", map: "calcas2", m: "#2f7d32", price: 850, st: { def: 5, spd: 6 } },
+          { id: "perneiras-mithril", name: "Perneiras de Mithril Leve", slot: "pernas", rar: "epico", map: "calcas2", m: "#bfe3ea", price: 3000, st: { def: 8, spd: 9 } },
+          { id: "calcas-vento", name: "Calças do Vento Eterno", slot: "pernas", rar: "lendario", map: "calcas2", m: "#57c8f2", r: "#dff6ff", price: 11000, st: { def: 11, spd: 14, luck: 4 } },
+          { id: "botas-gastas", name: "Botas Gastas", slot: "pes", rar: "comum", map: "botas1", m: "#6b4a26", price: 45, st: { spd: 3 } },
+          { id: "botas-couro", name: "Botas de Couro Duro", slot: "pes", rar: "incomum", map: "botas1", m: "#8a5a2b", price: 200, st: { def: 2, spd: 4 } },
+          { id: "botas-veloz", name: "Botas do Mineiro Veloz", slot: "pes", rar: "raro", map: "botas2", m: "#c96a2c", price: 800, st: { spd: 9, def: 3 } },
+          { id: "botas-lava", name: "Botas de Lava Fria", slot: "pes", rar: "epico", map: "botas2", m: "#4c4c52", r: "#ff7a2f", price: 2800, st: { spd: 13, def: 5 } },
+          { id: "botas-mercurio", name: "Passos de Mercúrio", slot: "pes", rar: "lendario", map: "botas2", m: "#c7d2da", r: "#7dd8ff", price: 10000, st: { spd: 20, def: 7, luck: 3 } },
+          { id: "espada-curta", name: "Espada Curta de Ferro", slot: "arma", rar: "comum", map: "espada1", m: "#9aa7b0", kind: "espada", price: 120, st: { dmg: 3 } },
+          { id: "machado-lenha", name: "Machado de Lenha", slot: "arma", rar: "comum", map: "machado1", m: "#8f979e", kind: "machado", price: 140, st: { dmg: 4 } },
+          { id: "arco-caca", name: "Arco de Caça", slot: "arma", rar: "incomum", map: "arco1", m: "#7a5226", kind: "arco", price: 380, st: { dmg: 5, spd: 4 } },
+          { id: "espada-cavaleiro", name: "Espada Longa do Cavaleiro", slot: "arma", rar: "raro", map: "espada2", m: "#c7d2da", kind: "espada", price: 1300, st: { dmg: 9 } },
+          { id: "machado-guerra", name: "Machado de Guerra Anão", slot: "arma", rar: "raro", map: "machado2", m: "#b0b8c0", kind: "machado", price: 1500, st: { dmg: 11 } },
+          { id: "arco-elfico", name: "Arco Élfico da Galeria", slot: "arma", rar: "epico", map: "arco2", m: "#2f7d32", kind: "arco", price: 4800, st: { dmg: 13, spd: 8, luck: 4 } },
+          { id: "espada-eclipse", name: "Espada do Eclipse", slot: "arma", rar: "lendario", map: "espada2", m: "#5a4a8a", r: "#c98aff", kind: "espada", price: 16000, st: { dmg: 20, luck: 6 } },
+          { id: "machado-fim", name: "Machado do Fim do Veio", slot: "arma", rar: "lendario", map: "machado2", m: "#ffd23f", r: "#ff7a2f", kind: "machado", price: 18000, st: { dmg: 24 } },
+          { id: "broquel", name: "Broquel de Madeira", slot: "escudo", rar: "comum", map: "escudo1", m: "#7a5226", price: 70, st: { def: 2 } },
+          { id: "escudo-ferro", name: "Escudo de Ferro", slot: "escudo", rar: "incomum", map: "escudo2", m: "#9aa7b0", price: 280, st: { def: 4 } },
+          { id: "escudo-torre", name: "Escudo da Torre", slot: "escudo", rar: "raro", map: "escudo2", m: "#3f6fb5", price: 1000, st: { def: 8 } },
+          { id: "escudo-quartzo", name: "Escudo Espelho de Quartzo", slot: "escudo", rar: "epico", map: "escudo2", m: "#e8e4f5", r: "#c98aff", price: 3800, st: { def: 12, luck: 4 } },
+          { id: "egide", name: "Égide do Guardião", slot: "escudo", rar: "lendario", map: "escudo2", m: "#ffd23f", r: "#57c8f2", price: 14000, st: { def: 18, dmg: 4 } },
+          { id: "dente-sorte", name: "Dente da Sorte", slot: "amuleto", rar: "comum", map: "amuleto1", m: "#d8c9a8", r: "#f3e9d7", price: 90, st: { luck: 2 } },
+          { id: "amuleto-cobre", name: "Amuleto de Cobre", slot: "amuleto", rar: "incomum", map: "amuleto2", m: "#c96a2c", price: 350, st: { luck: 4 } },
+          { id: "olho-rubi", name: "Olho de Rubi", slot: "amuleto", rar: "raro", map: "amuleto2", m: "#ffd23f", r: "#e05252", price: 1250, st: { luck: 7, dmg: 2 } },
+          { id: "coracao-cristal", name: "Coração de Cristal", slot: "amuleto", rar: "epico", map: "amuleto2", m: "#c7d2da", r: "#7dd8ff", price: 4500, st: { luck: 11, spd: 4 } },
+          { id: "estrela-amanhecer", name: "Estrela do Amanhecer", slot: "amuleto", rar: "lendario", map: "amuleto2", m: "#ffd23f", r: "#ffe259", price: 15500, st: { luck: 16, dmg: 5, spd: 5 } },
+          { id: "manual-aprendiz", name: "Manual do Aprendiz", slot: "tomo", rar: "comum", map: "tomo1", m: "#8a5a2b", price: 65, st: { def: 1, luck: 1 } },
+          { id: "guia-veios", name: "Guia de Veios e Filões", slot: "tomo", rar: "incomum", map: "tomo1", m: "#2f7d32", price: 320, st: { luck: 3, spd: 3 } },
+          { id: "grimorio", name: "Grimório das Profundezas", slot: "tomo", rar: "raro", map: "tomo2", m: "#4a2c6b", r: "#c98aff", price: 1150, st: { dmg: 4, luck: 5 } },
+          { id: "codice-obsidiana", name: "Códice de Obsidiana", slot: "tomo", rar: "epico", map: "tomo2", m: "#2c2c33", r: "#ff5a76", price: 4300, st: { dmg: 7, luck: 8, def: 4 } },
+          { id: "livro-rei", name: "Livro do Primeiro Rei", slot: "tomo", rar: "lendario", map: "tomo2", m: "#ffd23f", r: "#e05252", price: 16500, st: { dmg: 10, luck: 12, spd: 6, def: 6 } }
+        ];
+        var selShop = null;
+        function findShopItem(id) { for (var i = 0; i < SHOP_ITEMS.length; i++) if (SHOP_ITEMS[i].id === id) return SHOP_ITEMS[i]; return null; }
+        function shopStats() {
+          var s = { dmg: 0, def: 0, luck: 0, spd: 0 };
+          for (var slot in S.eqItems) {
+            var it = findShopItem(S.eqItems[slot]);
+            if (it) { s.dmg += it.st.dmg || 0; s.def += it.st.def || 0; s.luck += it.st.luck || 0; s.spd += it.st.spd || 0; }
+          }
+          return s;
+        }
+        function equippedGearVisual() {
+          var out = {};
+          for (var slot in S.eqItems) { var it = findShopItem(S.eqItems[slot]); if (it) out[slot] = it; }
+          return out;
+        }
+        function itemPalColor(it, ch) {
+          switch (ch) {
+            case "M": return it.m;
+            case "D": return shadeColor(it.m, 0.55);
+            case "L": return shadeColor(it.m, 1.5);
+            case "G": return it.g || "#ffd23f";
+            case "R": return it.r || "#e05252";
+            case "W": return "#7a5226";
+            case "S": return "#d8c9a8";
+            case "P": return "#f3e9d7";
+          }
+          return null;
+        }
+        function drawItemIcon(cv, it) {
+          var map = ITEM_MAPS[it.map];
+          if (!map || !cv) return;
+          var c = cv.getContext("2d");
+          if (!c) return;
+          c.clearRect(0, 0, cv.width, cv.height);
+          for (var y = 0; y < map.length; y++) for (var x = 0; x < 12; x++) {
+            var col = itemPalColor(it, map[y].charAt(x));
+            if (col) { c.fillStyle = col; c.fillRect(x, y, 1, 1); }
+          }
+        }
+        function shopStatLine(label, v, suffix) { return v ? "<div><dt>" + label + "</dt><dd>+" + v + (suffix || "") + "</dd></div>" : ""; }
+        function renderShop() {
+          var grid = document.getElementById("sShopGrid");
+          var goldEl = document.getElementById("sShopGold");
+          if (goldEl) goldEl.textContent = fmtPts(S.gold);
+          if (!grid) return;
+          if (!selShop || !findShopItem(selShop)) selShop = SHOP_ITEMS[0].id;
+          grid.innerHTML = "";
+          SHOP_ITEMS.forEach(function (it) {
+            var owned = S.items.indexOf(it.id) !== -1;
+            var equipped = S.eqItems[it.slot] === it.id;
+            var cell = document.createElement("button");
+            cell.type = "button";
+            cell.className = "shop-cell" + (equipped ? " equipped" : "") + (selShop === it.id ? " sel" : "");
+            cell.style.borderColor = RARITIES[it.rar].color;
+            cell.setAttribute("aria-label", it.name + " (" + RARITIES[it.rar].label + ")");
+            var cv = document.createElement("canvas");
+            cv.width = 12; cv.height = ITEM_MAPS[it.map].length;
+            cv.className = "shop-icon";
+            drawItemIcon(cv, it);
+            cell.appendChild(cv);
+            var tag = document.createElement("span");
+            tag.className = "shop-cell-tag";
+            tag.textContent = equipped ? "Equipado" : owned ? "Seu · equipar" : fmtPts(it.price) + " ouro";
+            cell.appendChild(tag);
+            cell.addEventListener("click", function () { selShop = it.id; renderShop(); });
+            grid.appendChild(cell);
+          });
+          renderShopDetail();
+        }
+        function renderShopDetail() {
+          var box = document.getElementById("sShopDetail");
+          if (!box) return;
+          var it = findShopItem(selShop);
+          if (!it) { box.innerHTML = ""; return; }
+          var rar = RARITIES[it.rar];
+          var owned = S.items.indexOf(it.id) !== -1;
+          var equipped = S.eqItems[it.slot] === it.id;
+          box.innerHTML = "";
+          var cv = document.createElement("canvas");
+          cv.width = 12; cv.height = ITEM_MAPS[it.map].length;
+          cv.className = "shop-icon big";
+          drawItemIcon(cv, it);
+          box.appendChild(cv);
+          var info = document.createElement("div");
+          info.className = "shop-detail-info";
+          info.innerHTML = '<b></b><span class="shop-rar"></span><span class="shop-slot"></span><dl class="pf-stats shop-stats"></dl>';
+          info.querySelector("b").textContent = it.name;
+          var rarEl = info.querySelector(".shop-rar");
+          rarEl.textContent = rar.label;
+          rarEl.style.color = rar.color;
+          info.querySelector(".shop-slot").textContent = SLOT_LABEL[it.slot] + (it.kind ? " · " + it.kind.charAt(0).toUpperCase() + it.kind.slice(1) : "");
+          info.querySelector(".shop-stats").innerHTML =
+            shopStatLine("Dano", it.st.dmg) +
+            shopStatLine("Defesa · XP extra", it.st.def) +
+            shopStatLine("Sorte", it.st.luck) +
+            shopStatLine("Vel. de mineração", it.st.spd, "%") ||
+            "<div><dt>Status</dt><dd>—</dd></div>";
+          box.appendChild(info);
+          var btn = document.createElement("button");
+          btn.type = "button";
+          if (equipped) { btn.className = "btn btn-ghost"; btn.textContent = "Desequipar"; }
+          else if (owned) { btn.className = "btn btn-accent"; btn.textContent = "Equipar"; }
+          else { btn.className = "btn btn-accent"; btn.textContent = "Comprar por " + fmtPts(it.price) + " de ouro"; btn.disabled = S.gold < it.price; }
+          btn.addEventListener("click", function () {
+            if (equipped) { delete S.eqItems[it.slot]; setMinaMsg(it.name + " foi para a sua coleção da loja.", ""); }
+            else if (owned) { S.eqItems[it.slot] = it.id; setMinaMsg(it.name + " equipado! O visual já aparece no minerador.", "win"); }
+            else {
+              if (S.gold < it.price) { setMinaMsg("Ouro insuficiente para " + it.name + ".", "lose"); return; }
+              S.gold -= it.price;
+              S.items.push(it.id);
+              S.eqItems[it.slot] = it.id;
+              setMinaMsg("Você comprou e equipou: " + it.name + "!", "win");
+              pushMinaHist("Loja: " + it.name, true);
+            }
+            scheduleMinaSave();
+            renderMinaAll();
+          });
+          box.appendChild(btn);
+        }
+        /* ---------- pedras de evolução: o ataque principal do jogo ----------
+           Estrutura inspirada nos RPGs de pedra clássicos (conjuntos temáticos
+           com ataque crescente), com nomes, desenhos e curva próprios.
+           Duas pedras iguais combinam e viram a próxima da grade. */
+        var STONE_MAPS = {
+          rock1: ["....MMMM....", "..MMMMMMMM..", ".MMMMLMMMMM.", "MMMMMMMMMMMM", "MMMMMMMMMMMM", "MMMMDMMMMMMM", "MMMMMMMMMMMM", ".MMMMMMMMMM.", "..MMMMMMMM..", "....MMMM...."],
+          rock2: ["....MMMM....", "..MMMMMMMM..", ".MMMMMMMMMM.", "MMMLMMMMMMMM", "MMMMMMMMMMMM", "MMMMMMDMMMMM", ".MMMMMMMMMM.", "..MMMMMMMM..", "....MMMM...."],
+          rock3: [".....MMMM...", "...MMMMMMMM.", "..MMMMMMMMM.", ".MMMLMMMMMMM", "MMMMMMMMMMMM", "MMMMMMMMMMMM", "MMMMDMMMMMMM", "MMMMMMMMMMMM", ".MMMMMMMMMM.", "..MMMMMMMM.."],
+          lasca: [".....MM.....", ".....MM.....", "....MMMM....", "....MLMM....", "....MMMM....", "...MMMMMM...", "...MMMMMM...", "..MMMMMMMM..", "..MMDMMMMM..", "..MMMMMMMM.."],
+          cluster: ["..MM..MM....", "..MM..MM.M..", "..MM..MMMM..", ".MMMM.MMMM..", ".MMMMMMMMM..", "MMMMMMMMMMMM", "MMMMDMMMMMMM", "MMMMMMMMMMMM", ".MMMMMMMMMM.", "..MMMMMMMM.."],
+          gema: ["..MMMMMMMM..", ".MMMMMMMMMM.", "MMMLMMMMDMMM", "MMMMMMMMMMMM", ".MMMMMMMMMM.", ".MMMMMMMMMM.", "..MMMMMMMM..", "...MMMMMM...", "....MMMM....", ".....MM....."],
+          cometa: ["M...........", "MM..........", ".MMM........", "..MMMM..MM..", "...MMMMMMMM.", "....MMMMRMM.", "....MMMMMMMM", ".....MMMMMM.", "......MMMM.."],
+          pluma: [".........MM.", "........MMRM", ".......MMMMM", "......MMMMM.", ".....MMMMM..", "....MMMMM...", "...MMMMM....", "..MMMMM.....", ".MMMMM......", "MMMM........"],
+          coracao: [".MMM....MMM.", "MMMMM..MMMMM", "MMMMMMMMMMMM", "MMMRMMMMMMMM", "MMMMMMMMMMMM", ".MMMMMMMMMM.", "..MMMMMMMM..", "...MMMMMM...", "....MMMM....", ".....MM....."],
+          sol: [".....GG.....", ".G...MM...G.", "....MMMM....", "...MMMMMM...", "..MMMMMMMM..", "GGMMMRMMMMGG", "..MMMMMMMM..", "...MMMMMM...", "....MMMM....", ".G...MM...G.", ".....GG....."]
+        };
+        var STONE_TIERS = [
+          { id: "pedrabruta", name: "Pedra Bruta", atk: 1, map: "rock1", m: "#8a8f96" },
+          { id: "pedralisa", name: "Pedra Lisa do Rio", atk: 2, map: "rock2", m: "#9aa7b0" },
+          { id: "pedragrande", name: "Pedra Grande", atk: 4, map: "rock3", m: "#7d7468" },
+          { id: "rochafirme", name: "Rocha Firme", atk: 7, map: "rock3", m: "#5f6a72", r: "#c7d2da" },
+          { id: "lascafiada", name: "Lasca Afiada", atk: 12, map: "lasca", m: "#b0b8c0" },
+          { id: "lascagelo", name: "Lasca de Gelo Vivo", atk: 20, map: "lasca", m: "#7dd8ff", r: "#dff6ff" },
+          { id: "lascatripla", name: "Trinca de Lascas", atk: 32, map: "cluster", m: "#57c8f2" },
+          { id: "gemaverde", name: "Gema Verde do Vale", atk: 50, map: "gema", m: "#3fae5a", r: "#7dff8a" },
+          { id: "gemaazul", name: "Gema Azul do Fundo", atk: 78, map: "gema", m: "#3f6fb5", r: "#7dd8ff" },
+          { id: "gemavermelha", name: "Gema Vermelha do Veio", atk: 120, map: "gema", m: "#c23b4e", r: "#ff8a7b" },
+          { id: "cometabronze", name: "Cometa de Bronze", atk: 185, map: "cometa", m: "#c96a2c", r: "#ffd97a" },
+          { id: "cometaprata", name: "Cometa de Prata", atk: 280, map: "cometa", m: "#c7d2da", r: "#ffffff" },
+          { id: "cometaouro", name: "Cometa de Ouro", atk: 420, map: "cometa", m: "#ffd23f", r: "#ffe259" },
+          { id: "plumarocha", name: "Pluma de Rocha Antiga", atk: 640, map: "pluma", m: "#8a7f72", r: "#ffb340" },
+          { id: "coracaogolem", name: "Coração de Golem", atk: 980, map: "coracao", m: "#6b4a8a", r: "#c98aff" },
+          { id: "nucleoamanhecer", name: "Núcleo do Amanhecer", atk: 1500, map: "sol", m: "#ffb340", r: "#ff7a2f" }
+        ];
+        function stoneById(id) { for (var i = 0; i < STONE_TIERS.length; i++) if (STONE_TIERS[i].id === id) return STONE_TIERS[i]; return null; }
+        function eqStoneDef() {
+          var d = S.eqStone ? stoneById(S.eqStone) : null;
+          return d && (S.stoneBag[d.id] || 0) >= 1 ? d : null;
+        }
+        function stoneAtk() { var d = eqStoneDef(); return d ? d.atk : 0; }
+        function rollStoneDrop(z) {
+          var base = 1 + Math.floor((z - 1) / 2);
+          var r = Math.random();
+          if (r < 0.06 + shopStats().luck * 0.002) base += 2;
+          else if (r < 0.38) base += 1;
+          return Math.min(base, 12);
+        }
+        function drawStoneIcon(cv, def) {
+          var map = STONE_MAPS[def.map];
+          if (!map || !cv) return;
+          var c = cv.getContext("2d");
+          if (!c) return;
+          c.clearRect(0, 0, cv.width, cv.height);
+          for (var y = 0; y < map.length; y++) for (var x = 0; x < 12; x++) {
+            var col = itemPalColor(def, map[y].charAt(x));
+            if (col) { c.fillStyle = col; c.fillRect(x, y, 1, 1); }
+          }
+        }
+        function fixEqStone() {
+          if (eqStoneDef()) return;
+          S.eqStone = "";
+          for (var ti = STONE_TIERS.length - 1; ti >= 0; ti--) {
+            if ((S.stoneBag[STONE_TIERS[ti].id] || 0) >= 1) { S.eqStone = STONE_TIERS[ti].id; break; }
+          }
+        }
+        function equipStone(id) {
+          if ((S.stoneBag[id] || 0) < 1) return;
+          S.eqStone = id;
+          var d = stoneById(id);
+          setMinaMsg(d.name + " equipada! Ataque da pedra: " + fmtPts(d.atk) + ".", "win");
+          scheduleMinaSave();
+          renderMinaAll();
+        }
+        function combineStone(idx) {
+          var def = STONE_TIERS[idx], next = STONE_TIERS[idx + 1];
+          if (!next || (S.stoneBag[def.id] || 0) < 2) return;
+          S.stoneBag[def.id] -= 2;
+          S.stoneBag[next.id] = (S.stoneBag[next.id] || 0) + 1;
+          fixEqStone();
+          setMinaMsg("Duas " + def.name + " viraram uma " + next.name + " — ataque " + fmtPts(next.atk) + "!", "win");
+          pushMinaHist("Evoluiu: " + next.name, true);
+          scheduleMinaSave();
+          renderMinaAll();
+        }
+        function combineAllStones() {
+          var changed = false;
+          for (var idx = 0; idx < STONE_TIERS.length - 1; idx++) {
+            var def = STONE_TIERS[idx], next = STONE_TIERS[idx + 1];
+            while ((S.stoneBag[def.id] || 0) >= 2) {
+              S.stoneBag[def.id] -= 2;
+              S.stoneBag[next.id] = (S.stoneBag[next.id] || 0) + 1;
+              changed = true;
+            }
+          }
+          if (!changed) { setMinaMsg("Você precisa de duas pedras iguais na mochila para combinar.", "lose"); return; }
+          fixEqStone();
+          setMinaMsg("Todas as pedras iguais foram combinadas!", "win");
+          pushMinaHist("Combinação em massa", true);
+          scheduleMinaSave();
+          renderMinaAll();
+        }
+        function renderStones() {
+          var grid = document.getElementById("sStoneGrid");
+          var eqEl = document.getElementById("sStoneEq");
+          if (!grid) return;
+          var eq = eqStoneDef();
+          if (eqEl) eqEl.innerHTML = eq
+            ? "Pedra equipada: <b>" + eq.name + "</b> · ataque <b>" + fmtPts(eq.atk) + "</b> (é ela que bate nas rochas)"
+            : "Nenhuma pedra equipada — equipe uma pedra para o dano valer.";
+          grid.innerHTML = "";
+          STONE_TIERS.forEach(function (def, idx) {
+            var count = S.stoneBag[def.id] || 0;
+            var isEq = eq && eq.id === def.id;
+            var row = document.createElement("div");
+            row.className = "stone-row" + (isEq ? " equipped" : "") + (count < 1 ? " locked" : "");
+            var cv = document.createElement("canvas");
+            cv.width = 12; cv.height = STONE_MAPS[def.map].length;
+            cv.className = "shop-icon";
+            drawStoneIcon(cv, def);
+            row.appendChild(cv);
+            var tx = document.createElement("div");
+            tx.className = "tx";
+            var b = document.createElement("b");
+            b.textContent = (idx + 1) + " · " + def.name;
+            var sp = document.createElement("span");
+            sp.textContent = "Ataque " + fmtPts(def.atk) + (idx < STONE_TIERS.length - 1 ? " · 2 iguais viram " + STONE_TIERS[idx + 1].name : " · pedra final da grade");
+            tx.appendChild(b); tx.appendChild(sp);
+            row.appendChild(tx);
+            var cnt = document.createElement("span");
+            cnt.className = "stone-count";
+            cnt.textContent = "×" + count;
+            row.appendChild(cnt);
+            var eqBtn = document.createElement("button");
+            eqBtn.type = "button";
+            eqBtn.className = "btn " + (isEq ? "btn-ghost" : "btn-accent") + " btn-sm";
+            eqBtn.textContent = isEq ? "Equipada" : "Equipar";
+            eqBtn.disabled = isEq || count < 1;
+            eqBtn.addEventListener("click", function () { equipStone(def.id); });
+            row.appendChild(eqBtn);
+            if (idx < STONE_TIERS.length - 1) {
+              var cbBtn = document.createElement("button");
+              cbBtn.type = "button";
+              cbBtn.className = "btn btn-ghost btn-sm";
+              cbBtn.textContent = "Combinar 2 → 1";
+              cbBtn.disabled = count < 2;
+              cbBtn.addEventListener("click", function () { combineStone(idx); });
+              row.appendChild(cbBtn);
+            }
+            grid.appendChild(row);
+          });
+        }
+        /* ---------- mina online: login obrigatório, personagem, presença e chat ----------
+           Tudo pelo Firebase do próprio cliente (Auth + Firestore), como o resto
+           do site: coleção charNames reserva o nome único, presence mostra quem
+           está na mesma zona e minaChat guarda as mensagens do chat. */
+        var charName = "";
+        var authResolved = false;
+        var remotePlayers = {};
+        var presenceTimer = null, presenceUnsub = null, chatUnsub = null;
+        var REMOTE_SKINS = [
+          { hat: "#57a639", shirt: "#2f7d32", belt: "#5d4020", beard: "#5a3a1c" },
+          { hat: "#c96a2c", shirt: "#8a4a22", belt: "#3a2c1c", beard: "#2c1c10" },
+          { hat: "#7dd8ff", shirt: "#2c6e9e", belt: "#57c8f2", beard: "#d9ecff" },
+          { hat: "#ffd23f", shirt: "#7a1f2b", belt: "#ffd23f", beard: "#e8e0d0" },
+          { hat: "#9aa7b0", shirt: "#31435c", belt: "#17110b", beard: "#3a2c1c" },
+          { hat: "#c98aff", shirt: "#4a2c6b", belt: "#2c1c10", beard: "#17110b" }
+        ];
+        function applyCharName(n) {
+          charName = typeof n === "string" ? n : "";
+          minaGateCheck();
+        }
+        function markAuthResolved() {
+          authResolved = true;
+          minaGateCheck();
+        }
+        function minaReady() { return !!fbUser && !!charName; }
+        function renderGate() {
+          var loginBox = document.getElementById("gateLogin");
+          var createBox = document.getElementById("gateCreate");
+          var loadBox = document.getElementById("gateLoading");
+          if (!loginBox || !createBox || !loadBox) return;
+          var state = !fbUser ? (authResolved ? "login" : "loading") : (!fbLoaded ? "loading" : (!charName ? "create" : "loading"));
+          loginBox.hidden = state !== "login";
+          createBox.hidden = state !== "create";
+          loadBox.hidden = state !== "loading";
+        }
+        function minaGateCheck() {
+          var view = document.getElementById("minaView");
+          if (!view || view.hidden) return;
+          var gate = document.getElementById("minaGate");
+          var secs = view.querySelectorAll(".mina-shell, .mina-shop, .mina-profile");
+          var i;
+          if (minaReady()) {
+            if (gate) gate.hidden = true;
+            for (i = 0; i < secs.length; i++) secs[i].hidden = false;
+            startMinaGame();
+            startPresence();
+            startChat();
+          } else {
+            if (gate) gate.hidden = false;
+            for (i = 0; i < secs.length; i++) secs[i].hidden = true;
+            renderGate();
+            stopMinaGame();
+            stopPresence();
+            stopChat();
+          }
+        }
+        function createCharacter() {
+          var input = document.getElementById("gateNameInput");
+          var errEl = document.getElementById("gateNameErr");
+          var btn = document.getElementById("gateCreateBtn");
+          if (!input || !errEl) return;
+          var name = (input.value || "").trim().replace(/\s+/g, " ");
+          function fail(msg) { errEl.textContent = msg; if (btn) btn.disabled = false; }
+          if (name.length < 3 || name.length > 16) { fail("O nome precisa ter de 3 a 16 caracteres."); return; }
+          if (!/^[A-Za-zÀ-ÖØ-öø-ÿ0-9 ]+$/.test(name)) { fail("Use só letras, números e espaços no nome."); return; }
+          if (!fbDb || !fbUser) { fail("Entre com o Google antes de criar o personagem."); return; }
+          if (btn) btn.disabled = true;
+          errEl.textContent = "Verificando se o nome está livre…";
+          var key = name.toLowerCase();
+          var nameRef = fbDb.collection("charNames").doc(key);
+          nameRef.get().then(function (snap) {
+            if (snap.exists && snap.data() && snap.data().uid !== fbUser.uid) {
+              fail("O nome \"" + name + "\" já está em uso por outro jogador. Escolha outro nome.");
+              return;
+            }
+            nameRef.set({ uid: fbUser.uid, name: name }).then(function () {
+              return userRef().set({ charName: name }, { merge: true });
+            }).then(function () {
+              charName = name;
+              if (btn) btn.disabled = false;
+              errEl.textContent = "";
+              minaGateCheck();
+            }).catch(function () { fail("Não foi possível criar o personagem agora. Tente de novo."); });
+          }).catch(function () { fail("Não foi possível verificar o nome agora. Verifique a conexão e tente de novo."); });
+        }
+        function startPresence() {
+          if (!fbDb || !fbUser || !charName || presenceTimer) return;
+          var ref = fbDb.collection("presence").doc(fbUser.uid);
+          var beat = function () {
+            ref.set({ name: charName, x: Math.round(player.x), y: Math.round(player.y), zone: effZone(), ts: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
+          };
+          beat();
+          presenceTimer = setInterval(beat, 8000);
+          presenceUnsub = fbDb.collection("presence").onSnapshot(function (snap) {
+            var now = Date.now();
+            var seen = {};
+            snap.forEach(function (doc) {
+              if (doc.id === fbUser.uid) return;
+              var d = doc.data() || {};
+              var ts = d.ts && typeof d.ts.toMillis === "function" ? d.ts.toMillis() : 0;
+              if (!ts || now - ts > 45000) return;
+              if (d.zone !== effZone()) return;
+              seen[doc.id] = true;
+              var rp = remotePlayers[doc.id];
+              if (!rp) remotePlayers[doc.id] = { name: d.name || "Jogador", x: d.x || 450, y: d.y || 400, tx: d.x || 450, ty: d.y || 400, dir: 1, moving: false, phase: Math.random() * 6 };
+              else { rp.tx = d.x || rp.tx; rp.ty = d.y || rp.ty; rp.name = d.name || rp.name; }
+            });
+            for (var k in remotePlayers) if (!seen[k]) delete remotePlayers[k];
+            renderOnlineList();
+          }, function () {});
+        }
+        function stopPresence() {
+          if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
+          if (presenceUnsub) { presenceUnsub(); presenceUnsub = null; }
+          if (fbDb && fbUser) fbDb.collection("presence").doc(fbUser.uid).delete().catch(function () {});
+          remotePlayers = {};
+          renderOnlineList();
+        }
+        function renderOnlineList() {
+          var el = document.getElementById("sOnlineList");
+          var cnt = document.getElementById("sOnlineCount");
+          var names = [];
+          for (var k in remotePlayers) names.push(remotePlayers[k].name);
+          if (cnt) cnt.textContent = (names.length + 1) + " online nesta zona";
+          if (el) el.textContent = names.length ? "Com você nesta zona: " + names.join(", ") + "." : "Só você nesta zona por enquanto — quem entrar aparece andando na mina e nesta lista.";
+        }
+        function remoteSkin(name) {
+          var h = 0;
+          for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+          return REMOTE_SKINS[h % REMOTE_SKINS.length];
+        }
+        function drawRemoteName(rp) {
+          var c = sCtx;
+          c.save();
+          c.font = "700 11px 'JetBrains Mono', monospace";
+          var w = c.measureText(rp.name).width + 16;
+          c.restore();
+          pxRect(c, rp.x - w / 2, rp.y - 120, w, 18, "rgba(14,20,28,.82)");
+          pxRect(c, rp.x - w / 2, rp.y - 120, w, 3, "#57c8f2");
+          pushText(rp.name, rp.x, rp.y - 110, { size: 11, color: "#cfe8ff", align: "center" });
+        }
+        function startChat() {
+          if (!fbDb || !fbUser || !charName || chatUnsub) return;
+          var box = document.getElementById("sChatMsgs");
+          chatUnsub = fbDb.collection("minaChat").orderBy("ts", "desc").limit(40).onSnapshot(function (snap) {
+            if (!box) return;
+            var msgs = [];
+            snap.forEach(function (doc) { msgs.push(doc.data()); });
+            msgs.reverse();
+            box.innerHTML = "";
+            if (!msgs.length) {
+              var empty = document.createElement("p");
+              empty.className = "chat-empty";
+              empty.textContent = "Sem mensagens ainda — diga oi para quem estiver na mina!";
+              box.appendChild(empty);
+              return;
+            }
+            msgs.forEach(function (m) {
+              var p = document.createElement("p");
+              p.className = "chat-msg" + (m.uid === fbUser.uid ? " mine" : "");
+              var b = document.createElement("b");
+              b.textContent = (m.name || "Jogador") + ": ";
+              p.appendChild(b);
+              p.appendChild(document.createTextNode(m.text || ""));
+              box.appendChild(p);
+            });
+            box.scrollTop = box.scrollHeight;
+          }, function () {
+            if (box) { box.innerHTML = ""; var e = document.createElement("p"); e.className = "chat-empty"; e.textContent = "Chat indisponível no momento."; box.appendChild(e); }
+          });
+        }
+        function stopChat() {
+          if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+        }
+        function sendChat(ev) {
+          if (ev) ev.preventDefault();
+          var input = document.getElementById("sChatInput");
+          if (!input) return;
+          var text = (input.value || "").trim();
+          if (!text || !fbDb || !fbUser || !charName) return;
+          input.value = "";
+          fbDb.collection("minaChat").add({ uid: fbUser.uid, name: charName, text: text.slice(0, 200), ts: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
+        }
         function minaFresh() {
           return {
             gold: 0, totalGold: 0, level: 1, xp: 0, totalRocks: 0, totalItems: 0, rockHp: -1,
@@ -3339,18 +3987,30 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             stones: {},
             skinsOwned: { nametag: ["madeira"], avatar: ["classico"], trail: ["nenhum"], dano: ["classico"], emblema: ["nenhum"] },
             skinsEq: { nametag: "madeira", avatar: "classico", trail: "nenhum", dano: "classico", emblema: "nenhum" },
-            casal: { partner: "", bondXp: 0 }
+            casal: { partner: "", bondXp: 0 },
+            items: [], eqItems: {},
+            stoneBag: { pedrabruta: 2 }, eqStone: "pedrabruta"
           };
         }
         var S = minaFresh();
         var rockMax = 20, minaTimer = null, minaSaveTimer = null, autoAcc = 0, autoFloatAcc = 0;
         var selEnh = null, pfSkinCat = "nametag";
-        /* ---------- mundo 2D andável (canvas pincelado) ---------- */
+        /* ---------- mundo 2D andável (pixel art estilo Tibia) ----------
+           O mundo é desenhado num buffer de baixa resolução (300×180) e
+           ampliado sem suavização: cada "pixel" vira um bloco de 3×3,
+           como nos sprites clássicos. Os textos (nome, dano, rótulos)
+           são coletados em textJobs e desenhados nítidos por cima. */
         var REDUCED_MOTION = false;
         try { REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
         var WW = 900, WH = 540;
+        var PIX = 3;
         var sCanvas = document.getElementById("sCanvas");
-        var sCtx = sCanvas ? sCanvas.getContext("2d") : null;
+        var viewCtx = sCanvas ? sCanvas.getContext("2d") : null;
+        var bufCanvas = document.createElement("canvas");
+        bufCanvas.width = WW / PIX; bufCanvas.height = WH / PIX;
+        var sCtx = bufCanvas.getContext("2d");
+        if (sCtx) sCtx.setTransform(1 / PIX, 0, 0, 1 / PIX, 0, 0);
+        var textJobs = [];
         var sTravelEl = document.getElementById("sTravel");
         var sTravelList = document.getElementById("sTravelList");
         var sStationTip = document.getElementById("sStationTip");
@@ -3385,6 +4045,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           { w1: "#57333c", w2: "#38202a", g1: "#6e4049", g2: "#472630", ac: "#ff5a76" },
           { w1: "#27384f", w2: "#16222f", g1: "#3a5a75", g2: "#22384f", ac: "#dff6ff" }
         ];
+        /* ladrilhos do mapa por zona: f1/f2 = pisos, pk = pedrinhas, wl/wd = tijolos da parede */
+        var ZONE_TILE = [
+          { f1: "#6d5f49", f2: "#61533f", pk: "#7e6e54", wl: "#55555e", wd: "#43434b" },
+          { f1: "#584a36", f2: "#4c4030", pk: "#66573f", wl: "#3a3a41", wd: "#2c2c33" },
+          { f1: "#77603c", f2: "#685334", pk: "#876e45", wl: "#5d4a38", wd: "#4a3a2c" },
+          { f1: "#7d6238", f2: "#6d552f", pk: "#8f7444", wl: "#63503a", wd: "#503f2d" },
+          { f1: "#71627c", f2: "#635670", pk: "#827393", wl: "#595064", wd: "#483f54" },
+          { f1: "#46597a", f2: "#3c4e6b", pk: "#546a8a", wl: "#2f415a", wd: "#24334a" },
+          { f1: "#70424c", f2: "#623a43", pk: "#814d57", wl: "#57333c", wd: "#452830" },
+          { f1: "#3e5875", f2: "#344b66", pk: "#4d688a", wl: "#27384f", wd: "#1e2d40" }
+        ];
         var HELPER_SKINS = [
           { hat: "#57a639", shirt: "#2f7d32", belt: "#5d4020", beard: "#5a3a1c" },
           { hat: "#c96a2c", shirt: "#8a4a22", belt: "#3a2c1c", beard: "#2c1c10" },
@@ -3411,6 +4082,69 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function rng32(seed) { var t = seed >>> 0; return function () { t += 0x6D2B79F5; var r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; }
         function rr2(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
         function rr(x, y, w, h, r) { rr2(sCtx, x, y, w, h, r); }
+        /* retângulo alinhado à grade de pixels (a base de todo o visual pixel art) */
+        function pxRect(c, x, y, w, h, color) {
+          c.fillStyle = color;
+          c.fillRect(Math.round(x / PIX) * PIX, Math.round(y / PIX) * PIX, Math.round(w / PIX) * PIX, Math.round(h / PIX) * PIX);
+        }
+        function shadeColor(hex, f) {
+          var n = parseInt(hex.slice(1), 16);
+          var r = Math.min(255, Math.max(0, Math.round(((n >> 16) & 255) * f)));
+          var g = Math.min(255, Math.max(0, Math.round(((n >> 8) & 255) * f)));
+          var b = Math.min(255, Math.max(0, Math.round((n & 255) * f)));
+          return "rgb(" + r + "," + g + "," + b + ")";
+        }
+        /* texto nítido desenhado por cima do mundo pixelado */
+        function pushText(text, x, y, o) {
+          o = o || {};
+          textJobs.push({ text: text, x: x, y: y, size: o.size || 13, color: o.color || "#ffe9bd", align: o.align || "left", bold: o.bold !== false, shadow: o.shadow !== false });
+        }
+        function drawTextJobs() {
+          var c = viewCtx; if (!c) return;
+          c.save();
+          c.textBaseline = "middle";
+          for (var i = 0; i < textJobs.length; i++) {
+            var j = textJobs[i];
+            c.font = (j.bold ? "700 " : "500 ") + j.size + "px 'JetBrains Mono', monospace";
+            c.textAlign = j.align;
+            if (j.shadow) { c.fillStyle = "rgba(8,4,1,.85)"; c.fillText(j.text, j.x + 1.5, j.y + 1.5); }
+            c.fillStyle = j.color;
+            c.fillText(j.text, j.x, j.y);
+          }
+          c.restore();
+        }
+        /* minimapa estilo Tibia, no canto superior direito */
+        function drawMinimap() {
+          var c = viewCtx; if (!c) return;
+          var zi = (effZone() - 1) % 8;
+          var tp = ZONE_TILE[zi];
+          var mw = 138, mh = 92, mx = WW - mw - 10, my = 10;
+          var sx = mw / WW, sy = mh / WH;
+          c.save();
+          rr2(c, mx - 3, my - 3, mw + 6, mh + 6, 5);
+          c.fillStyle = "rgba(10,6,3,.85)"; c.fill();
+          c.strokeStyle = "#8a5a2b"; c.lineWidth = 2; c.stroke();
+          c.fillStyle = shadeColor(tp.wd, 1.15); c.fillRect(mx, my, mw, 250 * sy);
+          c.fillStyle = tp.f2; c.fillRect(mx, my + 250 * sy, mw, mh - 250 * sy);
+          c.fillStyle = tp.f1;
+          for (var gx = 0; gx < 4; gx++) for (var gy = 0; gy < 2; gy++) if ((gx + gy) % 2 === 0) c.fillRect(mx + gx * (mw / 4), my + 250 * sy + gy * ((mh - 250 * sy) / 2), mw / 4, (mh - 250 * sy) / 2);
+          var i2, st2;
+          for (i2 = 0; i2 < STATIONS.length; i2++) { st2 = STATIONS[i2]; c.fillStyle = "#ffb340"; c.fillRect(mx + st2.x * sx - 3, my + st2.y * sy - 3, 6, 6); }
+          c.fillStyle = MINA_ROCKGEM[zi];
+          for (i2 = 0; i2 < rocks.length; i2++) { if (rocks[i2].dead) continue; c.fillRect(mx + rocks[i2].x * sx - 2, my + rocks[i2].y * sy - 2, 5, 5); }
+          c.fillStyle = "#7dff8a";
+          for (i2 = 0; i2 < helpers.length; i2++) c.fillRect(mx + helpers[i2].x * sx - 2, my + helpers[i2].y * sy - 2, 4, 4);
+          if (partnerDef()) { c.fillStyle = "#ff9dbd"; c.fillRect(mx + partnerPos.x * sx - 2, my + partnerPos.y * sy - 2, 4, 4); }
+          var blink = REDUCED_MOTION || Math.floor(worldT / 450) % 2 === 0;
+          c.fillStyle = blink ? "#ffffff" : "#ffd23f";
+          c.fillRect(mx + player.x * sx - 3, my + player.y * sy - 3, 6, 6);
+          c.strokeStyle = "rgba(0,0,0,.65)"; c.lineWidth = 1;
+          c.strokeRect(mx + player.x * sx - 3.5, my + player.y * sy - 3.5, 7, 7);
+          c.font = "700 9px 'JetBrains Mono', monospace"; c.textAlign = "left"; c.textBaseline = "alphabetic";
+          c.fillStyle = "rgba(8,4,1,.8)"; c.fillText("MAPA", mx + 5, my + 12);
+          c.fillStyle = "#ffd97a"; c.fillText("MAPA", mx + 4, my + 11);
+          c.restore();
+        }
         function firstAliveRock() { for (var i = 0; i < rocks.length; i++) if (!rocks[i].dead) return rocks[i]; return null; }
         function syncRockHp() { var r = firstAliveRock(); if (r) S.rockHp = r.hp; }
         function nearestRock(maxDist) {
@@ -3436,11 +4170,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (ok) break;
           }
           var mx = Math.max(5, Math.round(calcRockMax() * (0.9 + Math.random() * 0.25)));
-          var pts = [], n = 7;
+          var pts = [], n = 8;
           for (var k = 0; k < n; k++) {
             var a = (k / n) * Math.PI * 2 - Math.PI / 2;
-            var rad = 0.78 + Math.random() * 0.3;
-            pts.push({ x: Math.cos(a) * 56 * rad, y: Math.sin(a) * 42 * rad - 6 });
+            var rad = 0.8 + Math.random() * 0.26;
+            /* pontos travados na grade de 3px: silhueta blocada de pixel art */
+            pts.push({ x: Math.round(Math.cos(a) * 56 * rad / PIX) * PIX, y: Math.round((Math.sin(a) * 42 * rad - 6) / PIX) * PIX });
           }
           return { x: x, y: y, hp: mx, max: mx, s: 0.85 + Math.random() * 0.35, pts: pts, shakeT: 0, dead: false, deadT: 0 };
         }
@@ -3483,11 +4218,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (prof) prof.scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "start" });
             setMinaMsg("Forja: melhore seus equipamentos e pedras principais na aba Equipamentos do Perfil.", "win");
           } else if (id === "loja") {
-            var up = document.getElementById("sUpgrades");
-            if (up) up.scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "center" });
-            flashEl(up);
+            var shop = document.getElementById("sShop");
+            if (shop) shop.scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "start" });
+            flashEl(shop);
             flashEl(document.getElementById("sSellBtn"));
-            setMinaMsg("Loja da mina: as melhorias e a venda da mochila estão no painel da mina.", "win");
+            setMinaMsg("Loja: compre equipamentos em pixel art, equipe e veja o visual no minerador. As melhorias e a venda da mochila ficam no painel da mina.", "win");
           } else if (id === "portal") {
             renderTravel();
             if (sTravelEl) sTravelEl.hidden = false;
@@ -3528,127 +4263,210 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function buildBg() {
           var zi = (effZone() - 1) % 8;
           var pal = ZONE_BG[zi];
+          var tp = ZONE_TILE[zi];
           bgCanvas = document.createElement("canvas");
-          bgCanvas.width = WW; bgCanvas.height = WH;
+          bgCanvas.width = WW / PIX; bgCanvas.height = WH / PIX;
           var b = bgCanvas.getContext("2d");
+          b.setTransform(1 / PIX, 0, 0, 1 / PIX, 0, 0);
           var rnd = rng32(1234 + effZone() * 777);
-          var wg = b.createLinearGradient(0, 0, 0, 262);
-          wg.addColorStop(0, pal.w2); wg.addColorStop(1, pal.w1);
-          b.fillStyle = wg; b.fillRect(0, 0, WW, 262);
-          for (var i = 0; i < 110; i++) {
-            b.fillStyle = i % 2 ? "rgba(0,0,0," + (0.03 + rnd() * 0.06) + ")" : "rgba(255,255,255," + (0.02 + rnd() * 0.05) + ")";
-            b.beginPath();
-            b.ellipse(rnd() * WW, rnd() * 250, 30 + rnd() * 90, 6 + rnd() * 14, (rnd() - 0.5) * 0.4, 0, Math.PI * 2);
-            b.fill();
+          var x, y, i;
+          /* ----- parede da caverna: tijolos de pedra em fileiras ----- */
+          b.fillStyle = pal.w2; b.fillRect(0, 0, WW, 252);
+          var bw = 60, bh = 24;
+          for (y = 0; y < 252; y += bh) {
+            var off = (y / bh) % 2 ? bw / 2 : 0;
+            for (x = -bw; x < WW + bw; x += bw) {
+              pxRect(b, x + off + 2, y + 2, bw - 4, bh - 4, rnd() < 0.5 ? tp.wl : tp.wd);
+              if (rnd() < 0.3) pxRect(b, x + off + 6 + rnd() * 36, y + 5 + rnd() * 10, 6, 3, "rgba(0,0,0,.28)");
+              if (rnd() < 0.18) pxRect(b, x + off + 8 + rnd() * 30, y + 12 + rnd() * 6, 9, 3, "rgba(255,255,255,.10)");
+            }
           }
-          b.fillStyle = pal.w2;
-          for (var s2 = 0; s2 < 9; s2++) {
-            var sx = s2 * 105 + rnd() * 30, sw = 26 + rnd() * 30, sh = 30 + rnd() * 55;
-            b.beginPath(); b.moveTo(sx, 0); b.lineTo(sx + sw, 0); b.lineTo(sx + sw / 2, sh); b.closePath(); b.fill();
+          /* estalactites blocadas no teto */
+          for (i = 0; i < 9; i++) {
+            var sx = i * 105 + rnd() * 24, swd = 24 + Math.floor(rnd() * 4) * 6, dep = 3 + Math.floor(rnd() * 3);
+            for (var srow = 0; srow < dep; srow++) {
+              var wrow = swd - srow * 9;
+              if (wrow <= 3) break;
+              pxRect(b, sx + (swd - wrow) / 2, srow * 12, wrow, 12, shadeColor(tp.wd, 0.92));
+            }
           }
-          for (var t2 = 0; t2 < 4; t2++) {
-            var tx = 90 + t2 * 240 + rnd() * 60, ty = 74 + rnd() * 26;
-            var gl = b.createRadialGradient(tx, ty, 2, tx, ty, 60);
-            gl.addColorStop(0, "rgba(255,170,60,.5)"); gl.addColorStop(1, "rgba(255,170,60,0)");
-            b.fillStyle = gl; b.fillRect(tx - 60, ty - 60, 120, 120);
-            b.fillStyle = "#5d4020"; b.fillRect(tx - 3, ty, 6, 26);
-            b.fillStyle = "#ff9a2f"; b.beginPath(); b.ellipse(tx, ty - 6, 7, 12, 0, 0, Math.PI * 2); b.fill();
-            b.fillStyle = "#ffd97a"; b.beginPath(); b.ellipse(tx, ty - 4, 3.6, 7, 0, 0, Math.PI * 2); b.fill();
+          /* veios de minério da zona brilhando na parede */
+          for (i = 0; i < 7; i++) {
+            var vx = 30 + rnd() * (WW - 60), vy = 30 + rnd() * 180;
+            pxRect(b, vx, vy, 6, 6, pal.ac); pxRect(b, vx + 9, vy + 6, 3, 3, pal.ac);
+            if (rnd() < 0.6) pxRect(b, vx - 6, vy + 9, 3, 3, pal.ac);
           }
-          var gg = b.createLinearGradient(0, 250, 0, WH);
-          gg.addColorStop(0, pal.g1); gg.addColorStop(1, pal.g2);
-          b.fillStyle = gg; b.fillRect(0, 250, WW, WH - 250);
-          for (var g2 = 0; g2 < 130; g2++) {
-            b.fillStyle = g2 % 2 ? "rgba(255,255,255," + (0.02 + rnd() * 0.04) + ")" : "rgba(0,0,0," + (0.03 + rnd() * 0.07) + ")";
-            b.beginPath();
-            b.ellipse(rnd() * WW, 258 + rnd() * (WH - 266), 24 + rnd() * 80, 5 + rnd() * 10, (rnd() - 0.5) * 0.3, 0, Math.PI * 2);
-            b.fill();
+          /* tochas da parede */
+          for (i = 0; i < 4; i++) {
+            var tx = 90 + i * 240 + rnd() * 40, ty = 84;
+            pxRect(b, tx - 3, ty, 6, 24, "#5d4020");
+            pxRect(b, tx - 6, ty - 12, 12, 12, "#ff9a2f");
+            pxRect(b, tx - 3, ty - 9, 6, 6, "#ffd97a");
           }
-          b.strokeStyle = "rgba(30,20,10,.55)"; b.lineWidth = 5;
-          b.beginPath(); b.moveTo(0, 486); b.lineTo(WW, 486); b.stroke();
-          b.beginPath(); b.moveTo(0, 512); b.lineTo(WW, 512); b.stroke();
-          b.fillStyle = "rgba(60,40,18,.6)";
-          for (var r2 = 0; r2 < 15; r2++) b.fillRect(14 + r2 * 62, 480, 10, 38);
-          for (var c2 = 0; c2 < 7; c2++) {
-            var cx = 20 + rnd() * (WW - 40), cy = 266 + rnd() * 16;
-            if (cx > 320 && cx < 580) continue;
-            b.fillStyle = pal.ac; b.globalAlpha = 0.5;
-            b.beginPath(); b.moveTo(cx, cy - 20 - rnd() * 14); b.lineTo(cx + 8, cy); b.lineTo(cx - 8, cy); b.closePath(); b.fill();
-            b.globalAlpha = 1;
+          /* ----- chão em ladrilhos, como os mapas clássicos ----- */
+          var TS = 45, fy = 252;
+          for (y = fy; y < WH; y += TS) {
+            for (x = 0; x < WW; x += TS) {
+              var txc = x / TS, tyc = (y - fy) / TS;
+              pxRect(b, x, y, TS, TS, (txc + tyc) % 2 ? tp.f1 : tp.f2);
+              pxRect(b, x, y, TS, 3, "rgba(0,0,0,.20)");
+              pxRect(b, x, y, 3, TS, "rgba(0,0,0,.20)");
+              pxRect(b, x + TS - 3, y + TS - 3, 3, 3, "rgba(255,255,255,.06)");
+              for (var sp = 0; sp < 3; sp++) pxRect(b, x + 4 + rnd() * 34, y + 4 + rnd() * 34, 3, 3, rnd() < 0.5 ? tp.pk : "rgba(0,0,0,.22)");
+              if (rnd() < 0.13) {
+                pxRect(b, x + 8 + rnd() * 12, y + 10 + rnd() * 8, 12, 3, "rgba(0,0,0,.30)");
+                pxRect(b, x + 16 + rnd() * 10, y + 18 + rnd() * 10, 3, 10, "rgba(0,0,0,.30)");
+              }
+            }
           }
-          for (var k2 = 0; k2 < 3; k2++) {
-            var bx = 24 + k2 * 300 + rnd() * 60, by = 230;
-            b.fillStyle = "#7a5226"; b.fillRect(bx, by, 40, 30);
-            b.strokeStyle = "#54371a"; b.lineWidth = 3; b.strokeRect(bx, by, 40, 30);
-            b.beginPath(); b.moveTo(bx, by); b.lineTo(bx + 40, by + 30); b.moveTo(bx + 40, by); b.lineTo(bx, by + 30); b.stroke();
+          /* caminho gasto do portal até o centro da mina */
+          for (y = fy; y < WH; y += TS) {
+            pxRect(b, 405, y, 90, TS, "rgba(0,0,0,.10)");
+            pxRect(b, 405, y, 3, TS, "rgba(0,0,0,.18)"); pxRect(b, 492, y, 3, TS, "rgba(0,0,0,.18)");
           }
+          pxRect(b, 360, 438, 180, 45, "rgba(0,0,0,.08)");
+          /* fileira onde ficam forja, portal e loja */
+          pxRect(b, 0, 246, WW, 6, "rgba(0,0,0,.35)");
+          pxRect(b, 30, 258, 180, 6, "rgba(0,0,0,.18)");
+          pxRect(b, 690, 258, 180, 6, "rgba(0,0,0,.18)");
+          /* pedrinhas soltas e tufos de cristal do chão */
+          for (i = 0; i < 26; i++) {
+            var px2 = 14 + rnd() * (WW - 28), py2 = 262 + rnd() * (WH - 276);
+            pxRect(b, px2, py2, 6, 3, tp.pk);
+            if (rnd() < 0.4) pxRect(b, px2 + 8, py2 + 2, 3, 3, "rgba(0,0,0,.25)");
+          }
+          for (i = 0; i < 6; i++) {
+            var cx2 = 26 + rnd() * (WW - 52), cy2 = 268 + rnd() * 16;
+            if (cx2 > 330 && cx2 < 570) continue;
+            pxRect(b, cx2, cy2 - 15, 6, 15, pal.ac);
+            pxRect(b, cx2 + 9, cy2 - 9, 3, 9, pal.ac);
+            pxRect(b, cx2 - 6, cy2 - 6, 3, 6, pal.ac);
+          }
+          /* trilhos do carrinho da mina, em blocos */
+          pxRect(b, 0, 486, WW, 6, "#2c1c10"); pxRect(b, 0, 512, WW, 6, "#2c1c10");
+          pxRect(b, 0, 483, WW, 3, "#8a8f96"); pxRect(b, 0, 509, WW, 3, "#8a8f96");
+          for (i = 0; i < 15; i++) pxRect(b, 14 + i * 62, 480, 9, 36, "rgba(60,40,18,.65)");
+          /* caixotes empilhados junto à parede */
+          for (i = 0; i < 3; i++) {
+            var bx = 24 + i * 300 + rnd() * 40, by = 216;
+            pxRect(b, bx, by, 39, 36, "#7a5226");
+            pxRect(b, bx, by, 39, 3, "#54371a"); pxRect(b, bx, by + 33, 39, 3, "#54371a");
+            pxRect(b, bx, by, 3, 36, "#54371a"); pxRect(b, bx + 36, by, 3, 36, "#54371a");
+            pxRect(b, bx + 4, by + 15, 31, 3, "#54371a");
+          }
+          /* barril ao lado dos caixotes */
+          pxRect(b, 856, 213, 30, 39, "#6b4a26");
+          pxRect(b, 856, 222, 30, 3, "#3a2c1c"); pxRect(b, 856, 240, 30, 3, "#3a2c1c");
+          pxRect(b, 862, 213, 3, 39, "rgba(255,255,255,.12)");
+          /* moldura de pedra do mapa */
+          pxRect(b, 0, 0, WW, 6, "#17110b"); pxRect(b, 0, WH - 6, WW, 6, "#17110b");
+          pxRect(b, 0, 0, 6, WH, "#17110b"); pxRect(b, WW - 6, 0, 6, WH, "#17110b");
+          pxRect(b, 6, 6, WW - 12, 3, "rgba(255,255,255,.07)"); pxRect(b, 6, 6, 3, WH - 12, "rgba(255,255,255,.07)");
           bgKey = effZone() + "";
         }
         function drawGemShape(x, y, r, color) {
           var c = sCtx;
-          c.save(); c.translate(x, y);
-          c.fillStyle = color;
-          c.beginPath(); c.moveTo(0, -r); c.lineTo(r * 0.8, 0); c.lineTo(0, r); c.lineTo(-r * 0.8, 0); c.closePath(); c.fill();
-          c.fillStyle = "rgba(255,255,255,.45)";
-          c.beginPath(); c.moveTo(0, -r); c.lineTo(r * 0.8, 0); c.lineTo(0, 0); c.closePath(); c.fill();
-          c.restore();
+          var u = Math.max(3, Math.round(r / 2 / PIX) * PIX);
+          pxRect(c, x - u, y - r, u * 2, u, shadeColor(color, 1.25));
+          pxRect(c, x - r, y - r + u, r * 2, u, color);
+          pxRect(c, x - u, y, u * 2, u, color);
+          pxRect(c, x - u / 2, y + u, u, u, shadeColor(color, 0.6));
+          pxRect(c, x - u, y - r, u, u, "rgba(255,255,255,.5)");
         }
         function drawFigure(x, y, o) {
           var c = sCtx;
+          var g = o.gear || null;
+          pxRect(c, x - 21 * o.scale, y, 42 * o.scale, 6, "rgba(0,0,0,.35)");
+          if (o.aura) pxRect(c, x - 36 * o.scale, y - 105 * o.scale, 72 * o.scale, 105 * o.scale, "rgba(125,216,255,.12)");
+          var bob = o.moving && !REDUCED_MOTION ? Math.round(Math.sin(o.phase) * 2 / PIX) * PIX : 0;
           c.save();
-          c.fillStyle = "rgba(0,0,0,.35)";
-          c.beginPath(); c.ellipse(x, y + 3, 23 * o.scale, 6 * o.scale, 0, 0, Math.PI * 2); c.fill();
-          if (o.aura) {
-            c.fillStyle = "rgba(125,216,255,.16)";
-            c.beginPath(); c.ellipse(x, y - 52 * o.scale, 40 * o.scale, 54 * o.scale, 0, 0, Math.PI * 2); c.fill();
-          }
-          var bob = o.moving && !REDUCED_MOTION ? Math.sin(o.phase) * 2 : 0;
           c.translate(x, y + bob);
           c.scale((o.dir || 1) * o.scale, o.scale);
-          var legSwing = o.moving && !REDUCED_MOTION ? Math.sin(o.phase) * 4 : 0;
-          c.fillStyle = "#31435c"; rr2(c, -15, -32 + Math.max(0, legSwing), 11, 30, 5); c.fill();
-          c.fillStyle = "#26344a"; rr2(c, 4, -32 + Math.max(0, -legSwing), 11, 30, 5); c.fill();
-          c.fillStyle = "#17110b"; rr2(c, -17, -7 + Math.max(0, legSwing), 15, 7, 3); c.fill();
-          rr2(c, 3, -7 + Math.max(0, -legSwing), 15, 7, 3); c.fill();
-          c.fillStyle = o.shirt; rr2(c, -17, -74, 34, 44, 10); c.fill();
-          c.fillStyle = "rgba(255,255,255,.14)"; rr2(c, -17, -74, 34, 12, 10); c.fill();
-          c.fillStyle = o.belt; c.fillRect(-17, -40, 34, 7);
-          c.fillStyle = "#ffd97a"; c.fillRect(-3, -40, 6, 7);
-          c.strokeStyle = "#f2c879"; c.lineWidth = 8; c.lineCap = "round";
-          c.beginPath(); c.moveTo(-13, -64); c.lineTo(-22, -46); c.stroke();
-          c.fillStyle = "#f2c879"; c.beginPath(); c.arc(0, -86, 13.5, 0, Math.PI * 2); c.fill();
-          if (o.beard) {
-            c.fillStyle = o.beard;
-            c.beginPath(); c.moveTo(-10.5, -83); c.quadraticCurveTo(0, -64, 10.5, -83); c.quadraticCurveTo(0, -75, -10.5, -83); c.fill();
+          var R = function (rx, ry, rw, rh, col) { pxRect(c, rx, ry, rw, rh, col); };
+          var legSwing = o.moving && !REDUCED_MOTION ? Math.round(Math.sin(o.phase) * 4 / PIX) * PIX : 0;
+          var pants = g && g.pernas ? g.pernas.m : "#31435c";
+          var boots = g && g.pes ? g.pes.m : "#17110b";
+          R(-15, -30 + Math.max(0, legSwing), 12, 27, pants);
+          R(3, -30 + Math.max(0, -legSwing), 12, 27, shadeColor(pants, 0.78));
+          R(-18, -6 + Math.max(0, legSwing), 15, 6, boots);
+          R(3, -6 + Math.max(0, -legSwing), 15, 6, boots);
+          var shirt = g && g.peito ? g.peito.m : o.shirt;
+          R(-18, -75, 36, 45, shirt);
+          R(-18, -75, 36, 9, shadeColor(shirt, 1.3));
+          R(-18, -39, 36, 9, shadeColor(shirt, 0.62));
+          if (g && g.peito) {
+            R(-24, -75, 9, 15, shadeColor(shirt, 1.2)); R(15, -75, 9, 15, shadeColor(shirt, 1.2));
+            R(-3, -66, 6, 18, shadeColor(shirt, 1.4));
           }
-          c.fillStyle = "#241708";
-          c.beginPath(); c.arc(-5, -87, 1.7, 0, Math.PI * 2); c.fill();
-          c.beginPath(); c.arc(5, -87, 1.7, 0, Math.PI * 2); c.fill();
+          R(-18, -42, 36, 6, o.belt);
+          R(-3, -42, 6, 6, "#ffd97a");
+          if (g && g.tomo) { R(-27, -42, 9, 15, g.tomo.m); R(-27, -42, 9, 3, shadeColor(g.tomo.m, 1.45)); R(-24, -36, 3, 6, "#f3e9d7"); }
+          R(-24, -69, 9, 27, shadeColor(shirt, 0.78));
+          R(-24, -45, 9, 6, "#f2c879");
+          if (g && g.escudo) {
+            R(-33, -72, 18, 36, g.escudo.m);
+            R(-33, -72, 18, 6, shadeColor(g.escudo.m, 1.35));
+            R(-30, -60, 12, 12, shadeColor(g.escudo.m, 0.6));
+            R(-27, -57, 6, 6, g.escudo.r || "#ffd23f");
+          }
+          R(-12, -102, 24, 27, "#f2c879");
+          R(-12, -84, 24, 3, "rgba(0,0,0,.12)");
+          if (o.beard) { R(-12, -87, 24, 12, o.beard); R(-6, -75, 12, 3, o.beard); }
+          R(-6, -93, 3, 3, "#241708"); R(3, -93, 3, 3, "#241708");
           if (o.hair) {
-            c.fillStyle = o.hair;
-            c.beginPath(); c.arc(0, -88, 14.5, Math.PI, Math.PI * 2); c.fill();
-            c.fillRect(-14.5, -90, 5, 18); c.fillRect(9.5, -90, 5, 18);
+            R(-15, -108, 30, 12, o.hair);
+            R(-15, -96, 6, 21, o.hair); R(9, -96, 6, 21, o.hair);
+            R(-15, -108, 30, 3, shadeColor(o.hair, 1.3));
+          } else if (g && g.elmo) {
+            R(-15, -108, 30, 21, g.elmo.m);
+            R(-15, -108, 30, 6, shadeColor(g.elmo.m, 1.35));
+            R(-18, -90, 36, 6, shadeColor(g.elmo.m, 0.65));
+            R(-3, -117, 6, 9, g.elmo.r || shadeColor(g.elmo.m, 1.5));
+            R(-9, -99, 18, 3, "rgba(0,0,0,.35)");
           } else if (o.crown) {
-            c.fillStyle = "#ffd23f"; c.strokeStyle = "#b8860b"; c.lineWidth = 1.2;
-            c.beginPath(); c.moveTo(-13, -94); c.lineTo(-13, -106); c.lineTo(-6, -99); c.lineTo(0, -108); c.lineTo(6, -99); c.lineTo(13, -106); c.lineTo(13, -94); c.closePath(); c.fill(); c.stroke();
-            c.fillStyle = "#e05252"; c.beginPath(); c.arc(0, -99, 2.4, 0, Math.PI * 2); c.fill();
+            R(-12, -111, 24, 9, "#ffd23f");
+            R(-12, -117, 6, 9, "#ffd23f"); R(-3, -120, 6, 12, "#ffd23f"); R(6, -117, 6, 9, "#ffd23f");
+            R(-3, -108, 6, 3, "#e05252");
           } else {
-            c.fillStyle = o.hat;
-            c.beginPath(); c.arc(0, -90, 14, Math.PI, 0); c.fill();
-            c.fillStyle = "rgba(0,0,0,.28)"; c.fillRect(-18, -92, 36, 5);
-            c.fillStyle = "#ffd97a"; rr2(c, -5, -103, 10, 8, 3); c.fill();
+            R(-15, -105, 30, 15, o.hat || "#c96a2c");
+            R(-18, -93, 36, 6, shadeColor(o.hat || "#c96a2c", 0.7));
+            R(-6, -114, 12, 9, o.hat || "#c96a2c");
+            R(-3, -114, 6, 6, "#ffd97a");
           }
+          if (g && g.amuleto) { R(-3, -63, 6, 6, "#ffd23f"); R(-2, -62, 4, 4, g.amuleto.r || "#e05252"); }
+          var prog = o.swingT > 0 ? 1 - o.swingT / 0.28 : 0;
+          var lift = o.swingT > 0 ? -Math.round(Math.sin(prog * Math.PI) * 16 / PIX) * PIX : 0;
+          R(15, -69 + lift, 9, 27, shirt);
+          R(15, -45 + lift, 9, 6, "#f2c879");
           if (o.tool) {
-            var prog = o.swingT > 0 ? 1 - o.swingT / 0.28 : 0;
-            var ang = o.swingT > 0 ? -1.15 + prog * 1.7 : 0.3;
-            c.save(); c.translate(13, -64); c.rotate(ang);
-            c.strokeStyle = "#f2c879"; c.lineWidth = 8; c.lineCap = "round";
-            c.beginPath(); c.moveTo(0, 0); c.lineTo(14, 8); c.stroke();
-            c.strokeStyle = "#8a5a2b"; c.lineWidth = 4.5;
-            c.beginPath(); c.moveTo(12, 6); c.lineTo(30, -10); c.stroke();
-            c.strokeStyle = "#c7d2da"; c.lineWidth = 4.5;
-            c.beginPath(); c.moveTo(18, -15); c.quadraticCurveTo(30, -22, 42, -10); c.stroke();
-            c.restore();
+            var wpn = g && g.arma ? g.arma : null;
+            var hx = 24, hy = -42 + lift;
+            if (!wpn) {
+              R(hx + 2, hy - 24, 5, 27, "#8a5a2b");
+              R(hx - 10, hy - 27, 33, 5, "#c7d2da");
+              R(hx - 13, hy - 24, 5, 10, "#9aa7b0");
+              R(hx + 20, hy - 24, 5, 10, "#9aa7b0");
+            } else if (wpn.kind === "espada") {
+              R(hx + 2, hy - 33, 5, 27, wpn.m);
+              R(hx + 2, hy - 38, 5, 5, shadeColor(wpn.m, 1.45));
+              R(hx - 4, hy - 6, 17, 4, "#ffd23f");
+              R(hx + 2, hy - 2, 5, 9, "#5d4020");
+            } else if (wpn.kind === "machado") {
+              R(hx + 3, hy - 27, 5, 30, "#7a5226");
+              R(hx + 8, hy - 27, 15, 13, wpn.m);
+              R(hx + 20, hy - 24, 4, 7, shadeColor(wpn.m, 1.45));
+              R(hx + 8, hy - 14, 8, 4, shadeColor(wpn.m, 0.6));
+            } else if (wpn.kind === "arco") {
+              R(hx + 7, hy - 32, 4, 9, wpn.m);
+              R(hx + 10, hy - 23, 4, 18, wpn.m);
+              R(hx + 7, hy - 5, 4, 9, wpn.m);
+              R(hx + 3, hy - 32, 2, 36, "rgba(255,255,255,.75)");
+            } else {
+              R(hx + 2, hy - 24, 5, 27, "#8a5a2b");
+              R(hx - 10, hy - 27, 33, 5, wpn.m);
+              R(hx - 13, hy - 24, 5, 10, shadeColor(wpn.m, 0.7));
+              R(hx + 20, hy - 24, 5, 10, shadeColor(wpn.m, 0.7));
+            }
           }
           c.restore();
         }
@@ -3680,7 +4498,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function drawNameplate() {
           var c = sCtx;
-          var name = fbUser && fbUser.displayName ? fbUser.displayName : "Minerador";
+          var name = charName || (fbUser && fbUser.displayName ? fbUser.displayName : "Minerador");
           var emb = findSkin("emblema", S.skinsEq.emblema);
           var st = NT_STYLE[S.skinsEq.nametag] || NT_STYLE.madeira;
           c.save();
@@ -3699,66 +4517,62 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           c.fillStyle = st.bg; c.fill();
           c.strokeStyle = st.bd; c.lineWidth = 2; c.stroke();
           if (ew) drawEmblemShape(emb.id, emb.color, x + 16, y + h / 2, 8);
-          c.fillStyle = st.tx; c.textBaseline = "middle";
-          c.fillText(name, x + 13 + ew, y + h / 2 + 1);
           c.restore();
+          pushText(name, x + 13 + ew, y + h / 2 + 1, { size: 13, color: st.tx });
         }
         function drawRock(rk) {
           var c = sCtx;
           var zi = (effZone() - 1) % 8;
-          var shx = rk.shakeT > 0 && !REDUCED_MOTION ? (Math.random() - 0.5) * 7 : 0;
+          var shx = rk.shakeT > 0 && !REDUCED_MOTION ? Math.round((Math.random() - 0.5) * 6 / PIX) * PIX : 0;
+          pxRect(c, rk.x - 54 * rk.s, rk.y, 108 * rk.s, 6, "rgba(0,0,0,.35)");
           c.save(); c.translate(rk.x + shx, rk.y); c.scale(rk.s, rk.s);
-          c.fillStyle = "rgba(0,0,0,.35)";
-          c.beginPath(); c.ellipse(0, 4, 58, 9, 0, 0, Math.PI * 2); c.fill();
           c.beginPath();
           for (var i = 0; i < rk.pts.length; i++) {
             if (i === 0) c.moveTo(rk.pts[i].x, rk.pts[i].y); else c.lineTo(rk.pts[i].x, rk.pts[i].y);
           }
           c.closePath();
           c.fillStyle = MINA_ROCKFILL[zi]; c.fill();
-          c.strokeStyle = "rgba(0,0,0,.35)"; c.lineWidth = 2.5; c.stroke();
+          c.strokeStyle = "rgba(0,0,0,.45)"; c.lineWidth = 3; c.stroke();
           c.beginPath();
           c.moveTo(rk.pts[4].x, rk.pts[4].y); c.lineTo(rk.pts[5].x, rk.pts[5].y); c.lineTo(rk.pts[6].x, rk.pts[6].y); c.lineTo(0, -8); c.closePath();
           c.fillStyle = "rgba(255,255,255,.10)"; c.fill();
           c.beginPath();
           c.moveTo(rk.pts[0].x, rk.pts[0].y); c.lineTo(rk.pts[1].x, rk.pts[1].y); c.lineTo(0, -8); c.closePath();
-          c.fillStyle = "rgba(0,0,0,.14)"; c.fill();
+          c.fillStyle = "rgba(0,0,0,.16)"; c.fill();
+          pxRect(c, -36, -18, 12, 6, "rgba(0,0,0,.18)");
+          pxRect(c, 12, -6, 15, 6, "rgba(255,255,255,.08)");
+          pxRect(c, -12, -48, 18, 6, "rgba(255,255,255,.10)");
           var gc = MINA_ROCKGEM[zi];
           drawGemShape(-24, -24, 7, gc);
           drawGemShape(18, -38, 8, gc);
           drawGemShape(28, -10, 6, gc);
           var frac = rk.hp / rk.max;
           if (frac < 0.7) {
-            c.strokeStyle = "rgba(10,6,2," + Math.min(0.85, 1.15 - frac) + ")";
-            c.lineWidth = 2.5; c.lineCap = "round";
-            c.beginPath(); c.moveTo(-6, -44); c.lineTo(-14, -22); c.lineTo(-4, -8); c.stroke();
-            c.beginPath(); c.moveTo(26, -30); c.lineTo(14, -12); c.lineTo(20, 2); c.stroke();
-            if (frac < 0.4) { c.beginPath(); c.moveTo(-30, -12); c.lineTo(-16, 0); c.stroke(); }
+            var ca = Math.min(0.85, 1.15 - frac);
+            pxRect(c, -8, -44, 4, 12, "rgba(10,6,2," + ca + ")");
+            pxRect(c, -14, -32, 4, 12, "rgba(10,6,2," + ca + ")");
+            pxRect(c, -8, -20, 4, 10, "rgba(10,6,2," + ca + ")");
+            pxRect(c, 24, -30, 4, 12, "rgba(10,6,2," + ca + ")");
+            pxRect(c, 16, -18, 4, 12, "rgba(10,6,2," + ca + ")");
+            if (frac < 0.4) { pxRect(c, -32, -12, 12, 4, "rgba(10,6,2," + ca + ")"); pxRect(c, -20, -8, 4, 8, "rgba(10,6,2," + ca + ")"); }
           }
           c.restore();
           var w = 84, h = 11, bx = rk.x - w / 2, by = rk.y - 104 * rk.s - 14;
-          c.fillStyle = "rgba(10,6,3,.75)"; rr(bx - 2, by - 2, w + 4, h + 4, 6); c.fill();
-          c.fillStyle = "#3a1414"; rr(bx, by, w, h, 5); c.fill();
-          if (frac > 0) {
-            var grd = c.createLinearGradient(bx, 0, bx + w, 0);
-            grd.addColorStop(0, "#b3541e"); grd.addColorStop(1, "#ffb340");
-            c.fillStyle = grd; rr(bx, by, Math.max(7, w * frac), h, 5); c.fill();
-          }
-          c.font = "700 9px 'JetBrains Mono', monospace"; c.fillStyle = "#fff3d6"; c.textAlign = "center"; c.textBaseline = "middle";
-          c.fillText(fmtPts(Math.max(0, Math.ceil(rk.hp))) + "/" + fmtPts(rk.max), rk.x, by + h / 2 + 0.5);
-          c.textAlign = "left"; c.textBaseline = "alphabetic";
+          pxRect(c, bx - 3, by - 3, w + 6, h + 6, "rgba(10,6,3,.8)");
+          pxRect(c, bx, by, w, h, "#3a1414");
+          if (frac > 0) pxRect(c, bx, by, Math.max(6, Math.round(w * frac / PIX) * PIX), h, frac > 0.35 ? "#e07b2a" : "#d33f2e");
+          pushText(fmtPts(Math.max(0, Math.ceil(rk.hp))) + "/" + fmtPts(rk.max), rk.x, by + h / 2 + 0.5, { size: 10, color: "#fff3d6", align: "center" });
         }
         function stationLabel(st, near) {
           var c = sCtx;
+          c.save();
           c.font = "700 12px 'JetBrains Mono', monospace";
           var label = st.name + (near ? " · E" : "");
           var w = c.measureText(label).width + 20;
-          rr(st.x - w / 2, st.y + 48, w, 21, 10);
-          c.fillStyle = near ? "rgba(122,72,10,.94)" : "rgba(16,10,4,.72)"; c.fill();
-          if (near) { c.strokeStyle = "#ffb340"; c.lineWidth = 1.6; c.stroke(); }
-          c.fillStyle = "#ffe9bd"; c.textAlign = "center"; c.textBaseline = "middle";
-          c.fillText(label, st.x, st.y + 59);
-          c.textAlign = "left"; c.textBaseline = "alphabetic";
+          c.restore();
+          pxRect(c, st.x - w / 2, st.y + 48, w, 21, near ? "rgba(122,72,10,.94)" : "rgba(16,10,4,.75)");
+          if (near) { c.strokeStyle = "#ffb340"; c.lineWidth = 2; c.strokeRect(Math.round((st.x - w / 2) / PIX) * PIX, st.y + 48, Math.round(w / PIX) * PIX, 21); }
+          pushText(label, st.x, st.y + 59, { size: 12, color: "#ffe9bd", align: "center" });
         }
         function drawStations(t) {
           var c = sCtx;
@@ -3768,63 +4582,69 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var near = Math.hypot(st.x - player.x, st.y - player.y) < 98;
             c.save(); c.translate(st.x, st.y);
             if (st.id === "forja") {
-              var fl = REDUCED_MOTION ? 1 : 1 + Math.sin(t * 0.02 + st.x) * 0.1;
-              var gl = c.createRadialGradient(-18, 22, 4, -18, 22, 62);
-              gl.addColorStop(0, "rgba(255,140,40,.4)"); gl.addColorStop(1, "rgba(255,140,40,0)");
-              c.fillStyle = gl; c.fillRect(-84, -44, 132, 132);
-              c.fillStyle = "#3a3a41"; rr2(c, -40, -64, 17, 28, 3); c.fill();
-              c.fillStyle = "#4c4c52"; rr2(c, -48, -40, 60, 82, 8); c.fill();
-              c.strokeStyle = "rgba(0,0,0,.4)"; c.lineWidth = 2; c.stroke();
-              c.fillStyle = "#17110b"; rr2(c, -36, 2, 36, 40, 10); c.fill();
-              c.fillStyle = "#ff7a2f"; c.beginPath(); c.ellipse(-18, 34, 11 * fl, 15 * fl, 0, 0, Math.PI * 2); c.fill();
-              c.fillStyle = "#ffd23f"; c.beginPath(); c.ellipse(-18, 36, 6 * fl, 9 * fl, 0, 0, Math.PI * 2); c.fill();
-              c.fillStyle = "#2b2f36";
-              c.beginPath(); c.moveTo(16, 16); c.lineTo(54, 16); c.lineTo(46, 25); c.lineTo(24, 25); c.closePath(); c.fill();
-              c.fillRect(28, 25, 12, 12); c.fillRect(22, 37, 24, 6);
+              var fl = REDUCED_MOTION ? 0 : Math.round(Math.sin(t * 0.02 + st.x) * 3 / PIX) * PIX;
+              pxRect(c, -60, -30, 120, 72, "rgba(255,140,40,.10)");
+              pxRect(c, -42, -66, 18, 30, "#3a3a41");
+              pxRect(c, -39, -66, 12, 6, "#55555e");
+              pxRect(c, -51, -42, 63, 84, "#4c4c52");
+              pxRect(c, -51, -42, 63, 6, "#5f5f68");
+              pxRect(c, -51, 36, 63, 6, "#33333b");
+              pxRect(c, -39, 0, 39, 42, "#17110b");
+              pxRect(c, -27, 18 + fl, 15, 24 - fl, "#ff7a2f");
+              pxRect(c, -24, 27 + fl, 9, 15 - fl, "#ffd23f");
+              pxRect(c, -21, 33 + fl, 3, 9 - fl, "#fff3d6");
+              pxRect(c, 18, 12, 39, 6, "#2b2f36");
+              pxRect(c, 24, 18, 27, 6, "#2b2f36");
+              pxRect(c, 30, 24, 12, 15, "#23262c");
+              pxRect(c, 21, 39, 30, 6, "#17110b");
+              pxRect(c, 27, -18, 18, 24, "#8a8f96");
+              pxRect(c, 27, -18, 18, 5, "#c7d2da");
+              pxRect(c, 33, 6, 6, 12, "#5d4020");
             } else if (st.id === "loja") {
-              c.fillStyle = "#5d4020"; c.fillRect(-52, -28, 7, 72); c.fillRect(45, -28, 7, 72);
-              c.save();
-              rr2(c, -64, -58, 128, 30, 6); c.clip();
-              for (var sx = 0; sx < 8; sx++) { c.fillStyle = sx % 2 ? "#f3e9d7" : "#ffb340"; c.fillRect(-64 + sx * 16, -58, 16, 30); }
-              c.restore();
-              c.strokeStyle = "#8a5a2b"; c.lineWidth = 2.5; rr2(c, -64, -58, 128, 30, 6); c.stroke();
-              c.fillStyle = "#6b4a26"; rr2(c, -58, 8, 116, 9, 4); c.fill();
-              c.fillStyle = "#8a5a2b"; rr2(c, -54, 17, 108, 27, 5); c.fill();
-              c.strokeStyle = "rgba(0,0,0,.3)"; c.lineWidth = 2; c.beginPath(); c.moveTo(-54, 30); c.lineTo(54, 30); c.stroke();
-              c.fillStyle = "#7a5226"; c.fillRect(-46, -6, 24, 15);
-              c.strokeStyle = "#54371a"; c.lineWidth = 2; c.strokeRect(-46, -6, 24, 15);
-              drawGemShape(30, -2, 9, MINA_ROCKGEM[zi]);
-              var gl2 = c.createRadialGradient(-30, -18, 1, -30, -18, 22);
-              gl2.addColorStop(0, "rgba(255,190,80,.55)"); gl2.addColorStop(1, "rgba(255,190,80,0)");
-              c.fillStyle = gl2; c.fillRect(-52, -40, 44, 44);
-              c.fillStyle = "#ffd97a"; rr2(c, -34, -22, 8, 10, 3); c.fill();
+              /* postes e balcão da barraca */
+              pxRect(c, -54, -30, 6, 75, "#5d4020"); pxRect(c, 48, -30, 6, 75, "#5d4020");
+              pxRect(c, -60, 6, 120, 9, "#6b4a26");
+              pxRect(c, -57, 15, 114, 30, "#8a5a2b");
+              pxRect(c, -57, 15, 114, 5, "#a06a33");
+              pxRect(c, -57, 30, 114, 3, "rgba(0,0,0,.3)");
+              pxRect(c, -48, -9, 27, 15, "#7a5226");
+              pxRect(c, -48, -9, 27, 3, "#54371a"); pxRect(c, -48, 3, 27, 3, "#54371a");
+              drawGemShape(33, -3, 9, MINA_ROCKGEM[zi]);
+              pxRect(c, -36, -24, 9, 12, "#ffd97a");
+              pxRect(c, -33, -21, 3, 6, "#fff3d6");
+              /* toldo listrado em blocos */
+              for (var sx2 = 0; sx2 < 8; sx2++) pxRect(c, -64 + sx2 * 16, -60, 16, 27, sx2 % 2 ? "#f3e9d7" : "#ffb340");
+              pxRect(c, -64, -36, 128, 3, "rgba(0,0,0,.28)");
+              pxRect(c, -64, -60, 128, 3, "rgba(0,0,0,.28)");
+              /* letreiro de madeira com o nome pintado na barraca */
+              pxRect(c, -33, -57, 66, 21, "#6b4a26");
+              pxRect(c, -33, -57, 66, 3, "#8a5a2b"); pxRect(c, -33, -39, 66, 3, "#54371a");
+              pxRect(c, -33, -57, 3, 21, "#54371a"); pxRect(c, 30, -57, 3, 21, "#54371a");
+              pushText("LOJA", st.x, st.y - 46, { size: 14, color: "#ffe9bd", align: "center", shadow: false });
             } else {
               var ac = ZONE_BG[zi].ac;
-              var gl3 = c.createRadialGradient(0, 0, 4, 0, 0, 74);
-              gl3.addColorStop(0, "rgba(140,220,255,.35)"); gl3.addColorStop(1, "rgba(140,220,255,0)");
-              c.fillStyle = gl3; c.fillRect(-74, -74, 148, 148);
-              c.fillStyle = "#5b6670"; rr2(c, -48, -42, 20, 86, 6); c.fill(); rr2(c, 28, -42, 20, 86, 6); c.fill();
-              c.fillStyle = "#4c565f"; rr2(c, -54, -58, 108, 20, 7); c.fill();
-              c.save();
-              c.beginPath(); c.ellipse(0, 2, 25, 42, 0, 0, Math.PI * 2); c.clip();
-              var pg = c.createLinearGradient(0, -40, 0, 44);
-              pg.addColorStop(0, "#7dd8ff"); pg.addColorStop(0.55, ac); pg.addColorStop(1, "#2c6e9e");
-              c.fillStyle = pg; c.fillRect(-25, -40, 50, 84);
-              c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 3; c.lineCap = "round";
-              var rot = REDUCED_MOTION ? 0.6 : t * 0.0012;
-              for (var a2 = 0; a2 < 3; a2++) {
-                c.beginPath(); c.arc(0, 2, 7 + a2 * 6, rot + a2 * 2.1, rot + a2 * 2.1 + 3.6); c.stroke();
-              }
-              c.restore();
-              c.strokeStyle = ac; c.lineWidth = 2.5;
-              c.beginPath(); c.ellipse(0, 2, 25, 42, 0, 0, Math.PI * 2); c.stroke();
+              var pu = REDUCED_MOTION ? 0 : Math.round(Math.sin(t * 0.004) * 3 / PIX) * PIX;
+              pxRect(c, -57, -51, 114, 96, "rgba(140,220,255,.07)");
+              pxRect(c, -51, -45, 21, 90, "#5b6670");
+              pxRect(c, 30, -45, 21, 90, "#5b6670");
+              pxRect(c, -51, -45, 21, 6, "#78838e"); pxRect(c, 30, -45, 21, 6, "#78838e");
+              pxRect(c, -57, -63, 114, 18, "#4c565f");
+              pxRect(c, -57, -63, 114, 5, "#68737e");
+              pxRect(c, -24, -42, 48, 84, "#123a52");
+              pxRect(c, -24, -42, 48, 6, "#7dd8ff");
+              pxRect(c, -24, 12, 48, 6, ac);
+              pxRect(c, -24, 30, 48, 6, "#2c6e9e");
+              pxRect(c, -18, -30 + pu, 9, 30, "rgba(255,255,255,.4)");
+              pxRect(c, 9, -12 - pu, 9, 30, "rgba(255,255,255,.28)");
+              pxRect(c, -3, -48, 6, 6, ac); pxRect(c, -12, 45, 24, 6, ac);
             }
             c.restore();
             stationLabel(st, near);
           }
         }
         function drawFloats() {
-          var c = sCtx;
+          var c = viewCtx;
+          if (!c) return;
           var st = DMG_STYLE[S.skinsEq.dano] || DMG_STYLE.classico;
           c.save(); c.textAlign = "center";
           for (var i = 0; i < floatsArr.length; i++) {
@@ -3843,9 +4663,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           c.restore();
         }
         function drawWorld() {
-          if (!sCtx) return;
+          if (!sCtx || !viewCtx) return;
           var key = effZone() + "";
           if (!bgCanvas || bgKey !== key) buildBg();
+          textJobs = [];
           sCtx.clearRect(0, 0, WW, WH);
           sCtx.drawImage(bgCanvas, 0, 0, WW, WH);
           drawStations(worldT);
@@ -3855,6 +4676,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           for (i = 0; i < helpers.length; i++) ents.push({ y: helpers[i].y, h: helpers[i], hi: i });
           var pd = partnerDef();
           if (pd) ents.push({ y: partnerPos.y, p: pd });
+          for (var rpk2 in remotePlayers) ents.push({ y: remotePlayers[rpk2].y, rp: remotePlayers[rpk2] });
           ents.push({ y: player.y, pl: true });
           ents.sort(function (a, b) { return a.y - b.y; });
           for (i = 0; i < ents.length; i++) {
@@ -3865,9 +4687,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               drawFigure(en.h.x, en.h.y, { scale: 0.9, dir: en.h.dir, moving: en.h.moving, phase: en.h.phase, swingT: en.h.swingT, shirt: hs.shirt, belt: hs.belt, beard: hs.beard, hat: hs.hat, tool: true });
             } else if (en.p) {
               drawFigure(partnerPos.x, partnerPos.y, { scale: 0.92, dir: player.dir, moving: player.moving, phase: player.phase + 1.5, swingT: 0, shirt: en.p.shirt, belt: "#3a2c1c", hair: en.p.hair, tool: false });
+            } else if (en.rp) {
+              var rs = remoteSkin(en.rp.name);
+              drawFigure(en.rp.x, en.rp.y, { scale: 0.95, dir: en.rp.dir, moving: en.rp.moving, phase: en.rp.phase, swingT: 0, shirt: rs.shirt, belt: rs.belt, beard: rs.beard, hat: rs.hat, tool: false });
+              drawRemoteName(en.rp);
             } else {
               var av = findSkin("avatar", S.skinsEq.avatar) || SKINS.avatar[0];
-              drawFigure(player.x, player.y, { scale: 1, dir: player.dir, moving: player.moving, phase: player.phase, swingT: player.swingT, shirt: av.shirt, belt: av.belt, beard: av.beard, hat: av.hat, crown: !!av.crown, aura: !!av.aura, tool: true });
+              drawFigure(player.x, player.y, { scale: 1, dir: player.dir, moving: player.moving, phase: player.phase, swingT: player.swingT, shirt: av.shirt, belt: av.belt, beard: av.beard, hat: av.hat, crown: !!av.crown, aura: !!av.aura, tool: true, gear: equippedGearVisual() });
             }
           }
           drawNameplate();
@@ -3875,10 +4701,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           for (i = 0; i < partsArr.length; i++) {
             var pa = partsArr[i];
             c.globalAlpha = Math.max(0, 1 - pa.t / pa.life);
-            c.fillStyle = pa.color;
-            c.beginPath(); c.arc(pa.x, pa.y, pa.sz, 0, Math.PI * 2); c.fill();
+            pxRect(c, pa.x - pa.sz / 2, pa.y - pa.sz / 2, pa.sz, pa.sz, pa.color);
           }
           c.globalAlpha = 1;
+          /* amplia o buffer sem suavizar: nasce o pixel art */
+          viewCtx.save();
+          viewCtx.imageSmoothingEnabled = false;
+          viewCtx.clearRect(0, 0, WW, WH);
+          viewCtx.drawImage(bufCanvas, 0, 0, WW, WH);
+          viewCtx.restore();
+          drawTextJobs();
+          drawMinimap();
           drawFloats();
         }
         function updateWorld(dt) {
@@ -3901,7 +4734,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (dist > arrive) { vx = dx / dist; vy = dy / dist; }
             else if (targetRock && !targetRock.dead) {
               targetMineAcc += dt;
-              if (targetMineAcc >= 0.45) { targetMineAcc = 0; mineClick(); }
+              if (targetMineAcc >= 0.45 / (1 + shopStats().spd / 100)) { targetMineAcc = 0; mineClick(); }
             } else { walkTarget = null; targetRock = null; }
           }
           var len = Math.hypot(vx, vy);
@@ -3947,7 +4780,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               h.moving = false;
               h.dir = rk.x >= h.x ? 1 : -1;
               h.tAcc += dt;
-              if (h.tAcc > 0.62) { h.tAcc = 0; h.swingT = 0.28; }
+              if (h.tAcc > 0.62 / (1 + shopStats().spd / 100)) { h.tAcc = 0; h.swingT = 0.28; }
             }
             if (h.swingT > 0) h.swingT = Math.max(0, h.swingT - dt);
           }
@@ -3955,6 +4788,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (pd2) {
             partnerPos.x += (player.x - player.dir * 46 - partnerPos.x) * Math.min(1, dt * 4.5);
             partnerPos.y += (player.y + 12 - partnerPos.y) * Math.min(1, dt * 4.5);
+          }
+          for (var rpk in remotePlayers) {
+            var rp2 = remotePlayers[rpk];
+            var rdx = rp2.tx - rp2.x, rdy = rp2.ty - rp2.y;
+            rp2.moving = Math.hypot(rdx, rdy) > 3;
+            if (rp2.moving) {
+              rp2.x += rdx * Math.min(1, dt * 5);
+              rp2.y += rdy * Math.min(1, dt * 5);
+              if (Math.abs(rdx) > 2) rp2.dir = rdx >= 0 ? 1 : -1;
+              rp2.phase += dt * 11;
+            }
           }
           for (var fi = floatsArr.length - 1; fi >= 0; fi--) { floatsArr[fi].t += dt; if (floatsArr[fi].t > 0.95) floatsArr.splice(fi, 1); }
           for (var pi = partsArr.length - 1; pi >= 0; pi--) {
@@ -3966,7 +4810,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (sStationTip) {
             if (st) {
               sStationTip.hidden = false;
-              sStationTip.textContent = st.id === "forja" ? "Forja · Equipamentos e melhorias" : st.id === "loja" ? "Loja · Melhorias e venda da mochila" : "Portal · Viajar entre as zonas";
+              sStationTip.textContent = st.id === "forja" ? "Forja · Equipamentos e melhorias" : st.id === "loja" ? "Loja · Equipamentos em pixel art para comprar" : "Portal · Viajar entre as zonas";
             } else sStationTip.hidden = true;
           }
           if (st && stationInside !== st.id) { stationInside = st.id; openStation(st.id); }
@@ -3987,7 +4831,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var dpr = Math.min(2, window.devicePixelRatio || 1);
           sCanvas.width = WW * dpr;
           sCanvas.height = WH * dpr;
-          if (sCtx) sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          if (viewCtx) viewCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          if (sCtx) sCtx.setTransform(1 / PIX, 0, 0, 1 / PIX, 0, 0);
         }
         document.addEventListener("keydown", function (e) {
           if (!document.body.classList.contains("mina-open")) return;
@@ -4071,16 +4916,16 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (p && p.bonus === "dmg") m += bondLevel() * 0.01;
           return m;
         }
-        function clickDmg() { return Math.max(1, Math.round((1 + S.pick * 2 + (S.level - 1)) * dmgMult())); }
-        function autoDps() { return Math.round(S.auto * 2 * dmgMult() * 10) / 10; }
+        function clickDmg() { return Math.max(1, Math.round((1 + stoneAtk() + S.pick * 2 + (S.level - 1) + shopStats().dmg) * dmgMult())); }
+        function autoDps() { return Math.round(S.auto * (2 + stoneAtk() * 0.5) * dmgMult() * (1 + shopStats().spd / 100) * 10) / 10; }
         function goldMult() {
-          var m = 1 + totalPower() * 0.01;
+          var m = 1 + totalPower() * 0.01 + shopStats().luck * 0.01;
           var p = partnerDef();
           if (p && p.bonus === "gold") m += bondLevel() * 0.01;
           return m;
         }
         function mainStoneChance() {
-          var c = 0.05 + S.luck * 0.004 + minaZone() * 0.002;
+          var c = 0.05 + S.luck * 0.004 + minaZone() * 0.002 + shopStats().luck * 0.003;
           var p = partnerDef();
           if (p && p.bonus === "luck") c += bondLevel() * 0.0015;
           return Math.min(0.30, c);
@@ -4121,7 +4966,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           return {
             gold: S.gold, totalGold: S.totalGold, level: S.level, xp: S.xp, totalRocks: S.totalRocks,
             totalItems: S.totalItems, rockHp: S.rockHp, pick: S.pick, auto: S.auto, luck: S.luck,
-            inv: S.inv, gear: S.gear, stones: S.stones, skinsOwned: S.skinsOwned, skinsEq: S.skinsEq, casal: S.casal
+            inv: S.inv, gear: S.gear, stones: S.stones, skinsOwned: S.skinsOwned, skinsEq: S.skinsEq, casal: S.casal,
+            items: S.items, eqItems: S.eqItems,
+            stoneBag: S.stoneBag, eqStone: S.eqStone
           };
         }
         function saveMinaNow() {
@@ -4155,6 +5002,24 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (typeof data.skinsEq[cat2] === "string" && S.skinsOwned[cat2].indexOf(data.skinsEq[cat2]) !== -1) S.skinsEq[cat2] = data.skinsEq[cat2];
           }
           if (data.casal) { S.casal.partner = typeof data.casal.partner === "string" ? data.casal.partner : ""; S.casal.bondXp = mNum(data.casal.bondXp, 0); }
+          if (data.stoneBag) {
+            S.stoneBag = {};
+            for (var sbi = 0; sbi < STONE_TIERS.length; sbi++) {
+              var scnt = mNum(data.stoneBag[STONE_TIERS[sbi].id], 0);
+              if (scnt > 0) S.stoneBag[STONE_TIERS[sbi].id] = scnt;
+            }
+          }
+          S.eqStone = typeof data.eqStone === "string" ? data.eqStone : "";
+          fixEqStone();
+          if (Array.isArray(data.items)) S.items = data.items.filter(function (id) { return !!findShopItem(id); });
+          if (data.eqItems) {
+            var slotKeys = ["elmo", "peito", "pernas", "pes", "arma", "escudo", "amuleto", "tomo"];
+            for (var sqi = 0; sqi < slotKeys.length; sqi++) {
+              var eid = data.eqItems[slotKeys[sqi]];
+              var eit = typeof eid === "string" ? findShopItem(eid) : null;
+              if (eit && eit.slot === slotKeys[sqi] && S.items.indexOf(eid) !== -1) S.eqItems[slotKeys[sqi]] = eid;
+            }
+          }
           travelZone = null;
           rockMax = calcRockMax();
           S.rockHp = typeof data.rockHp === "number" && data.rockHp > 0 ? Math.min(data.rockHp, rockMax) : rockMax;
@@ -4281,6 +5146,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             ["Nível do minerador", S.level],
             ["Experiência", fmtPts(S.xp) + " / " + fmtPts(xpNext()) + " XP"],
             ["Poder de mineração", fmtPts(totalPower())],
+            ["Pedra equipada", eqStoneDef() ? eqStoneDef().name + " · ataque " + fmtPts(eqStoneDef().atk) : "Nenhuma"],
             ["Dano por toque", fmtPts(clickDmg())],
             ["Dano automático / seg", fmtPts(Math.round(autoDps()))],
             ["Chance de pedra principal", (mainStoneChance() * 100).toFixed(1).replace(".", ",") + "%"],
@@ -4290,6 +5156,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             ["Rochas quebradas", fmtPts(S.totalRocks)],
             ["Itens coletados", fmtPts(S.totalItems)],
             ["Pedras principais", MAIN_STONES.filter(function (st) { return !!S.stones[st.id]; }).length + " de " + MAIN_STONES.length],
+            ["Equipamentos da loja", (function () { var ss = shopStats(); var n = Object.keys(S.eqItems).length; return n ? n + " equipados · Dano +" + ss.dmg + " · Defesa +" + ss.def + " · Sorte +" + ss.luck + " · Vel. +" + ss.spd + "%" : "Nenhum — visite a Loja"; })()],
             ["Parceiro(a)", p ? p.name + " · vínculo Nv. " + bondLevel() : "Ninguém ainda"]
           ];
           list.innerHTML = "";
@@ -4494,6 +5361,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function renderMinaAll() {
           renderRock();
           renderWallet();
+          renderShop();
+          renderStones();
           renderUpgrades();
           renderBag();
           renderStats();
@@ -4520,14 +5389,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           S.totalGold += goldGain;
           S.totalRocks += 1;
           if (partnerDef()) S.casal.bondXp += 1;
-          var xpGain = 6 + z * 3;
+          var xpGain = Math.round((6 + z * 3) * (1 + shopStats().def * 0.02));
           S.xp += xpGain;
           var leveled = false;
           while (S.xp >= xpNext()) { S.xp -= xpNext(); S.level += 1; leveled = true; }
           var sub = rollSubStone();
           S.inv[sub.id] = (S.inv[sub.id] || 0) + 1;
           S.totalItems += 1;
+          var dropDef = STONE_TIERS[rollStoneDrop(z) - 1];
+          S.stoneBag[dropDef.id] = (S.stoneBag[dropDef.id] || 0) + 1;
           spawnFloat("+" + fmtPts(goldGain) + " ouro", "gold", rock.x, rock.y - 92);
+          spawnFloat(dropDef.name + " +1", "drop", rock.x, rock.y - 120);
           spawnFloat(sub.name + " +1", "drop", rock.x, rock.y - 64);
           spawnTrail(rock.x, rock.y - 26);
           var extra = "";
@@ -4547,10 +5419,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           pushMinaHist("+" + fmtPts(goldGain) + " ouro", false);
           if (S.totalRocks % 5 === 0) pushMinaHist("Zona " + minaZone() + " desbloqueada", true);
           if (leveled) {
-            setMinaMsg("Subiu para o nível " + S.level + "! Dano base aumentado." + extra, "win");
+            setMinaMsg("Subiu para o nível " + S.level + "! E uma " + dropDef.name + " caiu na mochila de pedras." + extra, "win");
             pushMinaHist("Nível " + S.level, true);
           } else {
-            setMinaMsg("Rocha quebrada: +" + fmtPts(goldGain) + " ouro, +" + xpGain + " XP e " + sub.name + " na mochila." + extra, extra ? "win" : "");
+            setMinaMsg("Rocha quebrada: +" + fmtPts(goldGain) + " ouro, +" + xpGain + " XP, " + sub.name + " e uma " + dropDef.name + " (ataque " + fmtPts(dropDef.atk) + ") na mochila." + extra, extra ? "win" : "");
           }
           rock.dead = true;
           rock.deadT = 0.55;
@@ -4605,6 +5477,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         if (sRockBtn) sRockBtn.addEventListener("click", mineClick);
         var sMineBtn = document.getElementById("sMineBtn");
         if (sMineBtn) sMineBtn.addEventListener("click", mineClick);
+        var sCombineAllBtn = document.getElementById("sCombineAll");
+        if (sCombineAllBtn) sCombineAllBtn.addEventListener("click", combineAllStones);
+        var gateLoginBtn = document.getElementById("gateLoginBtn");
+        if (gateLoginBtn) gateLoginBtn.addEventListener("click", doGoogleLogin);
+        var gateForm = document.getElementById("gateForm");
+        if (gateForm) gateForm.addEventListener("submit", function (e) { e.preventDefault(); createCharacter(); });
+        var sChatForm = document.getElementById("sChatForm");
+        if (sChatForm) sChatForm.addEventListener("submit", sendChat);
         var sSellBtn = document.getElementById("sSellBtn");
         if (sSellBtn) sSellBtn.addEventListener("click", function () {
           var val = bagTotalValue();
@@ -4645,11 +5525,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             renderSkins();
           });
         }
-        function openMina() {
-          if (!minaView) return;
-          minaView.hidden = false;
-          document.body.classList.add("mina-open");
-          window.scrollTo(0, 0);
+        function startMinaGame() {
           renderAccount();
           if (S.rockHp <= 0) { rockMax = calcRockMax(); S.rockHp = rockMax; }
           if (!rocks.length) initRocks();
@@ -4659,11 +5535,24 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           minaTimer = setInterval(tickMina, 250);
           if (!minaRaf) { minaLastT = 0; minaRaf = requestAnimationFrame(minaLoop); }
         }
-        function closeMina() {
-          if (!minaView) return;
+        function stopMinaGame() {
           if (minaTimer) { clearInterval(minaTimer); minaTimer = null; }
           if (minaRaf) { cancelAnimationFrame(minaRaf); minaRaf = null; }
           keysDown = {};
+        }
+        function openMina() {
+          if (!minaView) return;
+          minaView.hidden = false;
+          document.body.classList.add("mina-open");
+          window.scrollTo(0, 0);
+          minaGateCheck();
+          if (!authResolved) setTimeout(markAuthResolved, 2500);
+        }
+        function closeMina() {
+          if (!minaView) return;
+          stopMinaGame();
+          stopPresence();
+          stopChat();
           saveMinaNow();
           minaView.hidden = true;
           document.body.classList.remove("mina-open");
