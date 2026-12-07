@@ -320,7 +320,8 @@
       /* ---------- painel bitcoin (página interna) ---------- */
       body.panel-open header, body.panel-open main, body.panel-open footer,
       body.game-open header, body.game-open main, body.game-open footer,
-      body.dice-open header, body.dice-open main, body.dice-open footer { display: none; }
+      body.dice-open header, body.dice-open main, body.dice-open footer,
+      body.mines-open header, body.mines-open main, body.mines-open footer { display: none; }
       .panel { min-height: 100vh; padding: 30px 0 70px; }
       .panel-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 40px; }
       .panel-lead { color: var(--ink-soft); font-size: 17.5px; max-width: 40em; margin: 0 0 34px; }
@@ -477,6 +478,59 @@
       .pv-dice { background: #0f212e; font-family: "JetBrains Mono", monospace; }
       #dAction { width: 100%; }
 
+      /* ---------- aba de jogos (pílula estilo Stake) ---------- */
+      .games-pill-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+      .games-pill { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; background: #0f212e; border: 1px solid #213743; border-radius: 999px; padding: 6px; max-width: 100%; box-shadow: var(--shadow); }
+      .games-pill-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 10px 22px; border: 0; border-radius: 999px; background: transparent; color: #9fb6ad; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; white-space: nowrap; transition: background .15s ease, color .15s ease; }
+      .games-pill-btn:hover { color: #ffffff; }
+      .games-pill-btn.active { background: #00e701; color: #04140a; }
+      .games-pill-hint { margin: 0; color: var(--muted); font-size: 14.5px; text-align: center; max-width: 36em; }
+      @media (max-width: 520px) { .games-pill-btn { padding: 10px 15px; font-size: 15px; gap: 7px; } }
+
+      /* ---------- jogo de minas (página interna) ---------- */
+      .mines-shell { background: #0f212e; border: 1px solid #213743; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+      .mines-shell .g-controls { background: #213743; border: 0; border-radius: 0; color: #eef4f2; order: 1; }
+      .mines-shell .g-controls .p-sym { color: #9fb6ad; }
+      .mines-shell .field label { color: #eef4f2; }
+      .mines-shell .field input { background: #0f212e; border-color: #2f4553; color: #ffffff; }
+      .mines-shell .field input:focus { outline-color: #00e701; border-color: #00e701; }
+      .mines-shell .field input:disabled { opacity: .55; }
+      .mines-shell .g-chip { background: #0f212e; border-color: #2f4553; color: #d7e4de; }
+      .mines-shell .g-chip:hover { border-color: #00e701; color: #00e701; }
+      .mines-shell .g-msg { color: #c8d8d1; }
+      .mines-shell .g-msg.win { color: #00e701; }
+      .mines-shell .g-msg.lose { color: #ff7b7b; }
+      .mines-shell .g-pot { background: #0f212e; border-color: #2f4553; color: #00e701; }
+      .mines-shell .g-pot.idle { color: #9fb6ad; }
+      .mines-shell .g-account { border-bottom-color: #2f4553; }
+      .mines-shell .g-acc-note { color: #9fb6ad; }
+      .mines-shell .g-google { background: #0f212e; color: #ffffff; border-color: #2f4553; }
+      .mines-shell .btn-ghost { color: #ffffff; border-color: #2f4553; }
+      .mines-shell .btn-ghost:hover { border-color: #00e701; color: #00e701; }
+      .mines-shell .g-user img { border-color: #2f4553; background: #0f212e; }
+      .mines-shell .g-user-info span { color: #9fb6ad; }
+      .mines-shell .g-hist { background: #0f212e; border-color: #2f4553; color: #d7e4de; }
+      .mines-shell .g-hist.low { color: #ff7b7b; }
+      .mines-shell .g-hist.high { color: #3ddc84; }
+      .mines-stage { background: #0f212e; display: flex; flex-direction: column; min-width: 0; order: 2; }
+      @media (max-width: 860px) { .mines-stage { order: 1; } .mines-shell .g-controls { order: 2; } }
+      .mines-board { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 22px 22px 16px; }
+      .mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; width: 100%; max-width: 500px; margin: 0 auto; }
+      .m-tile { aspect-ratio: 1 / 1; border: 1px solid #2f4553; background: #2f4553; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; color: #00e701; transition: background .15s ease, transform .1s ease; }
+      .m-tile:hover:not(:disabled) { background: #3a5a6d; transform: translateY(-2px); }
+      .m-tile:disabled { cursor: default; }
+      .m-tile svg { width: 56%; height: 56%; }
+      .m-tile.gem { background: #0d3520; border-color: #00e701; color: #00e701; }
+      .m-tile.mine { background: #571c1c; border-color: #ff5252; color: #ff5252; }
+      .m-tile.dim { opacity: .42; }
+      .mines-status { margin: 18px auto 4px; max-width: 500px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 13.5px; font-weight: 600; color: #c8d8d1; min-height: 22px; }
+      #mAction, #mCashout, #mRandomPick { width: 100%; }
+      .pv-mines { background: #0f212e; font-family: "JetBrains Mono", monospace; }
+      .pv-mines .sk-mines { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; flex: 1; }
+      .pv-mines .sk-mtile { border-radius: 5px; background: #2f4553; }
+      .pv-mines .sk-mtile.gem { background: #0d3520; border: 1px solid #00e701; }
+      .pv-mines .sk-mtile.mine { background: #571c1c; border: 1px solid #ff5252; }
+
       @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
       @media (prefers-reduced-motion: no-preference) {
         .hero-grid > * { animation: riseIn .7s ease both; }
@@ -573,6 +627,7 @@
         <nav class="main-nav" id="mainNav" aria-label="Navegação principal">
           <a href="#sobre">Sobre</a>
           <a href="#projetos">Projetos</a>
+          <a href="#jogos">Jogos</a>
           <a href="#habilidades">Habilidades</a>
           <a href="#servicos">Serviços</a>
           <a href="#contato">Contato</a>
@@ -782,6 +837,30 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               </div>
             </article>
 
+            <article class="project reveal">
+              <div class="preview">
+                <div class="pv-bar"><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-url">jogo · minas mines</span></div>
+                <div class="pv-body pv-mines" aria-hidden="true">
+                  <span style="font-size:11px;color:#7d8b7f;letter-spacing:.06em">GRADE 5×5 · 25 CASAS</span>
+                  <span class="sk-mines">
+                    <span class="sk-mtile"></span><span class="sk-mtile"></span><span class="sk-mtile gem"></span><span class="sk-mtile"></span><span class="sk-mtile"></span>
+                    <span class="sk-mtile"></span><span class="sk-mtile gem"></span><span class="sk-mtile"></span><span class="sk-mtile"></span><span class="sk-mtile"></span>
+                    <span class="sk-mtile"></span><span class="sk-mtile"></span><span class="sk-mtile"></span><span class="sk-mtile gem"></span><span class="sk-mtile"></span>
+                    <span class="sk-mtile"></span><span class="sk-mtile"></span><span class="sk-mtile"></span><span class="sk-mtile mine"></span><span class="sk-mtile"></span>
+                    <span class="sk-mtile"></span><span class="sk-mtile gem"></span><span class="sk-mtile"></span><span class="sk-mtile"></span><span class="sk-mtile"></span>
+                  </span>
+                  <span class="pv-game-cap">DIAMANTES &amp; BOMBAS · RTP 99%</span>
+                </div>
+              </div>
+              <div class="project-info">
+                <h3>Jogo de Minas</h3>
+                <p>Jogo de minas estilo Stake, só para brincar com pontos fictícios: grade 5×5, você escolhe de 1 a 24 minas, revela diamantes para aumentar o multiplicador e saca quando quiser antes de achar uma bomba. Usa o mesmo saldo de pontos do Foguete e dos Dados. Clique e jogue aqui mesmo no site.</p>
+                <div class="tags"><span class="tag">JavaScript</span><span class="tag">Jogo</span><span class="tag">Probabilidade</span></div>
+                <a class="project-link" href="#minas" data-open-mines>Jogar agora
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+              </div>
+            </article>
+
             <article class="project project-cta reveal">
               <div class="preview">
                 <div class="pv-bar"><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-url">e muito mais…</span></div>
@@ -799,6 +878,34 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
               </div>
             </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- JOGOS -->
+      <section id="jogos">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <p class="sec-label">jogos criados</p>
+            <h2>Jogos criados por mim</h2>
+            <p>Três joguinhos no estilo da Stake, com pontos 100% fictícios e as mesmas probabilidades do original (RTP 99%). Escolha um na pílula abaixo e jogue aqui mesmo no site — os três usam o mesmo saldo de pontos.</p>
+          </div>
+          <div class="games-pill-wrap reveal">
+            <div class="games-pill" role="group" aria-label="Escolher um jogo para jogar">
+              <button type="button" class="games-pill-btn active" data-game-pill="foguete" aria-pressed="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
+                <span>Foguete</span>
+              </button>
+              <button type="button" class="games-pill-btn" data-game-pill="dados" aria-pressed="false">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.4" cy="8.4" r="1.5" fill="currentColor" stroke="none"/><circle cx="15.6" cy="8.4" r="1.5" fill="currentColor" stroke="none"/><circle cx="8.4" cy="15.6" r="1.5" fill="currentColor" stroke="none"/><circle cx="15.6" cy="15.6" r="1.5" fill="currentColor" stroke="none"/></svg>
+                <span>Dados</span>
+              </button>
+              <button type="button" class="games-pill-btn" data-game-pill="minas" aria-pressed="false">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 3h11L21 9l-9 12L3 9l3.5-6z"/></svg>
+                <span>Minas</span>
+              </button>
+            </div>
+            <p class="games-pill-hint">Toque em um jogo para abrir e jogar. Entrando com sua conta Google, seus pontos ficam salvos de uma visita para outra e você coleta +1.000 pontos a cada 1 hora.</p>
           </div>
         </div>
       </section>
@@ -1170,6 +1277,94 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
       </div>
     </div>
 
+    <div class="panel" id="minesView" hidden>
+      <div class="wrap">
+        <div class="panel-top">
+          <button class="btn btn-ghost btn-sm" id="minesBack" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            Voltar ao portfólio
+          </button>
+          <span class="status-pill"><span class="status-dot"></span>Pontos fictícios · só para brincar</span>
+        </div>
+        <p class="sec-label">projeto · jogo</p>
+        <h2>Jogo de Minas</h2>
+        <p class="panel-lead">Minas no estilo da Stake, só para brincar e sem dinheiro de verdade: uma grade 5×5 com 25 casas esconde diamantes e bombas. Você escolhe o valor da aposta e o número de minas (1 a 24), clica nas casas para revelar diamantes — cada um aumenta o multiplicador — e pode sacar quando quiser, antes de achar uma bomba. As probabilidades são as mesmas da Stake (RTP 99%, margem da casa de 1%): o multiplicador é 0,99 ÷ probabilidade de revelar os diamantes sem bomba — com 3 minas, 5 diamantes pagam 2,00x; com 1 mina, 1 diamante paga 1,03x. O saldo é o mesmo do Jogo do Foguete e do Jogo de Dados: entrando com sua conta Google, seus pontos ficam salvos de uma visita para outra e você coleta +1.000 pontos a cada 1 hora.</p>
+        <div class="mines-shell">
+        <div class="game-grid">
+          <div class="mines-stage">
+            <div class="stage-head">
+              <span class="stage-head-label">ÚLTIMAS JOGADAS</span>
+              <div class="g-history" id="mHistory"><span class="g-none">Nenhuma jogada ainda.</span></div>
+            </div>
+            <div class="mines-board">
+              <div class="mines-grid" id="mGrid"></div>
+              <p class="mines-status" id="mStageInfo">Defina a aposta e o número de minas e clique em Apostar para começar.</p>
+            </div>
+          </div>
+          <div class="g-controls">
+            <div class="g-account">
+              <div id="mLoggedOut">
+                <button class="btn btn-ghost g-google" id="mLogin" type="button">
+                  <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+                  Entrar com Google
+                </button>
+                <p class="g-acc-note" style="margin-top:10px">Entre para salvar seus pontos na sua conta e ganhar +1.000 pontos a cada 1 hora. É o mesmo saldo do Jogo do Foguete e do Jogo de Dados. Sem entrar, os pontos valem só nesta visita.</p>
+              </div>
+              <div id="mLoggedIn" hidden>
+                <div class="g-user">
+                  <img id="mUserPhoto" alt="" width="42" height="42" referrerpolicy="no-referrer" />
+                  <div class="g-user-info"><b id="mUserName"></b><span id="mUserEmail"></span></div>
+                  <button class="btn btn-ghost btn-sm" id="mLogout" type="button">Sair</button>
+                </div>
+                <button class="btn btn-accent" id="mBonus" type="button" style="margin-top:12px">Ganhar +1.000 pontos</button>
+                <p class="g-acc-note" id="mBonusNote" style="margin-top:8px">Bônus de +1.000 pontos liberado a cada 1 hora — o mesmo bônus do Jogo do Foguete e do Jogo de Dados.</p>
+              </div>
+              <p class="g-auth-msg" id="mAuthMsg" aria-live="polite"></p>
+            </div>
+            <div class="g-balance"><span class="p-sym">SEU SALDO</span><b id="mBalance">1.000 pts</b></div>
+            <button class="btn btn-ghost btn-sm" id="mReload" type="button" hidden>Recarregar +1.000 pontos</button>
+            <div class="field" style="margin:0">
+              <label for="mBet">Valor da aposta (pontos)</label>
+              <div class="bet-row">
+                <input id="mBet" type="number" min="1" step="1" value="50" inputmode="numeric" />
+                <button type="button" class="bet-adj" id="mHalf" aria-label="Reduzir a aposta pela metade">½</button>
+                <button type="button" class="bet-adj" id="mDouble" aria-label="Dobrar a aposta">2x</button>
+              </div>
+            </div>
+            <div class="g-chips">
+              <button type="button" class="g-chip" data-mbet="10">10</button>
+              <button type="button" class="g-chip" data-mbet="50">50</button>
+              <button type="button" class="g-chip" data-mbet="100">100</button>
+              <button type="button" class="g-chip" data-mbet="250">250</button>
+              <button type="button" class="g-chip" data-mbet="max">Tudo</button>
+            </div>
+            <div class="field" style="margin:0">
+              <label for="mMines">Número de minas (1 a 24)</label>
+              <input id="mMines" type="number" min="1" max="24" step="1" value="3" inputmode="numeric" />
+              <p class="g-acc-note" id="mGemsInfo" style="margin-top:8px">22 diamantes e 3 minas no tabuleiro</p>
+            </div>
+            <div class="g-profit"><span>MULTIPLICADOR ATUAL</span><b id="mMultNow">1,00x</b></div>
+            <div class="g-profit"><span>LUCRO NO PRÓXIMO DIAMANTE</span><b id="mNextProfit">—</b></div>
+            <button class="btn btn-accent" id="mAction" type="button">Apostar</button>
+            <button class="btn btn-accent" id="mCashout" type="button" disabled>Sacar</button>
+            <button class="btn btn-ghost" id="mRandomPick" type="button" disabled>Escolha aleatória</button>
+            <p class="g-pot idle" id="mPot">Prêmio ao vencer: sua aposta × o multiplicador (ex.: 100 pts × 2,00x = 200 pts)</p>
+            <p class="g-msg" id="mMsg" aria-live="polite">Defina a aposta e o número de minas e clique em Apostar — depois toque nas casas para revelar os diamantes.</p>
+          </div>
+        </div>
+          <div class="prob-strip" aria-label="Exemplos de minas, diamantes e multiplicador">
+            <span class="prob-title">MINAS · RTP 99%</span>
+            <span>1 mina · 1 diamante · 1,03x</span>
+            <span>3 minas · 1 diamante · 1,13x</span>
+            <span>3 minas · 5 diamantes · 2,00x</span>
+            <span>10 minas · 3 diamantes · 5,00x</span>
+            <span>24 minas · 1 diamante · 24,75x</span>
+          </div>
+        </div>
+        <p class="panel-meta">Jogo de demonstração com pontos 100% fictícios: nada aqui vale dinheiro e não é aposta de verdade. O saldo é compartilhado com o Jogo do Foguete e o Jogo de Dados — sem entrar, ele recomeça a cada visita; com a conta Google, os pontos ficam salvos para você continuar de onde parou.</p>
+      </div>
+    </div>
+
     <footer>
       <div class="wrap footer-in">
         <p>© <span id="year">2026</span> Igor Gauford — Copyright Igor Gauford. Todos os direitos reservados.</p>
@@ -1381,6 +1576,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (gAuthMsg) gAuthMsg.textContent = text || "";
           var dm = document.getElementById("dAuthMsg");
           if (dm) dm.textContent = text || "";
+          var mm = document.getElementById("mAuthMsg");
+          if (mm) mm.textContent = text || "";
         }
         function userRef() { return fbDb.collection("users").doc(fbUser.uid); }
         function savePoints() {
@@ -1398,8 +1595,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var remain = BONUS_MS - (Date.now() - fbLastBonus);
           var dBonusBtn = document.getElementById("dBonus");
           var dBonusNote = document.getElementById("dBonusNote");
-          var btns = [gBonusBtn, dBonusBtn];
-          var notes = [gBonusNote, dBonusNote];
+          var mBonusBtn = document.getElementById("mBonus");
+          var mBonusNote = document.getElementById("mBonusNote");
+          var btns = [gBonusBtn, dBonusBtn, mBonusBtn];
+          var notes = [gBonusNote, dBonusNote, mBonusNote];
           for (var bi = 0; bi < btns.length; bi++) {
             if (!btns[bi]) continue;
             if (remain <= 0) {
@@ -1431,6 +1630,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var dIn = document.getElementById("dLoggedIn");
           if (dOut) dOut.hidden = !!fbUser;
           if (dIn) dIn.hidden = !fbUser;
+          var mOut = document.getElementById("mLoggedOut");
+          var mIn = document.getElementById("mLoggedIn");
+          if (mOut) mOut.hidden = !!fbUser;
+          if (mIn) mIn.hidden = !fbUser;
           syncAuthArea(hLoginBtn, hUserEl, hUserPhoto, hUserName);
           syncAuthArea(pLoginBtn, pUserEl, pUserPhoto, pUserName);
           if (fbUser) {
@@ -1448,6 +1651,15 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (dPhoto) {
               if (fbUser.photoURL) { dPhoto.src = fbUser.photoURL; dPhoto.hidden = false; }
               else dPhoto.hidden = true;
+            }
+            var mName = document.getElementById("mUserName");
+            var mEmail = document.getElementById("mUserEmail");
+            var mPhoto = document.getElementById("mUserPhoto");
+            if (mName) mName.textContent = fbUser.displayName || "Jogador";
+            if (mEmail) mEmail.textContent = fbUser.email || "";
+            if (mPhoto) {
+              if (fbUser.photoURL) { mPhoto.src = fbUser.photoURL; mPhoto.hidden = false; }
+              else mPhoto.hidden = true;
             }
             updateBonusUI();
           }
@@ -1558,6 +1770,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (dBal) dBal.textContent = fmtPts(gBalance) + " pts";
           var dRel = document.getElementById("dReload");
           if (dRel) dRel.hidden = !!fbUser || gBalance >= 10;
+          var mBal = document.getElementById("mBalance");
+          if (mBal) mBal.textContent = fmtPts(gBalance) + " pts";
+          var mRel = document.getElementById("mReload");
+          if (mRel) mRel.hidden = !!fbUser || gBalance >= 10;
         }
         function setMsg(text, cls) {
           if (!gMsg) return;
@@ -2105,9 +2321,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function setDiceMode(mode) {
           if (dMode === mode) return;
+          /* Trocar de lado NÃO muda a chance nem o multiplicador escolhidos:
+             guarda a chance atual e espelha o alvo (alvo novo = 100 − alvo antigo).
+             Ex.: abaixo de 49,50 (49,50% de chance) vira acima de 50,50 (49,50%). */
+          var chance = diceChance();
           dMode = mode;
-          dTarget = Math.round((100 - dTarget) * 100) / 100;
-          dTarget = Math.min(98, Math.max(2, dTarget));
+          dTarget = mode === "over" ? 100 - chance : chance;
+          dTarget = Math.round(dTarget * 100) / 100;
           updateDiceUI();
         }
         if (dModeUnder) dModeUnder.addEventListener("click", function () { setDiceMode("under"); });
@@ -2181,6 +2401,302 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var diceBack = document.getElementById("diceBack");
         if (diceBack) diceBack.addEventListener("click", closeDice);
         if (window.location.hash === "#dados") openDice();
+
+        /* ---------- jogo de minas (pontos fictícios, saldo compartilhado) ---------- */
+        var minesView = document.getElementById("minesView");
+        var mBetInput = document.getElementById("mBet");
+        var mMinesInput = document.getElementById("mMines");
+        var mAction = document.getElementById("mAction");
+        var mCashoutBtn = document.getElementById("mCashout");
+        var mRandomBtn = document.getElementById("mRandomPick");
+        var mMsg = document.getElementById("mMsg");
+        var mPotEl = document.getElementById("mPot");
+        var mHistEl = document.getElementById("mHistory");
+        var mGridEl = document.getElementById("mGrid");
+        var mStageInfo = document.getElementById("mStageInfo");
+        var mMultNowEl = document.getElementById("mMultNow");
+        var mNextProfitEl = document.getElementById("mNextProfit");
+        var mGemsInfo = document.getElementById("mGemsInfo");
+        var mHalfBtn = document.getElementById("mHalf");
+        var mDoubleBtn = document.getElementById("mDouble");
+        var mReloadBtn = document.getElementById("mReload");
+        var mActive = false;
+        var mMinesSet = [];
+        var mRevealedGems = 0;
+        var mRoundBet = 0;
+        var mRoundMines = 3;
+        var GEM_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11L21 9l-9 12L3 9l3.5-6z" fill="currentColor"/><path d="M3 9h18M6.5 3L12 9l5.5-6M12 9v12" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1.1"/></svg>';
+        var BOMB_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="14.5" r="6.8" fill="currentColor"/><path d="M14.8 8.8c.7-2.3 2.2-3.8 4.6-4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20.2 1.8v2.4M22.4 4.4h-2.4M21.3 6.9l-1.8-1.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+
+        function minesMult(mines, gems) {
+          /* Stake Mines — RTP 99%: multiplicador = 0,99 ÷ probabilidade de
+             revelar `gems` diamantes sem achar bomba. */
+          if (gems <= 0) return 1;
+          var p = 1;
+          for (var i = 0; i < gems; i++) p *= (25 - mines - i) / (25 - i);
+          return 0.99 / p;
+        }
+        function minesCount() {
+          var n = Math.floor(Number(mMinesInput.value)) || 3;
+          return Math.min(24, Math.max(1, n));
+        }
+        function setMinesMsg(text, cls) {
+          if (!mMsg) return;
+          mMsg.textContent = text;
+          mMsg.className = "g-msg" + (cls ? " " + cls : "");
+        }
+        function buildMinesGrid() {
+          if (!mGridEl) return;
+          mGridEl.innerHTML = "";
+          for (var i = 0; i < 25; i++) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "m-tile";
+            b.disabled = true;
+            b.setAttribute("data-tile", i);
+            b.setAttribute("aria-label", "Casa " + (i + 1));
+            b.addEventListener("click", function () { revealMineTile(Number(this.getAttribute("data-tile"))); });
+            mGridEl.appendChild(b);
+          }
+        }
+        function updateMinesInfo() {
+          var mines = mActive ? mRoundMines : minesCount();
+          var gems = mActive ? mRevealedGems : 0;
+          var bet = mActive ? mRoundBet : (Math.floor(Number(mBetInput.value)) || 0);
+          var mult = minesMult(mines, gems);
+          if (mGemsInfo) mGemsInfo.textContent = (25 - mines) + " diamantes e " + mines + (mines === 1 ? " mina" : " minas") + " no tabuleiro";
+          if (mMultNowEl) mMultNowEl.textContent = fmtDiceMult(mult) + "x";
+          if (mNextProfitEl) {
+            if (bet > 0 && gems < 25 - mines) {
+              mNextProfitEl.textContent = "+" + fmtPts(Math.floor(bet * minesMult(mines, gems + 1)) - bet) + " pts";
+            } else mNextProfitEl.textContent = "—";
+          }
+          if (mCashoutBtn) {
+            if (mActive && mRevealedGems > 0) {
+              mCashoutBtn.disabled = false;
+              mCashoutBtn.textContent = "Sacar · " + fmtPts(Math.floor(mRoundBet * mult)) + " pts";
+            } else {
+              mCashoutBtn.disabled = true;
+              mCashoutBtn.textContent = "Sacar";
+            }
+          }
+        }
+        function setMinesLocked(locked) {
+          if (mBetInput) mBetInput.disabled = locked;
+          if (mMinesInput) mMinesInput.disabled = locked;
+          if (mHalfBtn) mHalfBtn.disabled = locked;
+          if (mDoubleBtn) mDoubleBtn.disabled = locked;
+          if (mAction) mAction.disabled = locked;
+          var chips = document.querySelectorAll("[data-mbet]");
+          for (var i = 0; i < chips.length; i++) chips[i].disabled = locked;
+          if (mRandomBtn) mRandomBtn.disabled = !locked;
+        }
+        function showMinesBoard() {
+          if (!mGridEl) return;
+          for (var i = 0; i < 25; i++) {
+            var tile = mGridEl.children[i];
+            if (!tile) continue;
+            tile.disabled = true;
+            if (tile.className.indexOf("gem") !== -1 || tile.className.indexOf("mine") !== -1) continue;
+            if (mMinesSet.indexOf(i) !== -1) { tile.className = "m-tile mine dim"; tile.innerHTML = BOMB_SVG; }
+            else { tile.className = "m-tile gem dim"; tile.innerHTML = GEM_SVG; }
+          }
+        }
+        function pushMinesHist(win, delta) {
+          if (!mHistEl) return;
+          var none = mHistEl.querySelector(".g-none");
+          if (none) none.remove();
+          var s = document.createElement("span");
+          s.className = "g-hist " + (win ? "high" : "low");
+          s.textContent = win
+            ? mRevealedGems + (mRevealedGems === 1 ? " diamante" : " diamantes") + " · +" + fmtPts(delta)
+            : "Bomba · −" + fmtPts(mRoundBet);
+          mHistEl.insertBefore(s, mHistEl.firstChild);
+          while (mHistEl.children.length > 10) mHistEl.removeChild(mHistEl.lastChild);
+        }
+        function startMinesRound() {
+          if (mActive) return;
+          var bet = Math.floor(Number(mBetInput.value));
+          if (!bet || bet < 1) { setMinesMsg("Digite quantos pontos quer usar nesta rodada (mínimo 1).", "lose"); return; }
+          if (bet > gBalance) { setMinesMsg("Você não tem pontos suficientes — seu saldo é " + fmtPts(gBalance) + " pts.", "lose"); return; }
+          mRoundMines = minesCount();
+          if (mMinesInput) mMinesInput.value = mRoundMines;
+          mRoundBet = bet;
+          gBalance -= bet;
+          var idx = [];
+          for (var i = 0; i < 25; i++) idx.push(i);
+          for (var j = idx.length - 1; j > 0; j--) {
+            var k = Math.floor(Math.random() * (j + 1));
+            var t = idx[j]; idx[j] = idx[k]; idx[k] = t;
+          }
+          mMinesSet = idx.slice(0, mRoundMines);
+          mRevealedGems = 0;
+          mActive = true;
+          buildMinesGrid();
+          if (mGridEl) for (var q = 0; q < mGridEl.children.length; q++) mGridEl.children[q].disabled = false;
+          setMinesLocked(true);
+          if (mPotEl) { mPotEl.className = "g-pot idle"; mPotEl.textContent = "Saque a qualquer momento: sua aposta × o multiplicador atual"; }
+          setMinesMsg("Rodada valendo " + fmtPts(bet) + " pts com " + mRoundMines + (mRoundMines === 1 ? " mina" : " minas") + ". Toque nas casas para revelar os diamantes — e desvie das bombas!", "");
+          if (mStageInfo) mStageInfo.textContent = "Revele os diamantes: cada um aumenta o multiplicador. Saque antes de achar uma bomba!";
+          renderBalance();
+          savePoints();
+          updateMinesInfo();
+        }
+        function bustMines() {
+          mActive = false;
+          showMinesBoard();
+          setMinesLocked(false);
+          pushMinesHist(false, 0);
+          setMinesMsg("Bomba! Você perdeu os " + fmtPts(mRoundBet) + " pts desta rodada. Ajuste as minas e tente de novo.", "lose");
+          if (mStageInfo) mStageInfo.textContent = "Você achou uma bomba — rodada encerrada.";
+          if (mPotEl) { mPotEl.className = "g-pot idle"; mPotEl.textContent = "Prêmio ao vencer: sua aposta × o multiplicador (ex.: 100 pts × 2,00x = 200 pts)"; }
+          renderBalance();
+          savePoints();
+          updateMinesInfo();
+        }
+        function cashOutMines() {
+          if (!mActive || mRevealedGems < 1) return;
+          var mult = minesMult(mRoundMines, mRevealedGems);
+          var payout = Math.floor(mRoundBet * mult);
+          var profit = payout - mRoundBet;
+          var gemsFound = mRevealedGems;
+          gBalance += payout;
+          mActive = false;
+          showMinesBoard();
+          setMinesLocked(false);
+          pushMinesHist(true, profit);
+          setMinesMsg("Você sacou! " + gemsFound + (gemsFound === 1 ? " diamante" : " diamantes") + " · " + fmtPts(mRoundBet) + " pts × " + fmtDiceMult(mult) + "x = " + fmtPts(payout) + " pts de volta no seu saldo.", "win");
+          if (mStageInfo) mStageInfo.textContent = "Saque feito: +" + fmtPts(profit) + " pts de lucro.";
+          if (mPotEl) { mPotEl.className = "g-pot"; mPotEl.textContent = "Você recebeu: " + fmtPts(mRoundBet) + " × " + fmtDiceMult(mult) + "x = " + fmtPts(payout) + " pts"; }
+          renderBalance();
+          savePoints();
+          updateMinesInfo();
+        }
+        function revealMineTile(i) {
+          if (!mActive || !mGridEl) return;
+          var tile = mGridEl.children[i];
+          if (!tile || tile.disabled) return;
+          tile.disabled = true;
+          if (mMinesSet.indexOf(i) !== -1) {
+            tile.className = "m-tile mine";
+            tile.innerHTML = BOMB_SVG;
+            bustMines();
+            return;
+          }
+          tile.className = "m-tile gem";
+          tile.innerHTML = GEM_SVG;
+          mRevealedGems++;
+          var mult = minesMult(mRoundMines, mRevealedGems);
+          if (mStageInfo) mStageInfo.textContent = "Diamante! " + mRevealedGems + (mRevealedGems === 1 ? " diamante revelado" : " diamantes revelados") + " · multiplicador " + fmtDiceMult(mult) + "x";
+          if (mRevealedGems >= 25 - mRoundMines) { cashOutMines(); return; }
+          updateMinesInfo();
+        }
+        function randomMinePick() {
+          if (!mActive || !mGridEl) return;
+          var hiddenTiles = [];
+          for (var i = 0; i < 25; i++) {
+            var t = mGridEl.children[i];
+            if (t && !t.disabled) hiddenTiles.push(i);
+          }
+          if (!hiddenTiles.length) return;
+          revealMineTile(hiddenTiles[Math.floor(Math.random() * hiddenTiles.length)]);
+        }
+        if (mAction) mAction.addEventListener("click", startMinesRound);
+        if (mCashoutBtn) mCashoutBtn.addEventListener("click", cashOutMines);
+        if (mRandomBtn) mRandomBtn.addEventListener("click", randomMinePick);
+        var mChipBtns = document.querySelectorAll("[data-mbet]");
+        for (var mi = 0; mi < mChipBtns.length; mi++) {
+          mChipBtns[mi].addEventListener("click", function () {
+            var v = this.getAttribute("data-mbet");
+            mBetInput.value = v === "max" ? Math.max(gBalance, 1) : v;
+            updateMinesInfo();
+          });
+        }
+        if (mHalfBtn) mHalfBtn.addEventListener("click", function () {
+          var v = Math.floor(Number(mBetInput.value)) || 0;
+          mBetInput.value = Math.max(1, Math.floor(v / 2));
+          updateMinesInfo();
+        });
+        if (mDoubleBtn) mDoubleBtn.addEventListener("click", function () {
+          var v = Math.floor(Number(mBetInput.value)) || 0;
+          mBetInput.value = Math.max(1, v * 2);
+          updateMinesInfo();
+        });
+        if (mBetInput) mBetInput.addEventListener("input", updateMinesInfo);
+        if (mMinesInput) {
+          mMinesInput.addEventListener("input", updateMinesInfo);
+          mMinesInput.addEventListener("change", function () { mMinesInput.value = minesCount(); updateMinesInfo(); });
+        }
+        if (mReloadBtn) {
+          mReloadBtn.addEventListener("click", function () {
+            gBalance += 1000;
+            renderBalance();
+            savePoints();
+            setMinesMsg("Saldo recarregado: +1.000 pontos fictícios. Boa sorte!", "win");
+          });
+        }
+        var mLoginBtn = document.getElementById("mLogin");
+        if (mLoginBtn) mLoginBtn.addEventListener("click", doGoogleLogin);
+        var mLogoutBtn = document.getElementById("mLogout");
+        if (mLogoutBtn) mLogoutBtn.addEventListener("click", doLogout);
+        var mBonusBtn2 = document.getElementById("mBonus");
+        if (mBonusBtn2) {
+          mBonusBtn2.addEventListener("click", function () {
+            if (!fbDb || !fbUser || !fbLoaded) return;
+            if (Date.now() - fbLastBonus < BONUS_MS) { updateBonusUI(); return; }
+            gBalance += 1000;
+            fbLastBonus = Date.now();
+            renderBalance();
+            updateBonusUI();
+            userRef().set({ points: gBalance, lastBonusAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
+              .then(function () { setMinesMsg("Bônus coletado: +1.000 pontos salvos na sua conta!", "win"); })
+              .catch(function () { setMinesMsg("Bônus coletado: +1.000 pontos!", "win"); });
+          });
+        }
+        function openMines() {
+          if (!minesView) return;
+          minesView.hidden = false;
+          document.body.classList.add("mines-open");
+          window.scrollTo(0, 0);
+          renderAccount();
+          renderBalance();
+          updateMinesInfo();
+        }
+        function closeMines() {
+          if (!minesView) return;
+          minesView.hidden = true;
+          document.body.classList.remove("mines-open");
+          var target = document.getElementById("projetos");
+          if (target) target.scrollIntoView();
+        }
+        var minesLinks = document.querySelectorAll("[data-open-mines]");
+        for (var ml = 0; ml < minesLinks.length; ml++) {
+          minesLinks[ml].addEventListener("click", function (e) { e.preventDefault(); openMines(); });
+        }
+        var minesBack = document.getElementById("minesBack");
+        if (minesBack) minesBack.addEventListener("click", closeMines);
+        buildMinesGrid();
+        updateMinesInfo();
+        if (window.location.hash === "#minas") openMines();
+
+        /* ---------- aba de jogos: pílula de seleção ---------- */
+        var gamePills = document.querySelectorAll("[data-game-pill]");
+        function setActivePill(key) {
+          for (var i = 0; i < gamePills.length; i++) {
+            var on = gamePills[i].getAttribute("data-game-pill") === key;
+            gamePills[i].classList.toggle("active", on);
+            gamePills[i].setAttribute("aria-pressed", on ? "true" : "false");
+          }
+        }
+        for (var gp = 0; gp < gamePills.length; gp++) {
+          gamePills[gp].addEventListener("click", function () {
+            var key = this.getAttribute("data-game-pill");
+            setActivePill(key);
+            if (key === "foguete") openGame();
+            else if (key === "dados") openDice();
+            else if (key === "minas") openMines();
+          });
+        }
       })();
     </script>
   </body>
