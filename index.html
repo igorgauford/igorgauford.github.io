@@ -31,7 +31,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 30;
+      var SITE_VERSION = 31;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -2903,6 +2903,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                   <button type="button" class="sys-tab" data-travel-tab="campo">Campo</button>
                   <button type="button" class="sys-tab" data-travel-tab="masmorra">Masmorra</button>
                   <button type="button" class="sys-tab" data-travel-tab="cidade">Cidade</button>
+                  <button type="button" class="sys-tab" data-travel-tab="biomas">Biomas</button>
                 </div>
                 <div class="mina-travel-list" id="sTravelList"></div>
               </div>
@@ -3686,7 +3687,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            quem já está dentro do jogo também cair na atualização. Por isso
            o version.json precisa trazer {"version": SITE_VERSION,
            "gameVersion": GAME_VERSION} nas duas cópias (raiz e assets/). */
-        var GAME_VERSION = 23;
+        var GAME_VERSION = 24;
         /* ---------- v26: NENHUMA imagem dos pacotes ui-rpg/pack2 entra
            embutida no HTML ----------
            A exportação para o GitHub embute (base64) todo caminho de
@@ -7415,7 +7416,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var cnt = document.getElementById("sOnlineCount");
           var names = [];
           for (var k in remotePlayers) names.push(remotePlayers[k].name);
-          var where = inCity() ? "na cidade" : "nesta zona da mina";
+          var where = inCity() ? "na cidade" : inBiome() ? "neste bioma" : "nesta zona da mina";
           if (cnt) cnt.textContent = (names.length + 1) + " online " + where;
           if (el) el.textContent = names.length ? "Com você " + where + ": " + names.join(", ") + "." : "Só você " + where + " por enquanto — quem entrar aparece andando ao seu lado e nesta lista.";
         }
@@ -7466,6 +7467,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function onlineWhere(d) {
           if (!d) return "Online";
           if (d.area === "cidade") return "Online · Praça de Harcal (cidade)";
+          if (d.area === "bioma") { var bd2 = BIOMES[(d.zone || 101) - 101]; return "Online · Bioma · " + (bd2 ? bd2.name : "Selvagem"); }
           return "Online · Mina · Zona " + (d.zone || "?");
         }
         function findOnlineByName(name) {
@@ -8128,6 +8130,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
              do canvas */
           var mw = 128, mh = 128, mx = viewW() - mw - 10, my = 10;
           var sx = mw / WW, sy = mh / WH;
+          if (inBiome()) { drawBiomeMinimap(c, mx, my, mw, mh, sx, sy); return; }
           if (inCity()) {
             c.save();
             rr2(c, mx - 3, my - 3, mw + 6, mh + 6, 5);
@@ -8338,7 +8341,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            o buffer e o canvas visível — a câmera de zoom 1 mostra o
            mundo inteiro da área atual, numa tela só */
         function applyWorldSize() {
-          WW = inCity() ? CW : MW; WH = inCity() ? CH : MH;
+          WW = inCity() ? CW : inBiome() ? curBiome().tw * GRID_U : MW; WH = inCity() ? CH : inBiome() ? curBiome().th * GRID_U : MH;
           camSnap = true; /* câmera nasce enquadrada no jogador da área nova */
           /* v28: o buffer de composição é do tamanho da JANELA visível
              (o drawWorld ajusta o tamanho exato a cada mudança de
@@ -8431,6 +8434,34 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               sTravelList.appendChild(row);
             })(i + 1);
           }
+          /* v31 · OS 8 BIOMAS do mundo aberto: mapas independentes da
+             biblioteca de assets, com monstros próprios, boss exclusivo,
+             drops e XP — listados com os metadados de cada mapa */
+          if (travelTab === "canais" || travelTab === "biomas") {
+            var bhead = document.createElement("div");
+            bhead.className = "mina-travel-row";
+            bhead.innerHTML = '<span class="tx"><b>Biomas do Mundo Aberto</b><span>8 mapas vivos ligados por portais à cidade — cada um com monstros próprios, um boss exclusivo e drops do bioma. Ande até um monstro e toque nele para lutar; o portal da entrada te traz de volta à praça.</span></span>';
+            sTravelList.appendChild(bhead);
+            BIOMES.forEach(function (bd, bi) {
+              var current = inBiome() && biomeId === bi;
+              var unlocked = isGM() || S.level >= bd.lvl;
+              var row = document.createElement("div");
+              row.className = "mina-travel-row" + (current ? " current" : "");
+              row.innerHTML = '<img class="thumb" src="' + "assets/" + bd.thumb + '" alt="" width="66" height="31" /><span class="tx"><b></b><span></span></span><span class="lv-range">Nv. ' + bd.lvl + "+</span>";
+              row.querySelector(".tx b").textContent = bd.name + " · " + bd.tw + "×" + bd.th + " tiles";
+              row.querySelector(".tx span").textContent = current
+                ? "Você está neste bioma — o portal da entrada volta à praça"
+                : unlocked
+                  ? "Monstros: " + bd.monsters.map(function (mm) { return mm.name; }).join(", ") + " · Boss: " + bd.boss.name + " · Drops: " + bd.drops
+                  : "Requer Nv. " + bd.lvl + " (você está no " + S.level + ") · Boss: " + bd.boss.name;
+              var b = travelIrBtn(current ? "Atual" : "Ir", !current);
+              b.className = "btn " + (current ? "btn-ghost" : "btn-accent");
+              b.disabled = !unlocked || current;
+              b.addEventListener("click", function () { goBiome(bi); });
+              row.appendChild(b);
+              sTravelList.appendChild(row);
+            });
+          }
         }
         document.querySelectorAll("#sTravelTabs .sys-tab").forEach(function (btn) {
           btn.addEventListener("click", function () {
@@ -8439,6 +8470,652 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             renderTravel();
           });
         });
+        /* ================= v31 · ETAPA DOS 8 BIOMAS + MUNDO VIVO =================
+           O World Map ganha 8 mapas INDEPENDENTES além da cidade e da
+           mina, montados TILE A TILE (32×32 na grade de 48 do mundo) a
+           partir da BIBLIOTECA de assets que o Igor enviou (extraída
+           para assets/tilesets, assets/monsters, assets/objects,
+           assets/effects — tudo referenciado por CAMINHO, nada embutido
+           na página; a prancha de referência de cada tileset NUNCA é
+           usada como fundo inteiro). Cada bioma é gerado com semente
+           fixa (rng32): o mapa é o mesmo para todo mundo, com pisos,
+           água/lava/abismo, paredes, caminhos (que cruzam os lagos como
+           pontes), árvores, rochas, cristais, braseiros e prédios da
+           biblioteca como obstáculos COM colisão de tile, áreas de caça
+           com pontos de nascimento e respawn, e uma ARENA com um BOSS
+           exclusivo (barra de HP e aura no mundo; a luta é na tela de
+           batalha de sempre, com XP e drops do bioma). A entrada é pelo
+           Travel da praça (aba Biomas) e a volta é pelo portal
+           brilhante ao lado do ponto de nascimento — personagem,
+           equipamentos, inventário e pets são os mesmos em todos os
+           mapas (nada é tocado na troca). O MUNDO VIVO roda no mesmo
+           loop (requestAnimationFrame + delta time): tochas e
+           braseiros com luz laranja pulsante em "lighter", cristais
+           brilhantes, portais girando com partículas de energia, água
+           com brilho em movimento, cachoeiras nas Ilhas, árvores
+           balançando, slimes quicando, respiração idle dos monstros e
+           o CLIMA de cada bioma em partículas (folhas e vaga-lumes,
+           poeira, neve, brasas e cinzas, névoa, magia, pétalas) — só
+           objetos visíveis na câmera, pool com teto por qualidade
+           gráfica e tudo desligável nas Configurações. */
+        var BIOMES = [
+          { id: "floresta", name: "Floresta", set: "forest", tw: 150, th: 150, lvl: 1, seed: 101,
+            floor: ["tile_r1_c1", "tile_r1_c3", "tile_r1_c2"], path: "tile_r2_c3", hazard: ["tile_r3_c7", "tile_r3_c5"], hazardKind: "agua", hazardCol: "#1d5f9e", wall: "tile_r2_c5",
+            decor: ["tile_r5_c3", "tile_r6_c1", "tile_r4_c1"], base: "#3d6b2a", climate: "folhas", portal: "portal_02",
+            den: { arvore: 11, rocha: 4, cristal: 1, prop: 3, braseiro: 0, predio: 0 },
+            baseHp: 70, baseDmg: 6, baseXp: 30, baseGold: 40, stone: 1,
+            monsters: [{ key: "slime", cat: "common", name: "Slime da Mata" }, { key: "wolf", cat: "common", name: "Lobo Selvagem" }, { key: "spider", cat: "common", name: "Aranha da Floresta" }],
+            boss: { key: "king_slime", name: "Rei Slime Ancestral" },
+            drops: "pedras tier 1–2, ouro e runas", thumb: "tilesets/forest/tile_r1_c1.png" },
+          { id: "caverna", name: "Caverna", set: "cave", tw: 80, th: 80, lvl: 6, seed: 202,
+            floor: ["tile_r1_c2", "tile_r1_c3", "tile_r6_c2"], path: "tile_r5_c3", hazard: ["tile_r2_c3"], hazardKind: "abismo", hazardCol: "#0a0812", wall: "tile_r2_c2",
+            decor: ["tile_r4_c5"], glow: ["tile_r3_c4", "tile_r3_c5", "tile_r3_c6"], base: "#14111c", climate: "poeira", portal: "portal_03",
+            den: { arvore: 0, rocha: 8, cristal: 7, prop: 3, braseiro: 3, predio: 0 },
+            baseHp: 220, baseDmg: 16, baseXp: 80, baseGold: 110, stone: 2,
+            monsters: [{ key: "bat", cat: "advanced", name: "Morcego da Caverna" }, { key: "spider", cat: "common", name: "Aranha das Profundezas" }, { key: "skeleton", cat: "common", name: "Esqueleto Errante" }],
+            boss: { key: "dragon", name: "Dragão Negro das Profundezas" },
+            drops: "pedras tier 2–3, ouro e runas", thumb: "tilesets/cave/tile_r1_c2.png" },
+          { id: "deserto", name: "Deserto", set: "desert", tw: 200, th: 150, lvl: 12, seed: 303,
+            floor: ["tile_r1_c2", "tile_r1_c3", "tile_r2_c2"], path: "tile_r5_c1", hazard: ["tile_r6_c6"], hazardKind: "agua", hazardCol: "#1d5f9e", wall: "tile_r3_c2",
+            decor: ["tile_r4_c2", "tile_r6_c3"], base: "#bd8a3e", climate: "vento", portal: "portal_04",
+            den: { arvore: 2, rocha: 7, cristal: 1, prop: 3, braseiro: 0, predio: 0 },
+            baseHp: 480, baseDmg: 30, baseXp: 160, baseGold: 240, stone: 3,
+            monsters: [{ key: "serpent", cat: "advanced", name: "Serpente das Dunas" }, { key: "zombie", cat: "advanced", name: "Zumbi do Deserto" }, { key: "orc", cat: "common", name: "Orc Saqueador" }],
+            boss: { key: "guardian_golem", name: "Golem Guardião das Dunas" },
+            drops: "pedras tier 3–4, ouro e runas", thumb: "tilesets/desert/tile_r1_c2.png" },
+          { id: "gelo", name: "Gelo", set: "ice", tw: 100, th: 100, lvl: 18, seed: 404,
+            floor: ["tile_r1_c2", "tile_r5_c4", "tile_r4_c4"], path: "tile_r1_c1", hazard: ["tile_r3_c3", "tile_r3_c4"], hazardKind: "agua", hazardCol: "#2c4a7d", wall: "tile_r2_c5",
+            decor: ["tile_r6_c5"], base: "#9db4d8", climate: "neve", portal: "portal_01",
+            den: { arvore: 6, rocha: 5, cristal: 5, prop: 2, braseiro: 1, predio: 0 },
+            baseHp: 900, baseDmg: 48, baseXp: 300, baseGold: 460, stone: 4,
+            monsters: [{ key: "wolf", cat: "common", name: "Lobo do Gelo" }, { key: "zombie", cat: "advanced", name: "Zumbi Congelado" }, { key: "golem", cat: "advanced", name: "Golem de Gelo" }],
+            boss: { key: "ancient_dragon", name: "Dragão Branco Ancião" },
+            drops: "pedras tier 4–5, ouro e runas", thumb: "tilesets/ice/tile_r1_c2.png" },
+          { id: "ruinas", name: "Ruínas", set: "ruins", tw: 100, th: 100, lvl: 24, seed: 505,
+            floor: ["tile_r6_c2", "tile_r5_c2", "tile_r3_c3"], path: "tile_r6_c5", hazard: ["tile_r4_c5"], hazardKind: "musgo", hazardCol: "#3a4436", wall: "tile_r2_c2",
+            decor: ["tile_r5_c3", "tile_r4_c2"], base: "#453f3d", climate: "nevoa", portal: "portal_03",
+            den: { arvore: 4, rocha: 6, cristal: 2, prop: 5, braseiro: 1, predio: 4 },
+            baseHp: 1500, baseDmg: 70, baseXp: 520, baseGold: 800, stone: 5,
+            monsters: [{ key: "skeleton", cat: "common", name: "Esqueleto das Ruínas" }, { key: "zombie", cat: "advanced", name: "Zumbi Amaldiçoado" }, { key: "spider", cat: "common", name: "Aranha Sepulcral" }],
+            boss: { key: "lich", name: "Lich Esquecido" },
+            drops: "pedras tier 5–6, ouro e runas", thumb: "tilesets/ruins/tile_r6_c2.png" },
+          { id: "torre", name: "Torre Mágica", set: "magic_tower", tw: 100, th: 100, lvl: 30, seed: 606,
+            floor: ["tile_r1_c3", "tile_r6_c4", "tile_r5_c4"], path: "tile_r2_c3", hazard: ["tile_r5_c2"], hazardKind: "vazio", hazardCol: "#150826", wall: "tile_r6_c2",
+            decor: ["tile_r3_c6"], glow: ["tile_r3_c6", "tile_r5_c6"], base: "#241038", climate: "magia", portal: "portal_01",
+            den: { arvore: 0, rocha: 3, cristal: 8, prop: 4, braseiro: 2, predio: 0 },
+            baseHp: 2400, baseDmg: 100, baseXp: 850, baseGold: 1300, stone: 6,
+            monsters: [{ key: "bat", cat: "advanced", name: "Morcego Arcano" }, { key: "demon", cat: "advanced", name: "Demônio Menor" }, { key: "skeleton", cat: "common", name: "Esqueleto Mago" }],
+            boss: { key: "supreme_demon", name: "Avatar do Caos Arcano" },
+            drops: "pedras tier 6–7, ouro, runas e rubis do boss", thumb: "tilesets/magic_tower/tile_r1_c3.png" },
+          { id: "vulcao", name: "Vulcão", set: "volcano", tw: 100, th: 100, lvl: 38, seed: 707,
+            floor: ["tile_r5_c2", "tile_r1_c3", "tile_r6_c3"], path: "tile_r3_c4", hazard: ["tile_r1_c6", "tile_r2_c2"], hazardKind: "lava", hazardCol: "#d43d05", wall: "tile_r4_c4",
+            decor: ["tile_r5_c6"], base: "#33120d", climate: "brasas", portal: "portal_04",
+            den: { arvore: 0, rocha: 8, cristal: 2, prop: 2, braseiro: 4, predio: 0 },
+            baseHp: 3800, baseDmg: 145, baseXp: 1400, baseGold: 2100, stone: 7,
+            monsters: [{ key: "demon", cat: "advanced", name: "Demônio de Brasa" }, { key: "serpent", cat: "advanced", name: "Serpente de Lava" }, { key: "golem", cat: "advanced", name: "Golem de Magma" }],
+            boss: { key: "supreme_demon", name: "Demônio Supremo Ígneo" },
+            drops: "pedras tier 7–8, ouro, runas e rubis do boss", thumb: "tilesets/volcano/tile_r5_c2.png" },
+          { id: "ilhas", name: "Ilhas Celestiais", set: "city", tw: 100, th: 100, lvl: 46, seed: 808,
+            floor: ["city/tile_r3_c5", "city/tile_r3_c4", "city/tile_r4_c3"], path: "forest/tile_r1_c1", hazard: ["forest/tile_r3_c7"], hazardKind: "agua", hazardCol: "#3d7ab8", wall: "city/tile_r6_c3",
+            decor: ["forest/tile_r5_c3", "city/tile_r4_c5"], base: "#87a6c9", climate: "petalas", portal: "portal_02",
+            den: { arvore: 5, rocha: 3, cristal: 4, prop: 4, braseiro: 1, predio: 6 },
+            baseHp: 6000, baseDmg: 200, baseXp: 2300, baseGold: 3400, stone: 8,
+            monsters: [{ key: "bat", cat: "advanced", name: "Morcego Celeste" }, { key: "orc", cat: "common", name: "Orc Guardião Celeste" }, { key: "demon", cat: "advanced", name: "Demônio Celeste" }],
+            boss: { key: "dragon", name: "Dragão Celestial" },
+            drops: "pedras tier 8–9, ouro, runas e rubis do boss", thumb: "tilesets/city/tile_r3_c5.png" }
+        ];
+        var biomeId = null;              /* índice em BIOMES quando area === "bioma" */
+        var biomeCache = {};             /* id do bioma -> mapa gerado (tiles, props, monstros) */
+        var targetMonster = null;        /* monstro que o jogador está indo enfrentar */
+        var pendingBiomeMonster = null;  /* monstro cuja batalha está aberta */
+        var portalArmed = false;         /* o portal de saída só dispara depois que o jogador se afasta dele */
+        var ambParts = [];               /* partículas do Mundo Vivo (pool com teto pela qualidade) */
+        function inBiome() { return area === "bioma" && biomeId !== null && !!BIOMES[biomeId]; }
+        function curBiome() { return BIOMES[biomeId || 0]; }
+        function biomeState() { return inBiome() ? biomeCache[biomeId] : null; }
+        function fxOn() { return !S.settings || (S.settings.effects !== false && S.settings.quality !== "baixa"); }
+        function libTilePath(def, name) { return "assets/tilesets/" + (name.indexOf("/") >= 0 ? name : def.set + "/" + name) + ".png"; }
+        function libImg(src) { return itemSpriteImg(src); }
+        /* ---------- geração do mapa de um bioma (semente fixa) ---------- */
+        function makeBiomeMonster(def, md, idx, x, y, isBoss) {
+          var f = isBoss ? 6 : 1 + idx * 0.35;
+          return {
+            name: md.name, key: md.key, cat: md.cat || "common", boss: !!isBoss,
+            x: x, y: y, hx: x, hy: y, tx: x, ty: y, phase: Math.random() * 6.28, wT: Math.random() * 2,
+            dead: false, deadT: 0,
+            hp: Math.round(def.baseHp * f), dmg: Math.round(def.baseDmg * (isBoss ? 1.9 : 1 + idx * 0.3)),
+            reward: { xp: Math.round(def.baseXp * (isBoss ? 9 : 1 + idx * 0.45)), gold: Math.round(def.baseGold * (isBoss ? 9 : 1 + idx * 0.4)), stone: Math.min(10, def.stone + (isBoss ? 1 : 0)), runeC: isBoss ? 0.9 : 0.06 + idx * 0.03, rubies: isBoss ? 3 + def.lvl : 0 },
+            foeKey: "lib:assets/monsters/" + (isBoss ? "bosses/" + md.key + "_main.png" : (md.cat || "common") + "/" + md.key + "_frame_0.png")
+          };
+        }
+        function genBiome(def) {
+          var tw = def.tw, th = def.th, N = tw * th;
+          var tiles = new Uint8Array(N); /* 0/1 piso · 2 perigo (água/lava/abismo) · 3 parede · 4 caminho · 5 decor · 6 piso brilhante */
+          var rnd = rng32(def.seed * 7919 + 13);
+          var i, tx, ty;
+          for (i = 0; i < N; i++) tiles[i] = rnd() < 0.5 ? 0 : 1;
+          function T(x, y) { return (x < 0 || y < 0 || x >= tw || y >= th) ? 3 : tiles[y * tw + x]; }
+          function setT(x, y, v) { if (x >= 0 && y >= 0 && x < tw && y < th) tiles[y * tw + x] = v; }
+          function blob(cx, cy, rx, ry, v) {
+            for (var y = Math.floor(cy - ry - 1); y <= cy + ry + 1; y++) for (var x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) {
+              var dx = (x - cx) / rx, dy = (y - cy) / ry;
+              if (dx * dx + dy * dy <= 1 + (rnd() - 0.5) * 0.5) setT(x, y, v);
+            }
+          }
+          var spawnTx = Math.floor(tw / 2), spawnTy = th - 6;
+          var bossTx = Math.floor(tw / 2), bossTy = 7;
+          /* lagos de água/lava, abismos: manchas orgânicas como as da cidade */
+          var hz = Math.max(3, Math.round(N / 2600));
+          for (i = 0; i < hz; i++) blob(4 + rnd() * (tw - 8), 4 + rnd() * (th - 8), 2 + rnd() * 4, 2 + rnd() * 3, 2);
+          /* formações de parede (rocha, ruína, gelo...) espalhadas */
+          var wc = Math.round(N / 1500);
+          for (i = 0; i < wc; i++) blob(4 + rnd() * (tw - 8), 4 + rnd() * (th - 8), 1.5 + rnd() * 3, 1.5 + rnd() * 2.5, 3);
+          /* caminho da entrada até a arena do boss: passo bêbado que
+             CRUZA os lagos (o caminho pisa por cima do perigo = ponte) */
+          var px = spawnTx, py = spawnTy, guard = 0;
+          setT(px, py, 4);
+          while ((py > bossTy || Math.abs(px - bossTx) > 1) && guard++ < 6000) {
+            if (py > bossTy && rnd() < 0.72) py--;
+            else px += px < bossTx ? 1 : px > bossTx ? -1 : (rnd() < 0.5 ? 1 : -1);
+            setT(px, py, 4); setT(px + 1, py, 4); setT(px, py + 1, 4);
+          }
+          function clearArea(cx, cy, r, v) { for (var y = cy - r; y <= cy + r; y++) for (var x = cx - r; x <= cx + r; x++) if (Math.hypot(x - cx, y - cy) <= r) setT(x, y, v); }
+          clearArea(spawnTx, spawnTy, 3, 4);
+          clearArea(bossTx, bossTy, 5, 0);
+          /* bordas do mapa: parede dupla em toda a volta */
+          for (tx = 0; tx < tw; tx++) { setT(tx, 0, 3); setT(tx, 1, 3); setT(tx, th - 1, 3); setT(tx, th - 2, 3); }
+          for (ty = 0; ty < th; ty++) { setT(0, ty, 3); setT(1, ty, 3); setT(tw - 1, ty, 3); setT(tw - 2, ty, 3); }
+          clearArea(spawnTx, spawnTy, 2, 4);
+          /* piso decorativo e piso brilhante (cristais da Caverna/Torre) */
+          var dn = Math.round(N / 240);
+          for (i = 0; i < dn; i++) { var dtx = 2 + Math.floor(rnd() * (tw - 4)), dty = 2 + Math.floor(rnd() * (th - 4)); if (T(dtx, dty) <= 1) setT(dtx, dty, 5); }
+          if (def.glow) { var gn = Math.round(N / 300); for (i = 0; i < gn; i++) { var gtx = 2 + Math.floor(rnd() * (tw - 4)), gty = 2 + Math.floor(rnd() * (th - 4)); if (T(gtx, gty) <= 1) setT(gtx, gty, 6); } }
+          /* ---------- props da biblioteca: obstáculos com colisão ---------- */
+          var props = [], solids = [];
+          function tileFree(tx2, ty2) {
+            var t = T(tx2, ty2);
+            if (t === 2 || t === 3 || t === 4) return false;
+            if (Math.hypot(tx2 - spawnTx, ty2 - spawnTy) < 4) return false;
+            if (Math.hypot(tx2 - bossTx, ty2 - bossTy) < 7) return false;
+            return true;
+          }
+          function addProp(img, tx2, ty2, w, h, kind, solid) {
+            var cxp = tx2 * 48 + 24, base = (ty2 + 1) * 48;
+            var p = { img: img, x: cxp - w / 2, y: base - h, w: w, h: h, sortY: base, kind: kind || "decor", phase: rnd() * 6.28, deco: false };
+            props.push(p);
+            if (solid) solids.push({ x: cxp, y: base - 2 });
+            return p;
+          }
+          function scatter(list, per1000, w, h, kind, solid) {
+            if (!list || !list.length || per1000 <= 0) return;
+            var want = Math.round(N / 1000 * per1000), placed = 0, tries = 0;
+            while (placed < want && tries < want * 6 + 40) {
+              tries++;
+              var sx2 = 2 + Math.floor(rnd() * (tw - 4)), sy2 = 2 + Math.floor(rnd() * (th - 4));
+              if (!tileFree(sx2, sy2)) continue;
+              var cxp = sx2 * 48 + 24, base = (sy2 + 1) * 48, bad = false;
+              for (var si = 0; si < solids.length; si++) if (Math.hypot(solids[si].x - cxp, solids[si].y - base) < 56) { bad = true; break; }
+              if (bad) continue;
+              addProp(list[Math.floor(rnd() * list.length)], sx2, sy2, w, h, kind, solid);
+              placed++;
+            }
+          }
+          var treeImgs = ["tree_01", "tree_02", "tree_03", "tree_04", "tree_05", "tree_06", "tree_07", "tree_08", "tree_09", "tree_10", "tree_11", "tree_12", "tree_13"].map(function (n) { return "assets/objects/trees/" + n + ".png"; });
+          var rockImgs = ["rock_01", "rock_02", "rock_03", "rock_04"].map(function (n) { return "assets/objects/rocks/" + n + ".png"; });
+          var crysImgs = ["crystal_01", "crystal_02", "crystal_03"].map(function (n) { return "assets/objects/crystals/" + n + ".png"; });
+          var propImgs = ["prop_01", "prop_02", "prop_03", "prop_06", "prop_07", "prop_13", "prop_14", "prop_16"].map(function (n) { return "assets/objects/props/" + n + ".png"; });
+          var bldImgs = ["building_01", "building_02", "building_03", "building_04", "building_05"].map(function (n) { return "assets/objects/buildings/" + n + ".png"; });
+          scatter(treeImgs, def.den.arvore, 88, 108, "arvore", true);
+          scatter(rockImgs, def.den.rocha, 64, 50, "rocha", true);
+          scatter(crysImgs, def.den.cristal, 56, 66, "cristal", true);
+          scatter(propImgs, def.den.prop, 52, 52, "decor", true);
+          scatter(["assets/objects/props/prop_05.png"], def.den.braseiro, 132, 56, "fogo", false);
+          if (def.den.predio > 0) { /* prédios da biblioteca: contagem absoluta por mapa */
+            var bp2 = 0, bt2 = 0;
+            while (bp2 < def.den.predio && bt2 < 300) {
+              bt2++;
+              var bx2 = 4 + Math.floor(rnd() * (tw - 8)), by2 = 4 + Math.floor(rnd() * (th - 8));
+              if (!tileFree(bx2, by2)) continue;
+              addProp(bldImgs[Math.floor(rnd() * bldImgs.length)], bx2, by2, 132, 118, "predio", true);
+              bp2++;
+            }
+          }
+          /* portal de VOLTA à praça, ao lado do ponto de nascimento */
+          var portalP = addProp("assets/objects/portals/" + def.portal + ".png", spawnTx - 3, spawnTy, 96, 96, "portal", false);
+          clearArea(spawnTx - 3, spawnTy, 2, 4); /* o chão do portal e o acesso a ele são sempre caminho livre */
+          /* arena do boss: anel de cristais ao redor e um portal decorativo atrás */
+          for (i = 0; i < 8; i++) {
+            var ax = Math.round(bossTx + Math.cos(i * Math.PI / 4) * 5), ay = Math.round(bossTy + Math.sin(i * Math.PI / 4) * 5);
+            if (T(ax, ay) !== 3) addProp(crysImgs[i % crysImgs.length], ax, ay, 56, 66, "cristal", true);
+          }
+          var decoP = addProp("assets/objects/portals/" + def.portal + ".png", bossTx, bossTy - 6, 96, 96, "portal", false);
+          decoP.deco = true;
+          /* ---------- monstros: áreas de caça com nascimento e respawn ---------- */
+          var monsters = [];
+          var clusters = Math.max(4, Math.round(N / 3600));
+          for (var ci = 0; ci < clusters; ci++) {
+            var ccx = 0, ccy = 0, ct = 0;
+            do { ccx = 5 + rnd() * (tw - 10); ccy = 5 + rnd() * (th - 10); ct++; } while (ct < 30 && (Math.hypot(ccx - spawnTx, ccy - spawnTy) < 12 || Math.hypot(ccx - bossTx, ccy - bossTy) < 9 || T(Math.floor(ccx), Math.floor(ccy)) === 2 || T(Math.floor(ccx), Math.floor(ccy)) === 3));
+            var per = 3 + Math.floor(rnd() * 3);
+            for (var mi = 0; mi < per; mi++) {
+              var md = def.monsters[mi % def.monsters.length];
+              var mpx = ccx + (rnd() - 0.5) * 5, mpy = ccy + (rnd() - 0.5) * 5;
+              var mtc = T(Math.floor(mpx), Math.floor(mpy));
+              if (mtc === 2 || mtc === 3) { mpx = ccx; mpy = ccy; } /* nunca nasce dentro de lago, lava ou parede */
+              monsters.push(makeBiomeMonster(def, md, mi % def.monsters.length, mpx * 48, mpy * 48, false));
+            }
+          }
+          var boss = makeBiomeMonster(def, def.boss, 9, bossTx * 48 + 24, bossTy * 48 + 24, true);
+          return { def: def, tiles: tiles, props: props, solids: solids, monsters: monsters, boss: boss,
+            spawn: { x: spawnTx * 48 + 24, y: spawnTy * 48 + 16 },
+            portal: { x: portalP.x + portalP.w / 2, y: portalP.sortY },
+            bossPos: { x: bossTx * 48 + 24, y: bossTy * 48 + 24 } };
+        }
+        /* ---------- entrar num bioma (pelo Travel da praça) ---------- */
+        function goBiome(i) {
+          var def = BIOMES[i]; if (!def) return;
+          if (!isGM() && S.level < def.lvl) { setMinaMsg("O bioma " + def.name + " pede Nv. " + def.lvl + " (você está no " + S.level + ").", "lose"); return; }
+          biomeId = i;
+          area = "bioma";
+          travelZone = 101 + i;
+          if (!biomeCache[i]) biomeCache[i] = genBiome(def);
+          var st = biomeCache[i];
+          applyWorldSize();
+          GameCore.emit("world:enter", "bioma" + i);
+          player.x = st.spawn.x; player.y = st.spawn.y;
+          partnerPos.x = st.spawn.x - 44; partnerPos.y = st.spawn.y + 16;
+          walkTarget = null; targetRock = null; targetMonster = null; stationInside = "";
+          rocks = []; helpers = [];
+          ambParts = [];
+          portalArmed = false;
+          camFocus = { x: st.spawn.x, y: st.spawn.y };
+          bgCanvas = null;
+          if (sTravelEl) sTravelEl.hidden = true;
+          setMinaMsg("Você atravessou o portal para " + def.name + "! Cace " + def.monsters.map(function (m) { return m.name; }).join(", ") + " — e o boss " + def.boss.name + " espera na arena ao norte. O portal brilhante ao lado da entrada te traz de volta à praça.", "win");
+          pushMinaHist("Bioma · " + def.name, true);
+          spawnBiomeBurst(st.spawn.x, st.spawn.y - 16, "#c89bff");
+          if (typeof presenceBeatNow === "function") presenceBeatNow();
+          renderOnlineList();
+          scheduleMinaSave();
+          renderMinaAll();
+        }
+        /* ---------- colisão e interação ---------- */
+        function biomeBlockedAt(x, y) {
+          var st = biomeState(); if (!st) return false;
+          if (x < 58 || x > WW - 58 || y < 58 || y > WH - 42) return true;
+          var code = st.tiles[Math.floor(y / 48) * st.def.tw + Math.floor(x / 48)];
+          if (code === 2 || code === 3) return true;
+          for (var i = 0; i < st.solids.length; i++) {
+            var dx = st.solids[i].x - x, dy = st.solids[i].y - y;
+            if (dx * dx + dy * dy < 256) return true;
+          }
+          return false;
+        }
+        function nearestFreeBiome(x, y) {
+          if (!biomeBlockedAt(x, y)) return { x: x, y: y };
+          for (var rad = 24; rad <= 144; rad += 24) for (var a = 0; a < 8; a++) {
+            var nx = x + Math.cos(a * Math.PI / 4) * rad, ny = y + Math.sin(a * Math.PI / 4) * rad;
+            if (!biomeBlockedAt(nx, ny)) return { x: nx, y: ny };
+          }
+          return { x: x, y: y };
+        }
+        function biomeCanvasClick(x, y) {
+          var st = biomeState(); if (!st) return;
+          if (Math.hypot(st.portal.x - x, st.portal.y - 44 - y) < 88) { targetMonster = null; walkTarget = { x: st.portal.x, y: st.portal.y - 38 }; return; }
+          var best = null, bd = 1e12;
+          var all = st.boss && !st.boss.dead ? st.monsters.concat([st.boss]) : st.monsters;
+          for (var i = 0; i < all.length; i++) {
+            var m = all[i]; if (m.dead) continue;
+            var d = Math.hypot(m.x - x, (m.y - (m.boss ? 62 : 26)) - y);
+            if (d < bd) { bd = d; best = m; }
+          }
+          if (best && bd < (best.boss ? 140 : 86)) {
+            if (Math.hypot(best.x - player.x, best.y - player.y) < 128) startBiomeBattle(best);
+            else { targetMonster = best; walkTarget = { x: best.x, y: best.y + 26 }; }
+            return;
+          }
+          targetMonster = null;
+          var cgx = Math.max(34, Math.min(WW - 34, x)), cgy = Math.max(40, Math.min(WH - 14, y));
+          if (biomeBlockedAt(cgx, cgy + 32)) { var fp = nearestFreeBiome(cgx, cgy + 32); cgx = fp.x; cgy = fp.y - 32; }
+          walkTarget = { x: cgx, y: cgy };
+        }
+        function biomeInteractKey() {
+          var st = biomeState(); if (!st) return;
+          var best = null, bd = 1e12;
+          var all = st.boss && !st.boss.dead ? st.monsters.concat([st.boss]) : st.monsters;
+          for (var i = 0; i < all.length; i++) { var m = all[i]; if (m.dead) continue; var d = Math.hypot(m.x - player.x, m.y - player.y); if (d < bd) { bd = d; best = m; } }
+          if (best && bd < 120) startBiomeBattle(best);
+        }
+        function startBiomeBattle(m) {
+          if (!m || m.dead) return;
+          if (typeof battle !== "undefined" && battle && !battle.over) return;
+          pendingBiomeMonster = m;
+          targetMonster = null; walkTarget = null;
+          player.swingT = 0.35;
+          spawnBiomeBurst(m.x, m.y - 30, m.boss ? "#ff8a5a" : "#ffd97a");
+          startBattle({ title: curBiome().name + (m.boss ? " · BOSS · " : " · ") + m.name, foes: [foe(m.name, m.foeKey, "#8a8f98", "#e05252", m.hp, m.dmg)], reward: { xp: m.reward.xp, gold: m.reward.gold, stone: m.reward.stone, runeC: m.reward.runeC, rubies: m.reward.rubies } });
+        }
+        function onBiomeBattleEnd(win) {
+          var m = pendingBiomeMonster; pendingBiomeMonster = null;
+          if (!m) return;
+          if (win) {
+            m.dead = true; m.deadT = m.boss ? 150 : 16;
+            spawnBiomeBurst(m.x, m.y - 26, m.boss ? "#ffb340" : "#7dd8ff");
+            if (m.boss) { pushMinaHist("Boss derrotado: " + m.name, true); setMinaMsg("O boss " + m.name + " caiu! A arena é sua — ele renasce em alguns minutos.", "win"); }
+          }
+        }
+        function spawnBiomeBurst(x, y, color) {
+          for (var j = 0; j < 14; j++) {
+            partsArr.push({ x: x + (Math.random() * 30 - 15), y: y + (Math.random() * 20 - 10), vx: Math.random() * 90 - 45, vy: -40 - Math.random() * 70, t: 0, life: 0.8, color: color, sz: 3 + Math.random() * 4 });
+            if (partsArr.length > 90) partsArr.shift();
+          }
+        }
+        /* ---------- desenho dos biomas (culling: só a janela da câmera) ---------- */
+        function buildBiomeBg() {
+          /* o chão dos biomas NÃO é um canvas do mundo inteiro (o Deserto
+             tem 9600×7200): ele é pintado tile a tile, só na janela
+             visível, em drawBiomeGround — este canvas é só o marcador
+             que o pipeline do fundo espera existir */
+          bgCanvas = document.createElement("canvas");
+          bgCanvas.width = 48; bgCanvas.height = 48;
+          bgKey = "bioma" + biomeId;
+        }
+        function drawBiomeGround(ox, oy, w, h) {
+          var st = biomeState(); if (!st || !sCtx) return;
+          var def = st.def, tw = def.tw, c = sCtx, t = worldT;
+          c.fillStyle = def.base; c.fillRect(ox, oy, w, h);
+          var tx0 = Math.max(0, Math.floor(ox / 48)), ty0 = Math.max(0, Math.floor(oy / 48));
+          var tx1 = Math.min(def.tw - 1, Math.floor((ox + w) / 48)), ty1 = Math.min(def.th - 1, Math.floor((oy + h) / 48));
+          /* zoom muito aberto = milhares de tiles: pinta só os especiais
+             (perigo, parede, caminho) sobre a cor-base do bioma */
+          var simple = (tx1 - tx0 + 1) * (ty1 - ty0 + 1) > 3000;
+          var fx = fxOn();
+          for (var ty = ty0; ty <= ty1; ty++) for (var tx = tx0; tx <= tx1; tx++) {
+            var code = st.tiles[ty * tw + tx];
+            if (simple && code <= 1) continue;
+            var dx = tx * 48, dy = ty * 48, name = null;
+            if (code === 3) name = def.wall;
+            else if (code === 2) name = def.hazard[(tx + ty) % def.hazard.length];
+            else if (code === 4) name = def.path;
+            else if (code === 5) name = def.decor[(tx * 7 + ty * 13) % def.decor.length];
+            else if (code === 6 && def.glow) name = def.glow[(tx + ty) % def.glow.length];
+            else name = def.floor[(tx * 3 + ty * 5) % def.floor.length];
+            var img = libImg(libTilePath(def, name));
+            if (img && img.complete && img.naturalWidth) c.drawImage(img, dx, dy, 48, 48);
+            else if (code === 3) { c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(dx, dy, 48, 48); }
+            else if (code === 2) { c.fillStyle = def.hazardCol; c.fillRect(dx, dy, 48, 48); }
+            else if (code === 6) { c.fillStyle = "rgba(150,110,255,.20)"; c.fillRect(dx, dy, 48, 48); }
+            /* MUNDO VIVO · água e lava em movimento: uma faixa de brilho
+               que desliza com o seno do tempo sobre cada tile de perigo */
+            if (code === 2 && fx) {
+              var ph = Math.sin(t * 0.003 + tx * 1.7 + ty * 2.3);
+              c.fillStyle = def.hazardKind === "lava" ? "rgba(255,140,40," + (0.10 + 0.09 * ph).toFixed(3) + ")" : "rgba(170,225,255," + (0.08 + 0.06 * ph).toFixed(3) + ")";
+              c.fillRect(dx, dy + 20 + Math.round(ph * 3), 48, 5);
+            }
+          }
+          /* MUNDO VIVO · cachoeiras das Ilhas Celestiais: fios de água
+             caindo sem parar pela borda sul do mapa */
+          if (def.id === "ilhas" && fx) {
+            var wy = (def.th - 2) * 48;
+            if (wy >= oy - 48 && wy <= oy + h + 48) {
+              c.save(); c.globalAlpha = 0.55; c.fillStyle = "#cfeaff";
+              for (var wx2 = tx0; wx2 <= tx1; wx2++) {
+                var off = (t * 0.055 + wx2 * 29) % 44;
+                c.fillRect(wx2 * 48 + 8 + (wx2 % 3) * 9, wy + off, 5, 22);
+              }
+              c.restore();
+            }
+          }
+        }
+        function drawBiomeProp(p) {
+          var c = sCtx; if (!c) return;
+          var t = worldT, im = libImg(p.img);
+          if (p.kind === "portal") {
+            /* MUNDO VIVO · portal girando com luz pulsante em "lighter" */
+            if (fxOn()) {
+              var pu = 0.5 + 0.5 * Math.sin(t * 0.004 + p.phase);
+              var gx = p.x + p.w / 2, gy = p.y + p.h / 2;
+              var g = c.createRadialGradient(gx, gy, 6, gx, gy, 74 + pu * 24);
+              g.addColorStop(0, "rgba(170,120,255,.45)"); g.addColorStop(1, "rgba(170,120,255,0)");
+              c.save(); c.globalCompositeOperation = "lighter"; c.fillStyle = g; c.fillRect(p.x - 44, p.y - 34, p.w + 88, p.h + 68); c.restore();
+            }
+            if (im && im.complete && im.naturalWidth) {
+              c.save();
+              c.translate(Math.round(p.x + p.w / 2), Math.round(p.y + p.h));
+              if (!REDUCED_MOTION) c.rotate(Math.sin(t * 0.0012 + p.phase) * 0.05);
+              c.drawImage(im, Math.round(-p.w / 2), Math.round(-p.h), Math.round(p.w), Math.round(p.h));
+              c.restore();
+            }
+            if (!p.deco) pushText("Portal · Praça de Harcal", p.x + p.w / 2, p.y - 12, { size: 12, color: "#d9b8ff", align: "center" });
+            return;
+          }
+          if (p.kind === "fogo") {
+            /* MUNDO VIVO · braseiro: chama tremulando e luz laranja
+               pulsante (gradiente radial em "lighter", seno do tempo) */
+            if (im && im.complete && im.naturalWidth) c.drawImage(im, Math.round(p.x), Math.round(p.y), Math.round(p.w), Math.round(p.h));
+            if (fxOn()) {
+              var fl = 0.55 + 0.45 * Math.sin(t * 0.02 + p.phase * 7) * Math.sin(t * 0.007 + p.phase);
+              var r = 56 + fl * 22, fx2 = p.x + p.w / 2, fy2 = p.y + 12;
+              var g2 = c.createRadialGradient(fx2, fy2, 4, fx2, fy2, r);
+              g2.addColorStop(0, "rgba(255,150,50," + (0.32 + 0.20 * fl).toFixed(3) + ")"); g2.addColorStop(1, "rgba(255,120,30,0)");
+              c.save(); c.globalCompositeOperation = "lighter"; c.fillStyle = g2; c.fillRect(fx2 - r, fy2 - r, r * 2, r * 2); c.restore();
+              pxRect(c, fx2 - 4, p.y - 4 - fl * 6, 8, 12 + fl * 8, "rgba(255,150,50,.85)");
+              pxRect(c, fx2 - 2, p.y - fl * 4, 4, 8 + fl * 5, "rgba(255,220,120,.9)");
+            }
+            return;
+          }
+          if (!im || !im.complete || !im.naturalWidth) return;
+          if (p.kind === "arvore" && !REDUCED_MOTION) {
+            /* MUNDO VIVO · árvores balançando suave com o vento */
+            c.save();
+            c.translate(Math.round(p.x + p.w / 2), Math.round(p.y + p.h));
+            c.rotate(Math.sin(t * 0.0011 + p.phase) * 0.028);
+            c.drawImage(im, Math.round(-p.w / 2), Math.round(-p.h), Math.round(p.w), Math.round(p.h));
+            c.restore();
+          } else {
+            c.drawImage(im, Math.round(p.x), Math.round(p.y), Math.round(p.w), Math.round(p.h));
+          }
+          if (p.kind === "cristal" && fxOn()) {
+            /* MUNDO VIVO · cristais brilhantes: halo que pulsa em "lighter" */
+            var pu2 = 0.5 + 0.5 * Math.sin(t * 0.003 + p.phase * 3);
+            var cx3 = p.x + p.w / 2, cy3 = p.y + p.h / 2;
+            var g3 = c.createRadialGradient(cx3, cy3, 3, cx3, cy3, 42 + pu2 * 16);
+            g3.addColorStop(0, "rgba(140,220,255," + (0.15 + 0.13 * pu2).toFixed(3) + ")"); g3.addColorStop(1, "rgba(140,220,255,0)");
+            c.save(); c.globalCompositeOperation = "lighter"; c.fillStyle = g3; c.fillRect(p.x - 26, p.y - 20, p.w + 52, p.h + 40); c.restore();
+          }
+        }
+        function drawBiomeMonster(m) {
+          var c = sCtx; if (!c) return;
+          var t = worldT;
+          var fr = Math.floor(t / 260 + m.phase) % 4;
+          var im = libImg("assets/monsters/" + (m.boss ? "bosses" : m.cat) + "/" + m.key + "_frame_" + fr + ".png");
+          var size = m.boss ? 150 : 56;
+          pxRect(c, m.x - size * 0.32, m.y - 4, size * 0.64, 7, "rgba(0,0,0,.3)");
+          if (m.boss && fxOn()) {
+            /* MUNDO VIVO · aura do boss: anel de energia pulsante */
+            var pu = 0.5 + 0.5 * Math.sin(t * 0.005 + m.phase);
+            var g = c.createRadialGradient(m.x, m.y - 8, 8, m.x, m.y - 8, 92 + pu * 20);
+            g.addColorStop(0, "rgba(255,90,60,0)"); g.addColorStop(0.75, "rgba(255,90,60," + (0.10 + 0.10 * pu).toFixed(3) + ")"); g.addColorStop(1, "rgba(255,90,60,0)");
+            c.save(); c.globalCompositeOperation = "lighter"; c.fillStyle = g; c.fillRect(m.x - 120, m.y - 128, 240, 240); c.restore();
+          }
+          /* MUNDO VIVO · slime quica; os outros respiram no idle (escala
+             suave) e todos flutuam de leve — animação pelos 4 quadros da
+             biblioteca + o balanço */
+          var bounce = m.key === "slime" ? Math.abs(Math.sin(t * 0.008 + m.phase)) * 7 : 0;
+          var breathe = 1 + Math.sin(t * 0.004 + m.phase) * 0.02;
+          var bobY = m.boss ? Math.sin(t * 0.002 + m.phase) * 3 : -bounce;
+          if (im && im.complete && im.naturalWidth) {
+            var dh = Math.round(size * breathe), dw = Math.round(dh * im.naturalWidth / im.naturalHeight);
+            c.drawImage(im, Math.round(m.x - dw / 2), Math.round(m.y + 4 - dh + bobY), dw, dh);
+          }
+          if (m.boss) {
+            /* ARENA DO BOSS · nome e barra de HP sobre o boss no mundo
+               (a barra da luta em si é a da tela de batalha) */
+            pushText("★ " + m.name, m.x, m.y - size - 30 + bobY, { size: 14, color: "#ffb0a0", align: "center" });
+            var bw = 124, bx = m.x - bw / 2, by = m.y - size - 18 + bobY;
+            pxRect(c, bx - 2, by - 2, bw + 4, 11, "rgba(5,2,0,.75)");
+            pxRect(c, bx, by, bw, 7, "#571c1c");
+            pxRect(c, bx, by, Math.round(bw * (0.82 + 0.18 * Math.sin(t * 0.002 + m.phase))), 7, "#e05252");
+            pushText("BOSS · toque para lutar", m.x, by + 16, { size: 10.5, color: "#ffd9a8", align: "center" });
+          } else {
+            pushText(m.name, m.x, m.y - size - 10 + bobY, { size: 11, color: "#ffe9bd", align: "center" });
+          }
+        }
+        function drawBiomeMinimap(c, mx, my, mw, mh, sx, sy) {
+          var st = biomeState(); if (!st) return;
+          var def = st.def;
+          c.save();
+          rr2(c, mx - 3, my - 3, mw + 6, mh + 6, 5);
+          c.fillStyle = "rgba(10,6,3,.85)"; c.fill();
+          c.strokeStyle = "#8a5a2b"; c.lineWidth = 2; c.stroke();
+          c.fillStyle = def.base; c.fillRect(mx, my, mw, mh);
+          var step = Math.max(1, Math.floor(def.tw / 42));
+          for (var ty = 0; ty < def.th; ty += step) for (var tx = 0; tx < def.tw; tx += step) {
+            var code = st.tiles[ty * def.tw + tx];
+            if (code === 2) { c.fillStyle = def.hazardCol; c.fillRect(mx + tx * 48 * sx, my + ty * 48 * sy, Math.max(2, step * 48 * sx), Math.max(2, step * 48 * sy)); }
+            else if (code === 3) { c.fillStyle = "rgba(0,0,0,.45)"; c.fillRect(mx + tx * 48 * sx, my + ty * 48 * sy, Math.max(2, step * 48 * sx), Math.max(2, step * 48 * sy)); }
+            else if (code === 4) { c.fillStyle = "rgba(255,235,190,.35)"; c.fillRect(mx + tx * 48 * sx, my + ty * 48 * sy, Math.max(2, step * 48 * sx), Math.max(2, step * 48 * sy)); }
+          }
+          c.fillStyle = "#c89bff"; c.fillRect(mx + st.portal.x * sx - 3, my + st.portal.y * sy - 3, 6, 6);
+          c.fillStyle = "#ff7a5a";
+          for (var i = 0; i < st.monsters.length; i++) if (!st.monsters[i].dead) c.fillRect(mx + st.monsters[i].x * sx - 1.5, my + st.monsters[i].y * sy - 1.5, 3, 3);
+          if (st.boss && !st.boss.dead) { c.fillStyle = "#ff3b30"; c.fillRect(mx + st.boss.x * sx - 3.5, my + st.boss.y * sy - 3.5, 7, 7); }
+          c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 1;
+          c.strokeRect(mx + Math.max(0, camX) * sx, my + Math.max(0, camY) * sy, Math.min(camVW, WW) * sx, Math.min(camVH, WH) * sy);
+          var blink = REDUCED_MOTION || Math.floor(worldT / 450) % 2 === 0;
+          c.fillStyle = blink ? "#ffffff" : "#ffd23f";
+          c.fillRect(mx + player.x * sx - 3, my + player.y * sy - 3, 6, 6);
+          c.strokeStyle = "rgba(0,0,0,.65)"; c.strokeRect(mx + player.x * sx - 3.5, my + player.y * sy - 3.5, 7, 7);
+          c.font = "700 9px 'JetBrains Mono', monospace"; c.textAlign = "left"; c.textBaseline = "alphabetic";
+          c.fillStyle = "rgba(8,4,1,.8)"; c.fillText(def.name.toUpperCase(), mx + 5, my + 12);
+          c.fillStyle = "#ffd97a"; c.fillText(def.name.toUpperCase(), mx + 4, my + 11);
+          c.restore();
+        }
+        /* ---------- MUNDO VIVO · clima por bioma (partículas) ---------- */
+        function ambCap() {
+          if (!S.settings || S.settings.effects === false) return 0;
+          if (S.settings.quality === "baixa") return 0;
+          if (S.settings.quality === "media") return 40;
+          return REDUCED_MOTION ? 36 : 90;
+        }
+        function spawnAmbParticle(climate, x, y) {
+          var r = Math.random;
+          if (climate === "folhas") {
+            var k = r();
+            if (k < 0.45) return { kind: "glow", x: x, y: y, vx: (r() - 0.5) * 14, vy: (r() - 0.5) * 10, t: 0, life: 5 + r() * 4, sz: 2.5 + r() * 2, color: "#d8ff8a", ph: r() * 6.28, sw: 1.6, swA: 16 };
+            if (k < 0.75) return { kind: "dot", x: x, y: camY - 20, vx: (r() - 0.5) * 22, vy: 22 + r() * 20, t: 0, life: 9, sz: 4 + r() * 3, color: r() < 0.5 ? "#57a639" : "#8fd14f", ph: r() * 6.28, sw: 2.2, swA: 20 };
+            return { kind: "dot", x: x, y: y, vx: (r() - 0.5) * 10, vy: -4 - r() * 6, t: 0, life: 6, sz: 2, color: "#ffe9a8", ph: r() * 6.28, sw: 1.2, swA: 10 };
+          }
+          if (climate === "vento") return { kind: "dot", x: camX - 20, y: y, vx: 90 + r() * 90, vy: (r() - 0.5) * 14, t: 0, life: 4.5, sz: 3 + r() * 4, color: "rgba(232,190,120,.5)", ph: r() * 6.28, sw: 1, swA: 8 };
+          if (climate === "neve") return { kind: "dot", x: x, y: camY - 16, vx: (r() - 0.5) * 16, vy: 30 + r() * 26, t: 0, life: 10, sz: 2 + r() * 3, color: "rgba(255,255,255,.9)", ph: r() * 6.28, sw: 1.8, swA: 14 };
+          if (climate === "brasas") {
+            if (r() < 0.6) return { kind: "glow", x: x, y: camY + camVH + 10, vx: (r() - 0.5) * 12, vy: -36 - r() * 30, t: 0, life: 6, sz: 2 + r() * 3, color: r() < 0.5 ? "#ff8a3c" : "#ffb340", ph: r() * 6.28, sw: 2.4, swA: 13 };
+            return { kind: "dot", x: x, y: camY - 14, vx: (r() - 0.5) * 20, vy: 16 + r() * 14, t: 0, life: 9, sz: 3 + r() * 3, color: "rgba(150,140,140,.5)", ph: r() * 6.28, sw: 1.4, swA: 11 };
+          }
+          if (climate === "nevoa") {
+            if (r() < 0.28) return { kind: "nevoa", x: x, y: y, vx: 6 + r() * 10, vy: 0, t: 0, life: 11, sz: 46 + r() * 40, color: "", ph: r() * 6.28, sw: 0.4, swA: 4 };
+            return { kind: "dot", x: x, y: y, vx: (r() - 0.5) * 8, vy: 4 + r() * 7, t: 0, life: 7, sz: 2 + r() * 3, color: "rgba(190,190,170,.4)", ph: r() * 6.28, sw: 0.8, swA: 7 };
+          }
+          if (climate === "magia") return { kind: "glow", x: x, y: camY + camVH + 8, vx: (r() - 0.5) * 10, vy: -24 - r() * 22, t: 0, life: 7, sz: 2 + r() * 3, color: r() < 0.5 ? "#c89bff" : "#7dd8ff", ph: r() * 6.28, sw: 2, swA: 12 };
+          if (climate === "petalas") {
+            if (r() < 0.55) return { kind: "dot", x: x, y: camY - 16, vx: (r() - 0.5) * 20, vy: 18 + r() * 16, t: 0, life: 10, sz: 3 + r() * 3, color: r() < 0.5 ? "#ffd3e8" : "#fff3f8", ph: r() * 6.28, sw: 2, swA: 16 };
+            return { kind: "glow", x: x, y: y, vx: (r() - 0.5) * 12, vy: (r() - 0.5) * 9, t: 0, life: 6, sz: 2.5, color: "#bfe8ff", ph: r() * 6.28, sw: 1.6, swA: 14 };
+          }
+          /* poeira (Caverna): poeira fina caindo devagar entre os cristais */
+          return { kind: "dot", x: x, y: y, vx: (r() - 0.5) * 8, vy: 5 + r() * 8, t: 0, life: 7, sz: 2 + r() * 3, color: "rgba(200,180,160,.45)", ph: r() * 6.28, sw: 0.8, swA: 7 };
+        }
+        function updateBiomeAmbient(dt) {
+          var cap = ambCap();
+          if (cap > 0 && ambParts.length < cap && Math.random() < 0.55) {
+            ambParts.push(spawnAmbParticle(curBiome().climate, camX + Math.random() * camVW, camY + Math.random() * camVH));
+          }
+          for (var i = ambParts.length - 1; i >= 0; i--) {
+            var p = ambParts[i];
+            p.t += dt;
+            p.x += (p.vx + Math.sin(worldT * 0.001 * p.sw + p.ph) * p.swA) * dt;
+            p.y += p.vy * dt;
+            if (p.t > p.life || p.x < camX - 110 || p.x > camX + camVW + 110 || p.y < camY - 110 || p.y > camY + camVH + 110) ambParts.splice(i, 1);
+          }
+          /* partículas de energia subindo do portal de volta */
+          var st = biomeState();
+          if (st && cap > 0 && Math.random() < 0.3 && Math.abs(st.portal.x - (camX + camVW / 2)) < camVW / 2 + 80 && Math.abs(st.portal.y - (camY + camVH / 2)) < camVH / 2 + 80) {
+            ambParts.push({ kind: "glow", x: st.portal.x + (Math.random() - 0.5) * 44, y: st.portal.y - Math.random() * 26, vx: 0, vy: -34 - Math.random() * 26, t: 0, life: 1.4, sz: 3 + Math.random() * 3, color: "#c89bff", ph: Math.random() * 6.28, sw: 2, swA: 12 });
+            if (ambParts.length > cap + 30) ambParts.splice(0, ambParts.length - cap - 30);
+          }
+        }
+        function drawBiomeAmbient() {
+          var c = viewCtx; if (!c) return;
+          for (var i = 0; i < ambParts.length; i++) {
+            var p = ambParts[i];
+            var fade = p.t < 0.6 ? p.t / 0.6 : p.t > p.life - 1 ? Math.max(0, p.life - p.t) : 1;
+            if (p.kind === "nevoa") {
+              var g = c.createRadialGradient(p.x, p.y, 2, p.x, p.y, p.sz);
+              g.addColorStop(0, "rgba(200,210,200," + (0.10 * fade).toFixed(3) + ")"); g.addColorStop(1, "rgba(200,210,200,0)");
+              c.fillStyle = g; c.fillRect(p.x - p.sz, p.y - p.sz, p.sz * 2, p.sz * 2);
+              continue;
+            }
+            if (p.kind === "glow") {
+              var pl = 0.55 + 0.45 * Math.sin(worldT * 0.006 + p.ph * 5);
+              c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = fade * pl;
+              pxRect(c, p.x - p.sz / 2, p.y - p.sz / 2, p.sz, p.sz, p.color);
+              c.restore(); c.globalAlpha = 1;
+              continue;
+            }
+            c.globalAlpha = fade;
+            pxRect(c, p.x - p.sz / 2, p.y - p.sz / 2, p.sz, p.sz, p.color);
+            c.globalAlpha = 1;
+          }
+        }
+        /* ---------- o coração dos biomas: roda no tick do GameCore ---------- */
+        function biomeWander(list, dt) {
+          var st = biomeState(); if (!st) return;
+          for (var i = 0; i < list.length; i++) {
+            var m = list[i];
+            if (m.dead) {
+              m.deadT -= dt;
+              if (m.deadT <= 0) { m.dead = false; m.x = m.hx; m.y = m.hy; m.tx = m.hx; m.ty = m.hy; spawnBiomeBurst(m.x, m.y - 20, "#c89bff"); }
+              continue;
+            }
+            m.wT -= dt;
+            if (m.wT <= 0) {
+              m.wT = 1.6 + Math.random() * 2.6;
+              var rad = m.boss ? 56 : 130;
+              m.tx = m.hx + (Math.random() - 0.5) * 2 * rad;
+              m.ty = m.hy + (Math.random() - 0.5) * 2 * rad;
+            }
+            var dx = m.tx - m.x, dy = m.ty - m.y, d = Math.hypot(dx, dy);
+            if (d > 6) {
+              var sp = m.boss ? 14 : 26;
+              var nx = m.x + dx / d * sp * dt, ny = m.y + dy / d * sp * dt;
+              if (!biomeBlockedAt(nx, ny + 28)) { m.x = nx; m.y = ny; } else m.wT = 0;
+            }
+          }
+        }
+        function biomeTick(dt) {
+          if (!inBiome()) return;
+          var st = biomeState(); if (!st) return;
+          /* portal de saída: arma quando o jogador se afasta da entrada
+             e dispara quando ele pisa de volta no portal */
+          var pd = Math.hypot(player.x - st.portal.x, (player.y + 32) - st.portal.y);
+          if (!portalArmed && pd > 120) portalArmed = true;
+          if (portalArmed && pd < 48) { goCity(); return; }
+          /* perseguição do monstro tocado: anda atrás dele e abre a
+             batalha ao entrar no alcance */
+          if (targetMonster) {
+            if (targetMonster.dead) { targetMonster = null; walkTarget = null; }
+            else {
+              walkTarget = { x: targetMonster.x, y: targetMonster.y + 26 };
+              if (Math.hypot(targetMonster.x - player.x, targetMonster.y - player.y) < 118) startBiomeBattle(targetMonster);
+            }
+          }
+          /* batalha fechada sem vitória nem derrota (fuga): limpa o alvo */
+          if (pendingBiomeMonster && (typeof battle === "undefined" || !battle)) pendingBiomeMonster = null;
+          biomeWander(st.monsters, dt);
+          if (st.boss) biomeWander([st.boss], dt);
+          updateBiomeAmbient(dt);
+        }
+        GameCore.register("Biomes", { desc: "Os 8 biomas do mundo aberto: mapas tile a tile da biblioteca de assets, monstros e boss por bioma, portais de ida e volta, clima vivo em partículas e renderização com culling pela câmera.", api: { go: goBiome, list: BIOMES }, tick: function (dt) { biomeTick(dt); } });
+        GameCore.register("LivingWorld", { desc: "Mundo Vivo: fogo e luz pulsante, água em movimento, natureza animada, portais e magia, clima por bioma e criaturas com idle — tudo no loop do Core, respeitando a qualidade gráfica.", api: {} });
         /* ----- fundo da cidade v20: a praça do desenho do Igor -----
            Reconstruída do desenho dele, só com sprites v18: praça de pedra
            cinza com muros ao redor, fonte circular com o cristal azul no
@@ -8896,6 +9573,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           pxRect(b, 6, 6, WW - 12, 3, "rgba(255,217,122,.14)"); pxRect(b, 6, 6, 3, WH - 12, "rgba(255,217,122,.14)");
         }
         function buildBg() {
+          if (inBiome()) { buildBiomeBg(); return; }
           var zi = (effZone() - 1) % 8;
           var pal = ZONE_BG[zi];
           var tp = ZONE_TILE[zi];
@@ -9906,7 +10584,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function drawWorld() {
           if (!sCtx || !viewCtx) return;
-          var key = inCity() ? "cidade" : "mina" + effZone();
+          var key = inCity() ? "cidade" : inBiome() ? "bioma" + biomeId : "mina" + effZone();
           if (sprAllReady() !== drawWorld._spr) { drawWorld._spr = sprAllReady(); if (drawWorld._spr) bgCanvas = null; }
           if (!bgCanvas || bgKey !== key) buildBg();
           sheetQueue = [];
@@ -9953,14 +10631,24 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var bufOY = Math.max(0, Math.min(WH - bufH, Math.floor(camY)));
           if (sCtx) { sCtx.imageSmoothingEnabled = false; sCtx.setTransform(1 / PIX, 0, 0, 1 / PIX, -bufOX / PIX, -bufOY / PIX); }
           sCtx.clearRect(bufOX, bufOY, bufW, bufH);
-          sCtx.drawImage(bgCanvas, bufOX, bufOY, bufW, bufH, bufOX, bufOY, bufW, bufH);
-          drawStations(worldT);
+          if (inBiome()) drawBiomeGround(bufOX, bufOY, bufW, bufH);
+          else sCtx.drawImage(bgCanvas, bufOX, bufOY, bufW, bufH, bufOX, bufOY, bufW, bufH);
+          if (!inBiome()) drawStations(worldT);
           /* camadas 2 e 3 da cidade entram na fila dos personagens (Y-sort) */
           if (inCity()) for (var cpi = 0; cpi < CITY_PROPS.length; cpi++) sheetQueue.push(CITY_PROPS[cpi]);
           var ents = [];
           var i;
           if (inCity()) {
             for (i = 0; i < CITY_NPCS.length; i++) ents.push({ y: CITY_NPCS[i].y, npc: CITY_NPCS[i] });
+          } else if (inBiome()) {
+            /* v31 · biomas: props (árvores, rochas, cristais, portais) e
+               monstros do mapa atual entram na MESMA fila Y-sort */
+            var bst = biomeState();
+            if (bst) {
+              for (i = 0; i < bst.props.length; i++) { var bpp = bst.props[i]; if (bpp.x + bpp.w < camX - 60 || bpp.x > camX + camVW + 60 || bpp.sortY < camY - 80 || bpp.sortY > camY + camVH + 80) continue; ents.push({ y: bpp.sortY, bp: bpp }); }
+              for (i = 0; i < bst.monsters.length; i++) { var bmm = bst.monsters[i]; if (!bmm.dead) ents.push({ y: bmm.y, bm: bmm }); }
+              if (bst.boss && !bst.boss.dead) ents.push({ y: bst.boss.y, bm: bst.boss });
+            }
           } else {
             for (i = 0; i < rocks.length; i++) if (!rocks[i].dead) ents.push({ y: rocks[i].y, rk: rocks[i] });
             for (i = 0; i < helpers.length; i++) ents.push({ y: helpers[i].y, h: helpers[i], hi: i });
@@ -9973,7 +10661,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           ents.sort(function (a, b) { return a.y - b.y; });
           for (i = 0; i < ents.length; i++) {
             var en = ents[i];
-            if (en.rk) drawRock(en.rk);
+            if (en.bp) drawBiomeProp(en.bp);
+            else if (en.bm) drawBiomeMonster(en.bm);
+            else if (en.rk) drawRock(en.rk);
             else if (en.h) {
               /* ajudantes também usam roupa da folha 1 (nada de boneco antigo) */
               pxRect(sCtx, en.h.x - 13, en.h.y + 33, 26, 5, "rgba(0,0,0,.28)");
@@ -10039,6 +10729,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
           vc.globalAlpha = 1;
           drawFloats();
+          /* v31 · MUNDO VIVO: partículas de clima dos biomas, por cima
+             de tudo no mundo (a câmera ainda está aplicada aqui) */
+          if (inBiome()) drawBiomeAmbient();
           /* camada 6 · interface: minimapa fixo no canto da tela */
           viewCtx.setTransform(viewDpr, 0, 0, viewDpr, 0, 0);
           drawMinimap();
@@ -10096,7 +10789,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (trailAcc > 0.14) { trailAcc = 0; spawnTrail(player.x, player.y - 2); }
           }
           player.x = Math.max(34, Math.min(WW - 34, player.x));
-          player.y = Math.max(inCity() ? 40 : 168, Math.min(WH - 14, player.y));
+          player.y = Math.max(inCity() || inBiome() ? 40 : 168, Math.min(WH - 14, player.y));
           if (inCity()) {
             /* v28 · COLISÃO POR TILE da cidade grande (WorldMap): o ponto
                testado é o chão do personagem (os pés, player.y + 32).
@@ -10129,6 +10822,25 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               player.y = 2208 + (fdy / fd * 74) / 1.25;
             }
           }
+          if (inBiome()) {
+            /* v31 · COLISÃO POR TILE dos biomas: mesmo deslize por eixo
+               da cidade — água/lava/abismo, paredes e sólidos do mapa
+               gerado barram os pés (player.y + 32) */
+            if (biomeBlockedAt(player.x, player.y + 32)) {
+              var bkX = player.x, bkY = player.y;
+              player.x = prevPX;
+              if (biomeBlockedAt(player.x, player.y + 32)) {
+                player.x = bkX; player.y = prevPY;
+                if (biomeBlockedAt(player.x, player.y + 32)) { player.x = prevPX; player.y = prevPY; }
+              }
+            }
+            if (walkTarget && !targetMonster) {
+              if (player.moving && Math.hypot(player.x - prevPX, player.y - prevPY) < 0.05) {
+                stuckAcc += dt;
+                if (stuckAcc > 0.5) { walkTarget = null; stuckAcc = 0; }
+              } else stuckAcc = 0;
+            }
+          }
           if (player.swingT > 0) player.swingT = Math.max(0, player.swingT - dt);
           if (player.deadT > 0) player.deadT = Math.max(0, player.deadT - dt);
           if (player.castT > 0) player.castT = Math.max(0, player.castT - dt);
@@ -10139,7 +10851,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               if (rocks[i].deadT <= 0) { rocks[i] = spawnRock(); syncRockHp(); renderRock(); }
             }
           }
-          var want = inCity() ? 0 : Math.min(S.auto, 5);
+          var want = inCity() || inBiome() ? 0 : Math.min(S.auto, 5);
           while (helpers.length < want) helpers.push({ x: player.x - 50 + Math.random() * 100, y: player.y + 24, dir: 1, moving: false, phase: Math.random() * 6, swingT: 0, tAcc: Math.random() * 0.5 });
           if (helpers.length > want) helpers.length = want;
           for (var hi = 0; hi < helpers.length; hi++) {
@@ -10247,8 +10959,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (code === "Escape" && sTravelEl && !sTravelEl.hidden) { sTravelEl.hidden = true; return; }
           if ((code === "KeyE" || code === "Space") && !e.repeat) {
             if (sTravelEl && !sTravelEl.hidden) return;
-            var st = stationAt(player.x, player.y, inCity() ? 64 : 98);
-            if (st) openStation(st.id);
+            var st = inBiome() ? null : stationAt(player.x, player.y, inCity() ? 64 : 98);
+            if (inBiome()) biomeInteractKey();
+            else if (st) openStation(st.id);
             else {
               var npcK = npcAt(player.x, player.y, 100);
               if (npcK) greetNpc(npcK);
@@ -10274,7 +10987,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               if (csr.r && x >= csr.r[0] && x <= csr.r[0] + csr.r[2] && y >= csr.r[1] && y <= csr.r[1] + csr.r[3]) { st = csr; break; }
             }
           }
-          if (!st) st = stationAt(x, y, 64);
+          if (!st && !inBiome()) st = stationAt(x, y, 64);
           if (st) { walkTarget = { x: st.x, y: st.y + 76 }; targetRock = null; openStation(st.id); return; }
           var npcC = npcAt(x, y, 58);
           if (npcC) { walkTarget = { x: npcC.x, y: npcC.y + 34 }; targetRock = null; greetNpc(npcC); return; }
@@ -10288,6 +11001,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             walkTarget = { x: cgx, y: cgy };
             return;
           }
+          if (inBiome()) { biomeCanvasClick(x, y); return; }
           var rk = null, bd = 1e12;
           for (var i = 0; i < rocks.length; i++) {
             if (rocks[i].dead) continue;
@@ -11882,6 +12596,22 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function manaMax() { return 50 + S.level * 10 + shopStats().mp; }
         function drawPxBig(cv, map, m, r, key) {
           if (!cv) return;
+          /* v31 · monstros da BIBLIOTECA de assets (biomas): a chave
+             "lib:<caminho>" desenha o PNG da biblioteca direto no canvas
+             da batalha, ancorado pelos pés como os da folha */
+          if (key && key.indexOf("lib:") === 0) {
+            var lc9 = cv.getContext("2d");
+            if (!lc9) return;
+            lc9.imageSmoothingEnabled = false;
+            lc9.clearRect(0, 0, cv.width, cv.height);
+            var limg = itemSpriteImg(key.slice(4));
+            if (limg && limg.complete && limg.naturalWidth) {
+              var lsc = Math.min(cv.width / limg.naturalWidth, cv.height / limg.naturalHeight);
+              var ldw = Math.round(limg.naturalWidth * lsc), ldh = Math.round(limg.naturalHeight * lsc);
+              lc9.drawImage(limg, Math.round((cv.width - ldw) / 2), cv.height - ldh, ldw, ldh);
+            } else if (limg) limg.addEventListener("load", function () { if (battle) renderBattle(); });
+            return;
+          }
           /* monstro da folha 2 do Igor: desenha a região exata da folha */
           if (key && MON_SPR[key] && sprOk(MON_SPR[key])) {
             var c9 = cv.getContext("2d");
@@ -12034,6 +12764,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           scheduleMinaSave();
           renderMinaAll();
           var atk = document.getElementById("sBattleAtk"); if (atk) atk.textContent = "Fechar";
+          if (typeof onBiomeBattleEnd === "function") onBiomeBattleEnd(true);
         }
         function battleLose() {
           battle.over = true;
@@ -12050,6 +12781,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           scheduleMinaSave();
           renderMinaAll();
           var atk = document.getElementById("sBattleAtk"); if (atk) atk.textContent = "Fechar";
+          if (typeof onBiomeBattleEnd === "function") onBiomeBattleEnd(false);
         }
         function battleAttack() {
           if (!battle) return;
