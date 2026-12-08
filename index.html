@@ -31,7 +31,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 31;
+      var SITE_VERSION = 32;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -1139,6 +1139,15 @@
       .att-cell.today { border-color: #ffb340; box-shadow: 0 0 0 2px rgba(255, 179, 64, .45); }
       .att-cell.future { opacity: .48; }
       .att-cell.missed { opacity: .55; }
+      /* v32 · palco do minigame de pesca */
+      .fish-stage { text-align: center; background: #16222e; border: 1px solid #2c4a66; border-radius: 12px; padding: 20px 14px; margin-top: 10px; }
+      .fish-stage-txt { color: #cfe8f7; font-size: 15px; margin: 0 0 14px; min-height: 22px; }
+      .fish-stage.bite { border-color: #ffb340; background: #2e2110; }
+      .fish-stage.bite .fish-stage-txt { color: #ffd97a; font-weight: 800; font-size: 19px; }
+      @media (prefers-reduced-motion: no-preference) {
+        .fish-stage.bite .fish-stage-txt { animation: fishBitePulse .45s ease-in-out infinite alternate; }
+        @keyframes fishBitePulse { from { transform: scale(1); } to { transform: scale(1.07); } }
+      }
       .bag-count { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700; color: #c9a86a; }
       .bag-count b { color: #ffd97a; }
       .main-slots { display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px; margin-bottom: 6px; }
@@ -3273,9 +3282,49 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         <div class="mina-shop game-panel" id="sCafe">
           <div class="mina-profile-head"><b>Café<span>COMIDAS E BEBIDAS DA SUA MOCHILA · ABA CONS. DA BAG</span></b></div>
           <div class="shop-body">
-            <p class="shop-note">Aqui ficam os consumíveis que você já tem na mochila: as poções restauram a vida durante a batalha, os pergaminhos dão XP e ouro na hora e o elixir dá buff de dano na próxima batalha. Toque em Usar para consumir 1 unidade.</p>
+            <p class="shop-note">Aqui ficam os consumíveis que você já tem na mochila: as poções restauram a vida durante a batalha, os pergaminhos dão XP e ouro na hora e o elixir dá buff de dano na próxima batalha. Os peixes que você pescar também aparecem aqui: comer um restaura a mana na hora e guarda HP extra para a próxima batalha. Toque em Usar/Comer para consumir 1 unidade.</p>
             <p class="bag-count"><span>Consumíveis</span><b id="sCafeCount">0/99</b></p>
             <div class="bag-grid" id="sCafeGrid"></div>
+          </div>
+        </div>
+
+        <!-- PESCA · v32 (módulo Fishing) -->
+        <div class="mina-shop game-panel" id="sFishing">
+          <div class="mina-profile-head"><b>Pesca<span>PONTOS DE PESCA NAS ÁGUAS DA CIDADE E DOS BIOMAS</span></b><span class="shop-gold">Pescador: <b id="sFishLvl">Nv. 1</b></span></div>
+          <div class="shop-body">
+            <p class="shop-note">Fique na margem de um rio, lago ou lagoa (ou da lava, no Vulcão) e lance a isca. Quando o peixe fisgar, puxe dentro da janela de tempo — se demorar, ele escapa. Peixes vendem por ouro ou viram comida no Café: comer restaura mana na hora e guarda HP extra para a próxima batalha.</p>
+            <p class="bag-count"><span id="sFishSpot">Local: —</span><b id="sFishCount">0 peixes</b></p>
+            <div class="fish-stage" id="sFishStage">
+              <p class="fish-stage-txt" id="sFishStageTxt">Escolha um ponto de pesca e lance a isca.</p>
+              <button type="button" class="btn btn-accent" id="sFishBtn">Lançar isca</button>
+            </div>
+            <div class="mina-profile-head" style="margin-top:14px"><b>Varas de pesca<span>COMPRE A PRÓXIMA · RAROS MAIS FREQUENTES E MENOS FUGAS</span></b></div>
+            <div id="sRodList"></div>
+            <div class="mina-profile-head" style="margin-top:14px"><b>Sua pesca<span>VENDER POR OURO OU COMER (HP/MP)</span></b></div>
+            <div id="sFishBag"></div>
+            <div class="mina-profile-head" style="margin-top:14px"><b>Coleção de peixes<span>ESPÉCIES CAPTURADAS E O MAIOR EXEMPLAR DE CADA UMA</span></b></div>
+            <div class="bag-grid" id="sFishCol"></div>
+          </div>
+        </div>
+
+        <!-- EVENTOS · v32 (módulo Event) -->
+        <div class="mina-shop game-panel" id="sEvents">
+          <div class="mina-profile-head"><b>Eventos<span>UM EVENTO ATIVO POR VEZ · TROCA A CADA 6 HORAS</span></b></div>
+          <div class="shop-body">
+            <p class="shop-note">O evento ativo vale para todo mundo ao mesmo tempo e o efeito é aplicado de verdade no jogo: batalhas, mineração e pesca. Quando o relógio vira, o próximo da fila entra no ar.</p>
+            <div id="sEventNow"></div>
+            <div class="mina-profile-head" style="margin-top:14px"><b>Próximos eventos<span>NA ORDEM DA ROTAÇÃO</span></b></div>
+            <div id="sEventList"></div>
+          </div>
+        </div>
+
+        <!-- BOAS-VINDAS · RECOMPENSAS OFFLINE · v32 (módulo IdleRewards) -->
+        <div class="mina-shop game-panel" id="sIdle">
+          <div class="mina-profile-head"><b>Bem-vindo de volta!<span>ENQUANTO VOCÊ ESTAVA FORA, SEUS AJUDANTES TRABALHARAM</span></b></div>
+          <div class="shop-body">
+            <div id="sIdleBody"></div>
+            <button type="button" class="btn btn-accent" id="sIdleCollect" style="margin-top:12px">Coletar recompensas</button>
+            <p class="shop-note">As recompensas offline acumulam por até 8 horas e são calculadas pelo seu nível e pelo seu progresso de mineração. Coletar marca o relógio: nada é pago em dobro.</p>
           </div>
         </div>
 
@@ -3687,7 +3736,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            quem já está dentro do jogo também cair na atualização. Por isso
            o version.json precisa trazer {"version": SITE_VERSION,
            "gameVersion": GAME_VERSION} nas duas cópias (raiz e assets/). */
-        var GAME_VERSION = 24;
+        var GAME_VERSION = 25;
         /* ---------- v26: NENHUMA imagem dos pacotes ui-rpg/pack2 entra
            embutida no HTML ----------
            A exportação para o GitHub embute (base64) todo caminho de
@@ -7007,6 +7056,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
              negativas, e um único salvamento ao final */
           S.evoStones[v.def.id] = Math.max(0, evoCount(v.def.id) - 2);
           S.evoStones[v.next.id] = evoCount(v.next.id) + 1;
+          if (S.track) S.track.fusions = (S.track.fusions || 0) + 1; /* v32 · Objetivo: fundir pedras */
           S.evoHistory.unshift({ id: v.next.id, at: Date.now() });
           if (S.evoHistory.length > 12) S.evoHistory.length = 12;
           evoFuseSel = v.next.id;
@@ -7330,6 +7380,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             startMinaGame();
             startPresence();
             startChat();
+            /* v32 · Idle Rewards: havendo recompensa offline pendente, a
+               tela de boas-vindas abre (uma vez por sessão) */
+            if (typeof maybeIdleWelcome === "function") maybeIdleWelcome();
           } else {
             if (gate) gate.hidden = false;
             for (i = 0; i < secs.length; i++) secs[i].hidden = true;
@@ -7668,6 +7721,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             questsClaimed: [],
             tradesDone: [],
             autoMine: false,
+            /* v32 · ETAPA 4 — Pesca (vara, XP/nível de pescador, mochila de
+               peixes, coleção com maior exemplar e HP de comida guardado
+               para a próxima batalha), Idle Rewards (recompensa offline
+               pendente, calculada no login e coletada uma única vez),
+               Eventos (último evento visto) e o rastreio dos Objetivos
+               novos (abates por nome, bosses por bioma, biomas visitados
+               e fusões de Pedras Evolutivas) */
+            fish: { rod: 0, xp: 0, lvl: 1, total: 0, bestRar: -1, bag: {}, col: {}, foodHp: 0 },
+            idle: { pending: null },
+            ev: { cur: "" },
+            track: { kills: {}, bosses: {}, biomes: {}, fusions: 0 },
             settings: { lang: "pt", zoom: 1, quality: "alta", bgm: 40, fx: 60, vib: true, effects: true }
           };
         }
@@ -7795,6 +7859,81 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            mover nem renomear os caminhos públicos que o jogo carrega
            ao vivo. A garantia dos cinco pontos está detalhada no bloco
            "PADRÃO DOS ARQUIVOS" junto do registro de sprites (SPR_SZ). */
+        /* ================= v32 · ETAPA 4 — CATÁLOGOS =================
+           Dados puros dos sistemas novos (Pesca e Eventos), definidos
+           ANTES do GameCore para os módulos registrados apontarem para
+           eles. Os peixes usam o mesmo sistema de ícones em pixels do
+           resto do jogo (mapa "fish" do PX_ICONS, com as cores m/r de
+           cada espécie) — nenhuma imagem nova embutida na página. */
+        var FISH_RAR = [
+          { id: "comum", label: "Comum", color: "#c7d2da" },
+          { id: "incomum", label: "Incomum", color: "#57d977" },
+          { id: "raro", label: "Raro", color: "#57c8f2" },
+          { id: "epico", label: "Épico", color: "#c98aff" },
+          { id: "lendario", label: "Lendário", color: "#ffb340" }
+        ];
+        var FISH_RAR_W = [100, 55, 22, 7, 2];           /* peso-base de cada raridade no sorteio */
+        var FISH_KG = [[0.1, 1.2], [0.4, 2.5], [0.8, 5], [1.5, 10], [3, 25]]; /* faixa de peso (kg) por raridade */
+        var RODS = [
+          { id: "bambu", name: "Vara de Bambu", price: 0, rare: 1, escape: 0.30, window: 850, desc: "A vara de todo começo: simples e honesta." },
+          { id: "fibra", name: "Vara de Fibra", price: 900, rare: 1.7, escape: 0.22, window: 1000, desc: "Mais leve: peixes raros aparecem mais e fogem menos." },
+          { id: "carbono", name: "Vara de Carbono", price: 4500, rare: 2.6, escape: 0.15, window: 1150, desc: "Profissional: a fisgada dura mais e os raros aparecem bem mais." },
+          { id: "harcal", name: "Vara Lendária de Harcal", price: 16000, rare: 4, escape: 0.08, window: 1350, desc: "A vara dos mestres pescadores: os lendários deixam de ser lenda." }
+        ];
+        /* loc = onde o peixe vive: "cidade" (rio, lago e lagoa da cidade
+           aberta), os ids dos biomas com água (floresta, deserto, gelo,
+           ilhas) e "vulcao" (pesca na lava). val = venda em ouro;
+           hp/mp = quanto restaura ao comer; fx = XP de pescador. */
+        var FISH = [
+          { id: "lambari", loc: "cidade", name: "Lambari do Rio", rar: 0, val: 12, hp: 8, mp: 4, fx: 6, m: "#c7d2da", r: "#57c8f2" },
+          { id: "tilapia", loc: "cidade", name: "Tilápia da Lagoa", rar: 0, val: 18, hp: 14, mp: 5, fx: 8, m: "#8a9a5b", r: "#c7d2da" },
+          { id: "bagre", loc: "cidade", name: "Bagre do Rio", rar: 1, val: 48, hp: 22, mp: 10, fx: 14, m: "#6e6259", r: "#c98a4b" },
+          { id: "traira", loc: "cidade", name: "Traíra Feroz", rar: 1, val: 65, hp: 30, mp: 8, fx: 16, m: "#4a6741", r: "#e05252" },
+          { id: "dourado", loc: "cidade", name: "Dourado do Rio", rar: 2, val: 170, hp: 45, mp: 20, fx: 30, m: "#e8a91c", r: "#ffe9a8" },
+          { id: "tucunare", loc: "cidade", name: "Tucunaré Real", rar: 3, val: 430, hp: 70, mp: 35, fx: 55, m: "#2f7d32", r: "#ffd23f" },
+          { id: "carpa", loc: "cidade", name: "Carpa Dourada de Harcal", rar: 4, val: 1600, hp: 130, mp: 90, fx: 120, m: "#ffb340", r: "#fff3c4" },
+          { id: "alevino", loc: "floresta", name: "Alevino da Mata", rar: 0, val: 14, hp: 9, mp: 5, fx: 7, m: "#7fb069", r: "#dff6c9" },
+          { id: "peixefolha", loc: "floresta", name: "Peixe-Folha", rar: 1, val: 55, hp: 24, mp: 12, fx: 15, m: "#3d6b2a", r: "#a8d97a" },
+          { id: "piranha", loc: "floresta", name: "Piranha da Floresta", rar: 1, val: 70, hp: 28, mp: 9, fx: 17, m: "#9aa7b0", r: "#e05252" },
+          { id: "serpenteagua", loc: "floresta", name: "Serpente d'Água Doce", rar: 2, val: 210, hp: 48, mp: 24, fx: 34, m: "#2c6e9e", r: "#7dd8ff" },
+          { id: "peixelua", loc: "floresta", name: "Peixe-Lua da Floresta", rar: 3, val: 520, hp: 80, mp: 45, fx: 62, m: "#dff6ff", r: "#c98aff" },
+          { id: "carpaoasis", loc: "deserto", name: "Carpa do Oásis", rar: 0, val: 22, hp: 12, mp: 6, fx: 9, m: "#d9a441", r: "#57c8f2" },
+          { id: "espelho", loc: "deserto", name: "Peixe-Espelho", rar: 1, val: 85, hp: 26, mp: 16, fx: 19, m: "#e8eef2", r: "#ffd97a" },
+          { id: "enguiavidro", loc: "deserto", name: "Enguia de Vidro", rar: 2, val: 260, hp: 40, mp: 30, fx: 38, m: "#bfe8ef", r: "#ffffff" },
+          { id: "dragaooasis", loc: "deserto", name: "Dragão do Oásis", rar: 3, val: 640, hp: 85, mp: 50, fx: 70, m: "#57c8f2", r: "#ffd23f" },
+          { id: "guardiaooasis", loc: "deserto", name: "Guardião do Oásis", rar: 4, val: 1900, hp: 140, mp: 100, fx: 140, m: "#ffd23f", r: "#57d977" },
+          { id: "truta", loc: "gelo", name: "Truta Glacial", rar: 0, val: 26, hp: 13, mp: 7, fx: 10, m: "#a8c8e8", r: "#ffffff" },
+          { id: "bacalhau", loc: "gelo", name: "Bacalhau de Neve", rar: 1, val: 95, hp: 28, mp: 14, fx: 21, m: "#e8eef2", r: "#9db4d8" },
+          { id: "peixecristal", loc: "gelo", name: "Peixe-Cristal", rar: 2, val: 300, hp: 44, mp: 34, fx: 42, m: "#7dd8ff", r: "#dff6ff" },
+          { id: "salmao", loc: "gelo", name: "Salmão Prateado", rar: 3, val: 700, hp: 90, mp: 55, fx: 75, m: "#c7d2da", r: "#ff9d8a" },
+          { id: "leviata", loc: "gelo", name: "Leviatã de Gelo", rar: 4, val: 2400, hp: 160, mp: 120, fx: 160, m: "#2c4a7d", r: "#7dd8ff" },
+          { id: "peixeCeleste", loc: "ilhas", name: "Peixe Celeste", rar: 0, val: 34, hp: 15, mp: 9, fx: 12, m: "#87a6c9", r: "#dff6ff" },
+          { id: "arraia", loc: "ilhas", name: "Arraia Voadora", rar: 1, val: 120, hp: 32, mp: 18, fx: 24, m: "#5b7fa6", r: "#c9e4ff" },
+          { id: "anjo", loc: "ilhas", name: "Peixe-Anjo Celestial", rar: 2, val: 380, hp: 52, mp: 40, fx: 48, m: "#ffe9a8", r: "#ffffff" },
+          { id: "kraken", loc: "ilhas", name: "Kraken Filhote", rar: 3, val: 900, hp: 100, mp: 65, fx: 85, m: "#4a2f6e", r: "#ff5ad2" },
+          { id: "serpenteceleste", loc: "ilhas", name: "Serpente Celeste", rar: 4, val: 3000, hp: 180, mp: 140, fx: 180, m: "#c98aff", r: "#ffd97a" },
+          { id: "magma", loc: "vulcao", name: "Peixe-Magma", rar: 0, val: 30, hp: 14, mp: 8, fx: 11, m: "#d43d05", r: "#ffb340" },
+          { id: "enguiaignea", loc: "vulcao", name: "Enguia Ígnea", rar: 1, val: 110, hp: 30, mp: 16, fx: 23, m: "#ff7a2f", r: "#ffe259" },
+          { id: "salamandra", loc: "vulcao", name: "Salamandra de Lava", rar: 2, val: 340, hp: 50, mp: 36, fx: 45, m: "#8a2b12", r: "#ff5a2f" },
+          { id: "fenixignea", loc: "vulcao", name: "Fênix Ígnea", rar: 3, val: 850, hp: 95, mp: 60, fx: 80, m: "#ffb340", r: "#e05252" },
+          { id: "coracao", loc: "vulcao", name: "Coração do Vulcão", rar: 4, val: 2800, hp: 170, mp: 130, fx: 170, m: "#ff5a2f", r: "#fff3c4" }
+        ];
+        function fishDef(id) { for (var i = 0; i < FISH.length; i++) if (FISH[i].id === id) return FISH[i]; return null; }
+        /* ---------- Eventos rotativos: um a cada 6 horas, pela hora do
+           relógio (o mesmo evento para todo mundo, sem depender de save) */
+        var EVENT_ROT_MS = 6 * 3600 * 1000;
+        var EVENTS = [
+          { id: "xp2", name: "Caçada em Dobro", desc: "Toda batalha vencida rende XP em dobro: caçadas, biomas, masmorra, torre e arena." },
+          { id: "mina", name: "Bênção da Mina", desc: "Minerar rende +50% de ouro e +50% de XP em cada rocha quebrada." },
+          { id: "runica", name: "Chuva de Pedras Rúnicas", desc: "A chance de uma rocha quebrada derrubar uma Pedra Rúnica sobe de 35% para 75%." },
+          { id: "pesca", name: "Maré Generosa", desc: "Na pesca, os peixes raros aparecem bem mais e a chance de o peixe escapar cai pela metade." }
+        ];
+        function currentEvent() {
+          var slot = Math.floor(Date.now() / EVENT_ROT_MS);
+          return { def: EVENTS[slot % EVENTS.length], slot: slot, endsAt: (slot + 1) * EVENT_ROT_MS };
+        }
+        function eventActive(id) { return currentEvent().def.id === id; }
+
         /* ================= NÚCLEO MODULAR · GameCore (v28 · ETAPA 1) =================
            A arquitetura aprovada pelo Igor: um NÚCLEO (Core) cuidando do
            loop do jogo (requestAnimationFrame + delta time — o minaLoop
@@ -7806,8 +7945,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            suas responsabilidades e suas funções reais de entrada — nada
            de botão decorativo: todo módulo registrado aponta para o
            sistema que já existia e continua funcionando igual.
-           Fishing NÃO entra nesta etapa (é da etapa 4): nenhum módulo,
-           botão ou sistema de pesca foi criado. */
+           v32 · ETAPA 4: o módulo Fishing entra por fim (era o único dos
+           20 que faltava) e IdleRewards, Event e Quest ganham suas formas
+           completas — recompensas de tempo offline, eventos rotativos
+           com efeito real e cadeias de missões novas. */
         var GameCore = (function () {
           var modules = {}, order = [], listeners = {};
           function on(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); }
@@ -7859,10 +8000,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         GameCore.register("Guild", { desc: "O Clã: membros, cargos e o chat do clã.", api: { render: coreRef(renderClan) } });
         GameCore.register("Party", { desc: "Grupos de aventura abertos para outros mineradores.", api: { load: coreRef(loadGroups) } });
         GameCore.register("Trading", { desc: "Trade direto entre jogadores e o Leilão (Item Exchange).", api: { loadTrades: coreRef(loadTrades), loadMarket: coreRef(loadMarket) } });
-        GameCore.register("Quest", { desc: "Objetivos (quests) com resgate de ouro e rubis.", api: {} });
+        GameCore.register("Quest", { desc: "Objetivos (quests) com resgate de ouro, rubis, XP e itens — v32: cadeias de missões de caça em biomas, pesca, fusão de pedras, visitas a biomas e bosses, com progresso rastreado no save.", api: {} });
         GameCore.register("WorldMap", { desc: "O mundo aberto: coordenadas de mundo, câmera que segue o jogador, colisão por tile, culling e minimapa.", api: {} });
-        GameCore.register("IdleRewards", { desc: "Login diário com prêmio novo todo dia às 7h e recompensas de buffs.", api: {} });
-        GameCore.register("Event", { desc: "Aba EVENT da Ruby Shop, raids e conteúdos por tempo limitado.", api: {} });
+        GameCore.register("Fishing", { desc: "Pesca (v32 · módulo novo): pontos de pesca nas águas da cidade e dos biomas (e na lava do Vulcão), minigame de fisgada com janela de puxada, varas com progressão, catálogo de peixes por local com raridades, coleção com maior exemplar, XP e nível de pescador — peixes vendem por ouro ou viram comida no Café.", api: { cast: coreRef(fishCast), pull: coreRef(fishPull), spot: coreRef(fishingSpot), def: coreRef(fishDef), rods: RODS, fish: FISH } });
+        GameCore.register("IdleRewards", { desc: "Login diário com prêmio novo todo dia às 7h e, desde a v32, recompensas de tempo offline: ouro e Pedras Rúnicas proporcionais ao nível e à mineração, com teto de 8h, calculadas no login e coletadas uma única vez na tela de boas-vindas.", api: { collect: coreRef(collectIdle), pending: function () { return S.idle.pending; } } });
+        GameCore.register("Event", { desc: "Eventos rotativos (v32): a cada 6 horas um evento real fica ativo — XP de caça em dobro, bênção da mineração, chuva de Pedras Rúnicas ou maré generosa na pesca — com painel próprio no menu, tempo restante e efeito aplicado de verdade no jogo.", api: { current: coreRef(currentEvent), active: coreRef(eventActive), list: EVENTS } });
         GameCore.register("Multiplayer", { desc: "Presença online em coordenadas de mundo, chat do mundo e outros jogadores no mapa.", api: { beat: function () { if (typeof presenceBeatNow === "function") presenceBeatNow(); } } });
         var GRID_U = 48;
         var CHAR_H = 72;
@@ -8718,6 +8860,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           biomeId = i;
           area = "bioma";
           travelZone = 101 + i;
+          if (S.track) S.track.biomes[def.id] = 1; /* v32 · Objetivo: visitar biomas */
           if (!biomeCache[i]) biomeCache[i] = genBiome(def);
           var st = biomeCache[i];
           applyWorldSize();
@@ -8761,6 +8904,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function biomeCanvasClick(x, y) {
           var st = biomeState(); if (!st) return;
+          /* v32 · Pesca: tocar na água (ou na lava do Vulcão) estando na
+             margem abre o painel de Pesca */
+          var bdef = curBiome();
+          if (bdef.hazardKind === "agua" || bdef.hazardKind === "lava") {
+            var btx = Math.floor(x / 48), bty = Math.floor(y / 48);
+            if (btx >= 0 && bty >= 0 && btx < bdef.tw && bty < bdef.th && st.tiles[bty * bdef.tw + btx] === 2 && Math.hypot(x - player.x, y - player.y) < 170) { openFishPanel(); return; }
+          }
           if (Math.hypot(st.portal.x - x, st.portal.y - 44 - y) < 88) { targetMonster = null; walkTarget = { x: st.portal.x, y: st.portal.y - 38 }; return; }
           var best = null, bd = 1e12;
           var all = st.boss && !st.boss.dead ? st.monsters.concat([st.boss]) : st.monsters;
@@ -8801,7 +8951,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (win) {
             m.dead = true; m.deadT = m.boss ? 150 : 16;
             spawnBiomeBurst(m.x, m.y - 26, m.boss ? "#ffb340" : "#7dd8ff");
-            if (m.boss) { pushMinaHist("Boss derrotado: " + m.name, true); setMinaMsg("O boss " + m.name + " caiu! A arena é sua — ele renasce em alguns minutos.", "win"); }
+            if (m.boss) { pushMinaHist("Boss derrotado: " + m.name, true); setMinaMsg("O boss " + m.name + " caiu! A arena é sua — ele renasce em alguns minutos.", "win"); if (S.track) { var bid = curBiome().id; S.track.bosses[bid] = (S.track.bosses[bid] || 0) + 1; } }
           }
         }
         function spawnBiomeBurst(x, y, color) {
@@ -10993,6 +11143,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (npcC) { walkTarget = { x: npcC.x, y: npcC.y + 34 }; targetRock = null; greetNpc(npcC); return; }
           if (inCity()) {
             targetRock = null;
+            /* v32 · Pesca: tocar na água do rio/lago/lagoa estando na
+               margem abre o painel de Pesca (só com clique — nada abre
+               por proximidade) */
+            buildWorldTiles();
+            var wtk = Math.floor((y + 32) / GRID_U) * 100 + Math.floor(x / GRID_U);
+            if (WT.water[wtk] && Math.hypot(x - player.x, y - player.y) < 170) { openFishPanel(); return; }
             /* o destino é onde os PÉS vão pisar (centro + 32): se o toque
                caiu dentro de uma árvore, casa ou do lago, o alvo desliza
                para o ponto livre mais perto (nearestFreeCity) */
@@ -11125,6 +11281,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             arena: S.arena, attend: S.attend, cons: S.cons, mana: S.mana, runes: S.runes, other: S.other,
             shopLim: S.shopLim, vipClaim: S.vipClaim, clan: S.clan, group: S.group,
             questsClaimed: S.questsClaimed, tradesDone: S.tradesDone, autoMine: S.autoMine,
+            /* v32 · pesca, idle (lastSeen = instante deste salvamento: é
+               dele que o próximo login calcula o tempo offline), eventos
+               e rastreio de objetivos */
+            fish: S.fish, idle: { lastSeen: Date.now(), pending: S.idle.pending }, ev: S.ev, track: S.track,
             settings: S.settings, atk: clickDmg()
           };
         }
@@ -11160,6 +11320,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           RUNE_DEFS.forEach(function (rd) { S.runes[rd.id] = Math.max(S.runes[rd.id] || 0, 5); });
           S.cons.pocao = Math.max(S.cons.pocao || 0, 50);
           S.cons.pocaoG = Math.max(S.cons.pocaoG || 0, 50);
+          S.fish.rod = RODS.length - 1; /* v32 · GM testa com a melhor vara */
           S.pick = Math.max(S.pick, 25); S.auto = Math.max(S.auto, 5); S.luck = 25;
           if (S.level < 25) S.level = 25;
           S.totalRocks = Math.max(S.totalRocks, 500);
@@ -11274,6 +11435,40 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (Array.isArray(data.questsClaimed)) S.questsClaimed = data.questsClaimed.filter(function (x) { return typeof x === "string"; });
           if (Array.isArray(data.tradesDone)) S.tradesDone = data.tradesDone.filter(function (x) { return typeof x === "string"; }).slice(-40);
           S.autoMine = !!data.autoMine;
+          /* v32 · Pesca: vara validada contra o catálogo, coleção e
+             mochila de peixes só com espécies que existem de verdade */
+          if (data.fish && typeof data.fish === "object") {
+            S.fish.rod = Math.min(RODS.length - 1, Math.max(0, Math.floor(mNum(data.fish.rod, 0))));
+            S.fish.xp = Math.max(0, mNum(data.fish.xp, 0));
+            S.fish.lvl = Math.max(1, Math.floor(mNum(data.fish.lvl, 1)));
+            S.fish.total = Math.max(0, Math.floor(mNum(data.fish.total, 0)));
+            S.fish.bestRar = Math.max(-1, Math.min(4, Math.floor(mNum(data.fish.bestRar, -1))));
+            S.fish.foodHp = Math.max(0, mNum(data.fish.foodHp, 0));
+            if (data.fish.bag && typeof data.fish.bag === "object") for (var fbi in data.fish.bag) if (fishDef(fbi)) S.fish.bag[fbi] = Math.max(0, Math.floor(mNum(data.fish.bag[fbi], 0)));
+            if (data.fish.col && typeof data.fish.col === "object") for (var fci in data.fish.col) {
+              var frec = data.fish.col[fci];
+              if (frec && fishDef(fci)) S.fish.col[fci] = { n: Math.max(0, Math.floor(mNum(frec.n, 0))), best: Math.max(0, mNum(frec.best, 0)) };
+            }
+          }
+          /* v32 · rastreio dos Objetivos novos (contadores nunca negativos) */
+          if (data.track && typeof data.track === "object") {
+            if (data.track.kills && typeof data.track.kills === "object") for (var tki in data.track.kills) S.track.kills[tki] = Math.max(0, Math.floor(mNum(data.track.kills[tki], 0)));
+            if (data.track.bosses && typeof data.track.bosses === "object") for (var tbi in data.track.bosses) S.track.bosses[tbi] = Math.max(0, Math.floor(mNum(data.track.bosses[tbi], 0)));
+            if (data.track.biomes && typeof data.track.biomes === "object") for (var tvi in data.track.biomes) if (data.track.biomes[tvi]) S.track.biomes[tvi] = 1;
+            S.track.fusions = Math.max(0, Math.floor(mNum(data.track.fusions, 0)));
+          }
+          if (data.ev && typeof data.ev.cur === "string") S.ev.cur = data.ev.cur;
+          /* v32 · Idle Rewards: uma recompensa já calculada e ainda não
+             coletada volta EXATAMENTE como estava (nunca recalculada por
+             cima, nunca concedida em dobro); sem pendente, calcula agora
+             a partir do último salvamento (teto de 8h — ver o módulo) */
+          S.idle.pending = null;
+          if (data.idle && data.idle.pending && typeof data.idle.pending === "object") {
+            var ip = data.idle.pending;
+            S.idle.pending = { gold: Math.max(0, Math.floor(mNum(ip.gold, 0))), runica: Math.max(0, Math.floor(mNum(ip.runica, 0))), hours: Math.max(0, mNum(ip.hours, 0)), at: mNum(ip.at, 0) };
+            if (!S.idle.pending.gold && !S.idle.pending.runica) S.idle.pending = null;
+          }
+          if (!S.idle.pending && data.idle && typeof data.idle.lastSeen === "number") computeIdlePending(data.idle.lastSeen);
           if (data.settings) for (var sti in f.settings) {
             var stv = data.settings[sti];
             if (sti === "lang") S.settings.lang = stv === "en" ? "en" : "pt";
@@ -11764,12 +11959,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function breakRockFor(rock) {
           var z = effZone();
-          var goldGain = Math.round(rock.max * 0.32 * (0.9 + Math.random() * 0.3) * goldMult());
+          /* v32 · evento Bênção da Mina: +50% de ouro e de XP ao minerar */
+          var evMina = (typeof eventActive === "function") && eventActive("mina");
+          var goldGain = Math.round(rock.max * 0.32 * (0.9 + Math.random() * 0.3) * goldMult() * (evMina ? 1.5 : 1));
           S.gold += goldGain;
           S.totalGold += goldGain;
           S.totalRocks += 1;
           if (partnerDef()) S.casal.bondXp += 1;
-          var xpGain = Math.round((6 + z * 3) * (1 + shopStats().def * 0.02) * (1 + (typeof petBonus === "function" ? petBonus("xp") : 0)));
+          var xpGain = Math.round((6 + z * 3) * (1 + shopStats().def * 0.02) * (1 + (typeof petBonus === "function" ? petBonus("xp") : 0)) * (evMina ? 1.5 : 1));
           S.xp += xpGain;
           var leveled = false;
           while (S.xp >= xpNext()) { S.xp -= xpNext(); S.level += 1; leveled = true; }
@@ -11782,7 +11979,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           /* v29 · a mineração também dropa a Pedra Rúnica (stone_01) das
              Pedras Evolutivas, para a cadeia 2→1 ser jogável desde o
              início — sem remover nenhum drop que já existia */
-          if (Math.random() < 0.35) {
+          /* v32 · evento Chuva de Pedras Rúnicas: a chance sobe para 75% */
+          if (Math.random() < (((typeof eventActive === "function") && eventActive("runica")) ? 0.75 : 0.35)) {
             S.evoStones.stone_01 = (S.evoStones.stone_01 || 0) + 1;
             spawnFloat("Pedra Rúnica +1", "drop", rock.x, rock.y - 148);
           }
@@ -11897,6 +12095,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           saco: { m: "#8a5a2b", r: "#ffd23f", map: [".....MM.....", "....MMMM....", "...MMMMMM...", "..MMMMMMMM..", "..MMMMMMMM..", ".MMMMMMMMMM.", ".MMMMMMMMMM.", ".MMMGGGGMMM.", "..MMMMMMMM..", "..MMMMMMMM..", "............", "............"] },
           helmet: { m: "#9aa7b0", r: "#e05252", map: ["...MMMMMM...", "..MMMMMMMM..", ".MMMMMMMMMM.", ".MMMRMMRMMM.", ".MMMMMMMMMM.", ".MMMMMMMMMM.", "..MMMMMMMM..", "..MMMMMMMM..", "...M....M...", "............", "............", "............"] },
           gem: { m: "#57d977", r: "#c9ffe0", map: [".....MM.....", "....MLLM....", "...MMMMMM...", "..MLMMMMMM..", ".MMMHMMMMMM.", ".MMMMMMMMMM.", "..MMMMMMMM..", "...MMMMMM...", "....MMMM....", ".....MM.....", "............", "............"] },
+          fish: { m: "#57c8f2", r: "#ffd23f", map: ["............", "..MMMM......", ".MMMMMM..R..", "MMMMMMMM.RR.", "MMKMMMMMRRR.", "MMMMMMMM.RR.", ".MMMMMM..R..", "..MMMM......", "............", "............", "............", "............"] },
           gear: { m: "#9aa7b0", r: "#3c4650", map: [".....MM.....", "..M..MM..M..", "...MMMMMM...", "..MMMMMMMM..", "..MM....MM..", "..MM....MM..", "..MMMMMMMM..", "...MMMMMM...", "..M..MM..M..", ".....MM.....", "............", "............"] },
           calendar: { m: "#e8dcc2", r: "#e05252", map: ["..M..MM..M..", ".MMMMMMMMMM.", ".MRRRRRRRRM.", ".MMMMMMMMMM.", ".MM.MM.MM.M.", ".MM.MM.MM.M.", ".MMMMMMMMMM.", "............", "............", "............", "............", "............"] }
         };
@@ -12587,7 +12786,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         /* ---------- batalha ---------- */
         var battle = null, battleTimer = null, elixirBuff = false;
-        function battleMaxHp() { return Math.round(100 + S.level * 25 + shopStats().def * 12 + shopStats().hp + (typeof petBonus === "function" ? petBonus("hp") : 0)); }
+        function battleMaxHp() { return Math.round(100 + S.level * 25 + shopStats().def * 12 + shopStats().hp + (typeof petBonus === "function" ? petBonus("hp") : 0) + (S.fish && S.fish.foodHp ? S.fish.foodHp : 0)); }
         /* mana (v23): reserva real do jogador — máximo cresce com o
            nível, regenera com o tempo (updateWorld) e é gasta ao
            conjurar a magia na batalha (botão Magia, animação de magia
@@ -12700,6 +12899,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           audioInit();
           battle = { title: cfg.title, foes: cfg.foes, idx: 0, hp: battleMaxHp(), maxHp: battleMaxHp(), reward: cfg.reward || null, arena: !!cfg.arena, over: false, auto: false, dmgMul: elixirBuff ? 1.3 : 1 };
           elixirBuff = false;
+          /* v32 · o HP guardado ao comer peixes (Pesca/Café) entra NESTA
+             batalha como vida extra e é consumido ao entrar nela */
+          if (S.fish && S.fish.foodHp) S.fish.foodHp = 0;
           var el = document.getElementById("sBattle");
           if (el) el.hidden = false;
           var tt = document.getElementById("sBattleTitle"); if (tt) tt.textContent = cfg.title;
@@ -12741,11 +12943,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (battleTimer) { clearInterval(battleTimer); battleTimer = null; }
           var rw = battle.reward || { xp: 0, gold: 0, stone: 0, runeC: 0, rubies: 0 };
           var parts = [];
+          /* v32 · rastreio dos Objetivos: cada inimigo derrotado conta
+             pelo nome (missões de caçar monstros específicos) */
+          if (S.track) battle.foes.forEach(function (bf) { if (bf && bf.name) S.track.kills[bf.name] = (S.track.kills[bf.name] || 0) + 1; });
           if (rw.xp) {
-            S.xp += rw.xp;
+            /* v32 · evento Caçada em Dobro: XP de batalha ×2 enquanto ativo */
+            var xpEv2 = (typeof eventActive === "function") && eventActive("xp2");
+            var xpGot = xpEv2 ? rw.xp * 2 : rw.xp;
+            S.xp += xpGot;
             var lv = false;
             while (S.xp >= xpNext()) { S.xp -= xpNext(); S.level += 1; lv = true; }
-            parts.push("+" + fmtPts(rw.xp) + " XP" + (lv ? " · Nível " + S.level + "!" : ""));
+            parts.push("+" + fmtPts(xpGot) + " XP" + (xpEv2 ? " (evento ×2)" : "") + (lv ? " · Nível " + S.level + "!" : ""));
           }
           if (rw.gold) { var g = Math.round(rw.gold * goldMult()); S.gold += g; S.totalGold += g; parts.push("+" + fmtPts(g) + " ouro"); }
           if (rw.rubies) { S.rubies += rw.rubies; parts.push("+" + rw.rubies + " rubis"); }
@@ -13223,6 +13431,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           /* Consumable */
           var cc = document.getElementById("sConsCount");
           var cTotal = 0; for (var ck in S.cons) cTotal += S.cons[ck] || 0;
+          cTotal += fishBagTotal(); /* v32 · os peixes pescados contam como comida */
           if (cc) cc.textContent = cTotal + "/99";
           var cg = document.getElementById("sConsGrid");
           if (cg) {
@@ -13258,6 +13467,30 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                   return;
                 }
                 useConsumable(cd.id);
+              });
+              cg.appendChild(cell);
+            });
+            /* v32 · os peixes pescados moram nesta aba também: tocar come
+               (mana agora + HP guardado para a próxima batalha) */
+            FISH.forEach(function (f) {
+              var n = S.fish.bag[f.id] || 0;
+              if (!n) return;
+              var cell = document.createElement("button");
+              cell.type = "button";
+              cell.className = "bag-cell";
+              cell.appendChild(fishIconCell(f));
+              var b = document.createElement("b"); b.textContent = f.name; cell.appendChild(b);
+              var sp = document.createElement("span"); sp.textContent = "×" + n + " · +" + f.mp + " MP · +" + f.hp + " HP (próx. batalha)"; cell.appendChild(sp);
+              cell.addEventListener("click", function () {
+                if (bagTrash) {
+                  if ((S.fish.bag[f.id] || 0) <= 0) return;
+                  S.fish.bag[f.id] -= 1;
+                  setMinaMsg("Lixeira: você descartou 1× " + f.name + ".", "lose");
+                  scheduleMinaSave();
+                  renderBagPanes();
+                  return;
+                }
+                eatFish(f.id);
               });
               cg.appendChild(cell);
             });
@@ -13350,6 +13583,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var grid = document.getElementById("sCafeGrid");
           if (!grid) return;
           var cTotal = 0; for (var ck in S.cons) cTotal += S.cons[ck] || 0;
+          cTotal += fishBagTotal(); /* v32 · peixes contam como comida */
           var cc = document.getElementById("sCafeCount");
           if (cc) cc.textContent = cTotal + "/99";
           grid.innerHTML = "";
@@ -13379,6 +13613,25 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             use.disabled = !n;
             use.addEventListener("click", function () { useConsumable(cd.id); renderCafe(); });
             cell.appendChild(use);
+            grid.appendChild(cell);
+          });
+          /* v32 · os peixes da Pesca também são comida e aparecem aqui:
+             comer restaura a mana na hora e guarda HP para a próxima
+             batalha — o mesmo eatFish do painel de Pesca */
+          FISH.forEach(function (f) {
+            var n = S.fish.bag[f.id] || 0;
+            if (!n) return;
+            var cell = document.createElement("div");
+            cell.className = "bag-cell";
+            cell.appendChild(fishIconCell(f));
+            var b = document.createElement("b"); b.textContent = f.name; cell.appendChild(b);
+            var sp = document.createElement("span"); sp.textContent = "×" + n + " · +" + f.mp + " MP agora · +" + f.hp + " HP na próxima batalha"; cell.appendChild(sp);
+            var eat = document.createElement("button");
+            eat.type = "button";
+            eat.className = "btn btn-accent btn-sm";
+            eat.textContent = "Comer";
+            eat.addEventListener("click", function () { eatFish(f.id); });
+            cell.appendChild(eat);
             grid.appendChild(cell);
           });
         }
@@ -13894,6 +14147,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           sHunts: "Caçadas · Travel",
           sBuffs: "Buffs de Mineração",
           sCafe: "Café",
+          sFishing: "Pesca",
+          sEvents: "Eventos",
+          sIdle: "Bem-vindo de volta",
           sAttend: "Login Diário",
           sClan: "Clã",
           sGroups: "Grupos",
@@ -13933,6 +14189,407 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           openGamePanel(id);
           if (typeof flashEl === "function") flashEl(el);
         }
+        /* ================================================================
+           v32 · ETAPA 4 — IDLE REWARDS, EVENTOS E PESCA
+           Os três módulos que faltavam, sobre o GameCore: recompensas de
+           tempo offline (calculadas no login, coletadas uma vez só),
+           eventos rotativos de 6h com efeito real e o sistema de pesca
+           completo. Tudo salvo no minaGame como os demais sistemas.
+           ================================================================ */
+
+        /* ---------- Idle Rewards: recompensa do tempo offline ---------- */
+        var IDLE_MIN_MS = 5 * 60 * 1000;        /* abaixo de 5 min fora, nada acumula */
+        var IDLE_CAP_MS = 8 * 3600 * 1000;      /* teto: 8 horas de acúmulo */
+        function computeIdlePending(lastSeen) {
+          if (!lastSeen || typeof lastSeen !== "number") return;
+          var elapsed = Date.now() - lastSeen;
+          if (elapsed < IDLE_MIN_MS) return;
+          var hours = Math.min(elapsed, IDLE_CAP_MS) / 3600000;
+          /* proporcional ao nível e ao progresso de mineração */
+          var gold = Math.floor((60 + S.level * 30 + Math.min(400, S.totalRocks * 0.4)) * hours);
+          var runica = Math.floor(hours * (1 + S.totalRocks / 600));
+          if (gold <= 0 && runica <= 0) return;
+          S.idle.pending = { gold: gold, runica: runica, hours: Math.round(hours * 10) / 10, at: Date.now() };
+        }
+        var idleWelcomeShown = false;
+        function maybeIdleWelcome() {
+          if (idleWelcomeShown || !S.idle.pending) return;
+          idleWelcomeShown = true;
+          renderIdle();
+          openGamePanel("sIdle");
+        }
+        function renderIdle() {
+          var body = document.getElementById("sIdleBody");
+          if (!body) return;
+          var p = S.idle.pending;
+          body.innerHTML = "";
+          if (!p) { body.innerHTML = "<p class='shop-note'>Nenhuma recompensa offline esperando por você agora.</p>"; return; }
+          var rows = [
+            ["Tempo fora", (p.hours % 1 ? String(p.hours).replace(".", ",") : p.hours) + " h" + (p.hours >= 8 ? " (teto de 8h)" : "")],
+            ["Ouro dos ajudantes", "+" + fmtPts(p.gold) + " de ouro"],
+            ["Pedras Rúnicas mineradas", "+" + p.runica + " Pedra(s) Rúnica(s)"]
+          ];
+          rows.forEach(function (r) {
+            var row = document.createElement("div");
+            row.className = "sys-row";
+            var tx = document.createElement("div");
+            tx.className = "tx";
+            tx.innerHTML = "<b></b><span></span>";
+            tx.querySelector("b").textContent = r[0];
+            tx.querySelector("span").textContent = r[1];
+            row.appendChild(tx);
+            body.appendChild(row);
+          });
+        }
+        function collectIdle() {
+          var p = S.idle.pending;
+          if (!p) { closeGamePanel(); return; }
+          S.gold += p.gold; S.totalGold += p.gold;
+          if (p.runica) S.evoStones.stone_01 = (S.evoStones.stone_01 || 0) + p.runica;
+          S.idle.pending = null;               /* coletou: nunca paga em dobro */
+          saveMinaNow();                        /* salva já, com o relógio marcado */
+          closeGamePanel();
+          setMinaMsg("Recompensas offline coletadas: +" + fmtPts(p.gold) + " de ouro" + (p.runica ? " e +" + p.runica + " Pedra(s) Rúnica(s)" : "") + "!", "win");
+          if (typeof sfxPlay === "function") sfxPlay("win");
+          renderMinaAll();
+        }
+        var idleCollectBtn = document.getElementById("sIdleCollect");
+        if (idleCollectBtn) idleCollectBtn.addEventListener("click", collectIdle);
+
+        /* ---------- Eventos rotativos (módulo Event) ---------- */
+        function syncEventState(announce) {
+          var cur = currentEvent();
+          if (S.ev.cur !== cur.def.id) {
+            var had = !!S.ev.cur;
+            S.ev.cur = cur.def.id;
+            if (announce && had && typeof charName === "string" && charName) setMinaMsg("Novo evento ativo: " + cur.def.name + "! Veja os detalhes no menu, em Eventos.", "win");
+            scheduleMinaSave();
+          }
+          return cur;
+        }
+        function fmtDur(ms) {
+          if (ms < 0) ms = 0;
+          var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+          function p2(n) { return (n < 10 ? "0" : "") + n; }
+          return (h > 0 ? h + "h " : "") + p2(m) + "min " + p2(ss) + "s";
+        }
+        function renderEvents() {
+          var cur = syncEventState(false);
+          var nowBox = document.getElementById("sEventNow");
+          var listBox = document.getElementById("sEventList");
+          if (!nowBox || !listBox) return;
+          nowBox.innerHTML = "";
+          var row = document.createElement("div");
+          row.className = "sys-row";
+          var tx = document.createElement("div");
+          tx.className = "tx";
+          tx.innerHTML = "<b></b><span></span><span></span>";
+          tx.querySelectorAll("b")[0].textContent = "AGORA · " + cur.def.name;
+          tx.querySelectorAll("span")[0].textContent = cur.def.desc;
+          tx.querySelectorAll("span")[1].innerHTML = "Termina em <b id='sEventCount'>" + fmtDur(cur.endsAt - Date.now()) + "</b>";
+          row.appendChild(tx);
+          nowBox.appendChild(row);
+          listBox.innerHTML = "";
+          for (var k = 1; k < EVENTS.length; k++) {
+            var def = EVENTS[(cur.slot + k) % EVENTS.length];
+            var startsAt = cur.endsAt + (k - 1) * EVENT_ROT_MS;
+            var r2 = document.createElement("div");
+            r2.className = "sys-row";
+            var t2 = document.createElement("div");
+            t2.className = "tx";
+            t2.innerHTML = "<b></b><span></span>";
+            t2.querySelector("b").textContent = def.name;
+            t2.querySelector("span").textContent = def.desc + " · começa em " + fmtDur(startsAt - Date.now());
+            r2.appendChild(t2);
+            listBox.appendChild(r2);
+          }
+        }
+        /* relógio do painel de eventos + vigia da rotação (avisa e salva) */
+        setInterval(function () {
+          var el = document.getElementById("sEventCount");
+          if (el) el.textContent = fmtDur(currentEvent().endsAt - Date.now());
+        }, 1000);
+        setInterval(function () {
+          if (typeof fbLoaded !== "undefined" && fbLoaded && typeof charName === "string" && charName) syncEventState(true);
+        }, 30000);
+
+        /* ---------- Pesca (módulo Fishing) ---------- */
+        var FISH_LOC_NAMES = { cidade: "Cidade", floresta: "Floresta", deserto: "Deserto", gelo: "Gelo", ilhas: "Ilhas Celestiais", vulcao: "Vulcão" };
+        /* ponto de pesca: o jogador precisa estar na MARGEM — algum tile
+           de água (cidade/biomas de água) ou de lava (Vulcão) colado no
+           tile dos pés dele. Abrir o painel continua sendo só por clique. */
+        function fishingSpot() {
+          var dx, dy;
+          if (inCity()) {
+            buildWorldTiles();
+            var ftx = Math.floor(player.x / GRID_U), fty = Math.floor((player.y + 16) / GRID_U);
+            for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++) {
+              var tk = (fty + dy) * 100 + (ftx + dx);
+              if (WT.water[tk]) return { id: "cidade", name: "Rio, lago e lagoa da Cidade", kind: "agua" };
+            }
+            return null;
+          }
+          if (inBiome()) {
+            var def = curBiome();
+            if (def.hazardKind !== "agua" && def.hazardKind !== "lava") return null;
+            var st = biomeState(); if (!st) return null;
+            var tx = Math.floor(player.x / 48), ty = Math.floor(player.y / 48);
+            for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++) {
+              var bx = tx + dx, by = ty + dy;
+              if (bx >= 0 && by >= 0 && bx < def.tw && by < def.th && st.tiles[by * def.tw + bx] === 2) {
+                return { id: def.id, name: def.hazardKind === "lava" ? "Lava do Vulcão" : "Águas de " + def.name, kind: def.hazardKind };
+              }
+            }
+          }
+          return null;
+        }
+        function openFishPanel() { renderFishing(); goPanel("sFishing"); }
+        var fishState = { phase: "idle", timer: null, biteTimer: null, spot: null, msg: "" };
+        function rodDef() { return RODS[Math.min(RODS.length - 1, Math.max(0, S.fish.rod || 0))]; }
+        function fishXpNext() { return 40 + (S.fish.lvl - 1) * 35; }
+        function gainFishXp(n) {
+          S.fish.xp += n;
+          var up = false;
+          while (S.fish.xp >= fishXpNext()) { S.fish.xp -= fishXpNext(); S.fish.lvl += 1; up = true; }
+          if (up) setMinaMsg("Nível de pescador " + S.fish.lvl + "! Peixes raros aparecem um pouco mais.", "win");
+        }
+        function fishCast() {
+          if (fishState.phase === "waiting" || fishState.phase === "bite") return;
+          var spot = fishingSpot();
+          if (!spot) {
+            fishState.msg = "Longe da água: fique na margem de um rio, lago, lagoa — ou da lava, no Vulcão.";
+            setMinaMsg(fishState.msg, "lose");
+            renderFishStage();
+            return;
+          }
+          fishState.spot = spot;
+          fishState.phase = "waiting";
+          fishState.msg = spot.kind === "lava" ? "A isca afunda na lava… algo se mexe lá embaixo…" : "A isca está na água… esperando um peixe…";
+          renderFishStage();
+          if (typeof sfxPlay === "function") sfxPlay("hit");
+          fishState.timer = setTimeout(fishBite, 1800 + Math.random() * 3800);
+        }
+        function fishBite() {
+          if (fishState.phase !== "waiting") return;
+          fishState.phase = "bite";
+          fishState.msg = "FISGOU! Puxe agora!";
+          renderFishStage();
+          if (typeof sysVibrate === "function") sysVibrate();
+          if (typeof sfxPlay === "function") sfxPlay("win");
+          fishState.biteTimer = setTimeout(function () {
+            if (fishState.phase !== "bite") return;
+            fishState.phase = "idle";
+            fishState.msg = "Tarde demais — o peixe escapou com a isca…";
+            setMinaMsg(fishState.msg, "lose");
+            renderFishing();
+          }, rodDef().window);
+        }
+        function fishPull() {
+          if (fishState.phase !== "bite") return;
+          if (fishState.biteTimer) { clearTimeout(fishState.biteTimer); fishState.biteTimer = null; }
+          var esc = rodDef().escape * (eventActive("pesca") ? 0.5 : 1);
+          if (Math.random() < esc) {
+            fishState.phase = "idle";
+            fishState.msg = "O peixe lutou e escapou da linha…";
+            setMinaMsg(fishState.msg, "lose");
+            renderFishing();
+            return;
+          }
+          var def = pickFish(fishState.spot.id);
+          fishState.phase = "idle";
+          if (!def) { fishState.msg = "Nada mordeu desta vez."; renderFishing(); return; }
+          var kgR = FISH_KG[def.rar];
+          var kg = Math.round((kgR[0] + Math.random() * (kgR[1] - kgR[0])) * 100) / 100;
+          S.fish.bag[def.id] = (S.fish.bag[def.id] || 0) + 1;
+          var col = S.fish.col[def.id] || (S.fish.col[def.id] = { n: 0, best: 0 });
+          col.n += 1;
+          var record = kg > col.best;
+          if (record) col.best = kg;
+          S.fish.total += 1;
+          if (def.rar > S.fish.bestRar) S.fish.bestRar = def.rar;
+          gainFishXp(def.fx);
+          fishState.msg = "Você pescou: " + def.name + " (" + FISH_RAR[def.rar].label + ", " + String(kg).replace(".", ",") + " kg)" + (record && col.n > 1 ? " — novo recorde da espécie!" : "") + "!";
+          setMinaMsg(fishState.msg, "win");
+          if (typeof sfxPlay === "function") sfxPlay("win");
+          pushMinaHist("Pescou " + def.name, def.rar >= 2);
+          scheduleMinaSave();
+          renderFishing();
+        }
+        function pickFish(locId) {
+          var rod = rodDef();
+          var pool = FISH.filter(function (f) { return f.loc === locId; });
+          if (!pool.length) return null;
+          var total = 0, weights = [];
+          pool.forEach(function (f) {
+            var w = FISH_RAR_W[f.rar];
+            if (f.rar > 0) w *= Math.pow(rod.rare, f.rar) * (1 + (S.fish.lvl - 1) * 0.05);
+            if (eventActive("pesca") && f.rar >= 2) w *= 2.5;
+            weights.push(w); total += w;
+          });
+          var r = Math.random() * total;
+          for (var i = 0; i < pool.length; i++) { r -= weights[i]; if (r <= 0) return pool[i]; }
+          return pool[pool.length - 1];
+        }
+        function fishBagTotal() { var t = 0; for (var k in S.fish.bag) t += S.fish.bag[k] || 0; return t; }
+        function buyRod(idx) {
+          if (idx !== (S.fish.rod || 0) + 1) return;
+          var def = RODS[idx]; if (!def) return;
+          if (S.gold < def.price) { setMinaMsg("Ouro insuficiente para a " + def.name + " (" + fmtPts(def.price) + ").", "lose"); return; }
+          S.gold -= def.price;
+          S.fish.rod = idx;
+          setMinaMsg("Nova vara: " + def.name + "! Raros mais frequentes e menos fugas.", "win");
+          if (typeof sfxPlay === "function") sfxPlay("win");
+          scheduleMinaSave();
+          renderFishing();
+          renderMinaAll();
+        }
+        function eatFish(id) {
+          var def = fishDef(id);
+          if (!def || (S.fish.bag[id] || 0) <= 0) return;
+          S.fish.bag[id] -= 1;
+          S.mana = Math.min(manaMax(), (typeof S.mana === "number" ? S.mana : manaMax()) + def.mp);
+          S.fish.foodHp = (S.fish.foodHp || 0) + def.hp;
+          setMinaMsg("Você comeu " + def.name + ": +" + def.mp + " de mana agora e +" + def.hp + " de HP guardado para a próxima batalha.", "win");
+          if (typeof sfxPlay === "function") sfxPlay("win");
+          scheduleMinaSave();
+          renderFishing();
+          renderCafe();
+          renderMinaAll();
+        }
+        function sellFish(id, all) {
+          var def = fishDef(id);
+          if (!def || (S.fish.bag[id] || 0) <= 0) return;
+          var n = all ? S.fish.bag[id] : 1;
+          S.fish.bag[id] -= n;
+          var g = def.val * n;
+          S.gold += g; S.totalGold += g;
+          setMinaMsg("Vendeu " + n + "× " + def.name + " por +" + fmtPts(g) + " de ouro.", "win");
+          if (typeof sfxPlay === "function") sfxPlay("win");
+          scheduleMinaSave();
+          renderFishing();
+          renderMinaAll();
+        }
+        function fishIconCell(def, size) {
+          var cv = document.createElement("canvas");
+          cv.width = 12; cv.height = 12;
+          cv.className = "sys-ic";
+          drawPxIcon(cv, PX_ICONS.fish.map, def.m, def.r);
+          return cv;
+        }
+        function renderFishStage() {
+          var stage = document.getElementById("sFishStage");
+          var txt = document.getElementById("sFishStageTxt");
+          var btn = document.getElementById("sFishBtn");
+          if (!stage || !txt || !btn) return;
+          stage.classList.toggle("bite", fishState.phase === "bite");
+          if (fishState.phase === "waiting") {
+            txt.textContent = fishState.msg || "A isca está na água…";
+            btn.textContent = "Esperando…";
+            btn.disabled = true;
+          } else if (fishState.phase === "bite") {
+            txt.textContent = "FISGOU! Puxe agora!";
+            btn.textContent = "PUXAR!";
+            btn.disabled = false;
+          } else {
+            var spot = fishingSpot();
+            txt.textContent = fishState.msg || (spot ? "Você está na margem de " + spot.name + ". Lance a isca!" : "Fique na margem de um rio, lago ou lagoa para pescar — ou toque na água perto de você.");
+            btn.textContent = "Lançar isca";
+            btn.disabled = false;
+          }
+        }
+        var fishBtnEl = document.getElementById("sFishBtn");
+        if (fishBtnEl) fishBtnEl.addEventListener("click", function () {
+          if (fishState.phase === "bite") fishPull();
+          else fishCast();
+        });
+        function renderFishing() {
+          var lvlEl = document.getElementById("sFishLvl");
+          if (lvlEl) lvlEl.textContent = "Nv. " + S.fish.lvl + " · " + S.fish.xp + "/" + fishXpNext() + " XP";
+          var spot = fishingSpot();
+          var spotEl = document.getElementById("sFishSpot");
+          if (spotEl) spotEl.textContent = "Local: " + (spot ? spot.name : "longe da água");
+          var cntEl = document.getElementById("sFishCount");
+          if (cntEl) cntEl.textContent = fishBagTotal() + " peixes na sacola · " + S.fish.total + " pescados";
+          renderFishStage();
+          /* varas */
+          var rodBox = document.getElementById("sRodList");
+          if (rodBox) {
+            rodBox.innerHTML = "";
+            RODS.forEach(function (rd, idx) {
+              var row = document.createElement("div");
+              row.className = "sys-row";
+              var tx = document.createElement("div");
+              tx.className = "tx";
+              tx.innerHTML = "<b></b><span></span>";
+              tx.querySelector("b").textContent = rd.name + (idx === S.fish.rod ? " · em uso" : "");
+              tx.querySelector("span").textContent = rd.desc + " · raros ×" + rd.rare + " · fuga " + Math.round(rd.escape * 100) + "%";
+              row.appendChild(tx);
+              var b = document.createElement("button");
+              b.type = "button";
+              if (idx === S.fish.rod) { b.className = "btn btn-ghost btn-sm"; b.disabled = true; b.textContent = "Equipada"; }
+              else if (idx === (S.fish.rod || 0) + 1) {
+                b.className = "btn btn-accent btn-sm";
+                b.textContent = "Comprar · " + fmtPts(rd.price) + " ouro";
+                b.disabled = S.gold < rd.price;
+                b.addEventListener("click", function () { buyRod(idx); });
+              } else if (idx < S.fish.rod) { b.className = "btn btn-ghost btn-sm"; b.disabled = true; b.textContent = "Sua"; }
+              else { b.className = "btn btn-ghost btn-sm"; b.disabled = true; b.textContent = "Compre a anterior"; }
+              row.appendChild(b);
+              rodBox.appendChild(row);
+            });
+          }
+          /* sacola de peixes */
+          var bagBox = document.getElementById("sFishBag");
+          if (bagBox) {
+            bagBox.innerHTML = "";
+            var any = false;
+            FISH.forEach(function (f) {
+              var n = S.fish.bag[f.id] || 0;
+              if (!n) return;
+              any = true;
+              var row = document.createElement("div");
+              row.className = "sys-row";
+              row.appendChild(fishIconCell(f));
+              var tx = document.createElement("div");
+              tx.className = "tx";
+              tx.innerHTML = "<b></b><span></span>";
+              tx.querySelector("b").textContent = f.name + " ×" + n;
+              tx.querySelector("span").textContent = FISH_RAR[f.rar].label + " · vale " + fmtPts(f.val) + " ouro · comer: +" + f.hp + " HP (próx. batalha) e +" + f.mp + " MP";
+              row.appendChild(tx);
+              var bEat = document.createElement("button");
+              bEat.type = "button"; bEat.className = "btn btn-accent btn-sm"; bEat.textContent = "Comer";
+              bEat.addEventListener("click", function () { eatFish(f.id); });
+              row.appendChild(bEat);
+              var bSell = document.createElement("button");
+              bSell.type = "button"; bSell.className = "btn btn-ghost btn-sm"; bSell.textContent = "Vender tudo";
+              bSell.addEventListener("click", function () { sellFish(f.id, true); });
+              row.appendChild(bSell);
+              bagBox.appendChild(row);
+            });
+            if (!any) bagBox.innerHTML = "<p class='shop-note'>Sua sacola está vazia — lance a isca num ponto de pesca!</p>";
+          }
+          /* coleção */
+          var colBox = document.getElementById("sFishCol");
+          if (colBox) {
+            colBox.innerHTML = "";
+            FISH.forEach(function (f) {
+              var rec = S.fish.col[f.id];
+              var cell = document.createElement("div");
+              cell.className = "bag-cell" + (rec && rec.n > 0 ? "" : " locked");
+              cell.appendChild(fishIconCell(f));
+              var b = document.createElement("b");
+              b.textContent = rec && rec.n > 0 ? f.name : "???";
+              cell.appendChild(b);
+              var sp = document.createElement("span");
+              sp.textContent = rec && rec.n > 0
+                ? FISH_RAR[f.rar].label + " · ×" + rec.n + " · maior: " + String(rec.best).replace(".", ",") + " kg"
+                : FISH_RAR[f.rar].label + " · " + (FISH_LOC_NAMES[f.loc] || f.loc);
+              cell.appendChild(sp);
+              colBox.appendChild(cell);
+            });
+          }
+        }
+
         /* ---------- objetivos ---------- */
         var QUESTS = [
           { id: "rochas10", name: "Quebrar 10 rochas", target: 10, rw: { gold: 300 }, prog: function () { return S.totalRocks; } },
@@ -13943,8 +14600,34 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           { id: "arena3", name: "Vencer 3 lutas na Arena", target: 3, rw: { rubies: 60 }, prog: function () { return S.arena.wins; } },
           { id: "pet1", name: "Ter um mascote", target: 1, rw: { rubies: 40 }, prog: function () { return Object.keys(S.pets.owned).length; } },
           { id: "main8", name: "Preencher as 8 Main Stones", target: 8, rw: { rubies: 100 }, prog: function () { return S.mainStones.filter(Boolean).length; } },
-          { id: "pedra7", name: "Ter uma pedra de grau 7 ou maior", target: 7, rw: { rubies: 70 }, prog: function () { var mx = 0; STONE_TIERS.forEach(function (d, i) { if ((S.stoneBag[d.id] || 0) > 0) mx = Math.max(mx, i + 1); }); return mx; } }
+          { id: "pedra7", name: "Ter uma pedra de grau 7 ou maior", target: 7, rw: { rubies: 70 }, prog: function () { var mx = 0; STONE_TIERS.forEach(function (d, i) { if ((S.stoneBag[d.id] || 0) > 0) mx = Math.max(mx, i + 1); }); return mx; } },
+          /* v32 · cadeias novas (prev = a missão anterior da cadeia, que
+             precisa ser RESGATADA para esta liberar): caça em biomas,
+             bosses, visitas, pesca e fusão de Pedras Evolutivas — o
+             progresso vem do rastreio salvo em S.track e S.fish */
+          { id: "cacaSlime", name: "Caçar 8 Slimes da Mata na Floresta", target: 8, rw: { gold: 1200 }, prog: function () { return S.track.kills["Slime da Mata"] || 0; } },
+          { id: "cacaLobo", prev: "cacaSlime", name: "Caçar 8 Lobos do Gelo no bioma de Gelo", target: 8, rw: { rubies: 60 }, prog: function () { return S.track.kills["Lobo do Gelo"] || 0; } },
+          { id: "cacaDemonio", prev: "cacaLobo", name: "Caçar 6 Demônios de Brasa no Vulcão", target: 6, rw: { rubies: 110, cons: "pocaoG", consN: 2 }, prog: function () { return S.track.kills["Demônio de Brasa"] || 0; } },
+          { id: "visita3", name: "Visitar 3 biomas diferentes", target: 3, rw: { gold: 900 }, prog: function () { return Object.keys(S.track.biomes).length; } },
+          { id: "boss1", prev: "visita3", name: "Derrotar 1 boss de bioma", target: 1, rw: { rubies: 80 }, prog: function () { var t = 0; for (var bk in S.track.bosses) t += S.track.bosses[bk] || 0; return t; } },
+          { id: "boss3", prev: "boss1", name: "Derrotar bosses em 3 biomas diferentes", target: 3, rw: { rubies: 150, evo: "stone_02", evoN: 1 }, prog: function () { return Object.keys(S.track.bosses).length; } },
+          { id: "pesca5", name: "Pescar 5 peixes", target: 5, rw: { gold: 600 }, prog: function () { return S.fish.total; } },
+          { id: "pesca25", prev: "pesca5", name: "Pescar 25 peixes", target: 25, rw: { rubies: 50 }, prog: function () { return S.fish.total; } },
+          { id: "pescaRaro", prev: "pesca25", name: "Pescar um peixe Raro ou melhor", target: 1, rw: { rubies: 70 }, prog: function () { return S.fish.bestRar >= 2 ? 1 : 0; } },
+          { id: "pescador5", prev: "pescaRaro", name: "Chegar ao nível 5 de pescador", target: 5, rw: { rubies: 60, xp: 300 }, prog: function () { return S.fish.lvl; } },
+          { id: "fusao3", name: "Fundir 3 Pedras Evolutivas", target: 3, rw: { gold: 1000 }, prog: function () { return S.track.fusions; } },
+          { id: "fusao10", prev: "fusao3", name: "Fundir 10 Pedras Evolutivas", target: 10, rw: { rubies: 90, evo: "stone_01", evoN: 3 }, prog: function () { return S.track.fusions; } }
         ];
+        function questById(id) { for (var i = 0; i < QUESTS.length; i++) if (QUESTS[i].id === id) return QUESTS[i]; return null; }
+        function questRwText(q) {
+          var parts = [];
+          if (q.rw.gold) parts.push(fmtPts(q.rw.gold) + " ouro");
+          if (q.rw.rubies) parts.push(q.rw.rubies + " rubis");
+          if (q.rw.xp) parts.push(fmtPts(q.rw.xp) + " XP");
+          if (q.rw.cons) { var cd = null; CONS_DEFS.forEach(function (c) { if (c.id === q.rw.cons) cd = c; }); parts.push((q.rw.consN || 1) + "× " + (cd ? cd.name : q.rw.cons)); }
+          if (q.rw.evo) { var ed = evoStoneById(q.rw.evo); parts.push((q.rw.evoN || 1) + "× " + (ed ? ed.name : q.rw.evo)); }
+          return parts.join(" · ");
+        }
         function renderQuests() {
           var box = document.getElementById("sQuestList");
           if (!box) return;
@@ -13953,32 +14636,41 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var p = Math.min(q.target, q.prog());
             var done = p >= q.target;
             var claimed = S.questsClaimed.indexOf(q.id) !== -1;
+            /* v32 · cadeia: a missão só libera depois que a anterior for resgatada */
+            var locked = !!q.prev && S.questsClaimed.indexOf(q.prev) === -1;
             var row = document.createElement("div");
             row.className = "sys-row";
             var cv = document.createElement("canvas");
             cv.width = 12; cv.height = 12; cv.className = "sys-ic";
-            drawPxIcon(cv, PX_ICONS.trophy.map, claimed ? "#8a8f98" : "#ffd23f", "#c96a2c");
+            drawPxIcon(cv, PX_ICONS.trophy.map, claimed || locked ? "#8a8f98" : "#ffd23f", "#c96a2c");
             row.appendChild(cv);
             var tx = document.createElement("div");
             tx.className = "tx";
             tx.innerHTML = "<b></b><span></span>";
             tx.querySelector("b").textContent = q.name;
-            tx.querySelector("span").textContent = fmtPts(p) + "/" + fmtPts(q.target) + " · recompensa: " + (q.rw.gold ? fmtPts(q.rw.gold) + " ouro" : q.rw.rubies + " rubis");
+            tx.querySelector("span").textContent = locked
+              ? "Bloqueada · resgate «" + (questById(q.prev) ? questById(q.prev).name : q.prev) + "» para liberar"
+              : fmtPts(p) + "/" + fmtPts(q.target) + " · recompensa: " + questRwText(q);
             row.appendChild(tx);
             var btn = document.createElement("button");
             btn.type = "button";
-            btn.className = "btn " + (done && !claimed ? "btn-accent" : "btn-ghost") + " btn-sm";
-            btn.disabled = !done || claimed;
-            btn.textContent = claimed ? "Resgatado ✓" : done ? "Resgatar" : "Em progresso";
+            btn.className = "btn " + (done && !claimed && !locked ? "btn-accent" : "btn-ghost") + " btn-sm";
+            btn.disabled = !done || claimed || locked;
+            btn.textContent = claimed ? "Resgatado ✓" : locked ? "Bloqueada" : done ? "Resgatar" : "Em progresso";
             btn.addEventListener("click", function () {
               if (S.questsClaimed.indexOf(q.id) !== -1 || q.prog() < q.target) return;
+              if (q.prev && S.questsClaimed.indexOf(q.prev) === -1) return;
               S.questsClaimed.push(q.id);
               if (q.rw.gold) { S.gold += q.rw.gold; S.totalGold += q.rw.gold; }
               if (q.rw.rubies) S.rubies += q.rw.rubies;
+              if (q.rw.xp) { S.xp += q.rw.xp; while (S.xp >= xpNext()) { S.xp -= xpNext(); S.level += 1; } }
+              if (q.rw.cons) S.cons[q.rw.cons] = (S.cons[q.rw.cons] || 0) + (q.rw.consN || 1);
+              if (q.rw.evo) S.evoStones[q.rw.evo] = (S.evoStones[q.rw.evo] || 0) + (q.rw.evoN || 1);
               setMinaMsg("Objetivo completo: " + q.name + "!", "win");
               sfxPlay("win");
               scheduleMinaSave();
               renderMinaAll();
+              renderQuests();
             });
             row.appendChild(btn);
             box.appendChild(row);
@@ -14406,6 +15098,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           { label: "Painel", icon: "bars", img: UI_DIR + "01_hud/hud_buff_sword", m: "#ffb340", r: "#7a4a12", go: function () { goPanel("sControlPanel"); } },
           { label: "GM", icon: "trophy", img: UI_DIR + "01_hud/hud_buff_skull", m: "#ffd23f", r: "#c23b4e", gmOnly: true, go: function () { if (isGM()) { gmUnlockAll(); goPanel("sGM"); } else setMinaMsg("Painel GM: só para o dono do jogo.", "lose"); } },
           { label: "Café", icon: "cafe", img: "menu-cafe", m: "#e8dcc2", r: "#c96a2c", go: function () { renderCafe(); goPanel("sCafe"); } },
+          { label: "Pesca", icon: "fish", m: "#57c8f2", r: "#ffd23f", go: function () { renderFishing(); goPanel("sFishing"); } },
+          { label: "Eventos", icon: "calendar", img: UI_DIR + "01_hud/hud_buff_sun", m: "#ffb340", r: "#e05252", go: function () { renderEvents(); goPanel("sEvents"); } },
           { label: "Pedras", icon: "gem", m: "#57d977", r: "#c9ffe0", go: function () { renderEvoAll(); goPanel("sCrystal"); } },
           { label: "Configurações", icon: "gear", img: "menu-config", m: "#9aa7b0", r: "#3c4650", go: function () { openSettings(); } }
         ];
