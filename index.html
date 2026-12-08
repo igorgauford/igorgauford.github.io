@@ -31,7 +31,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 36;
+      var SITE_VERSION = 37;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -950,8 +950,6 @@
       .mina-world .mina-zone { z-index: 3; pointer-events: none; text-shadow: 0 2px 10px rgba(0,0,0,.9); background: linear-gradient(180deg, rgba(10,6,3,.45), transparent); padding-bottom: 10px; }
       .mina-station-tip { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); z-index: 3; background: rgba(23,16,8,.9); border: 1px solid #ffb340; color: #ffd97a; font-family: "JetBrains Mono", monospace; font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-radius: 999px; pointer-events: none; white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; }
       .mina-station-tip[hidden] { display: none; }
-      .mina-joy { position: absolute; right: 14px; bottom: 14px; z-index: 4; width: 118px; height: 118px; border-radius: 50%; background: rgba(20,13,6,.5); border: 2px solid rgba(255,217,122,.4); touch-action: none; -webkit-tap-highlight-color: transparent; }
-      .mina-joy-knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffd97a, #b3541e); border: 2px solid rgba(0,0,0,.35); transform: translate(-50%, -50%); box-shadow: 0 4px 12px rgba(0,0,0,.5); pointer-events: none; }
       .mina-howto { margin: 0; padding: 12px 16px 2px; font-size: 13.5px; color: #a68d5f; line-height: 1.55; }
       .mina-howto b { color: #ffd97a; }
       .mina-stage .mina-hp { margin-bottom: 14px; }
@@ -971,8 +969,6 @@
       .mina-flash { animation: minaFlash 1.1s ease 2; }
       @keyframes minaFlash { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,179,64,0); } 50% { box-shadow: 0 0 0 3px rgba(255,179,64,.9); } }
       @media (prefers-reduced-motion: reduce) { .mina-flash { animation: none; } }
-      @media (max-width: 560px) { .mina-joy { width: 104px; height: 104px; right: 10px; bottom: 10px; } .mina-joy-knob { width: 48px; height: 48px; } }
-
 
       /* ---------- loja de equipamentos em pixel art ---------- */
       .mina-shop { margin-top: 22px; background: #17110b; border: 1px solid #3a2c1c; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
@@ -1089,10 +1085,6 @@
       .act-pot canvas { width: 30px; height: 30px; image-rendering: pixelated; }
       .act-pot b { position: absolute; right: -2px; bottom: -2px; background: #c23b2e; color: #fff; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 7px; border: 2px solid #ffe9bd; }
       @media (max-width: 560px) { .act-mine { width: 80px; height: 80px; } .act-mine canvas { width: 44px; height: 44px; } .act-auto { width: 54px; height: 54px; } }
-      .mina-joy { width: 148px !important; height: 148px !important; background: rgba(23, 17, 11, .38) !important; border: 3px solid rgba(255, 255, 255, .45) !important; backdrop-filter: none; }
-      .mina-joy .joy-arrow { position: absolute; color: rgba(255, 255, 255, .75); font-size: 17px; line-height: 1; pointer-events: none; }
-      .joy-arrow.up { top: 7px; left: 50%; transform: translateX(-50%); } .joy-arrow.down { bottom: 7px; left: 50%; transform: translateX(-50%); }
-      .joy-arrow.left { left: 9px; top: 50%; transform: translateY(-50%); } .joy-arrow.right { right: 9px; top: 50%; transform: translateY(-50%); }
       .sys-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
       .sys-tab { min-height: 42px; padding: 9px 16px; border-radius: 10px; border: 1px solid #3a2c1c; background: #241a10; color: #c9a86a; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
       .sys-tab.active { background: #ffb340; color: #241300; border-color: #ffb340; }
@@ -1580,7 +1572,6 @@
       .chat-toggle { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #7a4a12; background: radial-gradient(circle at 35% 30%, #ffd97a, #b3541e); color: #241300; font-size: 15px; cursor: pointer; box-shadow: inset 0 2px 3px rgba(255,255,255,.55), inset 0 -3px 5px rgba(0,0,0,.3), 0 3px 8px rgba(0,0,0,.4); transition: transform .2s ease; }
       .chatbar.collapsed .chat-toggle { transform: rotate(180deg); }
       #sChat { display: none; }
-      .mina-world .mina-joy { bottom: 62px; }
       .mina-world .act-col { bottom: 62px; }
 
       /* --- barra de vida da rocha sobre o canvas --- */
@@ -1604,11 +1595,9 @@
       .mina-menu button.mid { width: 66px; height: 66px; background: radial-gradient(circle at 35% 28%, #ffe082, #ffb340 48%, #c47b1e); border: 3px solid #7a4a12; color: #3a1c00; box-shadow: inset 0 2px 3px rgba(255,255,255,.7), inset 0 -5px 8px rgba(122,74,18,.55), 0 8px 18px rgba(0,0,0,.5); transform: translateY(-9px); }
       .mina-menu button.mid:active { transform: translateY(-7px); }
 
-      /* botões de ação sobre o canvas (AUTO, Minerar, poção) e joystick */
+      /* botões de ação sobre o canvas (AUTO, Minerar, poção) */
       .act-btn { border: 3px solid #d8b25e; background: radial-gradient(circle at 35% 28%, #6b4a26, #3a2a16 55%, #241a10); box-shadow: inset 0 2px 4px rgba(255,233,189,.45), inset 0 -6px 10px rgba(0,0,0,.5), 0 10px 22px rgba(0,0,0,.55); }
       .act-mine { width: 104px; height: 104px; }
-      .mina-world .mina-joy { border-color: rgba(255,217,122,.7) !important; background: radial-gradient(circle, rgba(58,42,22,.35), rgba(23,16,8,.5)) !important; box-shadow: inset 0 2px 6px rgba(255,255,255,.25), inset 0 -8px 14px rgba(0,0,0,.35), 0 10px 24px rgba(0,0,0,.45); }
-      .mina-joy-knob { width: 60px; height: 60px; background: radial-gradient(circle at 35% 28%, #ffe9a8, #ffb340 55%, #b3541e); border: 2px solid #7a4a12; box-shadow: inset 0 2px 3px rgba(255,255,255,.7), inset 0 -4px 6px rgba(122,74,18,.5), 0 6px 14px rgba(0,0,0,.55); }
       @media (max-width: 560px) { .mina-world .act-mine { width: 88px; height: 88px; } .mina-world .act-auto { width: 60px; height: 60px; } }
 
       /* abas, células e cartões internos com relevo */
@@ -1676,9 +1665,6 @@
       .mina-travel-row, .hunt-floor { background: linear-gradient(180deg, #2e1c0b, #1d1106); border: 1px solid #6e4a1a; border-radius: 10px; box-shadow: inset 0 1px 0 rgba(255,217,122,.18); }
       .hunt-floor:not(.locked) { border-color: #a8742a; }
       .mina-travel { background: linear-gradient(180deg, #3b2412, #241708); }
-      /* joystick semitransparente da prancha, com miolo metálico e gema azul */
-      .mina-world .mina-joy { background: radial-gradient(circle, rgba(52,64,84,.42), rgba(18,22,32,.5)) !important; border: 3px solid rgba(230,238,248,.55) !important; box-shadow: inset 0 2px 8px rgba(255,255,255,.28), inset 0 -10px 16px rgba(0,0,0,.4), 0 10px 24px rgba(0,0,0,.45); }
-      .mina-joy-knob { background: radial-gradient(circle at 50% 42%, #7dd8ff 0 16%, #e8eef4 17% 52%, #93a3b3 53% 82%, #5d6b7a 83% 100%); border: 2px solid rgba(23,16,8,.55); box-shadow: inset 0 2px 4px rgba(255,255,255,.8), inset 0 -5px 8px rgba(20,30,44,.5), 0 6px 14px rgba(0,0,0,.55); }
       /* ===== HUD principal da prancha (v18): couro marrom, moldura dourada,
          vida vermelha, mana azul (v23) e XP roxa, nível e moedas — na tela
          principal do jogo ===== */
@@ -1715,10 +1701,6 @@
       .menu-cell img.menu-cell-img { width: 46px; height: 46px; object-fit: contain; image-rendering: pixelated; background: #1d1106; border: 1px solid #8a5a1e; border-radius: 10px; box-shadow: inset 0 1px 0 rgba(255,217,122,.25), inset 0 -3px 6px rgba(0,0,0,.5); padding: 3px; }
       .hud-coin img { width: 17px; height: 17px; object-fit: contain; flex: none; image-rendering: pixelated; }
       .hud-coin.ruby img { border-radius: 0; transform: none; }
-      /* joystick da prancha: disco metálico semitransparente com setas */
-      .mina-world .mina-joy { background: url("assets/ui/ctrl-joystick.png") center / contain no-repeat !important; border-color: transparent !important; box-shadow: 0 10px 24px rgba(0,0,0,.45); }
-      .mina-world .mina-joy .joy-arrow { display: none; }
-      .mina-joy-knob { background: radial-gradient(circle at 50% 42%, #ffffff 0 30%, #d7dee5 55%, #93a3b3 85%, #5d6b7a 100%); border: 2px solid rgba(23,16,8,.5); box-shadow: inset 0 2px 4px rgba(255,255,255,.85), inset 0 -5px 8px rgba(20,30,44,.45), 0 6px 14px rgba(0,0,0,.5); }
       .act-pot-img { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
       .act-auto-img { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
       .act-btn .act-pot-img, .act-btn .act-auto-img { pointer-events: none; }
@@ -1772,10 +1754,10 @@
       /* ---------- tamanhos da interface do guia (seção 3) ----------
          A interface NÃO segue a grade do mapa: estes são os tamanhos de
          exibição da tabela, aplicados ao HUD, menu, Bag, Travel, Caça,
-         Stats, joystick e botões do jogo — ícones de menu 32×32 ·
+         Stats e botões do jogo — ícones de menu 32×32 ·
          ícones de habilidades 48×48 · ícones de inventário 32×32 ·
          slots da Bag 48×48 · retrato do jogador 64×64 · barras HP/MP
-         160–320 de largura × 16–24 de altura · joystick 128×128 ·
+         160–320 de largura × 16–24 de altura ·
          minimapa 128×128 (no drawMinimap, em JavaScript) · botões
          pequeno 96×32, médio 120×40 e grande 160×48. */
       .menu-ic-img { width: 32px; height: 32px; }
@@ -1792,7 +1774,6 @@
       .att-ic { width: 32px; height: 32px; }
       .shop-icon { width: 32px; height: 32px; }
       .hunt-drops img { width: 32px; height: 32px; }
-      .mina-joy { width: 128px !important; height: 128px !important; }
       /* botões do guia, só dentro do jogo (a página em volta não muda):
          médio 120×40 por padrão · pequeno 96×32 · grande 160×48 nas
          ações principais da tela de entrada */
@@ -1840,8 +1821,6 @@
       .mina-menu button[data-menu-go] { padding: 4px 2px; min-height: 76px; justify-content: center; }
       .mina-menu button[data-menu-go] .menu-ic-img { width: 56px; height: 65px; object-fit: contain; background: none; border: none; box-shadow: none; padding: 0; border-radius: 0; }
       .mina-menu button[data-menu-go] span { display: none; }
-      .mina-world .mina-joy { background: var(--uirpg-dpad) center / contain no-repeat !important; border-color: transparent !important; box-shadow: 0 10px 24px rgba(0,0,0,.45); }
-      .mina-joy .joy-arrow { display: none; }
       .act-btn.act-mine { background: var(--uirpg-act-empty) center / 100% 100% no-repeat; border-color: transparent; box-shadow: 0 8px 20px rgba(0,0,0,.45); }
       #sBattleMagic::before { content: ""; display: inline-block; width: 26px; height: 26px; margin-right: 6px; vertical-align: -7px; border-radius: 50%; background: var(--uirpg-skill) center / contain no-repeat; }
       #sBattleAuto::before { content: ""; display: inline-block; width: 26px; height: 26px; margin-right: 6px; vertical-align: -7px; border-radius: 50%; background: var(--uirpg-auto) center / contain no-repeat; }
@@ -1939,7 +1918,7 @@
          Leilão e o portão do Travel ficavam atrás dela — o "portão
          cortado" da foto). Agora ela fica no fluxo, LOGO ABAIXO do
          canvas: o mundo aparece inteiro, sem nada por cima da borda de
-         baixo, e o joystick e os botões de ação voltam para os cantos
+         baixo, e os botões de ação voltam para os cantos
          inferiores do canvas. */
       /* ---------- v29 · PEDRAS EVOLUTIVAS (categoria Pedras da Bag, fusão Crystal e Pedra de Poder) ---------- */
       .evo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
@@ -1991,9 +1970,78 @@
       .evo-hist-row span { color: #a68d5f; font-size: 12px; margin-left: auto; font-family: "JetBrains Mono", monospace; }
       @media (prefers-reduced-motion: reduce) { .evo-anim .evo-anim-in, .evo-anim .evo-anim-in-r, .evo-anim .evo-anim-out { animation: none; } }
       .mina-world .chatbar { position: static; margin: 10px 0 0; border-radius: 14px; }
-      .mina-world .mina-joy { bottom: 14px; }
       .mina-world .act-col { bottom: 14px; }
-      @media (max-width: 560px) { .mina-world .mina-joy { bottom: 10px; } .mina-world .act-col { bottom: 10px; } }
+      @media (max-width: 560px) { .mina-world .act-col { bottom: 10px; } }
+      /* ---------- v37 · LAYOUT MOBILE DO JOGO (pedido do Igor, com a foto
+         do iPhone dele) ----------
+         No celular o HUD, os botões de ação e as placas de informação
+         cobriam o mundo e o chat, e o canvas ficava espremido. Tudo aqui
+         vale SÓ em telas pequenas (≤700px) — o desktop não muda:
+         · o joystick virtual foi removido por completo (HTML, CSS e JS
+           apagados): no celular anda-se tocando no chão; no PC seguem
+           WASD/setas + clique.
+         · HUD compacto: a moldura do retrato cai de 264×100 para
+           176×66, as barras ficam finas e os contadores de ouro/rubis
+           viram uma coluna discreta ao lado da moldura.
+         · a barra de chat ganha altura fixa e compacta (48px, uma linha
+           só) e a coluna de ações (AUTO/Minerar/poção, bem menor)
+           ancora na base do CANVAS — 64px acima da base do mundo, que
+           é exatamente 8px acima do topo do chat: nada mais fica por
+           cima do chat nem do campo de digitar.
+         · a placa da área vira um selo pequeno no canto inferior
+           direito do canvas (o canto que o joystick ocupava), a vida
+           da rocha vira uma faixa fina centrada na base do canvas e a
+           dica de estação fica fina no topo — nenhuma cobre o centro.
+         · margens mínimas ao redor da moldura e cabeçalho da fase
+           compacto: o canvas usa a largura toda e o mundo domina a
+           tela. A barra inferior (Mascote/Stats/Travel/menu/Craft/
+           Loja/Bag) não muda — já estava proporcional na foto. */
+      @media (max-width: 700px) {
+        #minaView .wrap { padding: 0 2px; }
+        .mina-shell { border-radius: 14px; }
+        .mina-stage .stage-head { padding: 7px 10px; }
+        /* HUD compacto */
+        .hud-main { top: 6px; left: 6px; gap: 6px; }
+        .hud-framebox { width: 176px; height: 66px; }
+        .hud-framebox .hud-avatar { width: 52px; height: 52px; left: 9px; top: 7px; }
+        .hud-framebox .hud-mid { left: 66px; right: 6px; top: 5px; }
+        .hud-framebox .hud-name { padding: 2px 5px 3px; margin-bottom: 2px; }
+        .hud-framebox .hud-name b { font-size: 11px; }
+        .hud-framebox .hud-mid::after { top: 19px; bottom: -5px; }
+        .hud-framebox .hud-bar { height: 9px; margin-top: 2px; }
+        .hud-bar span { font-size: 8px; }
+        .hud-lvl { font-size: 9.5px; line-height: 14px; padding: 0 6px; }
+        .hud-coins { position: static; flex-direction: column; gap: 5px; padding-top: 3px; }
+        .hud-coin { width: 82px; height: 22px; padding: 0 9px 0 0; }
+        .hud-coin b { font-size: 11px; }
+        /* chat compacto de altura fixa — nada fica por cima dele */
+        .mina-world .chatbar { flex-wrap: nowrap; height: 48px; margin-top: 8px; padding: 5px 7px; gap: 6px; border-radius: 12px; }
+        .mina-world .chatbar .chatbar-msgs { flex: 1 1 auto; min-width: 0; font-size: 12px; text-align: left; white-space: nowrap; }
+        .mina-world .chatbar form { flex: 1.4 1 auto; min-width: 0; }
+        .mina-world .chatbar .chat-toggle { width: 34px; height: 34px; font-size: 13px; }
+        .mina-world .chatbar input { min-height: 36px; padding: 6px 9px; font-size: 13px; }
+        .mina-world .chatbar .btn { min-height: 36px; padding: 6px 10px; }
+        /* ações proporcionais, ancoradas na base do canvas (o chat ocupa
+           8px de margem + 48px = 56px abaixo do canvas; 64px dá a folga) */
+        .mina-world .act-col { left: 8px; bottom: 64px; gap: 5px; }
+        .mina-world .act-auto { width: 42px; height: 42px; font-size: 8px; }
+        .mina-world .act-auto .act-auto-img { width: 24px; height: 24px; }
+        .mina-world .act-mine { width: 52px; height: 52px; }
+        .mina-world .act-mine canvas { width: 30px; height: 30px; }
+        .mina-world .act-mine small { font-size: 8.5px; }
+        .mina-world .act-pot { width: 42px; height: 42px; }
+        .mina-world .act-pot .act-pot-img { width: 24px; height: 24px; }
+        .mina-world .act-pot small { font-size: 9px; }
+        /* placa da área: selo discreto no canto inferior direito */
+        .mina-world .mina-zone { left: auto; right: 8px; top: auto; bottom: 64px; text-align: right; font-size: 9px; letter-spacing: .08em; background: rgba(16, 10, 4, .55); padding: 4px 8px; border-radius: 8px; max-width: 46%; }
+        .mina-world .mina-zone b { font-size: 12px; margin-top: 1px; }
+        /* vida da rocha: faixa fina na base central do canvas */
+        .mina-world .hp-overlay { left: 50%; right: auto; top: auto; bottom: 64px; transform: translateX(-50%); width: min(210px, 46%); padding: 3px 10px 5px; }
+        .mina-world .hp-overlay .mina-hp-label { font-size: 10.5px; margin-bottom: 3px; }
+        .mina-world .hp-overlay .mina-hp-bar { height: 9px; }
+        /* dica de estação: faixa fina no topo, longe do centro do mundo */
+        .mina-world .mina-station-tip { top: 6px; font-size: 11px; padding: 4px 10px; max-width: 62%; }
+      }
     </style>
   </head>
   <body>
@@ -2364,7 +2412,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               <div class="project-info">
                 <img class="project-logo" src="assets/logo-harcal-stone.webp" alt="Logo do jogo Harcal Stone Online" width="76" height="76" loading="lazy" />
                 <h3>Harcal Stone Online</h3>
-                <p class="desc">RPG de mineração 2D online em pixel art estilo Tibia, com os sprites redesenhados a partir das imagens de referência: a folha de sprites de itens desenhada pelo próprio Igor (espadas de gelo e de runas, cajados de neve e de fogo, machados, armaduras, elmos alados e de chifres, anéis, colares, gemas facetadas e orbes em pixel art 2D com contorno escuro e cores fortes), os personagens remodelados em pixel art modelada a partir das artes de fantasia do arquivo do Igor (o arqueiro de capuz verde com arco, corda e cota de malha, os druidas de peles, penas e chifres de osso, a cavaleira de armadura dourada e os 15 mascotes desenhados por ele, que andam com o jogador nas 4 direções — todos com luz, sombra e volume, nada de boneco chapado) e a praça da cidade principal desenhada pelo próprio Igor — praça de pedra com muros ao redor e a fonte de cristal azul no centro, com Forja, Runas, Templo, Poções e Acessórios na fileira de cima, Banco, Loja Geral e Correio à esquerda, Mascotes, Guilda e Clã à direita e Trocas, Travel e Leilão embaixo, cada prédio abrindo o seu sistema, com NPCs parados na frente das lojas, tochas, canteiros de flores, bancos, árvores verdes e cerejeiras rosas — onde você encontra os outros jogadores e atravessa o portal do Travel para minerar nas 8 zonas da mina (WASD, setas ou joystick no celular). Colete pedras de várias raridades, melhore equipamentos até +15, troque skins do personagem (placa de nome, visual, rastro, dano e emblema) e mine com ajudantes automáticos e um parceiro ao seu lado. O progresso fica salvo na sua conta Google.</p>
+                <p class="desc">RPG de mineração 2D online em pixel art estilo Tibia, com os sprites redesenhados a partir das imagens de referência: a folha de sprites de itens desenhada pelo próprio Igor (espadas de gelo e de runas, cajados de neve e de fogo, machados, armaduras, elmos alados e de chifres, anéis, colares, gemas facetadas e orbes em pixel art 2D com contorno escuro e cores fortes), os personagens remodelados em pixel art modelada a partir das artes de fantasia do arquivo do Igor (o arqueiro de capuz verde com arco, corda e cota de malha, os druidas de peles, penas e chifres de osso, a cavaleira de armadura dourada e os 15 mascotes desenhados por ele, que andam com o jogador nas 4 direções — todos com luz, sombra e volume, nada de boneco chapado) e a praça da cidade principal desenhada pelo próprio Igor — praça de pedra com muros ao redor e a fonte de cristal azul no centro, com Forja, Runas, Templo, Poções e Acessórios na fileira de cima, Banco, Loja Geral e Correio à esquerda, Mascotes, Guilda e Clã à direita e Trocas, Travel e Leilão embaixo, cada prédio abrindo o seu sistema, com NPCs parados na frente das lojas, tochas, canteiros de flores, bancos, árvores verdes e cerejeiras rosas — onde você encontra os outros jogadores e atravessa o portal do Travel para minerar nas 8 zonas da mina (WASD, setas ou toque no chão no celular). Colete pedras de várias raridades, melhore equipamentos até +15, troque skins do personagem (placa de nome, visual, rastro, dano e emblema) e mine com ajudantes automáticos e um parceiro ao seu lado. O progresso fica salvo na sua conta Google.</p>
                 <button type="button" class="desc-toggle" aria-expanded="false">Ver mais</button>
                 <div class="tags"><span class="tag">JavaScript</span><span class="tag">Jogo idle</span><span class="tag">RPG</span></div>
                 <a class="project-link" href="#mina" data-open-mina>Jogar agora
@@ -2936,10 +2984,6 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               <canvas id="sCanvas" width="1248" height="768" role="img" aria-label="Mundo 2D de Harcal: você nasce na praça de pedra da cidade, ao redor da fonte de cristal, encontra outros jogadores e NPCs, abre os sistemas nos prédios da praça e usa o portal do Travel para ir às zonas da mina"></canvas>
               <div class="mina-zone"><span id="sZoneLabel">CIDADE PRINCIPAL</span><b id="sZoneName">Praça de Harcal</b></div>
               <div class="mina-station-tip" id="sStationTip" hidden></div>
-              <div class="mina-joy" id="sJoy" role="application" aria-label="Joystick virtual: arraste para andar com o minerador">
-                <span class="joy-arrow up">▲</span><span class="joy-arrow down">▼</span><span class="joy-arrow left">◀</span><span class="joy-arrow right">▶</span>
-                <div class="mina-joy-knob" id="sJoyKnob"></div>
-              </div>
               <div class="act-col" aria-label="Ações rápidas">
                 <button type="button" class="act-btn act-auto" id="sAutoBtn" aria-pressed="false"><img class="act-auto-img" data-uirpg="04_controls/btn_action_auto.png" alt="AUTO" width="48" height="48" /><small data-i18n="autoOff">desligado</small></button>
                 <button type="button" class="act-btn act-mine" id="sActMine" aria-label="Minerar com a pedra principal"><canvas id="sActStoneCv" width="16" height="16"></canvas><small data-i18n="mine">Minerar</small></button>
@@ -3859,7 +3903,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            quem já está dentro do jogo também cair na atualização. Por isso
            o version.json precisa trazer {"version": SITE_VERSION,
            "gameVersion": GAME_VERSION} nas duas cópias (raiz e assets/). */
-        var GAME_VERSION = 28;
+        var GAME_VERSION = 29;
         /* ---------- v26: NENHUMA imagem dos pacotes ui-rpg/pack2 entra
            embutida no HTML ----------
            A exportação para o GitHub embute (base64) todo caminho de
@@ -8197,7 +8241,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            ícones de menu 32×32 · ícones de habilidades 48×48 · ícones de
            inventário 32×32 · slots da Bag 48×48 · retrato do jogador
            64×64 · botões pequenos 96×32 · médios 120×40 · grandes 160×48
-           · barras HP/MP 160–320 × 16–24 · joystick 128×128 · minimapa
+           · barras HP/MP 160–320 × 16–24 · minimapa
            128×128. Aplicados no CSS da prancha (bloco "tamanhos da
            interface do guia" no fim do <style>) e no drawMinimap.
            SEÇÃO 5 DO GUIA — configuração do JavaScript (nitidez):
@@ -8393,8 +8437,6 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var sTravelEl = document.getElementById("sTravel");
         var sTravelList = document.getElementById("sTravelList");
         var sStationTip = document.getElementById("sStationTip");
-        var sJoy = document.getElementById("sJoy");
-        var sJoyKnob = document.getElementById("sJoyKnob");
         var travelZone = null;
         function effZone() { return travelZone !== null ? travelZone : minaZone(); }
         var player = { x: 2184, y: 2294, dir: 1, face: "sul", moving: false, phase: 0, swingT: 0, deadT: 0, castT: 0, running: false };
@@ -8402,7 +8444,6 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var sheetQueue = [];
         var walkTarget = null, targetRock = null, targetMineAcc = 0, trailAcc = 0, uiAcc = 0, stuckAcc = 0;
         var keysDown = {};
-        var joyVec = { x: 0, y: 0 }, joyActive = false, joyId = null;
         var rocks = [];
         var floatsArr = [];
         var partsArr = [];
@@ -11280,7 +11321,6 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (keysDown["KeyD"] || keysDown["ArrowRight"]) vx += 1;
             if (keysDown["KeyW"] || keysDown["ArrowUp"]) vy -= 1;
             if (keysDown["KeyS"] || keysDown["ArrowDown"]) vy += 1;
-            if (joyActive || joyVec.x !== 0 || joyVec.y !== 0) { vx = joyVec.x; vy = joyVec.y; }
           }
           var manual = vx !== 0 || vy !== 0;
           if (manual) { walkTarget = null; targetRock = null; }
@@ -11546,28 +11586,6 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           targetRock = null;
           walkTarget = { x: Math.max(34, Math.min(WW - 34, x)), y: Math.max(168, Math.min(WH - 14, y)) };
         });
-        function joyUpdate(e) {
-          var rect = sJoy.getBoundingClientRect();
-          var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-          var dx = e.clientX - cx, dy = e.clientY - cy;
-          var max = rect.width / 2 - 6;
-          var d = Math.hypot(dx, dy);
-          if (d > max) { dx = dx / d * max; dy = dy / d * max; }
-          joyVec.x = dx / max; joyVec.y = dy / max;
-          if (Math.hypot(joyVec.x, joyVec.y) < 0.18) { joyVec.x = 0; joyVec.y = 0; }
-          if (sJoyKnob) sJoyKnob.style.transform = "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px))";
-        }
-        if (sJoy) {
-          sJoy.addEventListener("pointerdown", function (e) { joyId = e.pointerId; joyActive = true; try { sJoy.setPointerCapture(e.pointerId); } catch (err) {} joyUpdate(e); e.preventDefault(); });
-          sJoy.addEventListener("pointermove", function (e) { if (joyActive && e.pointerId === joyId) joyUpdate(e); });
-          var joyEnd = function (e) {
-            if (e.pointerId !== joyId) return;
-            joyId = null; joyActive = false; joyVec.x = 0; joyVec.y = 0;
-            if (sJoyKnob) sJoyKnob.style.transform = "translate(-50%, -50%)";
-          };
-          sJoy.addEventListener("pointerup", joyEnd);
-          sJoy.addEventListener("pointercancel", joyEnd);
-        }
         var sTravelClose = document.getElementById("sTravelClose");
         if (sTravelClose) sTravelClose.addEventListener("click", function () { if (sTravelEl) sTravelEl.hidden = true; });
 
@@ -12460,7 +12478,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function mineClick() {
           if (inCity()) { setMinaMsg("Na praça não há rochas: atravesse o Portal da Mina, ao norte da cidade, para minerar — e volte pelo mesmo portal quando quiser.", "lose"); return; }
           var rock = nearestRock(135);
-          if (!rock) { setMinaMsg("Ande até perto de uma rocha para minerar — WASD, setas ou o joystick.", "lose"); return; }
+          if (!rock) { setMinaMsg("Ande até perto de uma rocha para minerar — WASD, setas ou toque no chão.", "lose"); return; }
           targetRock = rock;
           var crit = Math.random() < 0.10 + (typeof petBonus === "function" ? petBonus("crit") : 0);
           applyRockDamageTo(rock, clickDmg() * (crit ? 3 : 1), true);
@@ -12586,7 +12604,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (bgmGain && AC) bgmGain.gain.value = (S.settings.bgm / 100) * 0.045;
         }
         var INFO_TEXT = {
-          help: { pt: "Ande com WASD, setas ou o joystick. Aproxime-se de uma rocha na mina e toque em Minerar (ou E) para quebrá-la. Junte duas pedras iguais na Mochila para evoluir: as 8 Main Stones são o seu ataque. Compre equipamentos e avatares na Ruby Shop, adote um mascote, faça caçadas no Travel e resgate o prêmio do Login Diário todo dia às 7h.", en: "Move with WASD, arrow keys or the joystick. Walk up to a rock in the mine and tap Mine (or E) to break it. Combine two equal stones in the Backpack to evolve them: the 8 Main Stones are your attack. Buy equipment and avatars at the Ruby Shop, adopt a pet, go on hunts in Travel and claim the Daily Login prize every day at 7 AM." },
+          help: { pt: "Ande com WASD, setas ou tocando no chão. Aproxime-se de uma rocha na mina e toque em Minerar (ou E) para quebrá-la. Junte duas pedras iguais na Mochila para evoluir: as 8 Main Stones são o seu ataque. Compre equipamentos e avatares na Ruby Shop, adote um mascote, faça caçadas no Travel e resgate o prêmio do Login Diário todo dia às 7h.", en: "Move with WASD, arrow keys or by tapping the ground. Walk up to a rock in the mine and tap Mine (or E) to break it. Combine two equal stones in the Backpack to evolve them: the 8 Main Stones are your attack. Buy equipment and avatars at the Ruby Shop, adopt a pet, go on hunts in Travel and claim the Daily Login prize every day at 7 AM." },
           terms: { pt: "Harcal Stone Online é um jogo de demonstração feito para o portfólio. Ouro, rubis, itens e níveis são fictícios, valem só dentro do jogo e não podem ser comprados, vendidos nem trocados por dinheiro de verdade.", en: "Harcal Stone Online is a demo game made for this portfolio. Gold, rubies, items and levels are fictional, exist only inside the game and cannot be bought, sold or exchanged for real money." },
           privacy: { pt: "Seu progresso fica salvo na sua conta Google (Firebase), vinculado ao seu personagem. Outros jogadores veem apenas o nome do seu personagem, a posição dele no mundo, nível e mensagens do chat. Nenhum dado é vendido ou compartilhado com terceiros.", en: "Your progress is saved in your Google account (Firebase), tied to your character. Other players only see your character's name, its position in the world, level and chat messages. No data is sold or shared with third parties." }
         };
