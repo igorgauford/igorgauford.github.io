@@ -22,7 +22,7 @@
          por carregamento — sem loop infinito (o parâmetro r=1 marca que o
          reload forçado já aconteceu).
          SITE_VERSION é a versão DO SITE, independente da versão do jogo:
-         o GAME_VERSION do Harcal Stone (script principal, hoje 7) controla
+         o GAME_VERSION do Harcal Stone (script principal, hoje 8) controla
          só o logout do jogo ao atualizar (users/{uid}.gameVer) e NÃO entra
          nesta comparação. Antes os dois números eram o mesmo, e uma
          atualização só do site (sem mexer no jogo) não subia o version.json —
@@ -30,7 +30,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 14;
+      var SITE_VERSION = 15;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -96,7 +96,7 @@
               tryFetch(urls.slice(1)); /* ex.: version.json servido de assets/ */
             });
         }
-        tryFetch(["version.json", "data:application/json;base64,eyJ2ZXJzaW9uIjoxNH0="]);
+        tryFetch(["version.json", "data:application/json;base64,eyJ2ZXJzaW9uIjoxNX0="]);
       })();
     </script>
     <!-- Rolagem suave MANUAL (script abaixo): o Safari do iPhone ignora a
@@ -1200,9 +1200,6 @@
       .mina-hero { text-align: center; margin-bottom: 6px; }
       .mina-hero .sec-label { margin-bottom: 14px; }
       .mina-hero h2 { margin-bottom: 0; }
-      .howto-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px 4px; }
-      .howto-chip { display: inline-flex; align-items: center; gap: 8px; background: #0d0906; border: 1px solid #3a2c1c; border-radius: 999px; padding: 7px 13px 7px 8px; font-size: 13px; color: #d8c9a8; line-height: 1.3; }
-      .howto-chip kbd { font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 700; color: #241300; background: #ffb340; border-radius: 7px; padding: 3px 8px; white-space: nowrap; }
       .gate-logo { display: block; width: 128px; height: 128px; object-fit: cover; margin: 0 auto 14px; border: 2px solid #ffb340; box-shadow: 0 10px 26px rgba(0,0,0,.5); }
       .gate-logo-game { border-radius: 20px; }
       .gate-logo-conta { border-radius: 50%; }
@@ -1419,6 +1416,108 @@
         h1 { font-size: 80px; }
         .hero-role { font-size: 22px; }
       }
+
+      /* ================================================================
+         HARCAL STONE ONLINE v8 — tela maior, menus DENTRO do jogo e
+         visual 3D dourado (gradientes, brilho no topo, relevo e sombra,
+         no mesmo dourado/âmbar da moldura do logo do jogo)
+         ================================================================ */
+      /* --- moldura da tela do jogo: compacta em cima, canvas dominante --- */
+      #minaView.panel { padding: 10px 0 30px; }
+      #minaView .wrap { max-width: 1380px; }
+      #minaView .panel-top { margin-bottom: 10px; }
+      .mina-hero { display: flex; align-items: center; justify-content: center; gap: 14px; text-align: left; margin-bottom: 10px; }
+      .mina-hero .sec-label { display: none; }
+      .mina-hero .harcal-logo { width: 58px; height: 58px; margin: 0; border-radius: 16px; border: 2px solid #c9973f; box-shadow: 0 0 0 1px rgba(255,179,64,.3), 0 8px 20px rgba(0,0,0,.45); }
+      .mina-hero h2 { font-size: clamp(22px, 3.4vw, 30px); margin: 0; }
+      .mina-gate { margin-top: 8px; }
+      .gate-box { border: 2px solid #8a6a35; border-radius: 20px; background: linear-gradient(180deg, #2a1e11, #17110b); box-shadow: inset 0 1px 0 rgba(255,217,122,.3), inset 0 -12px 24px rgba(0,0,0,.4), 0 20px 44px rgba(0,0,0,.5); }
+      .mina-shell { border: 2px solid #8a6a35; border-radius: 24px; background: linear-gradient(180deg, #241a10, #17110b); box-shadow: inset 0 1px 0 rgba(255,217,122,.35), inset 0 -16px 32px rgba(0,0,0,.45), 0 24px 60px rgba(0,0,0,.5); }
+      .mina-shell .game-grid { grid-template-columns: 1fr; }
+      .mina-stage .stage-head { background: linear-gradient(180deg, #3a2a16, #241a10); border-bottom: 2px solid #6b4a26; box-shadow: inset 0 1px 0 rgba(255,217,122,.3); }
+      .mina-online-pill { background: linear-gradient(180deg, #2a1e11, #17110b); border: 1px solid #6b4a26; box-shadow: inset 0 1px 0 rgba(255,217,122,.25), 0 4px 10px rgba(0,0,0,.35); }
+      /* canvas maior: no PC ocupa a largura toda da moldura (sem a coluna
+         lateral, que virou painel interno); no celular a altura vem da
+         ALTURA da tela (dvh), descontando só o cabeçalho compacto acima
+         do jogo e a barra inferior do jogo (~300px) — assim o canvas
+         ocupa a maior parte da altura da tela e domina a tela */
+      @media (max-width: 700px) {
+        #minaView .wrap { padding: 0 6px; }
+        #minaView.panel { padding: 6px 0 20px; }
+        #sCanvas { height: calc(100vh - 300px); height: calc(100dvh - 300px); min-height: 320px; }
+        .mina-hero { justify-content: flex-start; }
+      }
+
+      /* --- painéis internos: overlay sobre o canvas, dentro do jogo --- */
+      .panel-host { position: absolute; inset: 0; z-index: 44; display: flex; flex-direction: column; background: rgba(13, 9, 6, .78); }
+      .panel-host[hidden] { display: none; }
+      .panel-host-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 10px 9px 16px; background: linear-gradient(180deg, #ffdf8e, #ffb340 55%, #e08a1e); border-bottom: 2px solid #7a4a12; box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 4px 12px rgba(0,0,0,.4); }
+      .panel-host-head b { color: #3a1c00; font-size: 17px; text-shadow: 0 1px 0 rgba(255,255,255,.45); }
+      .panel-host-close { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #7a2a1e; background: radial-gradient(circle at 35% 30%, #ff9d8a, #c23b2e 70%); color: #fff; font-size: 23px; font-weight: 900; line-height: 1; cursor: pointer; box-shadow: inset 0 2px 3px rgba(255,255,255,.5), inset 0 -3px 5px rgba(0,0,0,.3), 0 4px 10px rgba(0,0,0,.4); }
+      .panel-host-close:active { transform: translateY(2px); }
+      .panel-host-body { flex: 1; overflow-y: auto; padding: 12px; -webkit-overflow-scrolling: touch; }
+      .panel-host .game-panel { display: none; }
+      .panel-host .game-panel.open { display: block; }
+      .panel-host #sControlPanel.open { display: flex; }
+      .panel-host .mina-shop, .panel-host .mina-profile { margin: 0; border-radius: 18px; border: 1px solid #6b4a26; background: linear-gradient(180deg, #2a1e11, #1d1409); box-shadow: inset 0 1px 0 rgba(255,217,122,.25), 0 14px 34px rgba(0,0,0,.5); }
+      .panel-host .g-controls { background: linear-gradient(180deg, #2a1e11, #1d1409); border: 1px solid #6b4a26; border-radius: 18px; box-shadow: inset 0 1px 0 rgba(255,217,122,.25), 0 14px 34px rgba(0,0,0,.5); }
+      @media (max-width: 700px) { .panel-host-body { padding: 8px; } }
+      .menu-grid-overlay { z-index: 47; box-shadow: inset 0 0 0 2px #6b4a26, inset 0 0 60px rgba(0,0,0,.6); }
+      .set-overlay { z-index: 48; }
+      .mina-battle { z-index: 48; }
+
+      /* --- chat do mundo dentro do jogo: barra sobre o canvas, recolhível --- */
+      .mina-world .chatbar { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 27; margin: 0; border-radius: 16px; border: 2px solid #6b4a26; background: linear-gradient(180deg, rgba(58,42,22,.97), rgba(29,20,9,.97)); box-shadow: inset 0 1px 0 rgba(255,217,122,.3), 0 10px 24px rgba(0,0,0,.5); padding: 7px 9px; }
+      .chatbar.collapsed .chatbar-form { display: none; }
+      .chat-toggle { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #7a4a12; background: radial-gradient(circle at 35% 30%, #ffd97a, #b3541e); color: #241300; font-size: 15px; cursor: pointer; box-shadow: inset 0 2px 3px rgba(255,255,255,.55), inset 0 -3px 5px rgba(0,0,0,.3), 0 3px 8px rgba(0,0,0,.4); transition: transform .2s ease; }
+      .chatbar.collapsed .chat-toggle { transform: rotate(180deg); }
+      #sChat { display: none; }
+      .mina-world .mina-joy { bottom: 62px; }
+      .mina-world .act-col { bottom: 62px; }
+
+      /* --- barra de vida da rocha sobre o canvas --- */
+      .mina-world .hp-overlay { position: absolute; top: 54px; left: 50%; transform: translateX(-50%); width: min(400px, 56%); margin: 0; z-index: 5; background: rgba(23,16,8,.78); border: 1px solid rgba(255,179,64,.55); border-radius: 999px; padding: 5px 14px 8px; box-shadow: inset 0 1px 0 rgba(255,217,122,.25), 0 6px 16px rgba(0,0,0,.45); }
+      .mina-world .mina-station-tip { top: 100px; }
+
+      /* --- botões 3D dourados em toda a tela do jogo --- */
+      #minaView .btn { border-radius: 14px; }
+      #minaView .btn-accent { background: linear-gradient(180deg, #ffe082, #ffb340 45%, #f08c0a); border: 1px solid #7a4a12; color: #2a1500; box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -3px 0 rgba(122,74,18,.5), 0 6px 14px rgba(0,0,0,.45); text-shadow: 0 1px 0 rgba(255,255,255,.35); }
+      #minaView .btn-accent:hover { background: linear-gradient(180deg, #ffecb0, #ffc266 45%, #ff9a2f); }
+      #minaView .btn-accent:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(122,74,18,.5), 0 2px 6px rgba(0,0,0,.4); }
+      #minaView .btn-ghost { background: linear-gradient(180deg, #3a2a16, #241a10); border: 1px solid #8a6a35; color: #ffe9bd; box-shadow: inset 0 1px 0 rgba(255,217,122,.3), inset 0 -3px 0 rgba(0,0,0,.35), 0 4px 10px rgba(0,0,0,.35); }
+      #minaView .btn-ghost:hover { border-color: #ffb340; color: #ffd97a; }
+      #minaView .mina-logout-top { background: linear-gradient(180deg, #8a2b2b, #571c1c); border-color: #a03a3a; color: #ffd9d9; }
+      #minaView input, #minaView select { box-shadow: inset 0 2px 5px rgba(0,0,0,.5); }
+
+      /* barra inferior do jogo (Mascote/Stats/Travel/menu/Craft/Loja/Bag) */
+      .mina-menu { background: linear-gradient(180deg, #54401f, #3a2a16 45%, #241a10); border: 1px solid #6b4a26; border-top: 3px solid #ffb340; box-shadow: inset 0 1px 0 rgba(255,217,122,.35), inset 0 -10px 18px rgba(0,0,0,.35); padding: 10px 8px 8px; gap: 5px; }
+      .mina-menu button { background: linear-gradient(180deg, rgba(255,217,122,.16), rgba(0,0,0,.18)); border: 1px solid rgba(255,179,64,.4); border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -3px 0 rgba(0,0,0,.3), 0 3px 8px rgba(0,0,0,.3); min-height: 66px; }
+      .mina-menu button:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 1px 4px rgba(0,0,0,.35); }
+      .mina-menu button.mid { width: 66px; height: 66px; background: radial-gradient(circle at 35% 28%, #ffe082, #ffb340 48%, #c47b1e); border: 3px solid #7a4a12; color: #3a1c00; box-shadow: inset 0 2px 3px rgba(255,255,255,.7), inset 0 -5px 8px rgba(122,74,18,.55), 0 8px 18px rgba(0,0,0,.5); transform: translateY(-9px); }
+      .mina-menu button.mid:active { transform: translateY(-7px); }
+
+      /* botões de ação sobre o canvas (AUTO, Minerar, poção) e joystick */
+      .act-btn { border: 3px solid #d8b25e; background: radial-gradient(circle at 35% 28%, #6b4a26, #3a2a16 55%, #241a10); box-shadow: inset 0 2px 4px rgba(255,233,189,.45), inset 0 -6px 10px rgba(0,0,0,.5), 0 10px 22px rgba(0,0,0,.55); }
+      .act-mine { width: 104px; height: 104px; }
+      .mina-world .mina-joy { border-color: rgba(255,217,122,.7) !important; background: radial-gradient(circle, rgba(58,42,22,.35), rgba(23,16,8,.5)) !important; box-shadow: inset 0 2px 6px rgba(255,255,255,.25), inset 0 -8px 14px rgba(0,0,0,.35), 0 10px 24px rgba(0,0,0,.45); }
+      .mina-joy-knob { width: 60px; height: 60px; background: radial-gradient(circle at 35% 28%, #ffe9a8, #ffb340 55%, #b3541e); border: 2px solid #7a4a12; box-shadow: inset 0 2px 3px rgba(255,255,255,.7), inset 0 -4px 6px rgba(122,74,18,.5), 0 6px 14px rgba(0,0,0,.55); }
+      @media (max-width: 560px) { .mina-world .act-mine { width: 88px; height: 88px; } .mina-world .act-auto { width: 60px; height: 60px; } }
+
+      /* abas, células e cartões internos com relevo */
+      .sys-tab, .pf-tab, .pf-skin-cat { background: linear-gradient(180deg, #3a2a16, #241a10); border-color: #6b4a26; border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255,217,122,.25), inset 0 -3px 0 rgba(0,0,0,.3), 0 3px 8px rgba(0,0,0,.3); }
+      .sys-tab.active, .pf-tab.active { background: linear-gradient(180deg, #ffe082, #ffb340 55%, #f08c0a); color: #2a1500; border-color: #7a4a12; box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -3px 0 rgba(122,74,18,.5), 0 4px 10px rgba(0,0,0,.4); }
+      .pf-skin-cat.active { background: linear-gradient(180deg, #ffe082, #ffb340 55%, #f08c0a); border-color: #7a4a12; color: #2a1500; }
+      .shop2-tab { background: linear-gradient(180deg, #3a2a16, #241a10); box-shadow: inset 0 1px 0 rgba(255,217,122,.22), 0 3px 8px rgba(0,0,0,.3); }
+      .shop2-tab.active { background: linear-gradient(180deg, #ffe082, #ffb340 55%, #f08c0a); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -3px 0 rgba(122,74,18,.5), 0 4px 10px rgba(0,0,0,.4); }
+      .menu-cell { background: linear-gradient(180deg, #3a2a16, #241a10); border: 1px solid #6b4a26; border-radius: 16px; box-shadow: inset 0 1px 0 rgba(255,217,122,.3), inset 0 -4px 8px rgba(0,0,0,.35), 0 5px 12px rgba(0,0,0,.35); }
+      .menu-cell:active { transform: translateY(2px); }
+      .mina-travel, .chatwin { border: 2px solid #c9973f; border-radius: 18px; box-shadow: inset 0 1px 0 rgba(255,217,122,.35), 0 24px 50px rgba(0,0,0,.65); }
+      .set-box { border: 2px solid #c9973f; box-shadow: inset 0 1px 0 rgba(255,217,122,.3), 0 24px 50px rgba(0,0,0,.65); }
+      .mina-travel-close { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9d8a, #c23b2e 70%); border: 2px solid #7a2a1e; color: #fff; font-weight: 900; box-shadow: inset 0 2px 3px rgba(255,255,255,.5), inset 0 -3px 5px rgba(0,0,0,.3), 0 4px 10px rgba(0,0,0,.4); }
+      .mina-up, .sys-row, .social-row, .stone-row, .rk-row, .hunt-card, .pf-skin, .pf-partner, .mina-wallet div { background: linear-gradient(180deg, #2a1e11, #1d1409); box-shadow: inset 0 1px 0 rgba(255,217,122,.16), inset 0 -3px 6px rgba(0,0,0,.3), 0 4px 10px rgba(0,0,0,.3); }
+      .shop-cell, .bag-cell, .att-cell, .gear-slot, .pf-slot, .pf-stone { box-shadow: inset 0 1px 0 rgba(255,217,122,.18), inset 0 -3px 6px rgba(0,0,0,.3), 0 4px 10px rgba(0,0,0,.3); }
+      .shop2-card { box-shadow: inset 0 1px 0 #ffffff, 0 6px 14px rgba(0,0,0,.35); }
+      .price-bar, .shop2-price { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.35), 0 4px 10px rgba(0,0,0,.35); }
     </style>
   </head>
   <body>
@@ -2418,46 +2517,23 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <div class="menu-grid-head"><b data-i18n="menu">Menu</b><button type="button" class="mina-travel-close" id="sMenuClose" aria-label="Fechar o menu">&times;</button></div>
                 <div class="menu-grid" id="sMenuCells"></div>
               </div>
+            <div class="mina-hp hp-overlay">
+              <div class="mina-hp-label"><span id="sRockName">Rocha comum</span><b id="sRockHp">20 / 20</b></div>
+              <div class="mina-hp-bar"><div class="mina-hp-fill" id="sRockFill"></div></div>
             </div>
-            <div class="chatbar" id="sChatBar">
+              
+<div class="chatbar" id="sChatBar">
               <button type="button" class="chatbar-msgs" id="sChatBarMsgs" aria-label="Abrir o chat do mundo"><span class="chat-empty">Chat do mundo — toque para conversar com quem está online.</span></button>
+              <button type="button" class="chat-toggle" id="sChatToggle" aria-label="Recolher ou expandir o chat" aria-expanded="true">&#9662;</button>
               <form class="chatbar-form" id="sChatBarForm">
                 <input id="sChatBarInput" type="text" maxlength="200" placeholder="Conversar…" autocomplete="off" aria-label="Mensagem rápida do chat" />
                 <button class="btn btn-accent btn-sm" type="submit" data-i18n="send">Enviar</button>
               </form>
             </div>
-            <nav class="mina-menu" id="sMinaMenu" aria-label="Menu do jogo">
-              <button type="button" class="gmenu-btn" data-menu-go="pets"><canvas class="menu-ic-cv" width="12" height="12" data-pxic="pet"></canvas><span data-i18n="mPets">Mascote</span></button>
-              <button type="button" class="gmenu-btn" data-menu-go="stats"><canvas class="menu-ic-cv" width="12" height="12" data-pxic="stats"></canvas><span data-i18n="mStats">Stats</span></button>
-              <button type="button" class="gmenu-btn" data-menu-go="travel"><canvas class="menu-ic-cv" width="12" height="12" data-pxic="travel"></canvas><span data-i18n="mTravel">Travel</span></button>
-              <button type="button" class="gmenu-btn mid" id="sMenuOpen" aria-label="Abrir o menu central"><span class="menu-mid-x">=</span></button>
-              <button type="button" class="gmenu-btn" data-menu-go="craft"><canvas class="menu-ic-cv" width="12" height="12" data-pxic="craft"></canvas><span data-i18n="mCraft">Craft</span></button>
-              <button type="button" class="gmenu-btn" data-menu-go="shop"><canvas class="menu-ic-cv" width="12" height="12" data-pxic="loja"></canvas><span data-i18n="mShop">Loja</span></button>
-              <button type="button" class="gmenu-btn" data-menu-go="bag"><canvas class="menu-ic-cv" width="12" height="12" data-pxic="bag"></canvas><span data-i18n="mBag">Bag</span></button>
-            </nav>
-            <div class="howto-chips" aria-label="Como jogar">
-              <span class="howto-chip"><kbd>WASD · Setas</kbd> andar</span>
-              <span class="howto-chip"><kbd>Joystick</kbd> andar no celular</span>
-              <span class="howto-chip"><kbd>Cidade</kbd> você nasce na praça e encontra os jogadores</span>
-              <span class="howto-chip"><kbd>Portal</kbd> cidade ⇄ zonas da mina</span>
-              <span class="howto-chip"><kbd>E · Espaço</kbd> minerar perto da rocha · falar com NPC</span>
-              <span class="howto-chip"><kbd>2 pedras iguais</kbd> evoluem para a próxima</span>
-            </div>
-            <div class="mina-hp">
-              <div class="mina-hp-label"><span id="sRockName">Rocha comum</span><b id="sRockHp">20 / 20</b></div>
-              <div class="mina-hp-bar"><div class="mina-hp-fill" id="sRockFill"></div></div>
-            </div>
-            <div class="mina-chat" id="sChat">
-              <p class="p-sym" style="margin:0 0 6px">CHAT DO MUNDO · <span id="sOnlineCount">1 online na cidade</span></p>
-              <p class="chat-online" id="sOnlineList">Só você na cidade por enquanto.</p>
-              <div class="chat-msgs" id="sChatMsgs"><p class="chat-empty">Sem mensagens ainda — diga oi para quem estiver online!</p></div>
-              <form class="chat-form" id="sChatForm">
-                <input id="sChatInput" type="text" maxlength="200" placeholder="Conversar com quem está online…" autocomplete="off" aria-label="Mensagem do chat" />
-                <button class="btn btn-accent btn-sm" type="submit">Enviar</button>
-              </form>
-            </div>
-          </div>
-          <div class="g-controls">
+              <div class="panel-host" id="sPanelHost" hidden role="dialog" aria-label="Painel do jogo">
+                <div class="panel-host-head"><b id="sPanelTitle">Painel do jogo</b><button type="button" class="panel-host-close" id="sPanelClose" aria-label="Fechar o painel">&times;</button></div>
+                <div class="panel-host-body">
+<div class="g-controls game-panel" id="sControlPanel">
             <div class="g-account">
               <div id="sLoggedOut">
                 <button class="btn btn-ghost g-google" id="sLogin" type="button">
@@ -2516,11 +2592,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             <p class="g-pot idle" id="sPot">Rochas quebradas: 0 · Zonas avançam a cada 5 rochas</p>
             <p class="g-msg" id="sMsg" aria-live="polite">Toque na rocha para minerar. Cada rocha quebrada rende ouro, XP e pode derrubar um item para a mochila.</p>
           </div>
-        </div>
-        </div>
-
         <!-- LOJA RUBY SHOP -->
-        <div class="mina-shop" id="sShop">
+        <div class="mina-shop game-panel" id="sShop">
           <div class="shop2-head">
             <canvas id="sShopKeeperCv" width="48" height="56" aria-hidden="true"></canvas>
             <div class="shop2-title"><b data-i18n="rubyShop">Ruby Shop</b><span data-i18n="shopSub">A vendedora Lia cuida da loja da praça</span></div>
@@ -2543,7 +2616,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         </div>
 
         <!-- MOCHILA · MAIN STONES E ABAS -->
-        <div class="mina-shop" id="sStones">
+        <div class="mina-shop game-panel" id="sStones">
           <div class="mina-profile-head">
             <b><span data-i18n="bagTitle">Mochila</span><span data-i18n="bagSub">MAIN STONES ATACAM · O RESTO FICA NA RESERVA</span></b>
             <button class="btn btn-accent btn-sm" id="sCombineAll" type="button" data-i18n="combineAll">Combinar tudo</button>
@@ -2586,7 +2659,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         </div>
 
         <!-- PERFIL DO MINERADOR -->
-        <div class="mina-profile" id="sProfile">
+        <div class="mina-profile game-panel" id="sProfile">
           <div class="mina-profile-head">
             <b>Perfil<span>STATS · EQUIPAMENTOS · SKINS · CASAL</span></b>
             <div class="pf-tabs" role="tablist" aria-label="Abas do perfil">
@@ -2640,7 +2713,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         </div>
 
         <!-- MASCOTES -->
-        <div class="mina-shop" id="sPets">
+        <div class="mina-shop game-panel" id="sPets">
           <div class="mina-profile-head"><b><span data-i18n="pets">Mascotes</span><span data-i18n="petsSub">O PET EQUIPADO ANDA COM VOCÊ · AS HABILIDADES DE TODOS SOMAM</span></b></div>
           <div class="shop-body">
             <p class="shop-note" data-i18n="petsNote">Ganhe pets no Ovo de Pet (loja RUBY e aba Other da mochila). O pet equipado acompanha você na cidade e na mina e ganha XP a cada rocha quebrada.</p>
@@ -2649,7 +2722,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         </div>
 
         <!-- RANKING -->
-        <div class="mina-shop" id="sRank">
+        <div class="mina-shop game-panel" id="sRank">
           <div class="mina-profile-head"><b>Ranking<span data-i18n="rankSub">RESET TODA SEGUNDA-FEIRA</span></b><button class="btn btn-ghost btn-sm" id="sRankReload" type="button" data-i18n="reload">Atualizar</button></div>
           <div class="shop-body">
             <div class="sys-tabs" id="sRankTabs" role="tablist" aria-label="Abas do ranking">
@@ -2663,7 +2736,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         </div>
 
         <!-- CAÇADAS · TRAVEL -->
-        <div class="mina-shop" id="sHunts">
+        <div class="mina-shop game-panel" id="sHunts">
           <div class="mina-profile-head"><b><span data-i18n="hunts">Caçadas</span><span data-i18n="huntsSub">TRAVEL · MASMORRAS, TORRE, ARENA E RAIDS</span></b></div>
           <div class="shop-body">
             <p class="shop-note" data-i18n="huntsNote">Escolha um destino e um andar. Vença os monstros para ganhar EXP, ouro, pedras e runas. Na Arena você enfrenta o poder de outro jogador — vença para subir de rank PvP.</p>
@@ -2672,13 +2745,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         </div>
 
         <!-- BUFFS DE MINERAÇÃO -->
-        <div class="mina-shop" id="sBuffs">
+        <div class="mina-shop game-panel" id="sBuffs">
           <div class="mina-profile-head"><b><span data-i18n="buffs">Buffs de Mineração</span><span data-i18n="buffsSub">AUTOMAÇÃO COMPRÁVEL DA MINA</span></b></div>
           <div class="shop-body"><div id="sBuffList"></div></div>
         </div>
 
         <!-- LOGIN DIÁRIO -->
-        <div class="mina-shop" id="sAttend">
+        <div class="mina-shop game-panel" id="sAttend">
           <div class="mina-profile-head"><b><span data-i18n="attend">Login Diário</span><span data-i18n="attendSub">UM PRÊMIO NOVO TODO DIA ÀS 7H</span></b><span class="shop-gold"><span data-i18n="todayPrize">Prêmio de hoje</span>: <b id="sAttendToday">—</b></span></div>
           <div class="shop-body">
             <p class="shop-note" id="sAttendMonth"></p>
@@ -2687,13 +2760,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         </div>
 
         <!-- CLÃ -->
-        <div class="mina-shop" id="sClan">
+        <div class="mina-shop game-panel" id="sClan">
           <div class="mina-profile-head"><b><span data-i18n="clan">Clã</span><span data-i18n="clanSub">CRIE OU ENTRE NUM CLÃ · MEMBROS E CHAT DO CLÃ</span></b></div>
           <div class="shop-body"><div id="sClanBody"></div></div>
         </div>
 
         <!-- GRUPOS -->
-        <div class="mina-shop" id="sGroups">
+        <div class="mina-shop game-panel" id="sGroups">
           <div class="mina-profile-head"><b><span data-i18n="groups">Grupos</span><span data-i18n="groupsSub">CRIE UM GRUPO OU ENTRE NUM GRUPO ABERTO</span></b></div>
           <div class="shop-body">
             <form class="mini-form" id="sGroupForm">
@@ -2705,13 +2778,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         </div>
 
         <!-- OBJETIVOS -->
-        <div class="mina-shop" id="sQuests">
+        <div class="mina-shop game-panel" id="sQuests">
           <div class="mina-profile-head"><b><span data-i18n="quests">Objetivos</span><span data-i18n="questsSub">COMPLETE E RESGATE OURO E RUBIS</span></b></div>
           <div class="shop-body"><div id="sQuestList"></div></div>
         </div>
 
         <!-- ITEM EXCHANGE -->
-        <div class="mina-shop" id="sMarket">
+        <div class="mina-shop game-panel" id="sMarket">
           <div class="mina-profile-head"><b>Item Exchange<span data-i18n="marketSub">JOGADORES VENDEM ITENS POR OURO</span></b><button class="btn btn-ghost btn-sm" id="sMarketReload" type="button" data-i18n="reload">Atualizar</button></div>
           <div class="shop-body">
             <form class="mini-form" id="sMarketForm">
@@ -2725,7 +2798,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         </div>
 
         <!-- TRADE -->
-        <div class="mina-shop" id="sTrade">
+        <div class="mina-shop game-panel" id="sTrade">
           <div class="mina-profile-head"><b>Trade<span data-i18n="tradeSub">TROCA DIRETA ENTRE DOIS JOGADORES · OS DOIS CONFIRMAM</span></b><button class="btn btn-ghost btn-sm" id="sTradeReload" type="button" data-i18n="reload">Atualizar</button></div>
           <div class="shop-body">
             <form class="mini-form" id="sTradeForm">
@@ -2738,6 +2811,35 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             <div id="sTradeList"></div>
           </div>
         </div>
+                </div>
+              </div>
+            </div>
+            
+            <nav class="mina-menu" id="sMinaMenu" aria-label="Menu do jogo">
+              <button type="button" class="gmenu-btn" data-menu-go="pets"><canvas class="menu-ic-cv" width="12" height="12" data-pxic="pet"></canvas><span data-i18n="mPets">Mascote</span></button>
+              <button type="button" class="gmenu-btn" data-menu-go="stats"><canvas class="menu-ic-cv" width="12" height="12" data-pxic="stats"></canvas><span data-i18n="mStats">Stats</span></button>
+              <button type="button" class="gmenu-btn" data-menu-go="travel"><canvas class="menu-ic-cv" width="12" height="12" data-pxic="travel"></canvas><span data-i18n="mTravel">Travel</span></button>
+              <button type="button" class="gmenu-btn mid" id="sMenuOpen" aria-label="Abrir o menu central"><span class="menu-mid-x">=</span></button>
+              <button type="button" class="gmenu-btn" data-menu-go="craft"><canvas class="menu-ic-cv" width="12" height="12" data-pxic="craft"></canvas><span data-i18n="mCraft">Craft</span></button>
+              <button type="button" class="gmenu-btn" data-menu-go="shop"><canvas class="menu-ic-cv" width="12" height="12" data-pxic="loja"></canvas><span data-i18n="mShop">Loja</span></button>
+              <button type="button" class="gmenu-btn" data-menu-go="bag"><canvas class="menu-ic-cv" width="12" height="12" data-pxic="bag"></canvas><span data-i18n="mBag">Bag</span></button>
+            </nav>
+            
+            
+            <div class="mina-chat" id="sChat">
+              <p class="p-sym" style="margin:0 0 6px">CHAT DO MUNDO · <span id="sOnlineCount">1 online na cidade</span></p>
+              <p class="chat-online" id="sOnlineList">Só você na cidade por enquanto.</p>
+              <div class="chat-msgs" id="sChatMsgs"><p class="chat-empty">Sem mensagens ainda — diga oi para quem estiver online!</p></div>
+              <form class="chat-form" id="sChatForm">
+                <input id="sChatInput" type="text" maxlength="200" placeholder="Conversar com quem está online…" autocomplete="off" aria-label="Mensagem do chat" />
+                <button class="btn btn-accent btn-sm" type="submit">Enviar</button>
+              </form>
+            </div>
+          </div>
+          
+        </div>
+        </div>
+
         <p class="panel-meta">Jogo de demonstração, sem dinheiro de verdade: o ouro, os rubis, os itens e os níveis são fictícios e valem só dentro do jogo.</p>
       </div>
     </div>
@@ -3026,7 +3128,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            o verificador de cache no <head> compara o version.json com o
            SITE_VERSION (PAGE_VERSION), que é um número próprio do site e sobe
            a cada publicação, com ou sem atualização do jogo. */
-        var GAME_VERSION = 7;
+        var GAME_VERSION = 8;
         var UPDATE_KICK_MSG = "O jogo foi atualizado! Você saiu da conta para carregar as novas sprites e novidades — toque em “Entrar com Google” para jogar a versão nova.";
         var pendingUpdateMsg = "";
         var justLoggedInAt = 0;
@@ -6455,15 +6557,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function openStation(id) {
           if (id === "forja") {
-            var tab = document.querySelector('[data-pf-tab="equip"]');
-            if (tab) tab.click();
-            var prof = document.getElementById("sProfile");
-            if (prof) smoothScrollToEl(prof);
+            goPanel("sProfile", "equip");
             setMinaMsg("Forja: melhore seus equipamentos e pedras principais na aba Equipamentos do Perfil.", "win");
           } else if (id === "loja") {
-            var shop = document.getElementById("sShop");
-            if (shop) smoothScrollToEl(shop);
-            flashEl(shop);
+            goPanel("sShop");
             flashEl(document.getElementById("sSellBtn"));
             setMinaMsg("Loja: compre equipamentos em pixel art, equipe e veja o visual no minerador. As melhorias e a venda da mochila ficam no painel da mina.", "win");
           } else if (id === "portal") {
@@ -10073,12 +10170,59 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             box.appendChild(rb);
           }
         }
-        /* ---------- navegação entre painéis ---------- */
+        /* ---------- navegação entre painéis ----------
+           Todos os painéis do jogo (Loja, Bag, Stats, Mascote, Travel,
+           Craft, Forge, Clã, amigos, ranking e os demais) abrem como
+           overlay DENTRO da área do jogo, sobre o canvas — nunca como
+           seções da página fora do jogo. O contêiner é o #sPanelHost,
+           que mora dentro de #sWorld; cada painel é um .game-panel e só
+           o painel aberto ganha a classe .open. */
+        var PANEL_TITLES = {
+          sControlPanel: "Painel do Minerador",
+          sShop: "Ruby Shop · Loja",
+          sStones: "Mochila · Bag",
+          sProfile: "Perfil · Stats & Equipamentos",
+          sPets: "Mascotes",
+          sRank: "Ranking",
+          sHunts: "Caçadas · Travel",
+          sBuffs: "Buffs de Mineração",
+          sAttend: "Login Diário",
+          sClan: "Clã",
+          sGroups: "Grupos",
+          sQuests: "Objetivos",
+          sMarket: "Item Exchange",
+          sTrade: "Trade"
+        };
+        function openGamePanel(id) {
+          var host = document.getElementById("sPanelHost");
+          var el = document.getElementById(id);
+          if (!host || !el) return;
+          var panels = host.querySelectorAll(".game-panel");
+          for (var i = 0; i < panels.length; i++) panels[i].classList.toggle("open", panels[i] === el);
+          var t = document.getElementById("sPanelTitle");
+          if (t) t.textContent = PANEL_TITLES[id] || "Painel do jogo";
+          host.hidden = false;
+          host.scrollTop = 0;
+          var body = host.querySelector(".panel-host-body");
+          if (body) body.scrollTop = 0;
+        }
+        function closeGamePanel() {
+          var host = document.getElementById("sPanelHost");
+          if (!host) return;
+          host.hidden = true;
+          var panels = host.querySelectorAll(".game-panel.open");
+          for (var i = 0; i < panels.length; i++) panels[i].classList.remove("open");
+        }
         function goPanel(id, pfTab) {
           var el = document.getElementById(id);
           if (!el) return;
           if (pfTab) { var b = document.querySelector('.pf-tab[data-pf-tab="' + pfTab + '"]'); if (b) b.click(); }
-          smoothScrollToEl(el);
+          if (id === "sSocial") {
+            openGamePanel("sControlPanel");
+            if (typeof flashEl === "function") flashEl(el);
+            return;
+          }
+          openGamePanel(id);
           if (typeof flashEl === "function") flashEl(el);
         }
         /* ---------- objetivos ---------- */
@@ -10551,6 +10695,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           { label: "Raid", icon: "gem", m: "#57d977", r: "#c9ffe0", go: function () { goPanel("sHunts"); } },
           { label: "Presença", icon: "calendar", m: "#e8dcc2", r: "#e05252", go: function () { goPanel("sAttend"); } },
           { label: "Buffs", icon: "bars", m: "#57c8f2", r: "#ffd23f", go: function () { goPanel("sBuffs"); } },
+          { label: "Painel", icon: "bars", m: "#ffb340", r: "#7a4a12", go: function () { goPanel("sControlPanel"); } },
           { label: "Configurações", icon: "gear", m: "#9aa7b0", r: "#3c4650", go: function () { openSettings(); } }
         ];
         function buildMenuCells() {
@@ -11228,6 +11373,33 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (!stakeSpyTick) { stakeSpyTick = true; requestAnimationFrame(updateStakeSpy); }
         }, { passive: true });
         updateStakeSpy();
+      })();
+    </script>
+    <script>
+      /* Harcal v8: controles dos painéis internos do jogo — fechar o
+         painel overlay, recolher/expandir a barra de chat sobre o
+         canvas e fechar o painel com Esc. Só mexe na camada visual;
+         a lógica do jogo fica no script principal. */
+      (function () {
+        function closeHost() {
+          var host = document.getElementById("sPanelHost");
+          if (!host) return;
+          host.hidden = true;
+          var open = host.querySelectorAll(".game-panel.open");
+          for (var i = 0; i < open.length; i++) open[i].classList.remove("open");
+        }
+        var closeBtn = document.getElementById("sPanelClose");
+        if (closeBtn) closeBtn.addEventListener("click", closeHost);
+        var chatToggle = document.getElementById("sChatToggle");
+        if (chatToggle) chatToggle.addEventListener("click", function () {
+          var bar = document.getElementById("sChatBar");
+          if (!bar) return;
+          var collapsed = bar.classList.toggle("collapsed");
+          chatToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.code === "Escape") closeHost();
+        });
       })();
     </script>
     <script>
