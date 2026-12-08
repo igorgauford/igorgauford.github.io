@@ -31,7 +31,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 32;
+      var SITE_VERSION = 33;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -1016,6 +1016,22 @@
       .mini-form .btn { flex: none; }
       .pet-ic { width: 48px; height: 48px; image-rendering: pixelated; flex: none; }
       .pet-ic-img { object-fit: contain; background: #2e3138; border-radius: 9px; image-rendering: auto; }
+      /* v33 · COLEÇÃO DE PETS: borda/brilho por raridade, silhueta dos não
+         obtidos, estrelas de fusão, selo de evolução e fileira de ações */
+      .pet-card { align-items: flex-start; }
+      .pet-card .pet-ic-img { border: 2px solid #3a2c1c; width: 56px; height: 56px; }
+      .pet-sil { filter: brightness(0) opacity(.45); }
+      .pet-rar { font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+      .pet-stars { color: #ffd23f; font-size: 12.5px; letter-spacing: 1px; }
+      .pet-badge { display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 800; letter-spacing: .05em; color: #1d1409; background: linear-gradient(180deg, #ffd97a, #ffb340); border-radius: 6px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
+      .pet-actions { display: flex; flex-direction: column; gap: 6px; flex: none; }
+      .pet-actions .btn { white-space: nowrap; }
+      @media (max-width: 560px) { .pet-actions { flex-direction: row; flex-wrap: wrap; width: 100%; } .pet-actions .btn { flex: 1; } }
+      .pet-sum { display: flex; flex-wrap: wrap; gap: 8px 18px; background: #17110b; border: 1px solid #3a2c1c; border-radius: 10px; padding: 10px 13px; margin-bottom: 12px; font-size: 13.5px; color: #c9a86a; }
+      .pet-sum b { color: #f3e9d7; }
+      .pet-fuse-box { background: #17110b; border: 1px solid #3a2c1c; border-radius: 12px; padding: 12px 13px; margin-bottom: 12px; }
+      .pet-fuse-box h4 { margin: 0 0 4px; color: #ffd97a; font-size: 15px; }
+      .pet-fuse-box .shop-note { margin: 0 0 10px; }
       .att-ic { width: 30px; height: 30px; image-rendering: pixelated; }
       .rk-dot { width: 10px; height: 10px; border-radius: 50%; background: #6b5a43; flex: none; display: inline-block; }
       .rk-dot.on { background: #57d977; box-shadow: 0 0 6px rgba(87, 217, 119, .8); }
@@ -3225,7 +3241,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         <div class="mina-shop game-panel" id="sPets">
           <div class="mina-profile-head"><b><span data-i18n="pets">Mascotes</span><span data-i18n="petsSub">O PET EQUIPADO ANDA COM VOCÊ · AS HABILIDADES DE TODOS SOMAM</span></b></div>
           <div class="shop-body">
-            <p class="shop-note" data-i18n="petsNote">Compre o pet que você quiser direto aqui no painel, com ouro. Toque em Equipar para escolher qual pet anda com você na cidade e na mina; ele ganha XP a cada rocha quebrada.</p>
+            <p class="shop-note" data-i18n="petsNote">A coleção completa: compre pets na loja, vença bosses de bioma pelos raros, equipe um para andar com você, evolua no Nv. 15 e funda 2 iguais para ganhar estrelas. As habilidades de todos os pets que você tem somam.</p>
+            <div id="sPetSummary"></div>
+            <div id="sPetFuse"></div>
             <div id="sPetList"></div>
           </div>
         </div>
@@ -3234,7 +3252,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         <div class="mina-shop game-panel" id="sGM">
           <div class="mina-profile-head"><b>GM · Kahvalo<span>PAINEL DE TESTES DO DONO DO JOGO</span></b></div>
           <div class="shop-body">
-            <p class="shop-note">Você é o GM: tudo está desbloqueado para testar — os 15 pets, todos os equipamentos e sets, todas as pedras, zonas, caçadas e sistemas. Use os botões abaixo para testar mais rápido.</p>
+            <p class="shop-note">Você é o GM: tudo está desbloqueado para testar — todos os pets da coleção, todos os equipamentos e sets, todas as pedras, zonas, caçadas e sistemas. Use os botões abaixo para testar mais rápido.</p>
             <div class="gm-grid">
               <button type="button" class="btn btn-accent" data-gm="gold">+100.000 de ouro</button>
               <button type="button" class="btn btn-accent" data-gm="rubies">+5.000 rubis</button>
@@ -3736,7 +3754,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            quem já está dentro do jogo também cair na atualização. Por isso
            o version.json precisa trazer {"version": SITE_VERSION,
            "gameVersion": GAME_VERSION} nas duas cópias (raiz e assets/). */
-        var GAME_VERSION = 25;
+        var GAME_VERSION = 26;
         /* ---------- v26: NENHUMA imagem dos pacotes ui-rpg/pack2 entra
            embutida no HTML ----------
            A exportação para o GitHub embute (base64) todo caminho de
@@ -6202,6 +6220,115 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (typeof sprOk === "function" && sprOk(baseName)) v.drawImage(sprImg(baseName), x, y, dw, dh);
           if (layers) drawLayerList(v, layers.front, x, y, dw, dh);
         }
+        /* ---------- v33 · SET DE GELO v2 (pack novo do Igor) ----------
+           O conjunto de Gelo ganhou o visual oficial desenhado pelo Igor
+           no pack set_gelo_teste: PNGs individuais de 32×48 com
+           transparência real em assets/characters-v2/<camada>/<direção>-
+           <pose>.png — camadas base, cape, helmet, armor, legs, boots,
+           weapon e shield; direções sul/norte/leste/oeste; poses idle e
+           andando_1..andando_4. REGRA DO AUTOR (LEIA-ME do pack): usar
+           os PNGs como estão — sem redimensionar fora da escala do
+           mundo, sem recortar, sem recentralizar e sem smoothing
+           (imageSmoothingEnabled=false, como em todo o personagem);
+           todas as camadas usam a MESMA tela e a MESMA âncora (centro
+           x=16, linha dos pés y=44), então ao trocar de direção ou de
+           pose TODAS trocam juntas para o mesmo nome de arquivo.
+           Ordem de composição dele: cape → base → legs → boots → armor
+           → helmet → shield → weapon. Vale quando QUALQUER peça de Gelo
+           v2 está equipada (elmo/armadura/calças/botas/capa do set Gelo,
+           Espada de Gelo ou Escudo de Gelo): o corpo vira a BASE v2 e as
+           peças de outros conjuntos continuam desenhando pelo sistema
+           de camadas atual, por cima, na mesma âncora. Os demais
+           conjuntos e a base antiga seguem com o ciclo idle/w1/w2. */
+        var V2_DIR = "assets/characters-v2/";
+        var V2_LAYERS = ["base", "cape", "helmet", "armor", "legs", "boots", "weapon", "shield"];
+        var V2_POSES = ["andando_1", "andando_2", "andando_3", "andando_4"];
+        var V2_ORDER = ["cape", "base", "legs", "boots", "armor", "helmet", "shield", "weapon"];
+        function v2LayerFor(it) {
+          if (!it) return null;
+          if (it.id === "espada-gelo") return "weapon";
+          if (it.id === "escudo-gelo") return "shield";
+          if (it.set !== "gelo") return null;
+          if (it.slot === "elmo") return "helmet";
+          if (it.slot === "peito") return "armor";
+          if (it.slot === "pernas") return "legs";
+          if (it.slot === "pes") return "boots";
+          if (it.slot === "capa") return "cape";
+          return null;
+        }
+        function v2Src(layer, face, pose) { return V2_DIR + layer + "/" + face + "-" + pose + ".png"; }
+        /* pose v2: parado = idle; andando = ciclo andando_1→2→3→4 na
+           MESMA fase que troca os quadros -w1/-w2 do sistema antigo
+           (um quarto de ciclo por quadro — ritmo idêntico ao andar) */
+        function v2Pose(moving, phase) {
+          if (!moving || (typeof REDUCED_MOTION !== "undefined" && REDUCED_MOTION)) return "idle";
+          var idx = Math.abs(Math.floor((phase || 0) * 2 / Math.PI)) % 4;
+          return V2_POSES[idx];
+        }
+        function v2ActiveFromDefs(defs) {
+          var ds = defs || [];
+          for (var i = 0; i < ds.length; i++) if (v2LayerFor(ds[i])) return true;
+          return false;
+        }
+        /* lista de arquivos da composição v2 na ordem do autor (a base
+           entra sempre que alguma peça v2 está equipada); null se
+           nenhuma peça v2 estiver equipada */
+        function v2ComposeSrcs(defs, face, pose) {
+          var by = {};
+          (defs || []).forEach(function (it) { var l = v2LayerFor(it); if (l) by[l] = true; });
+          var any = false;
+          for (var k in by) { any = true; break; }
+          if (!any) return null;
+          var out = [];
+          V2_ORDER.forEach(function (l) { if (l === "base" || by[l]) out.push(v2Src(l, face, pose)); });
+          return out;
+        }
+        function drawV2List(v, list, x, y, w, h) {
+          for (var i = 0; i < list.length; i++) {
+            var im = layerImg(list[i]);
+            if (im.complete && im.naturalWidth) v.drawImage(im, Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+          }
+        }
+        /* desenha o personagem no modo Gelo v2 com os pés em (cx, feetY)
+           e a altura h (a mesma CHAR_H do mundo): caixa de 32×48 na
+           proporção do pack, pés na linha y=44/48 da tela dele; as peças
+           de OUTROS conjuntos desenham pelo sistema antigo por cima, na
+           caixa da roupa base, mesma âncora. Retorna true se desenhou
+           no modo v2 (o chamador então NÃO desenha o sistema antigo). */
+        function drawCharV2(v, cx, feetY, h, defs, face, pose, baseName) {
+          var srcs = v2ComposeSrcs(defs, face, pose);
+          if (!srcs) return false;
+          v.imageSmoothingEnabled = false;
+          var dh = Math.round(h), dw = Math.round(dh * 32 / 48);
+          var top = Math.round(feetY - dh * 44 / 48);
+          drawV2List(v, srcs, cx - dw / 2, top, dw, dh);
+          var rest = (defs || []).filter(function (it) { return !v2LayerFor(it); });
+          var old = layerSrcsFromDefs(rest, face);
+          if (old) {
+            var sz = (typeof SPR_SZ !== "undefined" && SPR_SZ[baseName]) || [40, 80];
+            var ow = dh * sz[0] / sz[1];
+            drawLayerList(v, old.back, cx - ow / 2, feetY - dh, ow, dh);
+            drawLayerList(v, old.front, cx - ow / 2, feetY - dh, ow, dh);
+          }
+          return true;
+        }
+        function defsFromEqItems(eqItems) {
+          var defs = [];
+          for (var k in (eqItems || {})) { var it = findShopItem(eqItems[k]); if (it) defs.push(it); }
+          return defs;
+        }
+        function defsFromIds(ids) {
+          var defs = [];
+          (ids || []).forEach(function (id) { var it = findShopItem(id); if (it) defs.push(it); });
+          return defs;
+        }
+        /* pré-carrega os 160 PNGs do pack (8 camadas × 4 direções × 5
+           poses) para a troca de quadros nunca piscar esperando rede */
+        (function () {
+          var dirs = ["sul", "norte", "leste", "oeste"];
+          var poses = ["idle"].concat(V2_POSES);
+          V2_LAYERS.forEach(function (l) { dirs.forEach(function (d) { poses.forEach(function (p) { layerImg(v2Src(l, d, p)); }); }); });
+        })();
         /* boneco em camadas num canvas DOM (Bag e inspeção): sul, parado */
         function drawDollCanvas(cv, outfitName, eqIds) {
           if (!cv) return;
@@ -6211,14 +6338,19 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           c.clearRect(0, 0, cv.width, cv.height);
           var set = (typeof OUTFIT_SPR !== "undefined" && OUTFIT_SPR[outfitName]) || (typeof OUTFIT_SPR !== "undefined" ? OUTFIT_SPR.gelo : null);
           if (!set) return;
-          var layers = layerSrcsFromIds(eqIds, "sul");
-          drawLayersFit(c, cv.width / 2, cv.height - 2, cv.height - 6, layers, set.sul);
+          /* Set de Gelo v2: com qualquer peça v2 equipada, o boneco da
+             Bag usa a base e as camadas do pack do Igor (sul, idle) */
+          var dDefs = defsFromIds(eqIds);
+          var dV2 = drawCharV2(c, cv.width / 2, cv.height - 2, cv.height - 6, dDefs, "sul", "idle", set.sul);
+          var layers = dV2 ? null : layerSrcsFromIds(eqIds, "sul");
+          if (!dV2) drawLayersFit(c, cv.width / 2, cv.height - 2, cv.height - 6, layers, set.sul);
           /* sprites e camadas carregam de forma assíncrona: redesenha
              quando as imagens chegam, sem travar a interface */
           var pending = false;
           var check = function (im) { if (im && !(im.complete && im.naturalWidth)) pending = true; };
           check(sprImg(set.sul));
           if (layers) layers.back.concat(layers.front).forEach(function (s) { check(layerImg(s)); });
+          if (dV2) v2ComposeSrcs(dDefs, "sul", "idle").forEach(function (s) { check(layerImg(s)); });
           if (pending) setTimeout(function () { drawDollCanvas(cv, outfitName, eqIds); }, 350);
         }
         /* mistura uma cor com branco: o brilho especular (ponto de luz
@@ -7705,7 +7837,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             rubies: 0,
             mainStones: ["pedrabruta", null, null, null, null, null, null, null],
             eqPlus: {},
-            pets: { owned: {}, eq: "" },
+            pets: { owned: {}, eq: "", hist: [] },
             buffs: { autoComb: 0, armazem: 0, rubiBox: 0, superComb: 0, maquina: 0, pedraOuro: 0 },
             rubiBoxReadyAt: 0,
             arena: { pts: 0, wins: 0, losses: 0 },
@@ -7994,7 +8126,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         GameCore.register("Monster", { desc: "Monstros das caçadas e das zonas, com HP, ataque e drops.", api: {} });
         GameCore.register("AutoHunt", { desc: "Caçada automática e o botão AUTO de minerar perto da rocha.", api: {} });
         GameCore.register("AutoMining", { desc: "Máquina de mineração automática e ajudantes mineradores.", api: {} });
-        GameCore.register("Pet", { desc: "Pets colecionáveis: o equipado segue o jogador e todos somam bônus.", api: { def: coreRef(petDef), bonus: coreRef(petBonus) } });
+        GameCore.register("Pet", { desc: "Sistema de Pets completo (v33): coleção de 35 pets (15 da folha do Igor + 20 originais em assets/pets/, cada um com forma evoluída em -evo), equipar/desequipar com o pet seguindo o jogador em 4 direções com quadros idle/w1/w2, raridades com multiplicador de atributos, XP individual, evolução no Nv. 15 com efeito visual, habilidades passivas aplicadas de verdade (inclui pesca e drop extra), aura por raridade respeitando a qualidade gráfica, fusão 2 iguais → +1 estrela com validação única e trava anti-duplicação, loja em ouro/rubis e drops raros dos bosses de bioma — tudo salvo em minaGame (owned/lvl/xp/stars/evo/count/eq/hist).", api: { def: coreRef(petDef), bonus: coreRef(petBonus), rec: coreRef(petRec), evolve: coreRef(petEvolve), evolveValidate: coreRef(petEvolveValidate), fuse: coreRef(petFuse), fuseValidate: coreRef(petFuseValidate), grant: coreRef(grantPet), collection: function () { return PET_DEFS; }, rarities: function () { return PET_RAR; } } });
         GameCore.register("Dungeon", { desc: "Masmorra da Mina e Torre de Desafios, pelos destinos do Travel.", api: { travel: coreRef(renderTravel) } });
         GameCore.register("Boss", { desc: "Bosses das caçadas e da Torre, com barra de vida na batalha.", api: {} });
         GameCore.register("Guild", { desc: "O Clã: membros, cargos e o chat do clã.", api: { render: coreRef(renderClan) } });
@@ -8951,7 +9083,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (win) {
             m.dead = true; m.deadT = m.boss ? 150 : 16;
             spawnBiomeBurst(m.x, m.y - 26, m.boss ? "#ffb340" : "#7dd8ff");
-            if (m.boss) { pushMinaHist("Boss derrotado: " + m.name, true); setMinaMsg("O boss " + m.name + " caiu! A arena é sua — ele renasce em alguns minutos.", "win"); if (S.track) { var bid = curBiome().id; S.track.bosses[bid] = (S.track.bosses[bid] || 0) + 1; } }
+            if (m.boss) { pushMinaHist("Boss derrotado: " + m.name, true); setMinaMsg("O boss " + m.name + " caiu! A arena é sua — ele renasce em alguns minutos.", "win"); if (S.track) { var bid = curBiome().id; S.track.bosses[bid] = (S.track.bosses[bid] || 0) + 1; }
+              /* v33 · drop raro de pet do boss do bioma (8%): registra na
+                 coleção; quem já tem a espécie ganha +1 exemplar (fusão) */
+              var dropPetId = (typeof PET_BOSS_DROPS !== "undefined") ? PET_BOSS_DROPS[curBiome().id] : null;
+              if (dropPetId && Math.random() < PET_BOSS_CHANCE && typeof grantPet === "function") { grantPet(dropPetId, "boss"); if (typeof renderMinaAll === "function") renderMinaAll(); } }
           }
         }
         function spawnBiomeBurst(x, y, color) {
@@ -11307,7 +11443,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function isGM() { return (charName || "").trim().toLowerCase() === "kahvalo"; }
         function gmUnlockAll() {
           if (!isGM()) return;
-          PET_DEFS.forEach(function (d) { if (!S.pets.owned[d.id]) S.pets.owned[d.id] = { lvl: 1, xp: 0 }; });
+          PET_DEFS.forEach(function (d) { if (!S.pets.owned[d.id]) S.pets.owned[d.id] = newPetRec(); });
           if (!S.pets.eq && PET_DEFS.length) S.pets.eq = PET_DEFS[0].id;
           SHOP_ITEMS.forEach(function (it) { if (S.items.indexOf(it.id) === -1) S.items.push(it.id); S.eqPlus[it.id] = 15; });
           MAIN_STONES.forEach(function (st) { if (!S.stones[st.id]) S.stones[st.id] = { plus: 0 }; });
@@ -11409,8 +11545,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (data.eqPlus) for (var epi in data.eqPlus) if (findShopItem(epi)) S.eqPlus[epi] = Math.min(15, mNum(data.eqPlus[epi], 0));
           if (data.pets && data.pets.owned) for (var pti in data.pets.owned) {
             var prec = data.pets.owned[pti];
-            if (prec) S.pets.owned[pti] = { lvl: Math.min(30, Math.max(1, mNum(prec.lvl, 1))), xp: mNum(prec.xp, 0) };
+            /* v33: o registro carrega também estrelas da fusão, a forma
+               evoluída e a contagem de exemplares — tudo validado aqui,
+               uma única vez, sem duplicar nada */
+            if (prec) S.pets.owned[pti] = { lvl: Math.min(30, Math.max(1, mNum(prec.lvl, 1))), xp: mNum(prec.xp, 0), stars: Math.min(PET_MAX_STARS, Math.max(0, Math.floor(mNum(prec.stars, 0)))), evo: !!prec.evo, count: Math.max(1, Math.floor(mNum(prec.count, 1))) };
           }
+          if (data.pets && Array.isArray(data.pets.hist)) S.pets.hist = data.pets.hist.filter(function (h) { return h && petById(h.id); }).slice(0, 8).map(function (h) { return { id: h.id, stars: Math.min(PET_MAX_STARS, Math.max(1, Math.floor(mNum(h.stars, 1)))), at: mNum(h.at, 0) }; });
           if (data.pets && typeof data.pets.eq === "string" && S.pets.owned[data.pets.eq]) S.pets.eq = data.pets.eq;
           if (data.buffs) for (var bfi in f.buffs) S.buffs[bfi] = Math.min(10, mNum(data.buffs[bfi], 0));
           S.rubiBoxReadyAt = mNum(data.rubiBoxReadyAt, 0);
@@ -11699,7 +11839,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             ["Parceiro(a)", p ? p.name + " · vínculo Nv. " + bondLevel() : "Ninguém ainda"],
             ["Rubis", fmtPts(S.rubies)],
             ["Main Stones", "8 slots · ATK total " + fmtPts(stoneAtk())],
-            ["Mascote", (typeof petDef === "function" && petDef()) ? petDef().name + " · Nv. " + (S.pets.owned[S.pets.eq] ? S.pets.owned[S.pets.eq].lvl : 1) : "Nenhum equipado"],
+            ["Mascote", (typeof petDef === "function" && petDef()) ? petDef().name + " · " + ((typeof PET_RAR !== "undefined" && PET_RAR[petDef().rar]) ? PET_RAR[petDef().rar].label + " · " : "") + "Nv. " + (S.pets.owned[S.pets.eq] ? S.pets.owned[S.pets.eq].lvl : 1) + ((S.pets.owned[S.pets.eq] && S.pets.owned[S.pets.eq].stars) ? " · ★" + S.pets.owned[S.pets.eq].stars : "") + ((S.pets.owned[S.pets.eq] && S.pets.owned[S.pets.eq].evo) ? " · Evoluído" : "") + " — " + petDef().bl : "Nenhum equipado"],
+            ["Coleção de mascotes", Object.keys(S.pets.owned).length + " de " + PET_DEFS.length + " pets · bônus somados agora: " + PET_DEFS.filter(function (pd2) { return !!S.pets.owned[pd2.id]; }).map(function (pd2) { return petBonusText(pd2, S.pets.owned[pd2.id]); }).slice(0, 4).join(" · ") + (Object.keys(S.pets.owned).length > 4 ? " · …" : "")],
             ["Arena PvP", (typeof arenaTier === "function" ? arenaTier(S.arena.pts) + " · " : "") + fmtPts(S.arena.pts) + " pts · " + S.arena.wins + "V / " + S.arena.losses + "D"],
             ["Clã", S.clan || "Sem clã"]
           ];
@@ -12107,8 +12248,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         /* ---------- idioma ---------- */
         var I18N = {
-          pt: { autoOff: "desligado", autoOn: "ligado", mine: "Minerar", chatWorld: "Chat do mundo", send: "Enviar", settings: "Configurações", language: "Idioma", zoom: "Zoom da câmera", quality: "Qualidade gráfica", musicVol: "Volume da música", fxVol: "Volume dos efeitos", vibration: "Vibração", showFx: "Mostrar efeitos", help: "Ajuda", terms: "Termos", privacy: "Privacidade", menu: "Menu", mPets: "Mascote", mStats: "Stats", mTravel: "Travel", mCraft: "Craft", mShop: "Loja", mBag: "Bag", rubyShop: "Ruby Shop", shopSub: "A vendedora Lia cuida da loja da praça", bagTitle: "Mochila", bagSub: "MAIN STONES ATACAM · O RESTO FICA NA RESERVA", combineAll: "Combinar tudo", bagNote: "As 8 Main Stones são o seu ataque ao minerar e caçar. Toque numa pedra da grade para colocá-la nas Main Stones; toque numa Main Stone para devolvê-la. Duas pedras iguais combinam e evoluem.", runeNote: "Runas caem em caçadas, na Torre e no login diário. Cada runa sua dá +1% de ATK, para sempre.", pets: "Mascotes", petsSub: "O PET EQUIPADO ANDA COM VOCÊ · AS HABILIDADES DE TODOS SOMAM", petsNote: "Compre o pet que você quiser direto aqui no painel, com ouro. Toque em Equipar para escolher qual pet anda com você na cidade e na mina; ele ganha XP a cada rocha quebrada.", rankSub: "RESET TODA SEGUNDA-FEIRA", reload: "Atualizar", rkPower: "Poder (ATK)", rkClan: "Clã", hunts: "Caçadas", huntsSub: "TRAVEL · MASMORRAS, TORRE, ARENA E RAIDS", huntsNote: "Escolha um destino e um andar. Vença os monstros para ganhar EXP, ouro, pedras e runas. Na Arena você enfrenta o poder de outro jogador — vença para subir de rank PvP.", buffs: "Buffs de Mineração", buffsSub: "AUTOMAÇÃO COMPRÁVEL DA MINA", attend: "Login Diário", attendSub: "UM PRÊMIO NOVO TODO DIA ÀS 7H", todayPrize: "Prêmio de hoje", clan: "Clã", clanSub: "CRIE OU ENTRE NUM CLÃ · MEMBROS E CHAT DO CLÃ", groups: "Grupos", groupsSub: "CRIE UM GRUPO OU ENTRE NUM GRUPO ABERTO", createGroup: "Criar grupo", quests: "Objetivos", questsSub: "COMPLETE E RESGATE OURO E RUBIS", marketSub: "JOGADORES VENDEM ITENS POR OURO", sellItem: "Anunciar venda", marketNote: "O item anunciado sai da sua mochila. Quando alguém comprar, o ouro cai aqui para você resgatar. Anúncios seus aparecem com a opção de cancelar.", tradeSub: "TROCA DIRETA ENTRE DOIS JOGADORES · OS DOIS CONFIRMAM", propose: "Propor troca", tradeNote: "O item oferecido fica reservado na proposta. O outro jogador aceita oferecendo o item pedido; depois você confirma e a troca acontece dos dois lados." },
-          en: { autoOff: "off", autoOn: "on", mine: "Mine", chatWorld: "World chat", send: "Send", settings: "Settings", language: "Language", zoom: "Camera zoom", quality: "Graphics quality", musicVol: "Music volume", fxVol: "Effects volume", vibration: "Vibration", showFx: "Show effects", help: "Help", terms: "Terms", privacy: "Privacy", menu: "Menu", mPets: "Pet", mStats: "Stats", mTravel: "Travel", mCraft: "Craft", mShop: "Shop", mBag: "Bag", rubyShop: "Ruby Shop", shopSub: "Lia the shopkeeper runs the square shop", bagTitle: "Backpack", bagSub: "MAIN STONES ATTACK · THE REST STAYS IN RESERVE", combineAll: "Combine all", bagNote: "The 8 Main Stones are your attack when mining and hunting. Tap a stone in the grid to place it in the Main Stones; tap a Main Stone to return it. Two equal stones combine and evolve.", runeNote: "Runes drop from hunts, the Tower and daily login. Each rune you own gives +1% ATK, forever.", pets: "Pets", petsSub: "THE EQUIPPED PET WALKS WITH YOU · ALL PET SKILLS STACK", petsNote: "Buy the pet you want right here in the panel, with gold. Tap Equip to choose which pet walks with you in the city and the mine; it gains XP for every rock broken.", rankSub: "RESETS EVERY MONDAY", reload: "Refresh", rkPower: "Power (ATK)", rkClan: "Clan", hunts: "Hunts", huntsSub: "TRAVEL · DUNGEONS, TOWER, ARENA AND RAIDS", huntsNote: "Pick a destination and a floor. Beat the monsters to earn EXP, gold, stones and runes. In the Arena you face another player's power — win to climb the PvP ranks.", buffs: "Mining Buffs", buffsSub: "BUYABLE MINE AUTOMATION", attend: "Daily Login", attendSub: "A NEW PRIZE EVERY DAY AT 7 AM", todayPrize: "Today's prize", clan: "Clan", clanSub: "CREATE OR JOIN A CLAN · MEMBERS AND CLAN CHAT", groups: "Parties", groupsSub: "CREATE A PARTY OR JOIN AN OPEN ONE", createGroup: "Create party", quests: "Quests", questsSub: "COMPLETE THEM AND CLAIM GOLD AND RUBIES", marketSub: "PLAYERS SELL ITEMS FOR GOLD", sellItem: "List for sale", marketNote: "The listed item leaves your backpack. When someone buys it, the gold lands here for you to claim. Your own listings show a cancel option.", tradeSub: "DIRECT TRADE BETWEEN TWO PLAYERS · BOTH CONFIRM", propose: "Propose trade", tradeNote: "The offered item is held in the proposal. The other player accepts by offering the requested item; then you confirm and the trade happens on both sides." }
+          pt: { autoOff: "desligado", autoOn: "ligado", mine: "Minerar", chatWorld: "Chat do mundo", send: "Enviar", settings: "Configurações", language: "Idioma", zoom: "Zoom da câmera", quality: "Qualidade gráfica", musicVol: "Volume da música", fxVol: "Volume dos efeitos", vibration: "Vibração", showFx: "Mostrar efeitos", help: "Ajuda", terms: "Termos", privacy: "Privacidade", menu: "Menu", mPets: "Mascote", mStats: "Stats", mTravel: "Travel", mCraft: "Craft", mShop: "Loja", mBag: "Bag", rubyShop: "Ruby Shop", shopSub: "A vendedora Lia cuida da loja da praça", bagTitle: "Mochila", bagSub: "MAIN STONES ATACAM · O RESTO FICA NA RESERVA", combineAll: "Combinar tudo", bagNote: "As 8 Main Stones são o seu ataque ao minerar e caçar. Toque numa pedra da grade para colocá-la nas Main Stones; toque numa Main Stone para devolvê-la. Duas pedras iguais combinam e evoluem.", runeNote: "Runas caem em caçadas, na Torre e no login diário. Cada runa sua dá +1% de ATK, para sempre.", pets: "Mascotes", petsSub: "O PET EQUIPADO ANDA COM VOCÊ · AS HABILIDADES DE TODOS SOMAM", petsNote: "A coleção completa: compre pets na loja, vença bosses de bioma pelos raros, equipe um para andar com você, evolua no Nv. 15 e funda 2 iguais para ganhar estrelas. As habilidades de todos os pets que você tem somam.", rankSub: "RESET TODA SEGUNDA-FEIRA", reload: "Atualizar", rkPower: "Poder (ATK)", rkClan: "Clã", hunts: "Caçadas", huntsSub: "TRAVEL · MASMORRAS, TORRE, ARENA E RAIDS", huntsNote: "Escolha um destino e um andar. Vença os monstros para ganhar EXP, ouro, pedras e runas. Na Arena você enfrenta o poder de outro jogador — vença para subir de rank PvP.", buffs: "Buffs de Mineração", buffsSub: "AUTOMAÇÃO COMPRÁVEL DA MINA", attend: "Login Diário", attendSub: "UM PRÊMIO NOVO TODO DIA ÀS 7H", todayPrize: "Prêmio de hoje", clan: "Clã", clanSub: "CRIE OU ENTRE NUM CLÃ · MEMBROS E CHAT DO CLÃ", groups: "Grupos", groupsSub: "CRIE UM GRUPO OU ENTRE NUM GRUPO ABERTO", createGroup: "Criar grupo", quests: "Objetivos", questsSub: "COMPLETE E RESGATE OURO E RUBIS", marketSub: "JOGADORES VENDEM ITENS POR OURO", sellItem: "Anunciar venda", marketNote: "O item anunciado sai da sua mochila. Quando alguém comprar, o ouro cai aqui para você resgatar. Anúncios seus aparecem com a opção de cancelar.", tradeSub: "TROCA DIRETA ENTRE DOIS JOGADORES · OS DOIS CONFIRMAM", propose: "Propor troca", tradeNote: "O item oferecido fica reservado na proposta. O outro jogador aceita oferecendo o item pedido; depois você confirma e a troca acontece dos dois lados." },
+          en: { autoOff: "off", autoOn: "on", mine: "Mine", chatWorld: "World chat", send: "Send", settings: "Settings", language: "Language", zoom: "Camera zoom", quality: "Graphics quality", musicVol: "Music volume", fxVol: "Effects volume", vibration: "Vibration", showFx: "Show effects", help: "Help", terms: "Terms", privacy: "Privacy", menu: "Menu", mPets: "Pet", mStats: "Stats", mTravel: "Travel", mCraft: "Craft", mShop: "Shop", mBag: "Bag", rubyShop: "Ruby Shop", shopSub: "Lia the shopkeeper runs the square shop", bagTitle: "Backpack", bagSub: "MAIN STONES ATTACK · THE REST STAYS IN RESERVE", combineAll: "Combine all", bagNote: "The 8 Main Stones are your attack when mining and hunting. Tap a stone in the grid to place it in the Main Stones; tap a Main Stone to return it. Two equal stones combine and evolve.", runeNote: "Runes drop from hunts, the Tower and daily login. Each rune you own gives +1% ATK, forever.", pets: "Pets", petsSub: "THE EQUIPPED PET WALKS WITH YOU · ALL PET SKILLS STACK", petsNote: "The full collection: buy pets in the shop, beat biome bosses for the rare ones, equip one to walk with you, evolve it at Lv. 15 and fuse 2 of a kind to earn stars. The skills of every pet you own stack.", rankSub: "RESETS EVERY MONDAY", reload: "Refresh", rkPower: "Power (ATK)", rkClan: "Clan", hunts: "Hunts", huntsSub: "TRAVEL · DUNGEONS, TOWER, ARENA AND RAIDS", huntsNote: "Pick a destination and a floor. Beat the monsters to earn EXP, gold, stones and runes. In the Arena you face another player's power — win to climb the PvP ranks.", buffs: "Mining Buffs", buffsSub: "BUYABLE MINE AUTOMATION", attend: "Daily Login", attendSub: "A NEW PRIZE EVERY DAY AT 7 AM", todayPrize: "Today's prize", clan: "Clan", clanSub: "CREATE OR JOIN A CLAN · MEMBERS AND CLAN CHAT", groups: "Parties", groupsSub: "CREATE A PARTY OR JOIN AN OPEN ONE", createGroup: "Create party", quests: "Quests", questsSub: "COMPLETE THEM AND CLAIM GOLD AND RUBIES", marketSub: "PLAYERS SELL ITEMS FOR GOLD", sellItem: "List for sale", marketNote: "The listed item leaves your backpack. When someone buys it, the gold lands here for you to claim. Your own listings show a cancel option.", tradeSub: "DIRECT TRADE BETWEEN TWO PLAYERS · BOTH CONFIRM", propose: "Propose trade", tradeNote: "The offered item is held in the proposal. The other player accepts by offering the requested item; then you confirm and the trade happens on both sides." }
         };
         function t(key) { var lang = (S.settings && S.settings.lang) || "pt"; return (I18N[lang] && I18N[lang][key]) || I18N.pt[key] || key; }
         function applyI18n() {
@@ -12198,6 +12339,61 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           { id: "fenrir-arcano", name: "Fenrir Arcano", m: "#9a5cff", r: "#ff5ad2", bonus: "super", per: 0.005, bl: "+0,5% de chance de Super Combinação por nível", price: 12000, img: P2MNT + "14_fenrir_arcano/14_fenrir_arcano_preview.png", dirs: { norte: P2MNT + "14_fenrir_arcano/14_fenrir_arcano_norte.png", leste: P2MNT + "14_fenrir_arcano/14_fenrir_arcano_leste.png", sul: P2MNT + "14_fenrir_arcano/14_fenrir_arcano_sul.png", oeste: P2MNT + "14_fenrir_arcano/14_fenrir_arcano_oeste.png" } },
           { id: "dragao-espectral", name: "Dragão Espectral", m: "#b8c9a3", r: "#57d977", bonus: "ouro", per: 0.003, bl: "+0,3% de chance de Pedra Dourada por nível", price: 15000, img: P2MNT + "15_dragao_espectral/15_dragao_espectral_preview.png", dirs: { norte: P2MNT + "15_dragao_espectral/15_dragao_espectral_norte.png", leste: P2MNT + "15_dragao_espectral/15_dragao_espectral_leste.png", sul: P2MNT + "15_dragao_espectral/15_dragao_espectral_sul.png", oeste: P2MNT + "15_dragao_espectral/15_dragao_espectral_oeste.png" } }
         ];
+        /* ================= v33 · SISTEMA DE PETS COMPLETO =================
+           Coleção de 35 pets: os 15 da folha do Igor (acima, intocados, com
+           os bônus de sempre) + 20 pets NOVOS e originais, desenhados em
+           pixel art própria em assets/pets/<slug>/ — 4 direções (sul,
+           norte, leste, oeste) × idle + 2 quadros de caminhada, pés na
+           mesma linha de referência, PNG transparente de verdade, SEM
+           sprites embutidos na página. Cada pet novo tem UMA forma
+           evoluída em assets/pets/<slug>-evo/ (maior e mais elaborada,
+           não é recolor). Raridade multiplica os atributos dos pets novos;
+           estrelas (fusão) e evolução multiplicam os de qualquer pet. */
+        var PET_RAR = {
+          comum: { label: "Comum", color: "#9fb4c7", mult: 1 },
+          raro: { label: "Raro", color: "#57c8f2", mult: 1.3 },
+          epico: { label: "Épico", color: "#b07dff", mult: 1.7 },
+          lendario: { label: "Lendário", color: "#ffb340", mult: 2.2 },
+          mitico: { label: "Mítico", color: "#ff5ad2", mult: 3 }
+        };
+        var PET_EVO_LVL = 15;        /* nível em que o pet novo pode evoluir */
+        var PET_MAX_STARS = 5;       /* teto de estrelas da fusão */
+        var PET_BOSS_CHANCE = 0.08;  /* chance do pet raro cair do boss do bioma */
+        /* raridade dos 15 pets da folha (pela faixa de preço deles) */
+        var PET_RAR_OLD = { "lobo-gelo": "comum", "tartaruga-ancia": "comum", "golem-terra": "raro", "pantera-sombria": "raro", "tigre-dourado": "raro", "dragao-fogo": "raro", "grifo-celestial": "epico", "cavalo-morte": "epico", "cervo-sagrado": "epico", "rinoceronte-rubi": "epico", "serpente-celeste": "epico", "fenix-eterna": "lendario", "guardiao-mecanico": "lendario", "fenrir-arcano": "lendario", "dragao-espectral": "mitico" };
+        PET_DEFS.forEach(function (d) { if (!d.rar) d.rar = PET_RAR_OLD[d.id] || "comum"; });
+        /* bioma de cada pet de drop (nome para a dica da coleção) */
+        var PET_DROP_BIOME = { floresta: "Floresta", caverna: "Caverna", torre: "Torre Mágica", ruinas: "Ruínas", gelo: "Gelo" };
+        var PET_BOSS_DROPS = { floresta: "raposa-brasa", caverna: "tartaruga-cristal", torre: "falcao-trovao", ruinas: "quimera-mirim", gelo: "fenix-gelo" };
+        function pet33Def(id, name, rar, bonus, per, bl, extra) {
+          var d = { id: id, name: name, rar: rar, bonus: bonus, per: per, bl: bl, v33: true, frames: true, m: "#8a8f98", r: "#ffd23f",
+            base: "assets/pets/" + id + "/", evoBase: "assets/pets/" + id + "-evo/" };
+          d.img = d.base + "sul-idle.png";
+          for (var k in extra) d[k] = extra[k];
+          return d;
+        }
+        PET_DEFS.push.apply(PET_DEFS, [
+          pet33Def("raposa-brasa", "Raposa de Brasa", "raro", "gold", 0.02, "+2% de ouro por nível · as labaredas da cauda atraem moedas", { drop: "floresta" }),
+          pet33Def("coruja-lua", "Coruja da Lua", "comum", "xp", 0.03, "+3% de XP por nível · ela enxerga o caminho mais rápido", { price: 1200, cur: "gold" }),
+          pet33Def("sapo-bolha", "Sapo Bolha", "comum", "fish", 0.01, "Pesca: peixes fogem −1% por nível · a bolha distrai os peixes", { price: 1000, cur: "gold" }),
+          pet33Def("besouro-ametista", "Besouro Ametista", "raro", "def", 0.008, "−0,8% do dano recebido em batalha por nível · a casca de ametista absorve o golpe", { price: 3200, cur: "gold" }),
+          pet33Def("esquilo-vento", "Esquilo do Vento", "comum", "spd", 0.008, "+0,8% de velocidade (andar e minerar) por nível · sempre apressado", { price: 1400, cur: "gold" }),
+          pet33Def("tartaruga-cristal", "Tartaruga de Cristal", "epico", "hp", 8, "+8 de HP máximo em batalha por nível · o casco de cristal protege o dono", { drop: "caverna" }),
+          pet33Def("morcego-nevoa", "Morcego da Névoa", "raro", "crit", 0.004, "+0,4% de chance de golpe crítico por nível · ataca de onde ninguém vê", { price: 2800, cur: "gold" }),
+          pet33Def("pinguim-aurora", "Pinguim Aurora", "comum", "luck", 0.0015, "+0,15% de chance de pedra principal por nível · a aurora traz sorte", { price: 1600, cur: "gold" }),
+          pet33Def("caranguejo-coral", "Caranguejo Coral", "raro", "bag", 5, "Bolsa de pedras +5 por nível · carrega tudo nas garras", { price: 2400, cur: "gold" }),
+          pet33Def("lince-neve", "Lince da Neve", "epico", "atk", 0.025, "+2,5% de ATK por nível · patas silenciosas, golpe certeiro", { price: 6000, cur: "gold" }),
+          pet33Def("axolote-rosa", "Axolote Rosa", "raro", "regen", 0.004, "Regenera +0,4% do HP máximo por turno de batalha, por nível · ele se regenera e te regenera", { price: 3400, cur: "gold" }),
+          pet33Def("falcao-trovao", "Falcão do Trovão", "epico", "dbl", 0.015, "+1,5% de pedra dupla por nível · o mergulho dele quebra a rocha em duas", { drop: "torre" }),
+          pet33Def("urso-pedra", "Urso de Pedra", "epico", "mach", 0.025, "+2,5% do dano da Máquina de Mineração por nível · força bruta a serviço da mina", { price: 6800, cur: "gold" }),
+          pet33Def("arraia-manta", "Arraia Manta", "raro", "drop", 0.01, "+1% de chance de uma pedra extra ao vencer batalhas, por nível · ela varre o fundo e acha o que caiu", { price: 3600, cur: "gold" }),
+          pet33Def("camaleao-arco", "Camaleão Arco-Íris", "epico", "super", 0.004, "+0,4% de chance de Super Combinação por nível · muda de cor, muda a sorte", { price: 9000, cur: "gold" }),
+          pet33Def("elefantinho", "Elefantinho", "comum", "hp", 6, "+6 de HP máximo em batalha por nível · pequeno no tamanho, gigante no coração", { price: 1100, cur: "gold" }),
+          pet33Def("quimera-mirim", "Quimera Mirim", "lendario", "atk", 0.04, "+4% de ATK por nível · leão, bode, dragão e serpente num pet só", { drop: "ruinas" }),
+          pet33Def("unicornio-flor", "Unicórnio Flor", "lendario", "ouro", 0.0025, "+0,25% de chance de Pedra Dourada por nível · onde ele pisa, floresce ouro", { price: 110, cur: "ruby" }),
+          pet33Def("dragao-folha", "Dragãozinho Folha", "lendario", "gold", 0.04, "+4% de ouro por nível · o tesouro dele é a floresta inteira", { price: 130, cur: "ruby" }),
+          pet33Def("fenix-gelo", "Fênix de Gelo", "mitico", "crit", 0.008, "+0,8% de chance de golpe crítico por nível · renasce do gelo mais forte a cada golpe", { drop: "gelo" })
+        ]);
         /* pré-carrega retratos e sprites de direção dos pets da folha */
         PET_DEFS.forEach(function (pd) {
           if (pd.img && typeof itemSpriteImg === "function") itemSpriteImg(pd.img);
@@ -12205,14 +12401,59 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         });
         function petById(id) { for (var i = 0; i < PET_DEFS.length; i++) if (PET_DEFS[i].id === id) return PET_DEFS[i]; return null; }
         function petDef() { return S.pets && S.pets.eq ? petById(S.pets.eq) : null; }
+        /* v33 · multiplicadores do sistema completo: a RARIDADE multiplica
+           os atributos dos pets novos (os 15 da folha mantêm a conta de
+           sempre); ESTRELAS da fusão valem +20% cada e a EVOLUÇÃO +50%,
+           para qualquer pet — com 0 estrelas e sem evolução, a conta é
+           EXATAMENTE a de antes (nada muda para quem já jogava). */
+        function petRarMult(d) { return d && d.v33 && PET_RAR[d.rar] ? PET_RAR[d.rar].mult : 1; }
+        function petStarMult(rec) { return 1 + 0.2 * (rec && rec.stars ? rec.stars : 0); }
+        function petEvoMult(rec) { return rec && rec.evo ? 1.5 : 1; }
+        function petMult(d, rec) { return petRarMult(d) * petStarMult(rec) * petEvoMult(rec); }
+        /* registro do pet com os campos da v33 garantidos (saves antigos
+           ganham stars/evo/count na primeira leitura, sem duplicar nada) */
+        function petRec(id) {
+          var rec = S.pets && S.pets.owned ? S.pets.owned[id] : null;
+          if (!rec) return null;
+          if (rec.stars == null) rec.stars = 0;
+          if (rec.evo == null) rec.evo = false;
+          if (!rec.count || rec.count < 1) rec.count = 1;
+          return rec;
+        }
+        function newPetRec() { return { lvl: 1, xp: 0, stars: 0, evo: false, count: 1 }; }
         function petBonus(kind) {
           var total = 0;
           if (!S.pets) return 0;
           for (var id in S.pets.owned) {
             var d = petById(id), rec = S.pets.owned[id];
-            if (d && rec && d.bonus === kind) total += d.per * (rec.lvl || 1);
+            if (d && rec && d.bonus === kind) total += d.per * (rec.lvl || 1) * petMult(d, rec);
           }
           return total;
+        }
+        /* valor atual do atributo de UM pet (para a coleção e os Stats) */
+        var PET_KIND_LABEL = { atk: "ATK", gold: "Ouro", xp: "XP", spd: "Velocidade", crit: "Crítico", def: "Defesa", hp: "HP máx.", bag: "Bolsa", luck: "Pedra principal", dbl: "Pedra dupla", comb: "Auto-combinar", mach: "Máquina", super: "Super Combinação", ouro: "Pedra Dourada", regen: "Regeneração", fish: "Pesca (fuga)", drop: "Drop extra" };
+        function petBonusText(d, rec) {
+          if (!d) return "";
+          var v = d.per * (rec ? (rec.lvl || 1) : 1) * (rec ? petMult(d, rec) : petRarMult(d));
+          if (d.bonus === "hp") return "HP máximo +" + Math.round(v);
+          if (d.bonus === "bag") return "Bolsa de pedras +" + Math.round(v);
+          if (d.bonus === "comb") return "Auto-combinar −" + v.toFixed(1).replace(".", ",") + "s";
+          return (PET_KIND_LABEL[d.bonus] || d.bonus) + " +" + (v * 100).toFixed(1).replace(".", ",") + "%";
+        }
+        function petStarsText(rec) {
+          var s = (rec && rec.stars) || 0, out = "";
+          for (var i = 0; i < PET_MAX_STARS; i++) out += i < s ? "★" : "☆";
+          return out;
+        }
+        /* pré-carrega os 24 quadros (base + evolução) de um pet novo */
+        function petPreload(d) {
+          if (!d || !d.v33 || typeof itemSpriteImg !== "function") return;
+          ["sul", "norte", "leste", "oeste"].forEach(function (f) {
+            ["idle", "w1", "w2"].forEach(function (fr) {
+              itemSpriteImg(d.base + f + "-" + fr + ".png");
+              itemSpriteImg(d.evoBase + f + "-" + fr + ".png");
+            });
+          });
         }
         var petPos = { x: 2136, y: 2320 };
         var petFace = "sul";
@@ -12260,9 +12501,57 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            joga. petPhase avança com a distância que o pet anda de
            verdade (sysTick) e petMoveAmt liga/desliga o efeito
            suavemente: pet parado = quadro normal, sem pulo nem inclinação. */
+        /* v33 · pets novos: sprites por QUADRO em assets/pets/ — idle
+           parado e w1/w2 alternando ao andar (no ritmo do petPhase), na
+           direção em que o jogador anda; a forma evoluída usa a pasta
+           -evo e desenha maior. A aura da raridade (brilho no chão +
+           fagulhas orbitando) respeita o fxOn() das configurações de
+           efeitos/qualidade, como o resto do Mundo Vivo. */
+        function drawPet33(v, d) {
+          var rec = petRec(d.id);
+          var base = rec && rec.evo ? d.evoBase : d.base;
+          var moving = petMoveAmt > 0.25;
+          var fr = !moving ? "idle" : (Math.floor(petPhase / 1.7) % 2 === 0 ? "w1" : "w2");
+          var img = itemSpriteImg(base + petFace + "-" + fr + ".png");
+          if (!img || !img.complete || !img.naturalWidth) return;
+          var sulImg = itemSpriteImg(base + "sul-idle.png");
+          var target = rec && rec.evo ? 88 : 72;
+          var sc = (sulImg && sulImg.naturalWidth) ? target / Math.max(sulImg.naturalWidth, sulImg.naturalHeight) : Math.min(target / img.naturalWidth, target / img.naturalHeight);
+          var w = Math.round(img.naturalWidth * sc), h = Math.round(img.naturalHeight * sc);
+          var rar = PET_RAR[d.rar] || PET_RAR.comum;
+          v.save();
+          if (typeof fxOn === "function" && fxOn()) {
+            v.globalAlpha = 0.26;
+            v.fillStyle = rar.color;
+            v.beginPath();
+            v.ellipse(petPos.x, petPos.y + 3, Math.max(14, w * 0.52), 7, 0, 0, Math.PI * 2);
+            v.fill();
+            v.globalAlpha = 0.9;
+            v.fillStyle = rar.color;
+            for (var si = 0; si < 3; si++) {
+              var ang = worldT * 0.0022 + si * (Math.PI * 2 / 3);
+              var sx = petPos.x + Math.cos(ang) * w * 0.55, sy = petPos.y - h * 0.45 + Math.sin(ang * 1.7) * 5;
+              v.fillRect(Math.round(sx) - 1, Math.round(sy) - 1, 3, 3);
+            }
+            v.globalAlpha = 1;
+          }
+          v.fillStyle = "rgba(0,0,0,.30)";
+          v.beginPath();
+          v.ellipse(petPos.x, petPos.y + 3, Math.max(10, w * 0.36), 5, 0, 0, Math.PI * 2);
+          v.fill();
+          v.imageSmoothingEnabled = false;
+          var amt = REDUCED_MOTION ? 0 : petMoveAmt;
+          var bob = amt > 0.01 ? -Math.abs(Math.sin(petPhase)) * 2.2 * amt : 0;
+          var tilt = amt > 0.01 ? Math.sin(petPhase) * 0.04 * amt : 0;
+          v.translate(Math.round(petPos.x), Math.round(petPos.y + 4 + bob));
+          if (tilt) v.rotate(tilt);
+          v.drawImage(img, Math.round(-w / 2), -h, w, h);
+          v.restore();
+        }
         function drawPetSorted(v) {
           var d = petDef();
           if (!d || !v) return;
+          if (d.v33) { drawPet33(v, d); return; }
           if (!d.dirs) { drawPetWorld(v); return; }
           var img = itemSpriteImg(d.dirs[petFace] || d.dirs.sul);
           if (!img || !img.complete || !img.naturalWidth) return;
@@ -12358,10 +12647,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                  bem mais visível que a senóide suave de antes */
               var cbob = e.moving && !REDUCED_MOTION ? -Math.abs(Math.sin(e.phase || 0)) * 2.2 : Math.sin(worldT * 0.0022 + e.x) * 1.2;
               var cbase = cset[e.face] || cset.sul;
-              var cLayers = e.eqIds && e.eqIds.length ? layerSrcsFromIds(e.eqIds, e.face) : null;
-              if (e.moving && !cLayers) cbase = walkSprName(cbase, e.phase || 0);
-              if (cLayers) drawLayersFit(v, e.x, e.y + CHAR_H / 2 + cbob, CHAR_H, cLayers, cbase);
-              else dSprFit(v, cbase, e.x, e.y + CHAR_H / 2 + cbob, CHAR_H);
+              /* Set de Gelo v2 na presença: outro jogador com peça v2
+                 equipada aparece com a base e as camadas do pack, no
+                 ciclo de 5 quadros dele (idle/andando_1..4) */
+              var cDefs = e.eqIds && e.eqIds.length ? defsFromIds(e.eqIds) : [];
+              var cV2 = drawCharV2(v, e.x, e.y + CHAR_H / 2 + cbob, CHAR_H, cDefs, e.face, v2Pose(e.moving, e.phase || 0), cbase);
+              if (!cV2) {
+                var cLayers = e.eqIds && e.eqIds.length ? layerSrcsFromIds(e.eqIds, e.face) : null;
+                if (e.moving && !cLayers) cbase = walkSprName(cbase, e.phase || 0);
+                if (cLayers) drawLayersFit(v, e.x, e.y + CHAR_H / 2 + cbob, CHAR_H, cLayers, cbase);
+                else dSprFit(v, cbase, e.x, e.y + CHAR_H / 2 + cbob, CHAR_H);
+              }
               continue;
             }
             if (e.pet) { drawPetSorted(v); continue; }
@@ -12386,6 +12682,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             }
             var set = OUTFIT_SPR[e.av.sheetOutfit] || OUTFIT_SPR.gelo;
             var pLayers = layerSrcsFromEq(S.eqItems, player.face);
+            /* Set de Gelo v2: qualquer peça v2 equipada liga o modo v2
+               do pack do Igor para o próprio jogador (mundo inteiro) */
+            var pDefs = defsFromEqItems(S.eqItems);
+            var pV2 = v2ActiveFromDefs(pDefs);
             if (player.deadT > 0) {
               /* morte: quadro próprio da roupa (a sprite deitada); os
                  quadros genéricos da folha ficam de reserva */
@@ -12415,10 +12715,23 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                   v.fillRect(player.x + Math.cos(spa) * 27 - 1.5, feet - 12 + Math.sin(spa * 2) * 5 - 1.5, 3, 3);
                 }
                 v.restore();
-                if (pLayers) drawLayersFit(v, player.x, feet, baseH, pLayers, cSet2); else dSprFit(v, cSet2, player.x, feet, baseH);
+                if (pV2) drawCharV2(v, player.x, feet, baseH, pDefs, player.face, "idle", cSet2);
+                else if (pLayers) drawLayersFit(v, player.x, feet, baseH, pLayers, cSet2); else dSprFit(v, cSet2, player.x, feet, baseH);
               } else {
                 var cr = ANIM_SPR.magia[Math.floor(worldT / 170) % ANIM_SPR.magia.length];
                 dSprFit(v, cr, player.x, feet, baseH);
+              }
+              continue;
+            }
+            if (player.moving && player.running && !REDUCED_MOTION && pV2) {
+              /* correr com o Set de Gelo v2: o ciclo andando_1..4 dele,
+                 na fase acelerada da corrida, com a poeira de sempre */
+              drawCharV2(v, player.x, feet - Math.abs(Math.sin(player.phase)) * 3, baseH, pDefs, player.face, v2Pose(true, player.phase), set[player.face] || set.sul);
+              if (Math.random() < 0.3) {
+                v.fillStyle = "rgba(210,190,160,.35)";
+                v.beginPath();
+                v.ellipse(player.x - player.dir * 16, feet - 2, 6 + Math.random() * 5, 3, 0, 0, Math.PI * 2);
+                v.fill();
               }
               continue;
             }
@@ -12466,13 +12779,25 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               else if (player.face === "norte") ly = -lunge;
               else ly = lunge * 0.6;
             }
-            v.save();
-            v.translate(player.x + lx, feet - dh / 2 + bob + ly);
-            if (lean) v.rotate(lean);
-            if (pLayers) drawLayerList(v, pLayers.back, -dw / 2, -dh / 2, dw, dh);
-            if (sprOk(rName)) v.drawImage(sprImg(rName), -dw / 2, -dh / 2, dw, dh);
-            if (pLayers) drawLayerList(v, pLayers.front, -dw / 2, -dh / 2, dw, dh);
-            v.restore();
+            if (pV2) {
+              /* Set de Gelo v2: base + camadas do pack na ordem do autor,
+                 todas no mesmo quadro (direção + pose da fase do passo),
+                 com o mesmo pulo de passo, inclinação e avanço de ataque
+                 do desenho normal — origem nos pés, como a âncora dele */
+              v.save();
+              v.translate(Math.round(player.x + lx), Math.round(feet + bob + ly));
+              if (lean) v.rotate(lean);
+              drawCharV2(v, 0, 0, baseH, pDefs, player.face, v2Pose(player.moving, player.phase), rBase);
+              v.restore();
+            } else {
+              v.save();
+              v.translate(player.x + lx, feet - dh / 2 + bob + ly);
+              if (lean) v.rotate(lean);
+              if (pLayers) drawLayerList(v, pLayers.back, -dw / 2, -dh / 2, dw, dh);
+              if (sprOk(rName)) v.drawImage(sprImg(rName), -dw / 2, -dh / 2, dw, dh);
+              if (pLayers) drawLayerList(v, pLayers.front, -dw / 2, -dh / 2, dw, dh);
+              v.restore();
+            }
             if (player.swingT > 0) {
               var gw = 56;
               var gx = player.x + lx, gy = feet - dh * 0.55 + ly;
@@ -12485,25 +12810,121 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
           v.restore();
         }
-        function petGainXp() {
+        /* v33 · XP individual do pet EQUIPADO: ganha ao minerar (1 por
+           rocha, como sempre) e ao vencer batalhas (petGainXp(2) no
+           battleWin) — sobe de nível e os atributos sobem junto, porque
+           toda a conta de bônus é por nível do pet. */
+        function petGainXp(n) {
           var d = petDef();
           if (!d) return;
           var rec = S.pets.owned[d.id];
           if (!rec || rec.lvl >= 30) return;
-          rec.xp = (rec.xp || 0) + 1;
+          rec.xp = (rec.xp || 0) + (n || 1);
           var need = rec.lvl * 10;
           if (rec.xp >= need) {
             rec.xp -= need;
             rec.lvl += 1;
             spawnFloat(d.name + " Nv. " + rec.lvl + "!", "drop", petPos.x, petPos.y - 60);
             pushMinaHist(d.name + " subiu para o nível " + rec.lvl, true);
+            if (rec.lvl === PET_EVO_LVL && d.v33 && !rec.evo) setMinaMsg(d.name + " já pode EVOLUIR! Abra Mascotes › Coleção e toque em Evoluir.", "win");
           }
+        }
+        /* ---------- v33 · EVOLUÇÃO de pets ---------- */
+        var petEvoLock = false;
+        function petEvolveValidate(id) {
+          var d = petById(id), rec = id ? petRec(id) : null;
+          if (!d || !rec) return { ok: false, reason: "Você ainda não tem esse pet." };
+          if (!d.v33) return { ok: false, reason: d.name + " é um pet da folha clássica — ele não tem forma evoluída." };
+          if (rec.evo) return { ok: false, reason: d.name + " já está evoluído." };
+          if ((rec.lvl || 1) < PET_EVO_LVL) return { ok: false, reason: d.name + " evolui no nível " + PET_EVO_LVL + " (hoje está no " + (rec.lvl || 1) + ")." };
+          return { ok: true };
+        }
+        function petEvolve(id) {
+          if (petEvoLock) return;
+          var v = petEvolveValidate(id);
+          if (!v.ok) { setMinaMsg(v.reason, "err"); return; }
+          petEvoLock = true;
+          var d = petById(id), rec = petRec(id);
+          rec.evo = true;
+          petEvoLock = false;
+          /* efeito visual da evolução: explosão de fagulhas da raridade
+             ao redor do pet + texto flutuante (respeita fxOn) */
+          if (typeof fxOn !== "function" || fxOn()) {
+            var rar = PET_RAR[d.rar] || PET_RAR.comum;
+            for (var j = 0; j < 22; j++) {
+              partsArr.push({ x: petPos.x + (Math.random() * 44 - 22), y: petPos.y - 20 + (Math.random() * 26 - 13), vx: Math.random() * 110 - 55, vy: -50 - Math.random() * 90, t: 0, life: 1.1, color: rar.color, sz: 3 + Math.random() * 4 });
+              if (partsArr.length > 90) partsArr.shift();
+            }
+          }
+          spawnFloat("EVOLUIU! " + d.name, "drop", petPos.x, petPos.y - 74);
+          setMinaMsg(d.name + " evoluiu! Nova forma, atributos +50% — e ele já anda com você na forma nova.", "win");
+          pushMinaHist(d.name + " evoluiu!", true);
+          if (typeof sfxPlay === "function") sfxPlay("win");
+          petPreload(d);
+          scheduleMinaSave();
+          renderMinaAll();
+        }
+        /* ---------- v33 · FUSÃO de pets (2 iguais → +1 estrela) ----------
+           Mesma regra das Pedras Evolutivas: UMA função valida
+           (petFuseValidate) e UMA executa (petFuse), com trava
+           anti-duplicação — exatamente 2 exemplares consumidos e 1
+           melhorado: o registro da espécie perde 1 na contagem (2 viram
+           1) e ganha 1 estrela (teto de 5). */
+        var petFuseLock = false;
+        var petFuseSel = "";
+        function petFuseValidate(id) {
+          var d = petById(id), rec = id ? petRec(id) : null;
+          if (!d || !rec) return { ok: false, reason: "Escolha um pet que você tem." };
+          if ((rec.stars || 0) >= PET_MAX_STARS) return { ok: false, reason: d.name + " já tem as " + PET_MAX_STARS + " estrelas — é o máximo." };
+          if ((rec.count || 1) < 2) return { ok: false, reason: "Você tem " + (rec.count || 1) + "× " + d.name + " — junte 2 iguais para fundir (compre outro na coleção ou vença o boss dele)." };
+          return { ok: true, d: d, rec: rec };
+        }
+        function petFuse(id) {
+          if (petFuseLock) return;
+          var v = petFuseValidate(id);
+          if (!v.ok) { setMinaMsg(v.reason, "err"); return; }
+          petFuseLock = true;
+          v.rec.count -= 1;               /* 2 consumidos → 1 fica */
+          v.rec.stars = (v.rec.stars || 0) + 1;
+          if (!S.pets.hist) S.pets.hist = [];
+          S.pets.hist.unshift({ id: id, stars: v.rec.stars, at: Date.now() });
+          if (S.pets.hist.length > 8) S.pets.hist.length = 8;
+          petFuseLock = false;
+          setMinaMsg("Fusão completa: 2× " + v.d.name + " viraram 1× " + v.d.name + " com " + v.rec.stars + " estrela" + (v.rec.stars > 1 ? "s" : "") + " (atributos +20%)!", "win");
+          pushMinaHist("Fusão de pet: " + v.d.name + " ★" + v.rec.stars, true);
+          if (typeof sfxPlay === "function") sfxPlay("win");
+          scheduleMinaSave();
+          renderMinaAll();
+        }
+        /* v33 · entrega um pet (compra, ovo ou drop de boss): quem já tem
+           a espécie ganha +1 exemplar (material de fusão), sem duplicar
+           registro — a coleção continua com um registro por espécie */
+        function grantPet(id, origem) {
+          var d = petById(id);
+          if (!d) return null;
+          var rec = petRec(id);
+          if (rec) {
+            rec.count = (rec.count || 1) + 1;
+            setMinaMsg("Veio outro " + d.name + " (agora você tem " + rec.count + ")! Use os dois na Fusão de Mascotes para ganhar uma estrela.", "win");
+          } else {
+            S.pets.owned[id] = newPetRec();
+            if (!S.pets.eq) {
+              S.pets.eq = id;
+              petFace = player.face || "sul";
+              petPos.x = player.x - player.dir * 40; petPos.y = player.y + 14;
+            }
+            setMinaMsg((origem === "boss" ? "O boss deixou um mascote: " : "Novo mascote: ") + d.name + "! Habilidade: " + d.bl + ".", "win");
+          }
+          pushMinaHist("Novo mascote: " + d.name, true);
+          petPreload(d);
+          scheduleMinaSave();
+          return d;
         }
         function summonPet() {
           var pool = PET_DEFS.filter(function (d) { return !S.pets.owned[d.id]; });
           if (!pool.length) { setMinaMsg("Você já tem todos os mascotes da mina!", "win"); return null; }
           var d = pool[Math.floor(Math.random() * pool.length)];
-          S.pets.owned[d.id] = { lvl: 1, xp: 0 };
+          S.pets.owned[d.id] = newPetRec();
           if (!S.pets.eq) S.pets.eq = d.id;
           setMinaMsg("Um mascote saiu do ovo: " + d.name + "! Habilidade: " + d.bl + ".", "win");
           pushMinaHist("Novo mascote: " + d.name, true);
@@ -12962,6 +13383,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (sd && stoneBagTotal() < stoneCap()) { S.stoneBag[sd.id] = (S.stoneBag[sd.id] || 0) + 1; parts.push(sd.name); }
           }
           if (rw.runeC && Math.random() < rw.runeC) { var rd = gainRandomRune(); parts.push(rd.name + " (+1% ATK)"); }
+          /* v33 · o pet equipado ganha XP de batalha e a passiva de drop
+             (Arraia Manta e cia.) pode achar uma pedra extra no loot */
+          if (typeof petGainXp === "function") petGainXp(2);
+          var petDropB = typeof petBonus === "function" ? petBonus("drop") : 0;
+          if (petDropB > 0 && Math.random() < petDropB) {
+            var psd = STONE_TIERS[Math.min(STONE_TIERS.length - 1, Math.max(0, rw.stone || 0))];
+            if (psd && stoneBagTotal() < stoneCap()) { S.stoneBag[psd.id] = (S.stoneBag[psd.id] || 0) + 1; parts.push("Drop extra do mascote: " + psd.name); }
+          }
           if (battle.arena) { S.arena.pts += battle.arenaPts || 25; S.arena.wins += 1; parts.push("+" + (battle.arenaPts || 25) + " pts de arena · " + arenaTier(S.arena.pts)); }
           player.castT = 0.9; /* animação de magia da folha ao comemorar a vitória */
           battleLog("Vitória! " + (parts.length ? parts.join(" · ") : "Você venceu!"));
@@ -13212,73 +13641,246 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           scheduleMinaSave();
           renderMinaAll();
         }
-        /* ---------- mascotes: painel ---------- */
+        /* ---------- mascotes: COLEÇÃO (v33) ----------
+           A coleção lista TODOS os pets (15 da folha + 20 novos): sprite,
+           nome, raridade (borda/brilho próprios), nível, XP, estrelas,
+           atributos atuais e a habilidade passiva. Quem você não tem
+           aparece em silhueta com "???" e a dica de como obter (loja ou
+           boss de bioma). Equipar/desequipar, comprar (ouro ou rubis),
+           comprar outro exemplar, evoluir e fundir — tudo aqui, e os
+           painéis continuam abrindo só com clique/toque. */
+        function petPriceText(d) {
+          if (d.drop) return "Drop raro do boss da " + (PET_DROP_BIOME[d.drop] || d.drop) + " (" + Math.round(PET_BOSS_CHANCE * 100) + "%)";
+          if (d.price) return (d.cur === "ruby" ? fmtPts(d.price) + " rubis" : fmtPts(d.price) + " de ouro") + " na Loja de Mascotes";
+          return "";
+        }
+        function renderPetFuse() {
+          var box = document.getElementById("sPetFuse");
+          if (!box) return;
+          box.innerHTML = "";
+          var fusables = PET_DEFS.filter(function (d) { var r = petRec(d.id); return r && (r.count || 1) >= 2; });
+          var wrap = document.createElement("div");
+          wrap.className = "pet-fuse-box";
+          var h = document.createElement("h4");
+          h.textContent = "Fusão de Mascotes";
+          wrap.appendChild(h);
+          var note = document.createElement("p");
+          note.className = "shop-note";
+          note.textContent = "Fundir 2 pets IGUAIS (mesma espécie) gera 1 pet da mesma espécie com +1 estrela — cada estrela aumenta os atributos dele em 20%, até 5 estrelas. Sem chance de falha.";
+          wrap.appendChild(note);
+          if (!fusables.length) {
+            var p0 = document.createElement("p");
+            p0.className = "shop-note";
+            p0.style.margin = "0";
+            p0.textContent = "Você ainda não tem 2 pets iguais. Compre outro exemplar de um pet que você já tem (botão “+1 exemplar” na coleção) ou vença o boss dele de novo.";
+            wrap.appendChild(p0);
+          } else {
+            if (!petFuseSel || !petRec(petFuseSel) || (petRec(petFuseSel).count || 1) < 2) petFuseSel = fusables[0].id;
+            var chips = document.createElement("div");
+            chips.className = "sys-tabs";
+            chips.style.marginBottom = "10px";
+            fusables.forEach(function (d) {
+              var r = petRec(d.id);
+              var chip = document.createElement("button");
+              chip.type = "button";
+              chip.className = "evo-chip" + (petFuseSel === d.id ? " sel" : "");
+              chip.style.borderColor = (PET_RAR[d.rar] || {}).color || "#3a2c1c";
+              var im = document.createElement("img"); im.src = d.img; im.alt = ""; im.width = 32; im.height = 32;
+              chip.appendChild(im);
+              chip.appendChild(document.createTextNode(d.name));
+              var sm = document.createElement("small"); sm.textContent = "×" + (r.count || 1) + " · " + petStarsText(r);
+              chip.appendChild(sm);
+              chip.addEventListener("click", function () { petFuseSel = d.id; renderPets(); });
+              chips.appendChild(chip);
+            });
+            wrap.appendChild(chips);
+            var v = petFuseValidate(petFuseSel);
+            var d = petById(petFuseSel), rec = petRec(petFuseSel);
+            if (d && rec) {
+              if (!v.ok) {
+                var pe = document.createElement("p");
+                pe.className = "shop-note"; pe.style.margin = "0"; pe.textContent = v.reason;
+                wrap.appendChild(pe);
+              } else {
+                var after = { lvl: rec.lvl, stars: (rec.stars || 0) + 1, evo: rec.evo, count: rec.count };
+                var flow = document.createElement("div"); flow.className = "evo-flow";
+                function fig(dd, cap) {
+                  var f = document.createElement("figure");
+                  var im = document.createElement("img"); im.src = dd.img; im.alt = dd.name; im.width = 64; im.height = 64;
+                  im.style.filter = "drop-shadow(0 0 10px " + ((PET_RAR[dd.rar] || {}).color || "#ffb340") + ")";
+                  f.appendChild(im);
+                  var fc = document.createElement("figcaption"); fc.textContent = cap; f.appendChild(fc);
+                  return f;
+                }
+                flow.appendChild(fig(d, d.name + " · " + petStarsText(rec)));
+                var x2 = document.createElement("span"); x2.className = "evo-x2"; x2.textContent = "×2";
+                flow.appendChild(x2);
+                var ar = document.createElement("span"); ar.className = "evo-arrow"; ar.textContent = "→";
+                flow.appendChild(ar);
+                flow.appendChild(fig(d, d.name + " · " + petStarsText(after) + " (resultante)"));
+                wrap.appendChild(flow);
+                var atk = document.createElement("p"); atk.className = "evo-atk";
+                atk.innerHTML = "Atributo: <b>" + petBonusText(d, rec) + "</b> → <b>" + petBonusText(d, after) + "</b> · consome exatamente 2 e cria 1 melhorado · sem chance de falha";
+                wrap.appendChild(atk);
+                var btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "btn btn-accent";
+                btn.style.width = "100%";
+                btn.disabled = petFuseLock;
+                btn.textContent = petFuseLock ? "Fundindo…" : "Fundir · consome 2× " + d.name + " e cria 1× " + d.name + " ★" + ((rec.stars || 0) + 1);
+                btn.addEventListener("click", function () { petFuse(d.id); });
+                wrap.appendChild(btn);
+              }
+            }
+          }
+          if (S.pets.hist && S.pets.hist.length) {
+            var hh = document.createElement("div");
+            hh.style.marginTop = "10px";
+            S.pets.hist.forEach(function (hg) {
+              var hd = petById(hg.id);
+              if (!hd) return;
+              var row = document.createElement("div"); row.className = "evo-hist-row";
+              row.style.borderColor = (PET_RAR[hd.rar] || {}).color || "#3a2c1c";
+              var im = document.createElement("img"); im.src = hd.img; im.alt = ""; im.width = 32; im.height = 32;
+              row.appendChild(im);
+              var b = document.createElement("b"); b.textContent = hd.name + " fundido · ★" + hg.stars;
+              row.appendChild(b);
+              var sp = document.createElement("span"); sp.textContent = new Date(hg.at).toLocaleString("pt-BR");
+              row.appendChild(sp);
+              hh.appendChild(row);
+            });
+            wrap.appendChild(hh);
+          }
+          box.appendChild(wrap);
+        }
         function renderPets() {
           var box = document.getElementById("sPetList");
           if (!box) return;
+          var sum = document.getElementById("sPetSummary");
+          if (sum) {
+            var ownedN = Object.keys(S.pets.owned).length;
+            var eqD = petDef();
+            sum.innerHTML = "";
+            var sd = document.createElement("div");
+            sd.className = "pet-sum";
+            sd.innerHTML = "<span>Coleção: <b>" + ownedN + " de " + PET_DEFS.length + " pets</b></span><span>Equipado: <b>" + (eqD ? eqD.name : "nenhum") + "</b></span><span>O pet equipado ganha XP minerando e em batalhas · evolui no Nv. " + PET_EVO_LVL + "</span>";
+            sum.appendChild(sd);
+          }
+          renderPetFuse();
           box.innerHTML = "";
           PET_DEFS.forEach(function (d) {
-            var rec = S.pets.owned[d.id];
+            var rec = petRec(d.id);
+            var rar = PET_RAR[d.rar] || PET_RAR.comum;
             var row = document.createElement("div");
-            row.className = "sys-row" + (rec ? "" : " locked");
-            if (d.img) {
-              var pim = document.createElement("img");
-              pim.src = d.img;
-              pim.alt = d.name;
-              pim.className = "pet-ic pet-ic-img";
-              pim.loading = "lazy";
-              row.appendChild(pim);
-            } else {
-              var cv = document.createElement("canvas");
-              cv.width = 48; cv.height = 48; cv.className = "pet-ic";
-              drawPxBig(cv, d.map, d.m, d.r);
-              row.appendChild(cv);
-            }
+            row.className = "sys-row pet-card" + (rec ? "" : " locked");
+            row.style.borderColor = rar.color;
+            if (rec) row.style.boxShadow = "0 0 10px " + rar.color + "55, inset 0 1px 0 rgba(255,217,122,.14)";
+            var pim = document.createElement("img");
+            pim.src = rec && rec.evo && d.v33 ? d.evoBase + "sul-idle.png" : d.img;
+            pim.alt = rec ? d.name : "Pet ainda não obtido";
+            pim.className = "pet-ic pet-ic-img" + (rec ? "" : " pet-sil");
+            pim.style.borderColor = rar.color;
+            pim.loading = "lazy";
+            row.appendChild(pim);
             var tx = document.createElement("div");
             tx.className = "tx";
-            tx.innerHTML = "<b></b><span></span>";
-            tx.querySelector("b").textContent = rec ? d.name + " · Nv. " + rec.lvl : d.name;
-            tx.querySelector("span").textContent = rec ? d.bl + " · XP " + (rec.xp || 0) + "/" + (rec.lvl * 10) : d.bl + " · À venda por " + fmtPts(d.price || 0) + " de ouro — as habilidades de todos os pets que você tem somam.";
-            row.appendChild(tx);
+            tx.style.flex = "1";
+            tx.style.minWidth = "0";
+            var b = document.createElement("b");
+            b.innerHTML = "";
+            b.appendChild(document.createTextNode(rec ? d.name : "???"));
+            if (rec && rec.evo) { var bd = document.createElement("span"); bd.className = "pet-badge"; bd.textContent = "EVOLUÍDO"; b.appendChild(bd); }
+            tx.appendChild(b);
+            var rarLine = document.createElement("span");
+            rarLine.className = "pet-rar";
+            rarLine.style.color = rar.color;
+            rarLine.textContent = rar.label + (d.v33 ? " · atributos ×" + String(rar.mult).replace(".", ",") : "");
+            tx.appendChild(rarLine);
+            var info = document.createElement("span");
             if (rec) {
+              info.innerHTML = "";
+              info.appendChild(document.createTextNode("Nv. " + rec.lvl + " · XP " + (rec.xp || 0) + "/" + (rec.lvl * 10) + (rec.count > 1 ? " · ×" + rec.count + " exemplares" : "") + " · "));
+              var st = document.createElement("span"); st.className = "pet-stars"; st.textContent = petStarsText(rec);
+              info.appendChild(st);
+              info.appendChild(document.createTextNode(" · " + petBonusText(d, rec)));
+              var pas = document.createElement("span");
+              pas.textContent = "Passiva: " + d.bl;
+              tx.appendChild(info);
+              tx.appendChild(pas);
+            } else {
+              info.textContent = "Habilidade: ??? · " + petPriceText(d);
+              tx.appendChild(info);
+            }
+            row.appendChild(tx);
+            var acts = document.createElement("div");
+            acts.className = "pet-actions";
+            function actBtn(label, cls, fn, disabled) {
               var btn = document.createElement("button");
               btn.type = "button";
+              btn.className = "btn " + cls + " btn-sm";
+              btn.textContent = label;
+              btn.disabled = !!disabled;
+              btn.addEventListener("click", fn);
+              acts.appendChild(btn);
+              return btn;
+            }
+            if (rec) {
               var eq = S.pets.eq === d.id;
-              btn.className = "btn " + (eq ? "btn-ghost" : "btn-accent") + " btn-sm";
-              btn.textContent = eq ? "Andando com você" : "Equipar";
-              btn.disabled = eq;
-              btn.addEventListener("click", function () {
-                S.pets.eq = d.id;
-                petFace = player.face || "sul";
-                petPos.x = player.x - player.dir * 40; petPos.y = player.y + 14;
-                setMinaMsg(d.name + " agora anda com você!", "win");
-                scheduleMinaSave();
-                renderMinaAll();
-              });
-              row.appendChild(btn);
-            } else if (d.price) {
-              var bbtn = document.createElement("button");
-              bbtn.type = "button";
-              bbtn.className = "btn btn-accent btn-sm";
-              bbtn.textContent = "Comprar · " + fmtPts(d.price);
-              bbtn.disabled = S.gold < d.price;
-              bbtn.addEventListener("click", function () {
-                if (S.gold < d.price) { setMinaMsg("Ouro insuficiente para o " + d.name + ".", "err"); return; }
-                S.gold -= d.price;
-                S.pets.owned[d.id] = { lvl: 1, xp: 0 };
-                if (!S.pets.eq) {
+              if (eq) {
+                actBtn("Desequipar", "btn-ghost", function () {
+                  S.pets.eq = "";
+                  setMinaMsg(d.name + " voltou para a coleção. Nenhum pet andando com você agora.", "win");
+                  scheduleMinaSave();
+                  renderMinaAll();
+                });
+              } else {
+                actBtn("Equipar", "btn-accent", function () {
                   S.pets.eq = d.id;
                   petFace = player.face || "sul";
                   petPos.x = player.x - player.dir * 40; petPos.y = player.y + 14;
-                }
-                setMinaMsg(d.name + " é seu! Ele já pode andar com você.", "win");
-                sfxPlay("win");
-                scheduleMinaSave();
+                  petPreload(d);
+                  setMinaMsg(d.name + " agora anda com você!", "win");
+                  scheduleMinaSave();
+                  renderMinaAll();
+                });
+              }
+              if (d.v33 && !rec.evo) {
+                var ev = petEvolveValidate(d.id);
+                actBtn("Evoluir", "btn-accent", function () { petEvolve(d.id); }, !ev.ok);
+              }
+              if ((rec.count || 1) >= 2 && (rec.stars || 0) < PET_MAX_STARS) {
+                actBtn("Fundir", "btn-ghost", function () {
+                  petFuseSel = d.id;
+                  renderPets();
+                  var fb = document.getElementById("sPetFuse");
+                  if (fb && fb.scrollIntoView) fb.scrollIntoView({ block: "nearest" });
+                });
+              }
+              if (d.price) {
+                var cur = d.cur === "ruby" ? S.rubies : S.gold;
+                actBtn("+1 exemplar · " + fmtPts(d.price) + (d.cur === "ruby" ? " rubis" : ""), "btn-ghost", function () {
+                  var c2 = d.cur === "ruby" ? S.rubies : S.gold;
+                  if (c2 < d.price) { setMinaMsg((d.cur === "ruby" ? "Rubis" : "Ouro") + " insuficiente para outro " + d.name + ".", "err"); return; }
+                  if (d.cur === "ruby") S.rubies -= d.price; else S.gold -= d.price;
+                  grantPet(d.id, "loja");
+                  if (typeof sfxPlay === "function") sfxPlay("win");
+                  renderMinaAll();
+                }, cur < d.price);
+              }
+            } else if (d.price) {
+              var cur2 = d.cur === "ruby" ? S.rubies : S.gold;
+              actBtn("Comprar · " + fmtPts(d.price) + (d.cur === "ruby" ? " rubis" : ""), "btn-accent", function () {
+                var c3 = d.cur === "ruby" ? S.rubies : S.gold;
+                if (c3 < d.price) { setMinaMsg((d.cur === "ruby" ? "Rubis" : "Ouro") + " insuficiente para o " + d.name + ".", "err"); return; }
+                if (d.cur === "ruby") S.rubies -= d.price; else S.gold -= d.price;
+                grantPet(d.id, "loja");
+                if (typeof sfxPlay === "function") sfxPlay("win");
                 renderMinaAll();
-              });
-              row.appendChild(bbtn);
+              }, cur2 < d.price);
             }
+            if (acts.childNodes.length) row.appendChild(acts);
             box.appendChild(row);
+            if (rec) petPreload(d);
           });
         }
         /* ---------- mochila: main stones, abas, gear, runas, consumíveis, outros ---------- */
@@ -14387,7 +14989,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function fishPull() {
           if (fishState.phase !== "bite") return;
           if (fishState.biteTimer) { clearTimeout(fishState.biteTimer); fishState.biteTimer = null; }
-          var esc = rodDef().escape * (eventActive("pesca") ? 0.5 : 1);
+          /* v33 · passiva de pesca dos pets (Sapo Bolha): reduz a fuga */
+          var esc = rodDef().escape * (eventActive("pesca") ? 0.5 : 1) * (1 - Math.min(0.5, typeof petBonus === "function" ? petBonus("fish") : 0));
           if (Math.random() < esc) {
             fishState.phase = "idle";
             fishState.msg = "O peixe lutou e escapou da linha…";
@@ -15248,7 +15851,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               petPos.y += pdy / pd2 * st;
               petMovedNow += st;
             };
-            if (pdFollow.dirs) {
+            if (pdFollow.dirs || pdFollow.frames) {
               petFace = player.face || petFace;
               var behind = petFace === "norte" ? [0, 42] : petFace === "sul" ? [0, -36] : petFace === "leste" ? [-46, 12] : [46, 12];
               petStep(player.x + behind[0], player.y + behind[1]);
