@@ -31,7 +31,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 35;
+      var SITE_VERSION = 36;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -1292,6 +1292,18 @@
       .set-version { text-align: center; color: #a68d5f; font-size: 12.5px; margin: 12px 0 0; }
       .mina-chat { padding: 12px 16px 16px; border-top: 1px solid #3a2c1c; background: #1d1409; }
       .chat-online { margin: 0 0 8px; font-size: 12.5px; color: #a68d5f; line-height: 1.45; }
+      /* v36 · barra do servidor multiplayer: status honesto da conexão,
+         troca de canal (sala = mapa + canal) e alcance do chat */
+      .net-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; padding: 8px 10px; background: #17110b; border: 1px solid #3a2c1c; border-radius: 10px; }
+      .net-dot { width: 10px; height: 10px; border-radius: 50%; background: #8a8a8a; flex: none; }
+      .net-dot.online { background: #4ade5a; }
+      .net-dot.connecting, .net-dot.reconnecting { background: #f2b544; }
+      .net-dot.offline { background: #e05252; }
+      .net-status { font-size: 12.5px; color: #d8c391; flex: 1 1 170px; line-height: 1.4; }
+      .net-bar .set-seg { display: flex; gap: 6px; flex-wrap: wrap; }
+      .net-bar .set-seg button { min-height: 30px; padding: 4px 10px; font-size: 12px; }
+      .net-seg-label { font-size: 11px; color: #a68d5f; font-weight: 700; }
+      .set-net-status { font-size: 12.5px; color: #d8c391; text-align: right; line-height: 1.4; }
       .chat-msgs { max-height: 168px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; background: #17110b; border: 1px solid #3a2c1c; border-radius: 10px; padding: 10px 12px; }
       .chat-msg { margin: 0; font-size: 13.5px; color: #e8dcc2; line-height: 1.45; overflow-wrap: anywhere; }
       .chat-msg b { color: #ffd97a; }
@@ -2977,6 +2989,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                   <div class="set-row"><span data-i18n="fxVol">Volume dos efeitos</span><input type="range" id="sSetFx" min="0" max="100" step="5" value="60" aria-label="Volume dos efeitos" /></div>
                   <div class="set-row"><span data-i18n="vibration">Vibração</span><button type="button" class="set-check" id="sSetVib" aria-pressed="true">✓</button></div>
                   <div class="set-row"><span data-i18n="showFx">Mostrar efeitos</span><button type="button" class="set-check" id="sSetEffects" aria-pressed="true">✓</button></div>
+                  <div class="set-row"><span>Servidor multiplayer</span><span class="set-net-status" id="sSetNetStatus">Fora do jogo</span></div>
+                  <div class="set-row"><span>Canal do servidor</span><div class="set-seg"><button type="button" class="net-chan-btn" data-ch="1">Canal 1</button><button type="button" class="net-chan-btn" data-ch="2">Canal 2</button><button type="button" class="net-chan-btn" data-ch="3">Canal 3</button></div></div>
                   <div class="set-btns">
                     <button type="button" class="btn btn-ghost btn-sm" data-info="help" data-i18n="help">Ajuda</button>
                     <button type="button" class="btn btn-ghost btn-sm" data-info="terms" data-i18n="terms">Termos</button>
@@ -3501,6 +3515,21 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             <div class="mina-chat" id="sChat">
               <p class="p-sym" style="margin:0 0 6px">CHAT DO MUNDO · <span id="sOnlineCount">1 online na cidade</span></p>
               <p class="chat-online" id="sOnlineList">Só você na cidade por enquanto.</p>
+              <div class="net-bar" id="sNetBar">
+                <span class="net-dot" id="sNetDot" aria-hidden="true"></span>
+                <span class="net-status" id="sNetStatus" role="status">Servidor: fora do jogo</span>
+                <span class="net-seg-label">Canal</span>
+                <div class="set-seg" role="group" aria-label="Canal do servidor">
+                  <button type="button" class="net-chan-btn" data-ch="1">1</button>
+                  <button type="button" class="net-chan-btn" data-ch="2">2</button>
+                  <button type="button" class="net-chan-btn" data-ch="3">3</button>
+                </div>
+                <span class="net-seg-label">Chat</span>
+                <div class="set-seg" role="group" aria-label="Alcance do chat do servidor">
+                  <button type="button" class="net-scope-btn active" data-scope="global">Mundo</button>
+                  <button type="button" class="net-scope-btn" data-scope="room">Sala</button>
+                </div>
+              </div>
               <div class="chat-msgs" id="sChatMsgs"><p class="chat-empty">Sem mensagens ainda — diga oi para quem estiver online!</p></div>
               <form class="chat-form" id="sChatForm">
                 <input id="sChatInput" type="text" maxlength="200" placeholder="Conversar com quem está online…" autocomplete="off" aria-label="Mensagem do chat" />
@@ -3830,7 +3859,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            quem já está dentro do jogo também cair na atualização. Por isso
            o version.json precisa trazer {"version": SITE_VERSION,
            "gameVersion": GAME_VERSION} nas duas cópias (raiz e assets/). */
-        var GAME_VERSION = 27;
+        var GAME_VERSION = 28;
         /* ---------- v26: NENHUMA imagem dos pacotes ui-rpg/pack2 entra
            embutida no HTML ----------
            A exportação para o GitHub embute (base64) todo caminho de
@@ -7474,6 +7503,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             startMinaGame();
             startPresence();
             startChat();
+            startNet();
             /* v32 · Idle Rewards: havendo recompensa offline pendente, a
                tela de boas-vindas abre (uma vez por sessão) */
             if (typeof maybeIdleWelcome === "function") maybeIdleWelcome();
@@ -7484,6 +7514,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             stopMinaGame();
             stopPresence();
             stopChat();
+            stopNet();
           }
         }
         function createCharacter() {
@@ -7534,6 +7565,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               var ts = d.ts && typeof d.ts.toMillis === "function" ? d.ts.toMillis() : 0;
               if (!ts || now - ts > 45000) return;
               var dArea = typeof d.area === "string" ? d.area : (d.zone === 0 ? "cidade" : "mina");
+              /* v36: quem está na mesma sala pelo servidor em tempo real
+                 substitui a entrada dele aqui (sem duplicar o personagem) */
+              if (netSrvNames[(d.name || "").toLowerCase()]) return;
               freshAll[doc.id] = { name: d.name || "Jogador", area: dArea, zone: typeof d.zone === "number" ? d.zone : 0, out: typeof d.out === "string" ? d.out : "", eq: Array.isArray(d.eq) ? d.eq.filter(function (x) { return typeof x === "string"; }) : [] };
               if (dArea !== area) return;
               if (!inCity() && d.zone !== effZone()) return;
@@ -7542,7 +7576,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               if (!rp) remotePlayers[doc.id] = { name: d.name || "Jogador", x: d.x || 450, y: d.y || 400, tx: d.x || 450, ty: d.y || 400, dir: 1, moving: false, phase: Math.random() * 6, out: typeof d.out === "string" ? d.out : "", eq: Array.isArray(d.eq) ? d.eq : [] };
               else { rp.tx = d.x || rp.tx; rp.ty = d.y || rp.ty; rp.name = d.name || rp.name; rp.out = typeof d.out === "string" ? d.out : rp.out; rp.eq = Array.isArray(d.eq) ? d.eq : rp.eq; }
             });
-            for (var k in remotePlayers) if (!seen[k]) delete remotePlayers[k];
+            for (var k in remotePlayers) if (!seen[k] && k.indexOf("srv:") !== 0) delete remotePlayers[k];
             allOnline = freshAll;
             renderOnlineList();
             renderSocial();
@@ -7730,15 +7764,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           drawClassicName(npc.name, npc.x, npc.y);
         }
         function drawRemoteName(rp) {
-          if (inCity()) { drawClassicName(rp.name, rp.x, rp.y); return; }
+          /* v36: jogadores vindos do servidor mostram nome + nível */
+          var rpLabel = rp.lvl ? rp.name + " · Nv " + rp.lvl : rp.name;
+          if (inCity()) { drawClassicName(rpLabel, rp.x, rp.y); return; }
           var c = sCtx;
           c.save();
           c.font = "700 11px 'JetBrains Mono', monospace";
-          var w = c.measureText(rp.name).width + 16;
+          var w = c.measureText(rpLabel).width + 16;
           c.restore();
           pxRect(c, rp.x - w / 2, rp.y - 120, w, 18, "rgba(14,20,28,.82)");
           pxRect(c, rp.x - w / 2, rp.y - 120, w, 3, "#57c8f2");
-          pushText(rp.name, rp.x, rp.y - 110, { size: 11, color: "#cfe8ff", align: "center" });
+          pushText(rpLabel, rp.x, rp.y - 110, { size: 11, color: "#cfe8ff", align: "center" });
         }
         function startChat() {
           if (!fbDb || !fbUser || !charName || chatUnsub) return;
@@ -7781,8 +7817,233 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var text = (input.value || "").trim();
           if (!text || !fbDb || !fbUser || !charName) return;
           input.value = "";
+          /* v36: conectado ao servidor, o chat do mundo/sala trafega pelo
+             WebSocket (tempo real); sem conexão, volta ao Firestore */
+          if (net.status === "online" && net.ws && net.ws.readyState === 1) { netSend({ type: "chat", scope: net.scope, text: text.slice(0, 200) }); return; }
           fbDb.collection("minaChat").add({ uid: fbUser.uid, name: charName, text: text.slice(0, 200), ts: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
         }
+        /* ---------- v36 · MULTIPLAYER ONLINE REAL (servidor da v34) ----------
+           Cliente do servidor autoritativo em wss://harcal-server.onrender.com/ws,
+           programado exatamente contra o protocolo do README do harcal-server:
+           - o cliente envia apenas INTENÇÕES de movimento (direção + velocidade
+             desejada, derivada do deslocamento real do personagem); quem integra
+             a posição oficial é o servidor, que limita a velocidade a 240 px/s
+             e aos limites do mapa, transmitindo o estado da sala a 12 Hz;
+           - a sala é mapa + canal (ex.: cidade:1, mina-z2:1, bioma-3:2);
+           - outros jogadores REAIS da sala entram em remotePlayers com a chave
+             "srv:<id>" e são interpolados pelo laço que já existia (tx/ty a
+             dt*5), com direção de 4 lados, animação de caminhada e nome+nível;
+           - chat de sala e chat global trafegam pelo WebSocket quando
+             conectado; sem conexão, o chat volta ao Firestore de sempre;
+           - reconexão automática com backoff e nova entrada na sala; se o
+             servidor substituir a sessão (outra aba), NÃO reconecta para não
+             duplicar o personagem;
+           - combate, drops, moedas e inventário seguem no cliente: o servidor
+             ainda não é autoridade sobre eles e nada aqui simula validação.
+             Monstros: o servidor ainda não expõe sincronização de monstros,
+             então eles continuam locais, como antes. */
+        var NET_WS_URL = "wss://harcal-server.onrender.com/ws";
+        var net = { on: false, ws: null, status: "off", myId: null, room: "", tries: 0,
+          reconT: null, moveT: null, watchT: null, pingT: null,
+          lastX: 0, lastY: 0, lastMoveT: 0, lastSentStop: true,
+          scope: "global", msgs: [], srvSig: "" };
+        var netSrvNames = {}; /* nomes (minúsculos) de quem está na sala pelo servidor */
+        function netChannel() { var c = (typeof S !== "undefined" && S && S.net) ? parseInt(S.net.channel, 10) : 1; return (c >= 1 && c <= 99) ? c : 1; }
+        function netMapKey() { if (inCity()) return "cidade"; if (inBiome()) return "bioma-" + biomeId; return "mina-z" + effZone(); }
+        function netRoomKey() { return netMapKey() + ":" + netChannel(); }
+        function netSetStatus(st, detail) {
+          net.status = st;
+          var txt = detail || {
+            off: "Servidor: fora do jogo",
+            connecting: "Conectando ao servidor… na primeira vez ele pode levar até 1 min para acordar — o jogo continua normalmente.",
+            online: "Online no servidor · sala " + net.room,
+            reconnecting: "Conexão com o servidor caiu — reconectando…",
+            offline: "Sem conexão com o servidor — você segue jogando e o chat usa o modo reserva."
+          }[st] || st;
+          var el = document.getElementById("sNetStatus"); if (el) el.textContent = txt;
+          var dot = document.getElementById("sNetDot"); if (dot) dot.className = "net-dot " + st;
+          var el2 = document.getElementById("sSetNetStatus"); if (el2) el2.textContent = txt;
+        }
+        function netSend(obj) { if (net.ws && net.ws.readyState === 1) { try { net.ws.send(JSON.stringify(obj)); } catch (e) {} } }
+        function netClearSrvPlayers() {
+          for (var k in remotePlayers) if (k.indexOf("srv:") === 0) delete remotePlayers[k];
+          for (var u in allOnline) if (u.indexOf("srv:") === 0) delete allOnline[u];
+          netSrvNames = {};
+          net.srvSig = "";
+        }
+        function netUpsertPlayer(p, snap) {
+          if (!p || !p.id || p.id === net.myId) return;
+          var key = "srv:" + p.id;
+          var rp = remotePlayers[key];
+          if (!rp) {
+            rp = remotePlayers[key] = { name: p.name || "Jogador", x: typeof p.x === "number" ? p.x : player.x, y: typeof p.y === "number" ? p.y : player.y, tx: typeof p.x === "number" ? p.x : player.x, ty: typeof p.y === "number" ? p.y : player.y, dir: 1, face: "sul", moving: false, phase: Math.random() * 6, out: "", eq: [], lvl: p.level || 1, srv: true };
+            /* o mesmo jogador pode ter entrada na presença do Firestore: a do
+               servidor (tempo real) substitui a dele nesta sala */
+            for (var k2 in remotePlayers) if (k2.indexOf("srv:") !== 0 && (remotePlayers[k2].name || "").toLowerCase() === (rp.name || "").toLowerCase()) delete remotePlayers[k2];
+          }
+          rp.name = p.name || rp.name;
+          if (p.level) rp.lvl = p.level;
+          if (typeof p.x === "number") rp.tx = p.x;
+          if (typeof p.y === "number") rp.ty = p.y;
+          if (snap) { rp.x = rp.tx; rp.y = rp.ty; }
+          if (p.dir) { rp.face = p.dir; rp.dir = p.dir === "oeste" ? -1 : 1; }
+          if (p.anim) rp.moving = p.anim === "walk";
+          netSrvNames[(rp.name || "").toLowerCase()] = true;
+          allOnline[key] = { name: rp.name, area: area, zone: inCity() ? 0 : (inBiome() ? 101 + biomeId : effZone()), out: "", eq: [] };
+        }
+        function netSyncPresence(players) {
+          var seen = {};
+          (players || []).forEach(function (p) { if (p && p.id !== net.myId) { seen["srv:" + p.id] = true; netUpsertPlayer(p, false); } });
+          for (var k in remotePlayers) if (k.indexOf("srv:") === 0 && !seen[k]) delete remotePlayers[k];
+          for (var u in allOnline) if (u.indexOf("srv:") === 0 && !seen[u]) delete allOnline[u];
+          netSrvNames = {};
+          for (var k3 in remotePlayers) if (k3.indexOf("srv:") === 0) netSrvNames[(remotePlayers[k3].name || "").toLowerCase()] = true;
+          var sig = Object.keys(seen).sort().join(",");
+          if (sig !== net.srvSig) { net.srvSig = sig; renderOnlineList(); renderSocial(); }
+        }
+        function netRenderChat() {
+          var box = document.getElementById("sChatMsgs"); if (!box) return;
+          box.innerHTML = "";
+          if (!net.msgs.length) {
+            var e = document.createElement("p"); e.className = "chat-empty";
+            e.textContent = "Sem mensagens ainda — diga oi para quem estiver online!";
+            box.appendChild(e);
+          }
+          net.msgs.forEach(function (m) {
+            var p = document.createElement("p");
+            p.className = "chat-msg" + (m.mine ? " mine" : "");
+            var b = document.createElement("b");
+            b.textContent = (m.scope === "room" ? "[Sala] " : "") + (m.name || "Jogador") + ": ";
+            p.appendChild(b);
+            p.appendChild(document.createTextNode(m.text || ""));
+            box.appendChild(p);
+          });
+          box.scrollTop = box.scrollHeight;
+          if (typeof mirrorChat === "function") mirrorChat(net.msgs.map(function (m) { return { name: (m.scope === "room" ? "[Sala] " : "") + m.name, text: m.text, uid: m.mine && fbUser ? fbUser.uid : "srv" }; }));
+        }
+        function netPushChat(m) { net.msgs.push(m); if (net.msgs.length > 40) net.msgs.splice(0, net.msgs.length - 40); netRenderChat(); }
+        function startNet() {
+          if (net.on) return;
+          net.on = true; net.tries = 0;
+          netSetStatus("connecting");
+          netConnect();
+          net.watchT = setInterval(netRoomWatch, 700);
+          net.moveT = setInterval(netSendMove, 100);
+          net.pingT = setInterval(function () { netSend({ type: "ping", ts: Date.now() }); }, 25000);
+        }
+        function stopNet() {
+          net.on = false;
+          if (net.reconT) { clearTimeout(net.reconT); net.reconT = null; }
+          if (net.watchT) { clearInterval(net.watchT); net.watchT = null; }
+          if (net.moveT) { clearInterval(net.moveT); net.moveT = null; }
+          if (net.pingT) { clearInterval(net.pingT); net.pingT = null; }
+          if (net.ws) { try { net.ws.onclose = null; net.ws.close(); } catch (e) {} net.ws = null; }
+          net.myId = null; net.room = "";
+          netClearSrvPlayers();
+          netSetStatus("off");
+          renderOnlineList();
+          renderSocial();
+        }
+        function netConnect() {
+          if (!net.on || !fbUser || !charName) return;
+          if (net.ws) { try { net.ws.onclose = null; net.ws.close(); } catch (e) {} net.ws = null; }
+          netSetStatus(net.tries > 0 ? "reconnecting" : "connecting");
+          fbUser.getIdToken().then(function (token) {
+            if (!net.on) return;
+            var ws;
+            try { ws = new WebSocket(NET_WS_URL); } catch (e) { netScheduleReconnect(); return; }
+            net.ws = ws;
+            ws.onopen = function () {
+              net.lastX = player.x; net.lastY = player.y; net.lastMoveT = Date.now(); net.lastSentStop = true;
+              netSend({ type: "join", name: charName, level: S.level, map: netMapKey(), channel: netChannel(), x: Math.round(player.x), y: Math.round(player.y), dir: player.face || "sul", token: token });
+            };
+            ws.onmessage = function (ev) { netOnMessage(ev); };
+            ws.onerror = function () {};
+            ws.onclose = function (ev2) { netOnClose(ev2); };
+          }).catch(function () { netScheduleReconnect(); });
+        }
+        function netScheduleReconnect() {
+          if (!net.on || net.reconT) return;
+          net.tries++;
+          netSetStatus("reconnecting");
+          var wait = Math.min(30000, Math.round(2000 * Math.pow(1.6, Math.min(net.tries, 6))));
+          net.reconT = setTimeout(function () { net.reconT = null; netConnect(); }, wait);
+        }
+        function netOnClose(ev) {
+          net.ws = null; net.myId = null;
+          netClearSrvPlayers();
+          renderOnlineList();
+          renderSocial();
+          if (!net.on) return;
+          if (ev && ev.code === 4001) { netSetStatus("offline", "Sua sessão foi aberta em outra aba ou janela — o multiplayer pausou aqui para não duplicar o seu personagem."); return; }
+          netScheduleReconnect();
+        }
+        function netOnMessage(ev) {
+          var msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
+          if (!msg || !msg.type) return;
+          if (msg.type === "joined") {
+            net.myId = msg.id; net.room = msg.room || netRoomKey(); net.tries = 0;
+            netSetStatus("online");
+            netSyncPresence(msg.players || []);
+            renderOnlineList();
+          } else if (msg.type === "presence") {
+            if (msg.room === net.room) netSyncPresence(msg.players || []);
+          } else if (msg.type === "state") {
+            if (msg.room === net.room) (msg.players || []).forEach(function (p) { netUpsertPlayer(p, false); });
+          } else if (msg.type === "chat") {
+            netPushChat({ name: (msg.from && msg.from.name) || "Jogador", text: msg.text || "", scope: msg.scope === "room" ? "room" : "global", mine: !!(msg.from && msg.from.id === net.myId) });
+          } else if (msg.type === "error") {
+            if (msg.code === "chat_rate_limit") netPushChat({ name: "Servidor", text: "Muitas mensagens seguidas — aguarde um pouco para enviar de novo.", scope: "room", mine: false });
+            else if (msg.code === "auth_failed" && fbUser) fbUser.getIdToken(true).catch(function () {});
+          }
+        }
+        function netRoomWatch() {
+          if (!net.on) return;
+          /* trocou de mapa ou de canal: sai da sala antiga e entra na nova,
+             mantendo personagem, equipamentos e inventário */
+          if (net.status === "online" && net.room && net.room !== netRoomKey()) {
+            netClearSrvPlayers();
+            net.tries = 0;
+            netConnect();
+          }
+        }
+        function netSendMove() {
+          if (!net.on || net.status !== "online" || !net.ws || net.ws.readyState !== 1) return;
+          var now = Date.now();
+          var dt = (now - net.lastMoveT) / 1000;
+          if (dt <= 0) return;
+          /* a intenção é a velocidade REAL do personagem (deslocamento por
+             segundo): parado por colisão, a velocidade é zero de verdade */
+          var vx = (player.x - net.lastX) / dt, vy = (player.y - net.lastY) / dt;
+          net.lastX = player.x; net.lastY = player.y; net.lastMoveT = now;
+          var mag = Math.hypot(vx, vy);
+          if (mag > 400) { vx = vx / mag * 400; vy = vy / mag * 400; mag = 400; }
+          if (mag < 12) {
+            if (!net.lastSentStop) { net.lastSentStop = true; netSend({ type: "move", moving: false, vx: 0, vy: 0, dir: player.face || "sul" }); }
+            return;
+          }
+          net.lastSentStop = false;
+          netSend({ type: "move", dir: player.face || "sul", vx: Math.round(vx), vy: Math.round(vy) });
+        }
+        function netMarkChanBtns() {
+          var c = String(netChannel());
+          document.querySelectorAll(".net-chan-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-ch") === c); });
+        }
+        document.querySelectorAll(".net-chan-btn").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var c = parseInt(b.getAttribute("data-ch"), 10) || 1;
+            if (typeof S !== "undefined" && S) { if (!S.net) S.net = { channel: 1 }; if (S.net.channel !== c) { S.net.channel = c; if (typeof scheduleMinaSave === "function") scheduleMinaSave(); } }
+            netMarkChanBtns();
+            if (net.on) { netClearSrvPlayers(); net.tries = 0; netConnect(); }
+          });
+        });
+        document.querySelectorAll(".net-scope-btn").forEach(function (b) {
+          b.addEventListener("click", function () {
+            net.scope = b.getAttribute("data-scope") === "room" ? "room" : "global";
+            document.querySelectorAll(".net-scope-btn").forEach(function (b2) { b2.classList.toggle("active", b2 === b); });
+          });
+        });
+        netMarkChanBtns();
         function minaFresh() {
           return {
             gold: 0, totalGold: 0, level: 1, xp: 0, totalRocks: 0, totalItems: 0, rockHp: -1,
@@ -7839,7 +8100,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             idle: { pending: null },
             ev: { cur: "" },
             track: { kills: {}, bosses: {}, biomes: {}, fusions: 0 },
-            settings: { lang: "pt", zoom: 1, quality: "alta", bgm: 40, fx: 60, vib: true, effects: true }
+            settings: { lang: "pt", zoom: 1, quality: "alta", bgm: 40, fx: 60, vib: true, effects: true },
+            /* v36 · canal do servidor multiplayer (a sala é mapa + canal) */
+            net: { channel: 1 }
           };
         }
         var S = minaFresh();
@@ -8112,7 +8375,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         GameCore.register("Fishing", { desc: "Pesca (v32 · módulo novo): pontos de pesca nas águas da cidade e dos biomas (e na lava do Vulcão), minigame de fisgada com janela de puxada, varas com progressão, catálogo de peixes por local com raridades, coleção com maior exemplar, XP e nível de pescador — peixes vendem por ouro ou viram comida no Café.", api: { cast: coreRef(fishCast), pull: coreRef(fishPull), spot: coreRef(fishingSpot), def: coreRef(fishDef), rods: RODS, fish: FISH } });
         GameCore.register("IdleRewards", { desc: "Login diário com prêmio novo todo dia às 7h e, desde a v32, recompensas de tempo offline: ouro e Pedras Rúnicas proporcionais ao nível e à mineração, com teto de 8h, calculadas no login e coletadas uma única vez na tela de boas-vindas.", api: { collect: coreRef(collectIdle), pending: function () { return S.idle.pending; } } });
         GameCore.register("Event", { desc: "Eventos rotativos (v32): a cada 6 horas um evento real fica ativo — XP de caça em dobro, bênção da mineração, chuva de Pedras Rúnicas ou maré generosa na pesca — com painel próprio no menu, tempo restante e efeito aplicado de verdade no jogo.", api: { current: coreRef(currentEvent), active: coreRef(eventActive), list: EVENTS } });
-        GameCore.register("Multiplayer", { desc: "Presença online em coordenadas de mundo, chat do mundo e outros jogadores no mapa.", api: { beat: function () { if (typeof presenceBeatNow === "function") presenceBeatNow(); } } });
+        GameCore.register("Multiplayer", { desc: "Presença online em coordenadas de mundo, chat do mundo e outros jogadores no mapa. Desde a v36, quem está na mesma sala (mapa + canal) vem do servidor autoritativo em tempo real (WebSocket, intenções de movimento, interpolação), com a presença do Firestore como complemento para o resto do mundo.", api: { beat: function () { if (typeof presenceBeatNow === "function") presenceBeatNow(); }, netStatus: function () { return net.status; }, netRoom: function () { return net.room; }, netChannel: netChannel } });
         var GRID_U = 48;
         var CHAR_H = 72;
         var sCanvas = document.getElementById("sCanvas");
@@ -10956,7 +11219,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               /* v30: a roupa e as camadas vêm da presença DELE — o que ele
                  equipou aparece igual para quem está olhando */
               var rpOut = (en.rp.out && OUTFIT_SPR[en.rp.out]) ? en.rp.out : rpOuts[rpIdx % rpOuts.length];
-              sheetQueue.push({ char: true, outfit: rpOut, eqIds: en.rp.eq || [], x: en.rp.x, y: en.rp.y, face: en.rp.dir < 0 ? "oeste" : "leste", moving: en.rp.moving, phase: en.rp.phase, h: CHAR_H });
+              sheetQueue.push({ char: true, outfit: rpOut, eqIds: en.rp.eq || [], x: en.rp.x, y: en.rp.y, face: en.rp.face || (en.rp.dir < 0 ? "oeste" : "leste"), moving: en.rp.moving, phase: en.rp.phase, h: CHAR_H });
               drawRemoteName(en.rp);
             } else {
               /* JOGADOR: sempre uma das 15 roupas da folha 1, nas 4 direções */
@@ -11394,6 +11657,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             questsClaimed: S.questsClaimed, tradesDone: S.tradesDone, autoMine: S.autoMine,
             /* v35 · configuração + estado das automações Auto Hunt / Auto Mining */
             auto2: S.auto2,
+            /* v36 · canal do servidor multiplayer */
+            net: S.net,
             /* v32 · pesca, idle (lastSeen = instante deste salvamento: é
                dele que o próximo login calcula o tempo offline), eventos
                e rastreio de objetivos */
@@ -11632,6 +11897,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
              antigas volta UMA vez ao zoom amplo padrão (1 = a praça inteira
              numa tela só); a marca zoomWide fica salva junto e, a partir
              daí, o ajuste que o próprio jogador fizer é respeitado. */
+          /* v36 · canal do servidor multiplayer salvo na conta */
+          if (data.net && typeof data.net === "object") { var nch = parseInt(data.net.channel, 10); S.net.channel = (nch >= 1 && nch <= 99) ? nch : 1; }
           if (!(data.settings && data.settings.zoomWide === true)) S.settings.zoom = 1;
           S.settings.zoomWide = true;
           fixEqStone();
@@ -16644,6 +16911,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           stopMinaGame();
           stopPresence();
           stopChat();
+          stopNet();
           saveMinaNow();
           hideViewSmooth(minaView, "mina-open", function () {
             var target = document.getElementById("projetos");
