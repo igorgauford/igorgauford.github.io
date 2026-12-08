@@ -30,7 +30,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 12;
+      var SITE_VERSION = 13;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -96,7 +96,7 @@
               tryFetch(urls.slice(1)); /* ex.: version.json servido de assets/ */
             });
         }
-        tryFetch(["version.json", "data:application/json;base64,eyJ2ZXJzaW9uIjoxMn0="]);
+        tryFetch(["version.json", "data:application/json;base64,eyJ2ZXJzaW9uIjoxM30="]);
       })();
     </script>
     <!-- Rolagem suave MANUAL (script abaixo): o Safari do iPhone ignora a
@@ -306,6 +306,20 @@
       :root[data-theme="dark"] .theme-btn .ic-sun { display: block; }
       :root[data-theme="dark"] .theme-btn .ic-moon { display: none; }
 
+      /* ---------- botão de tela cheia (cabeçalho e menu flutuante) ---------- */
+      .fs-btn .ic-compress { display: none; }
+      .fs-btn.is-fs .ic-expand { display: none; }
+      .fs-btn.is-fs .ic-compress { display: block; }
+      @media (max-width: 700px) {
+        /* no celular o botão de tela cheia mora só no menu flutuante,
+           para o cabeçalho não estourar */
+        .fs-btn { display: none; }
+      }
+      button.stake-menu-link { background: transparent; border: 0; font: inherit; width: 100%; text-align: left; cursor: pointer; }
+      .fs-menu-link .ic-compress { display: none; }
+      .fs-menu-link.is-fs .ic-expand { display: none; }
+      .fs-menu-link.is-fs .ic-compress { display: block; }
+
       /* ---------- conta Google no cabeçalho ---------- */
       .auth-area { display: flex; align-items: center; flex: none; }
       .auth-login { white-space: nowrap; }
@@ -350,7 +364,7 @@
       }
 
       /* ---------- hero ---------- */
-      .hero { padding: 72px 0 64px; position: relative; overflow: hidden; }
+      .hero { padding: 44px 0 36px; position: relative; overflow: hidden; }
       .hero::before {
         content: ""; position: absolute; inset: 0; pointer-events: none;
         background-image:
@@ -360,9 +374,9 @@
         mask-image: radial-gradient(ellipse 90% 70% at 30% 20%, black 30%, transparent 75%);
         -webkit-mask-image: radial-gradient(ellipse 90% 70% at 30% 20%, black 30%, transparent 75%);
       }
-      .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 48px; align-items: center; }
+      .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 36px; align-items: center; }
       .hero-grid > * { min-width: 0; }
-      @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 36px; } .hero { padding: 48px 0 44px; } }
+      @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 24px; } .hero { padding: 32px 0 28px; } }
       .status-pill {
         display: inline-flex; align-items: center; gap: 9px;
         font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 500;
@@ -387,9 +401,9 @@
       .hero-role .prompt { color: var(--accent); font-weight: 700; }
       .cursor { display: inline-block; width: 10px; height: 1.05em; background: var(--accent); vertical-align: text-bottom; margin-left: 3px; animation: blink 1.05s steps(1) infinite; }
       @keyframes blink { 50% { opacity: 0; } }
-      .hero-lead { font-size: 18.5px; color: var(--ink-soft); max-width: 34em; margin: 0 0 30px; }
+      .hero-lead { font-size: 18.5px; color: var(--ink-soft); max-width: 34em; margin: 0 0 20px; }
       .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-      .hero-stats { display: flex; flex-wrap: wrap; gap: 0; margin-top: 40px; border-top: 1px solid var(--line); padding-top: 24px; }
+      .hero-stats { display: flex; flex-wrap: wrap; gap: 0; margin-top: 24px; border-top: 1px solid var(--line); padding-top: 16px; }
       .stat { padding-right: 30px; margin-right: 30px; border-right: 1px solid var(--line); }
       .stat:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
       .stat b { display: block; font-size: 27px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
@@ -409,9 +423,9 @@
       .tk-k { color: #7ee2a8; } .tk-s { color: #f2c879; } .tk-p { color: #8ab8ff; } .tk-n { color: #f29d7e; } .tk-c { color: #63735f; }
 
       /* ---------- sections ---------- */
-      section { padding: 76px 0; }
+      section { padding: 40px 0; }
       section.alt { background: var(--bg-soft); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-      .sec-head { max-width: 640px; margin-bottom: 42px; }
+      .sec-head { max-width: 640px; margin-bottom: 26px; }
       .sec-label { font-family: "JetBrains Mono", monospace; font-size: 13.5px; font-weight: 700; color: var(--accent); margin: 0 0 10px; }
       h2 { font-size: clamp(30px, 4.4vw, 42px); font-weight: 800; letter-spacing: -0.028em; line-height: 1.12; margin: 0 0 12px; }
       .sec-head p { color: var(--ink-soft); margin: 0; font-size: 17.5px; }
@@ -431,7 +445,7 @@
       .fact-list .v { font-weight: 700; text-align: right; }
 
       /* projects */
-      .projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+      .projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
       @media (max-width: 980px) { .projects { grid-template-columns: 1fr 1fr; } }
       @media (max-width: 640px) { .projects { grid-template-columns: 1fr; } }
       .project {
@@ -444,7 +458,7 @@
       .pv-bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
       .pv-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
       .pv-url { margin-left: 6px; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .pv-body { height: 168px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+      .pv-body { height: 140px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
       /* mini site sketches */
       .sk-line { border-radius: 5px; }
       .sk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: 1; }
@@ -456,7 +470,7 @@
       .pv-elpatron .sk-head { background: #f3ead8; height: 24px; border-radius: 6px; display: flex; align-items: center; padding: 0 9px; gap: 6px; }
       .pv-elpatron .sk-card { background: #182740; border: 1px solid #26395a; }
       .pv-crypto { background: #0a0f0b; font-family: "JetBrains Mono", monospace; }
-      .project-info { padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+      .project-info { padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
       .project-info h3 { margin: 0; font-size: 20.5px; font-weight: 800; letter-spacing: -0.015em; }
       .project-info p { margin: 0; color: var(--ink-soft); font-size: 15.5px; flex: 1; }
       .project-info p.desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: none; }
@@ -472,7 +486,7 @@
       /* skills */
       .skill-groups { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
       @media (max-width: 860px) { .skill-groups { grid-template-columns: 1fr; } }
-      .skill-group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+      .skill-group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
       .skill-group h3 { margin: 0 0 6px; font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 11px; }
       .skill-group h3 .ic { width: 38px; height: 38px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; color: var(--accent-strong); flex: none; }
       .skill-group > p { margin: 0 0 18px; color: var(--muted); font-size: 14.5px; }
@@ -482,7 +496,7 @@
       /* services */
       .services { display: grid; grid-template-columns: 1fr 1fr; gap: 0 44px; }
       @media (max-width: 760px) { .services { grid-template-columns: 1fr; } }
-      .service { display: flex; gap: 18px; padding: 24px 0; border-bottom: 1px solid var(--line); }
+      .service { display: flex; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--line); }
       .service .num { font-family: "JetBrains Mono", monospace; font-weight: 700; color: var(--accent); font-size: 15px; padding-top: 4px; }
       .service h3 { margin: 0 0 5px; font-size: 19.5px; font-weight: 800; }
       .service p { margin: 0; color: var(--ink-soft); font-size: 15.5px; }
@@ -514,7 +528,7 @@
       .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
       form.budget .btn { width: 100%; }
 
-      footer { border-top: 1px solid var(--line); padding: 34px 0 40px; background: var(--bg-soft); }
+      footer { border-top: 1px solid var(--line); padding: 24px 0 28px; background: var(--bg-soft); }
       .footer-in { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; justify-content: space-between; }
       .footer-in p { margin: 0; color: var(--muted); font-size: 14px; }
       .footer-links { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -544,7 +558,7 @@
       .panel-lead { color: var(--ink-soft); font-size: 17.5px; max-width: 40em; margin: 0 0 34px; }
       .panel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
       @media (max-width: 860px) { .panel-grid { grid-template-columns: 1fr; } }
-      .p-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; display: flex; flex-direction: column; gap: 8px; }
+      .p-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 8px; }
       .p-sym { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
       .p-val { font-size: clamp(30px, 4.2vw, 40px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
       .p-chg { font-family: "JetBrains Mono", monospace; font-size: 13.5px; font-weight: 700; color: var(--muted); }
@@ -1382,22 +1396,22 @@
       @media (min-width: 1024px) {
         .wrap { padding: 0 32px; }
         .header-in { min-height: 72px; }
-        .hero { padding: 88px 0 80px; }
-        .hero-grid { gap: 56px; }
+        .hero { padding: 52px 0 44px; }
+        .hero-grid { gap: 40px; }
         .hero-lead { font-size: 19px; }
-        .term-body { font-size: 14.5px; padding: 22px 24px 26px; }
-        section { padding: 92px 0; }
-        .sec-head { max-width: 680px; margin-bottom: 48px; }
-        .about-grid, .contact-grid { gap: 56px; }
-        .projects { gap: 24px; }
-        .pv-body { height: 176px; }
-        .project-info { padding: 24px 24px 26px; }
-        .skill-groups { gap: 24px; }
-        .skill-group { padding: 28px; }
-        .services { gap: 0 56px; }
-        .panel-grid, .game-grid { gap: 24px; }
-        .panel { padding-top: 40px; }
-        footer { padding: 40px 0 46px; }
+        .term-body { font-size: 14.5px; padding: 18px 20px 20px; }
+        section { padding: 48px 0; }
+        .sec-head { max-width: 680px; margin-bottom: 28px; }
+        .about-grid, .contact-grid { gap: 36px; }
+        .projects { gap: 18px; }
+        .pv-body { height: 148px; }
+        .project-info { padding: 18px 18px 20px; }
+        .skill-groups { gap: 18px; }
+        .skill-group { padding: 20px; }
+        .services { gap: 0 36px; }
+        .panel-grid, .game-grid { gap: 18px; }
+        .panel { padding-top: 28px; }
+        footer { padding: 28px 0 32px; }
       }
       @media (min-width: 1280px) {
         h1 { font-size: 80px; }
@@ -1462,6 +1476,7 @@
             <a class="stake-menu-link" href="#servicos"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span>Serviços</a>
             <a class="stake-menu-link" href="#contato"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.7 1.4 5.1 3.7 6.7-.1 1.1-.6 2.3-1.4 3.3 2.2-.1 3.9-.9 5-1.7 1 .3 2 .4 3.1.4 5.5 0 9.5-3.9 9.5-8.7S17.5 3 12 3z"/></svg></span>Contato</a>
           </div>
+          <button class="stake-menu-link fs-menu-link" id="fsMenuBtn" type="button" aria-label="Tela cheia"><span class="ic"><svg class="ic-expand" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><svg class="ic-compress" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M16 21v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg></span><span class="fs-menu-label">Tela cheia</span></button>
           <a class="btn stake-menu-cta" href="https://wa.me/5581997737188?text=Ol%C3%A1%2C%20Igor!%20Vim%20pelo%20seu%20portf%C3%B3lio%20e%20quero%20falar%20sobre%20um%20projeto." target="_blank" rel="noopener">Pedir orçamento</a>
         </div>
       </div>
@@ -1481,6 +1496,10 @@
         <button class="theme-btn" id="themeBtn" type="button" aria-label="Mudar para tema claro" title="Alternar tema claro/escuro">
           <svg class="ic-sun" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
           <svg class="ic-moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A8.5 8.5 0 1 1 9.5 3.4a7 7 0 0 0 11.1 11.1z"/></svg>
+        </button>
+        <button class="theme-btn fs-btn" id="fsBtn" type="button" aria-label="Tela cheia" title="Tela cheia">
+          <svg class="ic-expand" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          <svg class="ic-compress" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M16 21v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
         </button>
         <div class="auth-area">
           <button class="btn btn-ghost btn-sm auth-login" id="hLogin" type="button">
@@ -2806,6 +2825,68 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             themeBtn.setAttribute("aria-label", next === "dark" ? "Mudar para tema claro" : "Mudar para tema escuro");
           });
         }
+
+        /* ---------- tela cheia ----------
+           Dois botões chamam a mesma função: o do cabeçalho (#fsBtn, some
+           no celular para não estourar o cabeçalho) e a linha "Tela cheia"
+           do menu completo do menu flutuante (#fsMenuBtn). Entrar usa
+           requestFullscreen no elemento raiz (com o prefixo webkit quando
+           for o único disponível); se já estiver em tela cheia, sai dela.
+           O ícone (expandir/comprimir) e o rótulo acompanham o estado real
+           via fullscreenchange / webkitfullscreenchange. Navegador sem a
+           API (ex.: Safari do iPhone) recebe só um aviso discreto na tela
+           por alguns segundos — qualquer erro é engolido, nada quebra. */
+        var fsBtn = document.getElementById("fsBtn");
+        var fsMenuBtn = document.getElementById("fsMenuBtn");
+        var fsToastTimer = null;
+        function fsIsOn() {
+          return !!(document.fullscreenElement || document.webkitFullscreenElement);
+        }
+        function fsSync() {
+          var on = fsIsOn();
+          var label = on ? "Sair da tela cheia" : "Tela cheia";
+          if (fsBtn) {
+            fsBtn.classList.toggle("is-fs", on);
+            fsBtn.setAttribute("aria-label", label);
+            fsBtn.setAttribute("title", label);
+          }
+          if (fsMenuBtn) {
+            fsMenuBtn.classList.toggle("is-fs", on);
+            fsMenuBtn.setAttribute("aria-label", label);
+            var lbl = fsMenuBtn.querySelector(".fs-menu-label");
+            if (lbl) lbl.textContent = label;
+          }
+        }
+        function fsShowNotice() {
+          var toast = document.getElementById("authToast");
+          if (!toast) return;
+          toast.textContent = "Aqui o navegador não permite tela cheia por botão. No iPhone, use Compartilhar → Adicionar à Tela de Início para abrir sem a barra do navegador.";
+          toast.hidden = false;
+          if (fsToastTimer) clearTimeout(fsToastTimer);
+          fsToastTimer = setTimeout(function () { toast.hidden = true; }, 6000);
+        }
+        function fsToggle() {
+          try {
+            if (fsIsOn()) {
+              var exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+              if (exitFs) {
+                var px = exitFs.call(document);
+                if (px && px.catch) px.catch(function () {});
+              }
+              return;
+            }
+            var rootEl = document.documentElement;
+            var reqFs = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen;
+            if (!reqFs) { fsShowNotice(); return; }
+            var pr = reqFs.call(rootEl);
+            if (pr && pr.catch) pr.catch(function () { fsShowNotice(); });
+          } catch (e) { fsShowNotice(); }
+        }
+        if (fsBtn) fsBtn.addEventListener("click", fsToggle);
+        if (fsMenuBtn) fsMenuBtn.addEventListener("click", fsToggle);
+        document.addEventListener("fullscreenchange", fsSync);
+        document.addEventListener("webkitfullscreenchange", fsSync);
+        fsSync();
 
         var yearEl = document.getElementById("year");
         if (yearEl) yearEl.textContent = new Date().getFullYear();
@@ -9196,7 +9277,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
           if (rankTab === "cla") {
             if (!S.clan) { box.innerHTML = '<p class="shop-note">Você ainda não tem clã. Crie um ou entre em um no painel Clã do menu central.</p>'; return; }
-            box.innerHTML = '<p class="shop-note">Membros do clã <b>' + S.clan + "</b>:</p>";
+            var clanHead = document.createElement("p");
+            clanHead.className = "shop-note";
+            clanHead.appendChild(document.createTextNode("Membros do clã "));
+            var clanB = document.createElement("b");
+            clanB.textContent = S.clan;
+            clanHead.appendChild(clanB);
+            clanHead.appendChild(document.createTextNode(":"));
+            box.appendChild(clanHead);
             var members = clanMembersCache.length ? clanMembersCache : [charName];
             members.forEach(function (nm, i) {
               var found = null;
