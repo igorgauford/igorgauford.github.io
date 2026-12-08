@@ -31,7 +31,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 27;
+      var SITE_VERSION = 28;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -2854,7 +2854,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <div class="set-box">
                   <div class="battle-head"><b data-i18n="settings">Configurações</b><button type="button" class="mina-travel-close" id="sSetClose" aria-label="Fechar configurações">&times;</button></div>
                   <div class="set-row"><span data-i18n="language">Idioma</span><div class="set-seg" id="sSetLang"><button type="button" data-lang="pt">Português</button><button type="button" data-lang="en">English</button></div></div>
-                  <div class="set-row"><span data-i18n="zoom">Zoom da câmera</span><input type="range" id="sSetZoom" min="0.6" max="2.2" step="0.05" value="1" aria-label="Zoom da câmera" /></div>
+                  <div class="set-row"><span data-i18n="zoom">Zoom da câmera</span><input type="range" id="sSetZoom" min="0.35" max="2.2" step="0.05" value="1" aria-label="Zoom da câmera" /></div>
                   <div class="set-row"><span data-i18n="quality">Qualidade gráfica</span><div class="set-seg" id="sSetQuality"><button type="button" data-q="alta">Alta</button><button type="button" data-q="media">Média</button><button type="button" data-q="baixa">Baixa</button></div></div>
                   <div class="set-row"><span data-i18n="musicVol">Volume da música</span><input type="range" id="sSetBgm" min="0" max="100" step="5" value="40" aria-label="Volume da música" /></div>
                   <div class="set-row"><span data-i18n="fxVol">Volume dos efeitos</span><input type="range" id="sSetFx" min="0" max="100" step="5" value="60" aria-label="Volume dos efeitos" /></div>
@@ -3565,7 +3565,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            quem já está dentro do jogo também cair na atualização. Por isso
            o version.json precisa trazer {"version": SITE_VERSION,
            "gameVersion": GAME_VERSION} nas duas cópias (raiz e assets/). */
-        var GAME_VERSION = 20;
+        var GAME_VERSION = 21;
         /* ---------- v26: NENHUMA imagem dos pacotes ui-rpg/pack2 entra
            embutida no HTML ----------
            A exportação para o GitHub embute (base64) todo caminho de
@@ -7111,18 +7111,28 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            mostra o mundo inteiro da área: a praça toda continua numa
            tela só, sem voltar ao zoom fechado. */
         var MW = 900, MH = 540;
-        /* v27: a CIDADE cresceu de novo — 1248×768 → 1728×1152 (grade
-           36×24 de 48). A praça original (as 14 estações, os NPCs, a
-           fonte e as colisões) fica EXATAMENTE onde estava, no canto
-           noroeste; ao redor dela nasceram o bairro sul e o bairro
-           leste (ruas, casas, canteiros, lampiões — ver CITY_PROPS v27),
-           para o Igor andar por um mapa maior, como ele pediu na foto
-           da v26. O canvas NÃO cresce junto: ele é a JANELA de
-           1248×768 de sempre (VIEW_W × VIEW_H) e a câmera acompanha o
-           jogador pelo mapa (drawWorld). No zoom mais afastado (0,6) a
-           cidade inteira cabe na janela, sem cortar nada. A mina segue
-           900×540, menor que a janela: a câmera centraliza, como antes. */
-        var CW = 1728, CH = 1152;
+        /* v28 · ETAPA 1 DA ARQUITETURA MODULAR — WORLD MAP SYSTEM:
+           a CIDADE virou um mapa de MUNDO ABERTO de 100×100 tiles
+           (tile lógico de 32×32 na grade de 48 do guia → mundo de
+           4800×4800 px). A praça original (as 14 estações, a fonte, os
+           NPCs, as colisões e as áreas de clique) fica INTACTA no
+           CENTRO da cidade grande: tudo que era da praça foi deslocado
+           por CITY_OX/CITY_OY (ver o bloco da cidade) e continua nas
+           mesmas posições RELATIVAS, funcionando igual. Ao redor dela,
+           o mapa grande tem ruas de pedra, caminhos de terra, campos de
+           grama, árvores, cercas, lampiões, casas, um rio com ponte, um
+           lago e uma entrada de caverna decorativa — tudo gerado com os
+           sprites que o jogo já tem (v18/pack2), sem sprites novos.
+           Coordenadas REAIS de mundo: posição do jogador no mundo,
+           posição da câmera e posição na tela são coisas separadas,
+           com conversão mundo↔tela (worldToScreen/screenToWorld, no
+           módulo WorldMap do Core) usada pelo desenho, pelos cliques e
+           pelo minimapa. A câmera SEGUE o jogador com interpolação
+           suave, travada nas bordas do mundo (nunca mostra fora dele),
+           e o desenho usa CULLING: só os tiles e objetos dentro da
+           janela da câmera são desenhados (ver drawWorld). A mina
+           segue 900×540, menor que a janela: a câmera centraliza. */
+        var CW = 4800, CH = 4800;
         var WW = CW, WH = CH;
         var VIEW_W = 1248, VIEW_H = 768;
         function viewW() { return Math.min(WW, VIEW_W); }
@@ -7205,12 +7215,72 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            mover nem renomear os caminhos públicos que o jogo carrega
            ao vivo. A garantia dos cinco pontos está detalhada no bloco
            "PADRÃO DOS ARQUIVOS" junto do registro de sprites (SPR_SZ). */
+        /* ================= NÚCLEO MODULAR · GameCore (v28 · ETAPA 1) =================
+           A arquitetura aprovada pelo Igor: um NÚCLEO (Core) cuidando do
+           loop do jogo (requestAnimationFrame + delta time — o minaLoop
+           que chama updateWorld/drawWorld a cada quadro), da comunicação
+           entre sistemas por EVENTOS (on/emit) e do save/load pelo
+           sistema de sempre (Firestore, campo minaGame — saveMinaNow /
+           scheduleMinaSave / applyMinaSave, que emitem o evento "save").
+           Cada sistema do jogo é um MÓDULO nomeado, registrado aqui com
+           suas responsabilidades e suas funções reais de entrada — nada
+           de botão decorativo: todo módulo registrado aponta para o
+           sistema que já existia e continua funcionando igual.
+           Fishing NÃO entra nesta etapa (é da etapa 4): nenhum módulo,
+           botão ou sistema de pesca foi criado. */
+        var GameCore = (function () {
+          var modules = {}, order = [], listeners = {};
+          function on(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); }
+          function emit(ev, data) {
+            var l = listeners[ev]; if (!l) return;
+            for (var i = 0; i < l.length; i++) { try { l[i](data); } catch (e) {} }
+          }
+          function register(name, mod) {
+            if (!modules[name]) order.push(name);
+            mod = mod || {}; mod.name = name;
+            modules[name] = mod;
+            return mod;
+          }
+          function get(name) { return modules[name] || null; }
+          function list() { return order.slice(); }
+          function tick(dt) {
+            for (var i = 0; i < order.length; i++) {
+              var m = modules[order[i]];
+              if (m && typeof m.tick === "function") { try { m.tick(dt); } catch (e) {} }
+            }
+          }
+          return { on: on, emit: emit, register: register, get: get, list: list, tick: tick, version: GAME_VERSION };
+        })();
+        window.HarcalCore = GameCore;
+        function coreRef(fn) { return typeof fn === "function" ? fn : null; }
+        /* os 19 módulos da etapa 1 (Fishing fica para a etapa 4) */
+        GameCore.register("Character", { desc: "Criação de personagem, nome único, roupas (outfits), atributos e nível.", api: { snapshot: coreRef(minaSnapshot), applySave: coreRef(applyMinaSave) } });
+        GameCore.register("Inventory", { desc: "A Bag: pedras, itens, runas, consumíveis e outros, com as abas e a grade.", api: {} });
+        GameCore.register("Equipment", { desc: "Equipamentos equipados, conjuntos (sets) e refino até +15.", api: {} });
+        GameCore.register("Mining", { desc: "Minerar rochas nas zonas da mina, dano de clique e recompensas.", api: { mine: coreRef(mineClick) } });
+        GameCore.register("Crystal", { desc: "Pedras principais (Main Stones), combinação 2→1 e evolução de tiers.", api: { combineAll: coreRef(combineAllSilent) } });
+        GameCore.register("Monster", { desc: "Monstros das caçadas e das zonas, com HP, ataque e drops.", api: {} });
+        GameCore.register("AutoHunt", { desc: "Caçada automática e o botão AUTO de minerar perto da rocha.", api: {} });
+        GameCore.register("AutoMining", { desc: "Máquina de mineração automática e ajudantes mineradores.", api: {} });
+        GameCore.register("Pet", { desc: "Pets colecionáveis: o equipado segue o jogador e todos somam bônus.", api: { def: coreRef(petDef), bonus: coreRef(petBonus) } });
+        GameCore.register("Dungeon", { desc: "Masmorra da Mina e Torre de Desafios, pelos destinos do Travel.", api: { travel: coreRef(renderTravel) } });
+        GameCore.register("Boss", { desc: "Bosses das caçadas e da Torre, com barra de vida na batalha.", api: {} });
+        GameCore.register("Guild", { desc: "O Clã: membros, cargos e o chat do clã.", api: { render: coreRef(renderClan) } });
+        GameCore.register("Party", { desc: "Grupos de aventura abertos para outros mineradores.", api: { load: coreRef(loadGroups) } });
+        GameCore.register("Trading", { desc: "Trade direto entre jogadores e o Leilão (Item Exchange).", api: { loadTrades: coreRef(loadTrades), loadMarket: coreRef(loadMarket) } });
+        GameCore.register("Quest", { desc: "Objetivos (quests) com resgate de ouro e rubis.", api: {} });
+        GameCore.register("WorldMap", { desc: "O mundo aberto: coordenadas de mundo, câmera que segue o jogador, colisão por tile, culling e minimapa.", api: {} });
+        GameCore.register("IdleRewards", { desc: "Login diário com prêmio novo todo dia às 7h e recompensas de buffs.", api: {} });
+        GameCore.register("Event", { desc: "Aba EVENT da Ruby Shop, raids e conteúdos por tempo limitado.", api: {} });
+        GameCore.register("Multiplayer", { desc: "Presença online em coordenadas de mundo, chat do mundo e outros jogadores no mapa.", api: { beat: function () { if (typeof presenceBeatNow === "function") presenceBeatNow(); } } });
         var GRID_U = 48;
         var CHAR_H = 72;
         var sCanvas = document.getElementById("sCanvas");
         var viewCtx = sCanvas ? sCanvas.getContext("2d") : null;
         var bufCanvas = document.createElement("canvas");
-        bufCanvas.width = WW / PIX; bufCanvas.height = WH / PIX;
+        /* v28: o buffer nasce do tamanho da janela; quem acerta o tamanho
+           final é o drawWorld, conforme a câmera — ver "BUFFER DA JANELA" */
+        bufCanvas.width = Math.min(WW / PIX, VIEW_W); bufCanvas.height = Math.min(WH / PIX, VIEW_H);
         var sCtx = bufCanvas.getContext("2d");
         /* seção 5 do guia: suavização DESLIGADA em todos os contextos do
            jogo, para o pixel art nunca borrar nem deformar */
@@ -7224,25 +7294,27 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var sJoyKnob = document.getElementById("sJoyKnob");
         var travelZone = null;
         function effZone() { return travelZone !== null ? travelZone : minaZone(); }
-        var player = { x: 648, y: 470, dir: 1, face: "sul", moving: false, phase: 0, swingT: 0, deadT: 0, castT: 0, running: false };
+        var player = { x: 2184, y: 2294, dir: 1, face: "sul", moving: false, phase: 0, swingT: 0, deadT: 0, castT: 0, running: false };
         /* fila de sprites da folha (jogador/NPCs) desenhados por cima do mundo, em resolução cheia */
         var sheetQueue = [];
-        var walkTarget = null, targetRock = null, targetMineAcc = 0, trailAcc = 0, uiAcc = 0;
+        var walkTarget = null, targetRock = null, targetMineAcc = 0, trailAcc = 0, uiAcc = 0, stuckAcc = 0;
         var keysDown = {};
         var joyVec = { x: 0, y: 0 }, joyActive = false, joyId = null;
         var rocks = [];
         var floatsArr = [];
         var partsArr = [];
         var helpers = [];
-        var partnerPos = { x: 596, y: 494 };
+        var partnerPos = { x: 2132, y: 2318 };
         var minaRaf = null, minaLastT = 0, worldT = 0;
         var bgCanvas = null, bgKey = "";
-        /* câmera do mundo (v21): retângulo visível em coordenadas do mundo.
-           No zoom padrão (1) a câmera mostra o mundo INTEIRO — a praça toda
-           numa tela só — e fica parada; ela só se move (seguindo o jogador,
-           sem nunca mostrar fora do mundo) quando o jogador aproxima o
-           zoom nas configurações. O clique usa estes valores para converter
-           o toque de volta em coordenada do mundo. */
+        /* câmera do mundo (v28 · WorldMap): retângulo visível em
+           coordenadas do mundo. A cidade (4800×4800) é bem maior que a
+           janela, então a câmera SEGUE o jogador o tempo todo, com
+           interpolação suave e travada nas bordas do mundo; na mina
+           (mundo menor que a janela) ela centraliza. Estes valores são a
+           ponte mundo↔tela de screenToWorld/worldToScreen: o clique usa
+           a câmera para converter o toque de volta em coordenada do
+           mundo, em qualquer posição do mapa. */
         var camX = 0, camY = 0, camVW = WW, camVH = WH, camZoom = 1;
         /* v27: camSnap = true faz a câmera CORTAR direto para o jogador
            (troca de área, entrada no jogo); sem ele, ela desliza suave
@@ -7251,7 +7323,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         /* foco de enquadramento único (consumido no próximo snap): a
            entrada na cidade enquadra a PRAÇA (não só o jogador), para o
            Templo e a fileira de cima aparecerem inteiros de cara */
-        var camFocus = { x: 648, y: 430 };
+        var camFocus = { x: 2184, y: 2254 };
         var worldDt = 0.016;
         var viewDpr = 1;
         var stationInside = "";
@@ -7472,13 +7544,27 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             rr2(c, mx - 3, my - 3, mw + 6, mh + 6, 5);
             c.fillStyle = "rgba(10,6,3,.85)"; c.fill();
             c.strokeStyle = "#8a5a2b"; c.lineWidth = 2; c.stroke();
-            c.fillStyle = "#8a8a8a"; c.fillRect(mx, my, mw, mh);
+            /* v28: o minimapa mostra o mapa 100×100 INTEIRO em escala —
+               grama dos campos, a praça de pedra no centro, as avenidas,
+               o rio com a ponte e os lagos, tudo nas coordenadas reais */
+            c.fillStyle = "#4e7a38"; c.fillRect(mx, my, mw, mh);
+            c.fillStyle = "#8a8a8a";
+            c.fillRect(mx + 1536 * sx, my + 1824 * sy, 1728 * sx, 1152 * sy);
+            c.fillRect(mx + 2112 * sx, my, 144 * sx, mh);
+            c.fillRect(mx, my + 2160 * sy, mw, 144 * sy);
+            c.fillStyle = "#2c6e9e";
+            c.fillRect(mx + 3888 * sx, my, 144 * sx, mh);
+            c.fillRect(mx + 816 * sx, my + 3360 * sy, 528 * sx, 432 * sy);
+            c.fillRect(mx + 480 * sx, my + 480 * sy, 384 * sx, 336 * sy);
+            c.fillStyle = "#8a5a2b"; c.fillRect(mx + 3888 * sx, my + 2160 * sy, 144 * sx, 144 * sy);
             /* blocos dos prédios: os retângulos REAIS de CITY_STATIONS
                (campo r), então o minimapa acompanha o tamanho do guia */
             c.fillStyle = "#c9962c";
-            for (var cbi = 0; cbi < CITY_STATIONS.length; cbi++) { var cbr = CITY_STATIONS[cbi].r; if (cbr) c.fillRect(mx + cbr[0] * sx, my + cbr[1] * sy, cbr[2] * sx, cbr[3] * sy); }
-            c.fillStyle = "#7dd8ff"; c.fillRect(mx + 648 * sx - 3, my + 384 * sy - 3, 6, 6);
-            c.fillStyle = "#7dd8ff"; c.fillRect(mx + 648 * sx - 3, my + 688 * sy - 3, 6, 6);
+            for (var cbi = 0; cbi < CITY_STATIONS.length; cbi++) { var cbr = CITY_STATIONS[cbi].r; if (cbr) c.fillRect(mx + cbr[0] * sx, my + cbr[1] * sy, Math.max(2, cbr[2] * sx), Math.max(2, cbr[3] * sy)); }
+            /* a fonte (ponto de encontro) e o portal do Travel, nas
+               coordenadas novas do centro do mundo */
+            c.fillStyle = "#7dd8ff"; c.fillRect(mx + 2184 * sx - 3, my + 2208 * sy - 3, 6, 6);
+            c.fillStyle = "#c89bff"; c.fillRect(mx + 2184 * sx - 3, my + 2512 * sy - 3, 6, 6);
             c.fillStyle = "#ffb340";
             for (var npi = 0; npi < CITY_NPCS.length; npi++) c.fillRect(mx + CITY_NPCS[npi].x * sx - 2, my + CITY_NPCS[npi].y * sy - 2, 4, 4);
             c.fillStyle = "#57c8f2";
@@ -7602,6 +7688,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         /* cada prédio da praça abre o sistema da sua placa (layout do desenho) */
         function openStation(id) {
+          GameCore.emit("station:open", id);
           if (id === "forja") {
             goPanel("sProfile", "equip");
             setMinaMsg("Forja: melhore seus equipamentos e pedras principais na aba Equipamentos do Perfil.", "win");
@@ -7664,7 +7751,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function applyWorldSize() {
           WW = inCity() ? CW : MW; WH = inCity() ? CH : MH;
           camSnap = true; /* câmera nasce enquadrada no jogador da área nova */
-          bufCanvas.width = WW / PIX; bufCanvas.height = WH / PIX;
+          /* v28: o buffer de composição é do tamanho da JANELA visível
+             (o drawWorld ajusta o tamanho exato a cada mudança de
+             câmera/zoom) — nunca do mundo inteiro de 4800×4800 */
+          bufCanvas.width = Math.min(WW / PIX, VIEW_W); bufCanvas.height = Math.min(WH / PIX, VIEW_H);
           if (sCtx) { sCtx.imageSmoothingEnabled = false; sCtx.setTransform(1 / PIX, 0, 0, 1 / PIX, 0, 0); }
           bgCanvas = null;
           if (typeof sizeCanvas === "function") sizeCanvas();
@@ -7672,8 +7762,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function goCity() {
           area = "cidade";
           applyWorldSize();
-          camFocus = { x: 648, y: 430 }; /* enquadra a praça inteira ao chegar */
-          player.x = 648; player.y = 470;
+          GameCore.emit("world:enter", "cidade");
+          camFocus = { x: 2184, y: 2254 }; /* v28: enquadra a praça (agora no centro do mapa 100×100) ao chegar */
+          player.x = 2184; player.y = 2294;
           walkTarget = null; targetRock = null; stationInside = "";
           bgCanvas = null;
           if (sTravelEl) sTravelEl.hidden = true;
@@ -7686,6 +7777,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function goMineZone(z) {
           area = "mina";
           applyWorldSize();
+          GameCore.emit("world:enter", "mina" + z);
           travelZone = z;
           initRocks();
           player.x = 450; player.y = 392;
@@ -7918,29 +8010,265 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           { prop: true, name: "cerca-5", x: 1056, y: 992, w: 96, h: 52, sortY: 1044 },
           { prop: true, name: "cerca-5", x: 1584, y: 992, w: 96, h: 52, sortY: 1044 }
         ].forEach(function (p) { CITY_PROPS.push(p); });
+        /* ================= v28 · WORLD MAP SYSTEM — a praça no CENTRO do mundo 100×100 =================
+           A praça inteira (estações, NPCs, tochas, braseiros e TODOS os
+           props, com os retângulos de clique e as posições relativas de
+           sempre) é deslocada por CITY_OX/CITY_OY para o centro do mapa
+           de 4800×4800: a fonte, que ficava em (648, 384), passa a
+           (2184, 2208) — e cada sistema que a usa (colisão da fonte,
+           nascimento, minimapa) usa as coordenadas novas. Nada da praça
+           muda por dentro; ela só ganhou um mundo ao redor. */
+        var CITY_OX = 1536, CITY_OY = 1824;
+        (function shiftPlazaToCenter() {
+          var i, s, n, p;
+          for (i = 0; i < CITY_STATIONS.length; i++) { s = CITY_STATIONS[i]; s.x += CITY_OX; s.y += CITY_OY; if (s.r) { s.r[0] += CITY_OX; s.r[1] += CITY_OY; } }
+          for (i = 0; i < CITY_NPCS.length; i++) { n = CITY_NPCS[i]; n.x += CITY_OX; n.y += CITY_OY; n.bx += CITY_OX; n.by += CITY_OY; }
+          for (i = 0; i < CITY_TORCHES.length; i++) { CITY_TORCHES[i].x += CITY_OX; CITY_TORCHES[i].y += CITY_OY; }
+          for (i = 0; i < CITY_BRAZIERS.length; i++) { CITY_BRAZIERS[i].x += CITY_OX; CITY_BRAZIERS[i].y += CITY_OY; }
+          for (i = 0; i < CITY_PROPS.length; i++) {
+            p = CITY_PROPS[i];
+            if (typeof p.x === "number") p.x += CITY_OX;
+            if (typeof p.y === "number") p.y += CITY_OY;
+            if (typeof p.cx === "number") p.cx += CITY_OX;
+            if (typeof p.base === "number") p.base += CITY_OY;
+            if (typeof p.sortY === "number") p.sortY += CITY_OY;
+            if (p.banner) { p.banner[0] += CITY_OX; p.banner[1] += CITY_OY; }
+          }
+        })();
+        /* ---------- terreno do mundo grande, em tiles de 48 (grade 100×100) ----------
+           Conjuntos de tiles calculados UMA vez: água (rio, lago e lagoa),
+           ponte, areia das margens, caminhos de terra, avenidas de pedra e
+           a clareira rochosa da caverna. O fundo (buildCityBgInto) pinta
+           por estes conjuntos e a COLISÃO lê os mesmos dados — o que se
+           vê é exatamente o que barra o passo. */
+        var WT = null;
+        var CITY_SOLIDS = [];  /* retângulos sólidos [x, y, w, h]: prédios, casas, cercas, caverna */
+        var CITY_TREES = [];   /* pontos sólidos {x, y}: troncos de árvore, pedras e postes */
+        function buildWorldTiles() {
+          if (WT) return WT;
+          var water = {}, bridge = {}, sand = {}, dirt = {}, stone = {}, rock = {};
+          function put(set, tx, ty) { if (tx >= 0 && ty >= 0 && tx < 100 && ty < 100) set[ty * 100 + tx] = 1; }
+          function rect(set, x0, y0, x1, y1) { for (var ty = y0; ty <= y1; ty++) for (var tx = x0; tx <= x1; tx++) put(set, tx, ty); }
+          /* avenidas de pedra: cruzam o mapa inteiro passando pela praça */
+          rect(stone, 44, 0, 46, 99);
+          rect(stone, 0, 45, 99, 47);
+          /* rio do leste, de ponta a ponta; a ponte fica na avenida */
+          rect(water, 81, 0, 83, 99);
+          rect(bridge, 81, 45, 83, 47);
+          for (var bk in bridge) delete water[bk];
+          /* lago do sudoeste: mancha orgânica (elipse com ruído) */
+          var lrng = rng32(4451);
+          for (var ly = 69; ly <= 79; ly++) for (var lx = 16; lx <= 28; lx++) {
+            var ldx = (lx - 22) / 5.4, ldy = (ly - 74) / 4.4;
+            if (ldx * ldx + ldy * ldy <= 1 + (lrng() - 0.5) * 0.35) put(water, lx, ly);
+          }
+          /* lagoa do noroeste */
+          for (var py = 10; py <= 16; py++) for (var px = 10; px <= 17; px++) {
+            var pdx = (px - 13.5) / 3.4, pdy = (py - 13) / 2.6;
+            if (pdx * pdx + pdy * pdy <= 1) put(water, px, py);
+          }
+          /* caminhos de terra: avenida→lago, avenida→caverna, lago→borda oeste */
+          rect(dirt, 21, 48, 22, 68);
+          rect(dirt, 47, 86, 69, 87);
+          rect(dirt, 0, 73, 15, 74);
+          /* clareira rochosa da entrada da caverna (sudeste) */
+          rect(rock, 67, 81, 79, 93);
+          /* margens de areia: todo tile seco encostando em água vira areia */
+          for (var wk in water) {
+            var wtx = wk % 100, wty = Math.floor(wk / 100);
+            var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+            for (var di = 0; di < dirs.length; di++) {
+              var nx = wtx + dirs[di][0], ny = wty + dirs[di][1];
+              if (nx < 0 || ny < 0 || nx > 99 || ny > 99) continue;
+              var nk = ny * 100 + nx;
+              if (!water[nk] && !bridge[nk] && !stone[nk]) sand[nk] = 1;
+            }
+          }
+          WT = { water: water, bridge: bridge, sand: sand, dirt: dirt, stone: stone, rock: rock };
+          return WT;
+        }
+        /* ---------- objetos do mundo grande: casas, árvores, cercas, lampiões, caverna ----------
+           Entram na MESMA fila Y-sort da praça (CITY_PROPS), em coordenadas
+           de mundo, e registram suas colisões em CITY_SOLIDS/CITY_TREES.
+           Só sprites que o jogo já tem (v18/pack2) — nenhum arquivo novo. */
+        function buildWorldProps() {
+          buildWorldTiles();
+          var i, s;
+          /* sólidos dos prédios da praça: a metade de baixo de cada prédio
+             barra o passo (a parte de cima continua livre para o jogador
+             passar ATRÁS, como o Y-sort já fazia); a frente sul, onde
+             ficam a porta e o NPC, segue alcançável */
+          for (i = 0; i < CITY_STATIONS.length; i++) {
+            s = CITY_STATIONS[i]; if (!s.r) continue;
+            CITY_SOLIDS.push([s.r[0] + 8, s.r[1] + Math.round(s.r[3] * 0.45), s.r[2] - 16, Math.round(s.r[3] * 0.55)]);
+          }
+          /* casas simples dos bairros novos: vila noroeste, margem leste
+             do rio (depois da ponte) e casas ao sul da praça */
+          var houses = [
+            ["predio-casa", 288, 384, 144, 144], ["casa2-3", 672, 336, 144, 106], ["predio-casa", 336, 720, 144, 144],
+            ["predio-casa", 4272, 2064, 144, 144], ["casa2-3", 4464, 2400, 144, 106],
+            ["predio-casa", 1824, 3312, 144, 144], ["casa2-3", 2736, 3552, 144, 106], ["predio-casa", 864, 3648, 144, 144]
+          ];
+          houses.forEach(function (h) {
+            CITY_PROPS.push({ prop: true, name: h[0], x: h[1], y: h[2], w: h[3], h: h[4], sortY: h[2] + h[4] });
+            CITY_SOLIDS.push([h[1] + 8, h[2] + Math.round(h[4] * 0.45), h[3] - 16, Math.round(h[4] * 0.55)]);
+          });
+          /* árvores espalhadas pelos campos (semeadas: o mapa é o mesmo
+             para todo mundo, a cada visita) */
+          var trng = rng32(90210);
+          var treeNames = ["arvore-1", "arvore-2", "arvore-3", "arvore-4"];
+          var placed = 0, tries = 0;
+          while (placed < 170 && tries < 1200) {
+            tries++;
+            var tx = 1 + Math.floor(trng() * 98), ty = 2 + Math.floor(trng() * 97);
+            var cx = tx * 48 + 24 + Math.round((trng() - 0.5) * 20);
+            var base = ty * 48 + 46;
+            if (cx > 1440 && cx < 3360 && base > 1728 && base < 3072) continue; /* praça e sua margem */
+            var tk = ty * 100 + tx;
+            if (WT.water[tk] || WT.sand[tk] || WT.dirt[tk] || WT.stone[tk] || WT.rock[tk]) continue;
+            if (Math.hypot(cx - 2184, base - 2294) < 150) continue; /* nascimento livre */
+            var bad = false;
+            for (i = 0; i < houses.length; i++) { var hr = houses[i]; if (cx > hr[1] - 70 && cx < hr[1] + hr[3] + 70 && base > hr[2] - 40 && base < hr[2] + hr[4] + 80) { bad = true; break; } }
+            if (!bad) for (i = 0; i < CITY_TREES.length; i++) if (Math.hypot(CITY_TREES[i].x - cx, CITY_TREES[i].y - base) < 92) { bad = true; break; }
+            if (bad) continue;
+            CITY_PROPS.push({ prop: true, fit: true, name: treeNames[Math.floor(trng() * 4)], cx: cx, base: base, h: trng() < 0.4 ? 144 : 96, sortY: base });
+            CITY_TREES.push({ x: cx, y: base - 2 });
+            placed++;
+          }
+          /* arbustos e canteiros de flores nos campos (sem colisão) */
+          var bushNames = ["nat-5", "nat-6", "nat-7", "nat-8", "flor-canteiro"];
+          for (i = 0; i < 80; i++) {
+            var btx = 1 + Math.floor(trng() * 98), bty = 2 + Math.floor(trng() * 97);
+            var bk2 = bty * 100 + btx;
+            if (WT.water[bk2] || WT.stone[bk2] || WT.dirt[bk2]) continue;
+            var bcx = btx * 48 + 24, bb = bty * 48 + 44;
+            if (bcx > 1440 && bcx < 3360 && bb > 1728 && bb < 3072) continue;
+            CITY_PROPS.push({ prop: true, fit: true, name: bushNames[i % bushNames.length], cx: bcx, base: bb, h: 48, sortY: bb });
+          }
+          /* pedras decorativas nos campos (com colisão de tronco) */
+          for (i = 0; i < 26; i++) {
+            var rtx = 1 + Math.floor(trng() * 98), rty = 2 + Math.floor(trng() * 97);
+            var rk2 = rty * 100 + rtx;
+            if (WT.water[rk2] || WT.stone[rk2]) continue;
+            var rcx = rtx * 48 + 24, rb = rty * 48 + 44;
+            if (rcx > 1440 && rcx < 3360 && rb > 1728 && rb < 3072) continue;
+            CITY_PROPS.push({ prop: true, fit: true, name: i % 2 ? "rochas" : "rochas2", cx: rcx, base: rb, h: 56, sortY: rb });
+            CITY_TREES.push({ x: rcx, y: rb - 2 });
+          }
+          /* cercas dos jardins das casas e do caminho do lago */
+          var fences = [[384, 1008], [480, 1008], [576, 1008], [1008, 1776], [1104, 1776], [3168, 3984], [3264, 3984]];
+          fences.forEach(function (f) {
+            CITY_PROPS.push({ prop: true, name: "cerca-5", x: f[0], y: f[1], w: 96, h: 52, sortY: f[1] + 52 });
+            CITY_SOLIDS.push([f[0] + 2, f[1] + 34, 92, 16]);
+          });
+          /* lampiões ao longo das avenidas, fora da praça */
+          for (i = 0; i < 12; i++) {
+            var ly = 240 + i * 384;
+            if (ly > 1750 && ly < 3050) continue; /* trecho da praça já tem os lampiões dela */
+            CITY_PROPS.push({ prop: true, fit: true, name: "prop-4", cx: 2088, base: ly + 6, h: 96, sortY: ly + 6 });
+            CITY_PROPS.push({ prop: true, fx: "lampiao", x: 2088, y: ly, odd: i % 2, sortY: ly + 7 });
+            CITY_TREES.push({ x: 2088, y: ly + 4 });
+          }
+          for (i = 0; i < 12; i++) {
+            var lx2 = 240 + i * 384;
+            if (lx2 > 1400 && lx2 < 3400) continue;
+            CITY_PROPS.push({ prop: true, fit: true, name: "prop-4", cx: lx2, base: 2142, h: 96, sortY: 2142 });
+            CITY_PROPS.push({ prop: true, fx: "lampiao", x: lx2, y: 2136, odd: i % 2, sortY: 2143 });
+            CITY_TREES.push({ x: lx2, y: 2140 });
+          }
+          /* entrada de caverna decorativa no fim do caminho de terra */
+          CITY_PROPS.push({ prop: true, fx: "caverna", x: 3552, y: 4080, sortY: 4080 });
+          CITY_SOLIDS.push([3482, 3996, 140, 84]);
+        }
+        buildWorldProps();
+        /* ---------- colisão por tile da cidade (módulo WorldMap) ----------
+           O ponto testado é o CHÃO do personagem (os pés). Barra: bordas
+           do mundo, água (menos a ponte), prédios/casas/cercas/caverna
+           (CITY_SOLIDS) e troncos/pedras/postes (CITY_TREES, raio 16). */
+        function cityBlockedAt(x, y) {
+          if (!inCity()) return false;
+          if (x < 58 || x > WW - 58 || y < 58 || y > WH - 42) return true;
+          buildWorldTiles();
+          var tk = Math.floor(y / GRID_U) * 100 + Math.floor(x / GRID_U);
+          if (WT.water[tk]) return true;
+          for (var i = 0; i < CITY_SOLIDS.length; i++) {
+            var r = CITY_SOLIDS[i];
+            if (x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]) return true;
+          }
+          for (var j = 0; j < CITY_TREES.length; j++) {
+            var dx = CITY_TREES[j].x - x, dy = CITY_TREES[j].y - y;
+            if (dx * dx + dy * dy < 256) return true;
+          }
+          return false;
+        }
+        /* ponto livre mais perto de um clique (para o clique-para-andar
+           nunca mirar dentro de uma árvore, casa ou do lago) */
+        function nearestFreeCity(x, y) {
+          if (!cityBlockedAt(x, y)) return { x: x, y: y };
+          for (var rad = 24; rad <= 144; rad += 24) {
+            for (var a = 0; a < 8; a++) {
+              var nx = x + Math.cos(a * Math.PI / 4) * rad, ny = y + Math.sin(a * Math.PI / 4) * rad;
+              if (!cityBlockedAt(nx, ny)) return { x: nx, y: ny };
+            }
+          }
+          return { x: x, y: y };
+        }
+        /* ---------- conversão mundo ↔ tela (módulo WorldMap) ----------
+           A câmera (camX/camY/camVW/camVH, atualizada em drawWorld) é a
+           ÚNICA ponte entre os dois espaços: desenho, cliques e minimapa
+           passam por ela, então clicar com a câmera deslocada acerta o
+           tile certo em qualquer posição do mapa. */
+        function worldToScreen(wx, wy) {
+          var rect = sCanvas.getBoundingClientRect();
+          return { x: rect.left + (wx - camX) / camVW * rect.width, y: rect.top + (wy - camY) / camVH * rect.height };
+        }
+        function screenToWorld(cx, cy) {
+          var rect = sCanvas.getBoundingClientRect();
+          return { x: camX + (cx - rect.left) / rect.width * camVW, y: camY + (cy - rect.top) / rect.height * camVH };
+        }
+        (function () {
+          var wm = GameCore.get("WorldMap");
+          if (wm) wm.api = { worldToScreen: worldToScreen, screenToWorld: screenToWorld, blockedAt: cityBlockedAt, cam: function () { return { x: camX, y: camY, w: camVW, h: camVH, zoom: camZoom }; } };
+        })();
         function buildCityBgInto(b, rnd) {
           var x, y, i;
-          /* CAMADA 1 · piso e terreno: pedra cinza em xadrez de dois tons,
-             na grade padrão de 48 (tile 32×32 na escala do guia).
-             v27: ANTES dos tiles, o fundo inteiro é pintado com a cor do
-             REJUNTE da pedra (o tom escuro das bordas dos tiles v18).
-             Os tiles da folha têm os cantinhos arredondados e
-             semitransparentes; sem esse fundo, cada canto mostrava o
-             fundo preto da página e o chão virava a grade preta pesada
-             da foto do Igor. Com o rejunte sólido embaixo, os tiles
-             encostam borda a borda e o chão fica limpo, sem nenhuma
-             faixa preta entre eles — na praça e nos bairros novos. */
-          pxRect(b, 0, 0, WW, WH, "#3d3644");
-          for (y = 0; y < WH; y += GRID_U) for (x = 0; x < WW; x += GRID_U) {
-            var cx = Math.round(x / GRID_U), cy = Math.round(y / GRID_U);
-            dSpr(b, (cx + cy) % 2 ? "tile-pedra" : "tile-pedra2", x, y, GRID_U, GRID_U);
+          buildWorldTiles();
+          /* CAMADA 1 · piso e terreno do mundo 100×100 (v28): grama nos
+             campos, pedra nas avenidas, terra nos caminhos, areia nas
+             margens, pedra escura na clareira da caverna e água no rio
+             e nos lagos — pintados pelos conjuntos de buildWorldTiles,
+             os MESMOS que a colisão lê. Antes da textura de cada região
+             vai o fundo sólido da sua cor: os tiles da folha têm
+             cantinhos semitransparentes e, sem fundo, vazava o preto da
+             página entre eles (a "grade preta" da foto do Igor). */
+          pxRect(b, 0, 0, WW, WH, "#4e7a38");
+          dTile(b, "tile-grama", 0, 0, WW, WH, GRID_U);
+          var gtk;
+          for (gtk in WT.sand) dSpr(b, "tile-areia", (gtk % 100) * GRID_U, Math.floor(gtk / 100) * GRID_U, GRID_U, GRID_U);
+          for (gtk in WT.dirt) dSpr(b, "tile-terra", (gtk % 100) * GRID_U, Math.floor(gtk / 100) * GRID_U, GRID_U, GRID_U);
+          for (gtk in WT.rock) dSpr(b, "tile-rocha-escura", (gtk % 100) * GRID_U, Math.floor(gtk / 100) * GRID_U, GRID_U, GRID_U);
+          for (gtk in WT.stone) { var gsx = gtk % 100, gsy = Math.floor(gtk / 100); dSpr(b, (gsx + gsy) % 2 ? "tile-pedra" : "tile-pedra2", gsx * GRID_U, gsy * GRID_U, GRID_U, GRID_U); }
+          for (gtk in WT.water) dSpr(b, "tile-agua", (gtk % 100) * GRID_U, Math.floor(gtk / 100) * GRID_U, GRID_U, GRID_U);
+          /* a ponte de madeira sobre o rio, na avenida leste-oeste:
+             tábuas com trilhos — é o único trecho do rio que se cruza
+             a pé (os tiles dela NÃO estão no conjunto da água) */
+          (function () {
+            var bx = 81 * GRID_U, by = 45 * GRID_U, bw = 3 * GRID_U, bh = 3 * GRID_U;
+            pxRect(b, bx, by, bw, bh, "#6b4a26");
+            for (var py2 = 0; py2 < 6; py2++) pxRect(b, bx, by + py2 * 24 + 2, bw, 18, py2 % 2 ? "#8a5a2b" : "#7d5226");
+            pxRect(b, bx, by + 4, bw, 6, "#54371a"); pxRect(b, bx, by + bh - 10, bw, 6, "#54371a");
+          })();
+          /* a praça de pedra no CENTRO do mundo: xadrez de dois tons de
+             pedra sobre o fundo de rejunte sólido (nada de faixa preta
+             entre os tiles), exatamente no retângulo da praça deslocada */
+          pxRect(b, 1536, 1824, 1728, 1152, "#3d3644");
+          for (y = 1824; y < 2976; y += GRID_U) for (x = 1536; x < 3264; x += GRID_U) {
+            var pcx = Math.round(x / GRID_U), pcy = Math.round(y / GRID_U);
+            dSpr(b, (pcx + pcy) % 2 ? "tile-pedra" : "tile-pedra2", x, y, GRID_U, GRID_U);
           }
-          /* canteiros de grama dos bairros novos (v27): retângulos de
-             tile-grama da folha sobre um fundo verde sólido (mesma
-             regra do rejunte: nada de canto transparente vazando) —
-             os canteiros do bairro sul e do canto leste; as árvores,
-             flores e bancos deles são props da fila Y-sort */
-          var gardens = [[64, 1016, 544, 1112], [672, 1016, 1152, 1112], [1296, 1016, 1680, 1112]];
+          /* canteiros de grama dos bairros da praça (v27, já deslocados
+             para o centro): retângulos de tile-grama sobre fundo verde */
+          var gardens = [[1600, 2840, 2080, 2936], [2208, 2840, 2688, 2936], [2832, 2840, 3216, 2936]];
           for (i = 0; i < gardens.length; i++) {
             pxRect(b, gardens[i][0], gardens[i][1], gardens[i][2] - gardens[i][0], gardens[i][3] - gardens[i][1], "#4e7a38");
             dTile(b, "tile-grama", gardens[i][0], gardens[i][1], gardens[i][2], gardens[i][3], GRID_U);
@@ -7963,10 +8291,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
              é camada 2/3, na fila Y-sort — ver CITY_PROPS) */
           for (i = 0; i < 10; i++) {
             var ra = i / 10 * Math.PI * 2;
-            pxRect(b, 648 + Math.cos(ra) * 58 - 3, 384 + Math.sin(ra) * 46 - 3, 6, 6, i % 2 ? "#57c8f2" : "#2c6e9e");
+            pxRect(b, 2184 + Math.cos(ra) * 58 - 3, 2208 + Math.sin(ra) * 46 - 3, 6, 6, i % 2 ? "#57c8f2" : "#2c6e9e");
           }
           /* ralos no chão da praça */
-          var drains = [[420, 470], [852, 470], [396, 600], [924, 500]];
+          var drains = [[1956, 2294], [2388, 2294], [1932, 2424], [2460, 2324]];
           for (i = 0; i < drains.length; i++) {
             pxRect(b, drains[i][0], drains[i][1], 24, 15, "#2e2e33");
             pxRect(b, drains[i][0] + 4, drains[i][1] + 3, 3, 9, "#6a6a72");
@@ -8887,6 +9215,18 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             pxRect(v, e.x - 17, e.y - 108, 34, 30, "rgba(255,170,60,.12)");
             pxRect(v, e.x - 5, e.y - 100 + f, 10, 12 - f, "rgba(255,190,80,.5)");
             pxRect(v, e.x - 2, e.y - 97 + f, 5, 7 - f, "rgba(255,230,160,.65)");
+          } else if (e.fx === "caverna") {
+            /* v28: entrada de caverna decorativa do mundo grande — monte
+               de pedra com a boca escura, desenhado em blocos de pixel
+               (e.x = centro, e.y = base, onde o jogador encosta) */
+            pxRect(v, e.x - 74, e.y - 66, 148, 66, "#4c463e");
+            pxRect(v, e.x - 60, e.y - 88, 120, 26, "#5a5348");
+            pxRect(v, e.x - 38, e.y - 102, 76, 18, "#665e52");
+            pxRect(v, e.x - 52, e.y - 60, 16, 10, "#6e665a"); pxRect(v, e.x + 38, e.y - 52, 14, 9, "#6e665a"); pxRect(v, e.x - 8, e.y - 96, 12, 8, "#776e60");
+            pxRect(v, e.x - 27, e.y - 62, 54, 62, "#070708");
+            pxRect(v, e.x - 27, e.y - 62, 54, 7, "#2c2822");
+            pxRect(v, e.x - 27, e.y - 62, 6, 62, "#211e19"); pxRect(v, e.x + 21, e.y - 62, 6, 62, "#211e19");
+            pxRect(v, e.x - 84, e.y - 14, 22, 14, "#5a5348"); pxRect(v, e.x + 64, e.y - 10, 18, 10, "#5a5348");
           } else if (e.fx === "braseiro") {
             var f2 = e.odd ? fl2 : fl;
             pxRect(v, e.x - 20, e.y - 30, 40, 26, "rgba(255,154,47,.10)");
@@ -8982,8 +9322,49 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (!bgCanvas || bgKey !== key) buildBg();
           sheetQueue = [];
           textJobs = [];
-          sCtx.clearRect(0, 0, WW, WH);
-          sCtx.drawImage(bgCanvas, 0, 0, WW, WH);
+          /* ---------- CÂMERA (v28 · WorldMap) ----------
+             A câmera é calculada ANTES de desenhar qualquer coisa, porque
+             o CULLING depende dela: só entra no buffer o retângulo do
+             mundo que a janela realmente mostra. O zoom das configurações
+             (0,35 a 2,2) define quanto do mundo a janela mostra; a câmera
+             SEGUE o jogador com interpolação suave por dt (sem tremer),
+             travada para nunca mostrar fora do mundo; quando a janela é
+             maior que o mundo (mina, ou zoom bem aberto), ela centraliza.
+             Na troca de área, camSnap enquadra direto, sem deslize. */
+          camZoom = Math.min(2.2, Math.max(0.35, (S.settings && S.settings.zoom) || 1));
+          camVW = viewW() / camZoom; camVH = viewH() / camZoom;
+          var camTX = camVW >= WW ? (WW - camVW) / 2 : Math.max(0, Math.min(WW - camVW, player.x - camVW / 2));
+          var camTY = camVH >= WH ? (WH - camVH) / 2 : Math.max(0, Math.min(WH - camVH, player.y - camVH / 2));
+          if (camSnap) {
+            if (camFocus) {
+              if (camVW < WW) camTX = Math.max(0, Math.min(WW - camVW, camFocus.x - camVW / 2));
+              if (camVH < WH) camTY = Math.max(0, Math.min(WH - camVH, camFocus.y - camVH / 2));
+              camFocus = null;
+            }
+            camX = camTX; camY = camTY; camSnap = false;
+          }
+          else {
+            var camK = Math.min(1, worldDt * 5.5);
+            camX += (camTX - camX) * camK;
+            camY += (camTY - camY) * camK;
+            if (Math.abs(camTX - camX) < 0.05) camX = camTX;
+            if (Math.abs(camTY - camY) < 0.05) camY = camTY;
+          }
+          /* ---------- BUFFER DA JANELA (v28 · culling do fundo) ----------
+             O buffer de composição tem o tamanho da JANELA visível do
+             mundo (não do mundo inteiro): com a cidade de 4800×4800, um
+             buffer do mundo todo custaria dois canvases gigantes na
+             memória do celular. O fundo entra só no retângulo visível
+             (origem bufOX/bufOY) e o contexto do buffer é transladado
+             por esse deslocamento, então estações, sombras e rochas
+             continuam desenhando em coordenadas de mundo, como sempre. */
+          var bufW = Math.min(WW, Math.ceil(camVW) + 2), bufH = Math.min(WH, Math.ceil(camVH) + 2);
+          if (bufCanvas.width !== bufW || bufCanvas.height !== bufH) { bufCanvas.width = bufW; bufCanvas.height = bufH; }
+          var bufOX = Math.max(0, Math.min(WW - bufW, Math.floor(camX)));
+          var bufOY = Math.max(0, Math.min(WH - bufH, Math.floor(camY)));
+          if (sCtx) { sCtx.imageSmoothingEnabled = false; sCtx.setTransform(1 / PIX, 0, 0, 1 / PIX, -bufOX / PIX, -bufOY / PIX); }
+          sCtx.clearRect(bufOX, bufOY, bufW, bufH);
+          sCtx.drawImage(bgCanvas, bufOX, bufOY, bufW, bufH, bufOX, bufOY, bufW, bufH);
           drawStations(worldT);
           /* camadas 2 e 3 da cidade entram na fila dos personagens (Y-sort) */
           if (inCity()) for (var cpi = 0; cpi < CITY_PROPS.length; cpi++) sheetQueue.push(CITY_PROPS[cpi]);
@@ -9042,49 +9423,16 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             }
           }
           drawNameplate();
-          /* ---------- CÂMERA (v21, refeita na v27) ----------
-             O canvas é uma JANELA de viewW × viewH sobre o mundo. O zoom
-             das configurações (0,6 a 2,2) define quanto do mundo a janela
-             mostra: no 1, a janela mostra 1248×768 do mundo — a praça
-             inteira de uma vez, como sempre; no 0,6, mostra a CIDADE
-             TODA (1728×1152) com margem, sem cortar nada, em qualquer
-             proporção de tela; acima de 1, aproxima. Como a cidade
-             cresceu além da janela, a câmera SEGUE o jogador o tempo
-             todo (não só no zoom fechado): desliza suave atrás dele
-             (interpolação por dt, sem tremer), travada para nunca
-             mostrar fora do mundo; quando a janela é maior que o mundo
-             (mina, ou zoom 0,6 na cidade), ela centraliza. Na troca de
-             área, camSnap enquadra direto, sem deslize. A câmera entra
-             como transformação do canvas visível, então fundo, prédios,
-             personagens, textos e efeitos se movem juntos; o minimapa
-             (camada 6, interface) fica fixo no canto. */
-          camZoom = Math.min(2.2, Math.max(0.6, (S.settings && S.settings.zoom) || 1));
-          camVW = viewW() / camZoom; camVH = viewH() / camZoom;
-          var camTX = camVW >= WW ? (WW - camVW) / 2 : Math.max(0, Math.min(WW - camVW, player.x - camVW / 2));
-          var camTY = camVH >= WH ? (WH - camVH) / 2 : Math.max(0, Math.min(WH - camVH, player.y - camVH / 2));
-          if (camSnap) {
-            if (camFocus) {
-              if (camVW < WW) camTX = Math.max(0, Math.min(WW - camVW, camFocus.x - camVW / 2));
-              if (camVH < WH) camTY = Math.max(0, Math.min(WH - camVH, camFocus.y - camVH / 2));
-              camFocus = null;
-            }
-            camX = camTX; camY = camTY; camSnap = false;
-          }
-          else {
-            var camK = Math.min(1, worldDt * 5.5);
-            camX += (camTX - camX) * camK;
-            camY += (camTY - camY) * camK;
-            if (Math.abs(camTX - camX) < 0.05) camX = camTX;
-            if (Math.abs(camTY - camY) < 0.05) camY = camTY;
-          }
           viewCtx.setTransform(1, 0, 0, 1, 0, 0);
           viewCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
           viewCtx.setTransform(viewDpr * camZoom, 0, 0, viewDpr * camZoom, -viewDpr * camX * camZoom, -viewDpr * camY * camZoom);
           /* camadas 1 a 3 (fundo) + 4 (personagens, Y-sort): sem suavizar,
-             para o pixel art continuar nítido na ampliação */
+             para o pixel art continuar nítido na ampliação. Só o retângulo
+             da janela (bufOX/bufOY/bufW/bufH) sai do buffer — o resto do
+             mundo nem é composto neste quadro (culling da v28). */
           viewCtx.save();
           viewCtx.imageSmoothingEnabled = false;
-          viewCtx.drawImage(bufCanvas, 0, 0, WW, WH);
+          viewCtx.drawImage(bufCanvas, bufOX, bufOY, bufW, bufH);
           viewCtx.restore();
           /* v27: sem passe separado do pet — ele desenha dentro de
              drawSheetQueue, na posição dele da fila Y-sort */
@@ -9113,6 +9461,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (typeof S.mana !== "number" || isNaN(S.mana)) S.mana = mpMaxNow;
           else if (S.mana < mpMaxNow) S.mana = Math.min(mpMaxNow, S.mana + mpMaxNow * 0.04 * dt);
           if (typeof sysTick === "function") sysTick(dt);
+          /* Core (v28): o tick do loop passa pelos módulos registrados */
+          GameCore.tick(dt);
+          GameCore.emit("world:tick", dt);
           var panelOpen = sTravelEl && !sTravelEl.hidden;
           var vx = 0, vy = 0;
           if (!panelOpen) {
@@ -9138,6 +9489,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           player.moving = len > 0.01;
           /* correr: Shift segurado ou alvo de toque bem longe */
           player.running = !!(keysDown["ShiftLeft"] || keysDown["ShiftRight"]) || (!manual && walkTarget && Math.hypot(walkTarget.x - player.x, walkTarget.y - player.y) > 320);
+          var prevPX = player.x, prevPY = player.y;
           if (player.moving) {
             if (len > 1) { vx /= len; vy /= len; }
             var petSpd = 1 + (typeof petBonus === "function" ? petBonus("spd") : 0);
@@ -9152,14 +9504,37 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (trailAcc > 0.14) { trailAcc = 0; spawnTrail(player.x, player.y - 2); }
           }
           player.x = Math.max(34, Math.min(WW - 34, player.x));
-          player.y = Math.max(inCity() ? 240 : 168, Math.min(WH - 14, player.y));
+          player.y = Math.max(inCity() ? 40 : 168, Math.min(WH - 14, player.y));
           if (inCity()) {
-            /* a fonte de cristal é sólida: o jogador contorna a plataforma */
-            var fdx = player.x - 648, fdy = (player.y - 384) * 1.25;
+            /* v28 · COLISÃO POR TILE da cidade grande (WorldMap): o ponto
+               testado é o chão do personagem (os pés, player.y + 32).
+               Tentou entrar num sólido? Desfaz um eixo de cada vez —
+               assim o jogador DESLIZA ao longo de paredes, cercas e
+               margens em vez de travar seco no canto. */
+            if (cityBlockedAt(player.x, player.y + 32)) {
+              var keepX = player.x, keepY = player.y;
+              player.x = prevPX;
+              if (cityBlockedAt(player.x, player.y + 32)) {
+                player.x = keepX; player.y = prevPY;
+                if (cityBlockedAt(player.x, player.y + 32)) { player.x = prevPX; player.y = prevPY; }
+              }
+            }
+            /* clique-para-andar mirando atrás de um sólido: se o passo
+               não anda há mais de meio segundo, o alvo é abandonado
+               (o jogador já encostou no obstáculo) */
+            if (walkTarget && !targetRock) {
+              if (player.moving && Math.hypot(player.x - prevPX, player.y - prevPY) < 0.05) {
+                stuckAcc += dt;
+                if (stuckAcc > 0.5) { walkTarget = null; stuckAcc = 0; }
+              } else stuckAcc = 0;
+            }
+            /* a fonte de cristal é sólida: o jogador contorna a plataforma
+               (v28: a fonte fica no centro do mundo, em 2184, 2208) */
+            var fdx = player.x - 2184, fdy = (player.y - 2208) * 1.25;
             var fd = Math.hypot(fdx, fdy);
             if (fd < 74 && fd > 0.01) {
-              player.x = 648 + fdx / fd * 74;
-              player.y = 384 + (fdy / fd * 74) / 1.25;
+              player.x = 2184 + fdx / fd * 74;
+              player.y = 2208 + (fdy / fd * 74) / 1.25;
             }
           }
           if (player.swingT > 0) player.swingT = Math.max(0, player.swingT - dt);
@@ -9292,11 +9667,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         document.addEventListener("keyup", function (e) { keysDown[e.code || ""] = false; });
         window.addEventListener("resize", function () { if (document.body.classList.contains("mina-open")) sizeCanvas(); });
         if (sCanvas) sCanvas.addEventListener("pointerdown", function (e) {
-          var rect = sCanvas.getBoundingClientRect();
-          /* converte o toque pela câmera atual (v21): o que está na tela é
-             o retângulo camX/camY/camVW/camVH do mundo, não o mundo todo */
-          var x = camX + (e.clientX - rect.left) / rect.width * camVW;
-          var y = camY + (e.clientY - rect.top) / rect.height * camVH;
+          /* converte o toque pela câmera atual (v28 · WorldMap): o que
+             está na tela é o retângulo camX/camY/camVW/camVH do mundo —
+             screenToWorld acerta o tile certo em QUALQUER posição da
+             câmera, inclusive com ela deslocada para longe da praça */
+          var wp = screenToWorld(e.clientX, e.clientY);
+          var x = wp.x;
+          var y = wp.y;
           var st = null;
           if (inCity()) {
             /* na cidade, o clique vale no prédio inteiro (porta ou placa) */
@@ -9311,7 +9688,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (npcC) { walkTarget = { x: npcC.x, y: npcC.y + 34 }; targetRock = null; greetNpc(npcC); return; }
           if (inCity()) {
             targetRock = null;
-            walkTarget = { x: Math.max(34, Math.min(WW - 34, x)), y: Math.max(240, Math.min(WH - 14, y)) };
+            /* o destino é onde os PÉS vão pisar (centro + 32): se o toque
+               caiu dentro de uma árvore, casa ou do lago, o alvo desliza
+               para o ponto livre mais perto (nearestFreeCity) */
+            var cgx = Math.max(34, Math.min(WW - 34, x)), cgy = Math.max(40, Math.min(WH - 14, y));
+            if (cityBlockedAt(cgx, cgy + 32)) { var freeP = nearestFreeCity(cgx, cgy + 32); cgx = freeP.x; cgy = freeP.y - 32; }
+            walkTarget = { x: cgx, y: cgy };
             return;
           }
           var rk = null, bd = 1e12;
@@ -9441,6 +9823,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function saveMinaNow() {
           if (!fbDb || !fbUser || !fbLoaded) return;
+          GameCore.emit("save", "minaGame");
           userRef().set({ minaGame: minaSnapshot() }, { merge: true }).then(function () {
             var note = document.getElementById("sSaveNote");
             if (note) note.textContent = "Progresso da mina salvo na sua conta às " + new Date().toLocaleTimeString("pt-BR") + ".";
@@ -9570,7 +9953,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (data.settings) for (var sti in f.settings) {
             var stv = data.settings[sti];
             if (sti === "lang") S.settings.lang = stv === "en" ? "en" : "pt";
-            else if (sti === "zoom") S.settings.zoom = Math.min(2.2, Math.max(0.6, mNum(stv, 1)));
+            else if (sti === "zoom") S.settings.zoom = Math.min(2.2, Math.max(0.35, mNum(stv, 1)));
             else if (sti === "quality") S.settings.quality = (stv === "media" || stv === "baixa") ? stv : "alta";
             else if (sti === "bgm" || sti === "fx") S.settings[sti] = Math.min(100, Math.max(0, mNum(stv, 50)));
             else if (sti === "vib" || sti === "effects") S.settings[sti] = !!stv;
@@ -9589,7 +9972,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (isGM()) gmUnlockAll();
           travelZone = null;
           area = "cidade";
-          player.x = 648; player.y = 470;
+          player.x = 2184; player.y = 2294;
           bgCanvas = null;
           rockMax = calcRockMax();
           S.rockHp = typeof data.rockHp === "number" && data.rockHp > 0 ? Math.min(data.rockHp, rockMax) : rockMax;
@@ -9601,7 +9984,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           S = minaFresh();
           travelZone = null;
           area = "cidade";
-          player.x = 648; player.y = 470;
+          player.x = 2184; player.y = 2294;
           bgCanvas = null;
           rockMax = calcRockMax();
           S.rockHp = rockMax;
@@ -10300,7 +10683,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
           return total;
         }
-        var petPos = { x: 600, y: 496 };
+        var petPos = { x: 2136, y: 2320 };
         var petFace = "sul";
         /* v27 · andar do pet: petPhase avança com a DISTÂNCIA que o pet
            realmente anda (sysTick), e petMoveAmt é o quanto do efeito de
@@ -10405,8 +10788,22 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
              e o jogador, todos na mesma escala e com os pés na mesma
              linha de referência (a base de cada um) */
           v.imageSmoothingEnabled = false;
+          /* v28 · CULLING da fila Y-sort: com o mundo de 4800×4800, só
+             desenha quem está dentro da janela da câmera (com margem de
+             320 para os sprites altos e largos); quem está fora nem é
+             processado neste quadro — é o que mantém o celular rápido */
+          var vX0 = camX - 320, vY0 = camY - 320, vX1 = camX + camVW + 320, vY1 = camY + camVH + 320;
           for (var i = 0; i < sheetQueue.length; i++) {
             var e = sheetQueue[i];
+            if (e.prop) {
+              if (e.fx) { if (e.x < vX0 || e.x > vX1 || e.y < vY0 || e.y > vY1) continue; }
+              else if (e.banner) { if (e.banner[0] + e.banner[2] < vX0 || e.banner[0] > vX1 || e.banner[1] + e.banner[3] < vY0 || e.banner[1] > vY1) continue; }
+              else if (e.fit) { if (e.cx < vX0 || e.cx > vX1 || e.base < vY0 || e.base > vY1) continue; }
+              else if (e.x + e.w < vX0 || e.x > vX1 || e.y + e.h < vY0 || e.y > vY1) continue;
+            }
+            else if (e.npc) { if (e.npc.x < vX0 || e.npc.x > vX1 || e.npc.y < vY0 || e.npc.y > vY1) continue; }
+            else if (e.char) { if (e.x < vX0 || e.x > vX1 || e.y < vY0 || e.y > vY1) continue; }
+            else if (e.pet) { if (petPos.x < vX0 || petPos.x > vX1 || petPos.y < vY0 || petPos.y > vY1) continue; }
             if (e.prop) {
               /* camadas 2 e 3 da cidade: prédios, fonte, árvores e
                  decorações — sem suavizar, pixel art nítido */
