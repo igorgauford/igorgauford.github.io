@@ -31,7 +31,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 28;
+      var SITE_VERSION = 29;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -1862,6 +1862,55 @@
          canvas: o mundo aparece inteiro, sem nada por cima da borda de
          baixo, e o joystick e os botões de ação voltam para os cantos
          inferiores do canvas. */
+      /* ---------- v29 · PEDRAS EVOLUTIVAS (categoria Pedras da Bag, fusão Crystal e Pedra de Poder) ---------- */
+      .evo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+      .evo-cell { background: linear-gradient(180deg, #241708, #170c02); border: 2px solid #3a2c1c; border-radius: 10px; padding: 9px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; cursor: pointer; font: inherit; color: inherit; }
+      .evo-cell img { width: 64px; height: 64px; image-rendering: pixelated; }
+      .evo-cell b { color: #f3e9d7; font-size: 13px; line-height: 1.3; }
+      .evo-cell span { color: #a68d5f; font-size: 11.5px; line-height: 1.35; }
+      .evo-cell .cnt { font-family: "JetBrains Mono", monospace; font-weight: 800; color: #ffd97a; font-size: 13px; }
+      .evo-cell.locked { opacity: .45; }
+      .evo-cell.sel { outline: 2px solid #ffd97a; outline-offset: 1px; }
+      .evo-detail { margin-top: 12px; background: #241a10; border: 1px solid #3a2c1c; border-radius: 10px; padding: 12px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+      .evo-detail img { width: 64px; height: 64px; image-rendering: pixelated; }
+      .evo-detail .tx { flex: 1; min-width: 170px; }
+      .evo-detail .tx b { display: block; color: #f3e9d7; font-size: 15px; }
+      .evo-detail .tx span { display: block; color: #a68d5f; font-size: 12.5px; margin-top: 2px; }
+      .evo-detail .row-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+      .power-slot { margin-top: 12px; background: #241a10; border: 1px dashed #6b4a26; border-radius: 10px; padding: 10px 12px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+      .power-slot img { width: 32px; height: 32px; image-rendering: pixelated; }
+      .power-slot .tx { flex: 1; min-width: 160px; }
+      .power-slot .tx b { display: block; color: #f3e9d7; font-size: 14px; }
+      .power-slot .tx span { display: block; color: #a68d5f; font-size: 12px; margin-top: 2px; }
+      .power-slot .slot-box { width: 52px; height: 52px; flex: none; display: flex; align-items: center; justify-content: center; border: 2px solid #3a2c1c; border-radius: 10px; background: #170c02; color: #a68d5f; font-size: 10px; text-align: center; }
+      .evo-fuse-list { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+      .evo-chip { display: flex; align-items: center; gap: 7px; background: #241a10; border: 2px solid #3a2c1c; border-radius: 10px; padding: 6px 10px 6px 6px; cursor: pointer; font: inherit; color: #f3e9d7; font-size: 13px; font-weight: 700; }
+      .evo-chip img { width: 32px; height: 32px; image-rendering: pixelated; }
+      .evo-chip small { color: #ffd97a; font-family: "JetBrains Mono", monospace; }
+      .evo-chip.sel { outline: 2px solid #ffd97a; outline-offset: 1px; }
+      .evo-chip.locked { opacity: .45; }
+      .evo-preview { background: #241a10; border: 1px solid #3a2c1c; border-radius: 12px; padding: 14px; }
+      .evo-flow { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+      .evo-flow figure { margin: 0; text-align: center; }
+      .evo-flow figure img { width: 64px; height: 64px; image-rendering: pixelated; }
+      .evo-flow figcaption { color: #a68d5f; font-size: 11.5px; margin-top: 3px; }
+      .evo-flow .evo-x2 { font-family: "JetBrains Mono", monospace; font-weight: 800; color: #ffd97a; font-size: 15px; }
+      .evo-flow .evo-arrow { font-size: 26px; color: #ffd97a; font-weight: 900; }
+      .evo-atk { text-align: center; color: #f3e9d7; font-size: 14px; margin: 12px 0 4px; }
+      .evo-atk b { color: #ffd97a; }
+      .evo-anim { position: relative; height: 96px; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; }
+      .evo-anim img { width: 64px; height: 64px; image-rendering: pixelated; }
+      .evo-anim .evo-anim-in { animation: evoIn .45s ease-in forwards; }
+      .evo-anim .evo-anim-out { animation: evoOut .5s .4s ease-out both; }
+      @keyframes evoIn { from { transform: translateX(0) scale(1); opacity: 1; } to { transform: translateX(38px) scale(.55); opacity: .25; } }
+      @keyframes evoInR { from { transform: translateX(0) scale(1); opacity: 1; } to { transform: translateX(-38px) scale(.55); opacity: .25; } }
+      .evo-anim .evo-anim-in-r { animation: evoInR .45s ease-in forwards; }
+      @keyframes evoOut { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+      .evo-hist-row { display: flex; align-items: center; gap: 10px; background: #241a10; border: 1px solid #3a2c1c; border-radius: 10px; padding: 7px 11px; margin-bottom: 7px; }
+      .evo-hist-row img { width: 32px; height: 32px; image-rendering: pixelated; }
+      .evo-hist-row b { color: #f3e9d7; font-size: 13.5px; }
+      .evo-hist-row span { color: #a68d5f; font-size: 12px; margin-left: auto; font-family: "JetBrains Mono", monospace; }
+      @media (prefers-reduced-motion: reduce) { .evo-anim .evo-anim-in, .evo-anim .evo-anim-in-r, .evo-anim .evo-anim-out { animation: none; } }
       .mina-world .chatbar { position: static; margin: 10px 0 0; border-radius: 14px; }
       .mina-world .mina-joy { bottom: 14px; }
       .mina-world .act-col { bottom: 14px; }
@@ -3002,6 +3051,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               <button type="button" class="sys-tab" data-bag-tab="rune">Runas</button>
               <button type="button" class="sys-tab" data-bag-tab="cons">Cons.</button>
               <button type="button" class="sys-tab" data-bag-tab="other">Outros</button>
+              <button type="button" class="sys-tab" data-bag-tab="evo">Pedras</button>
             </div>
             <div class="bag-toolbar">
               <span class="bag-total"><img src="assets/ui/bar-bag.png" alt="" width="21" height="21" /><b id="sBagTotal">0 / 0</b></span>
@@ -3033,6 +3083,26 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               <p class="bag-count"><span>Other</span><b id="sOtherCount">0/99</b></p>
               <div class="bag-grid" id="sOtherGrid"></div>
             </div>
+            <div id="sBagPaneEvo" hidden>
+              <p class="shop-note">Pedras Evolutivas: as 24 pedras da cadeia. Minere rochas para achar a Pedra Rúnica e combine 2 iguais no Crystal para evoluir. A pedra equipada na Pedra de Poder não conta para a fusão.</p>
+              <div class="power-slot" id="sPowerSlotBag"></div>
+              <p class="bag-count" style="margin-top:12px"><span>Pedras Evolutivas</span><b id="sEvoCount">0</b></p>
+              <div class="evo-grid" id="sEvoGrid"></div>
+              <div class="evo-detail" id="sEvoDetail"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CRYSTAL · FUSÃO DE PEDRAS EVOLUTIVAS -->
+        <div class="mina-shop game-panel" id="sCrystal">
+          <div class="mina-profile-head"><b>Crystal<span>FUSÃO 2 → 1 · SEM CHANCE DE FALHA</span></b></div>
+          <div class="shop-body">
+            <p class="shop-note">Escolha uma pedra com 2 ou mais unidades: duas idênticas do mesmo nível viram exatamente uma do próximo nível. A prévia mostra as duas pedras necessárias, a resultante e os bônus de ATK antes de confirmar.</p>
+            <div class="evo-fuse-list" id="sEvoFuseList"></div>
+            <div class="evo-preview" id="sEvoPreview"></div>
+            <div class="evo-anim" id="sEvoAnim" hidden></div>
+            <p class="pf-sec-title" style="margin-top:18px">HISTÓRICO DE FUSÕES</p>
+            <div id="sEvoHistory"></div>
           </div>
         </div>
 
@@ -3064,6 +3134,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <div class="attr-foot" id="sAttrFoot"></div>
               </div>
               <dl class="pf-stats" id="sStatsList"></dl>
+              <div class="power-slot" id="sPowerSlotStats"></div>
               <p class="pf-note">Quanto maior o Poder de Mineração, mais dano por toque e mais ouro por rocha.</p>
             </div>
             <div class="pf-pane" data-pf-pane="equip" hidden>
@@ -3565,7 +3636,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            quem já está dentro do jogo também cair na atualização. Por isso
            o version.json precisa trazer {"version": SITE_VERSION,
            "gameVersion": GAME_VERSION} nas duas cópias (raiz e assets/). */
-        var GAME_VERSION = 21;
+        var GAME_VERSION = 22;
         /* ---------- v26: NENHUMA imagem dos pacotes ui-rpg/pack2 entra
            embutida no HTML ----------
            A exportação para o GitHub embute (base64) todo caminho de
@@ -6688,6 +6759,309 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           scheduleMinaSave();
           renderMinaAll();
         }
+        /* ============================================================
+           v29 · PEDRAS EVOLUTIVAS (sistema NOVO, ao lado do sistema de
+           Main/Sub Stones, que continua intacto) — cadastro das 24
+           pedras do pacote do Igor (stones_config.json), sprites PNG
+           128×128 em assets/pedras/ referenciados por caminho (64×64
+           na Bag, 32×32 nos atalhos/HUD), categoria Pedras na Bag,
+           fusão EXCLUSIVAMENTE 2→1 sem falha dentro do módulo Crystal
+           e slot exclusivo Pedra de Poder. O input_count 3 do config
+           está REVOGADO pelo Igor: nada aqui usa regra de três.
+           Persistência: o mesmo save de sempre (Firestore, campo
+           minaGame) — evoStones, evoEquipped e evoHistory entram no
+           minaSnapshot/applyMinaSave. Validação anti-duplicação: TODA
+           fusão passa pela ÚNICA função evoValidateFuse (confere posse
+           e quantidade) e é aplicada por evoFuse numa operação só
+           (consome 2, cria 1, salva uma vez), com trava de operação
+           (evoFuseLock + botão desabilitado) — clique duplo ou
+           operações simultâneas não duplicam nem deixam negativo. */
+        var EVO_STONES = [
+          { id: "stone_01", name: "Pedra Rúnica", tier: 1, atk: 5, file: "stone_01_pedra_runica.png", color: "#b8a888" },
+          { id: "stone_02", name: "Cristal Ametista", tier: 2, atk: 10, file: "stone_02_cristal_ametista.png", color: "#b07fe8" },
+          { id: "stone_03", name: "Rocha Ígnea", tier: 3, atk: 16, file: "stone_03_rocha_ignea.png", color: "#ff7a2f" },
+          { id: "stone_04", name: "Anel Espinhoso", tier: 4, atk: 24, file: "stone_04_anel_espinhoso.png", color: "#7fb069" },
+          { id: "stone_05", name: "Shuriken Rubra", tier: 5, atk: 34, file: "stone_05_shuriken_rubra.png", color: "#e05252" },
+          { id: "stone_06", name: "Lâmina Jade", tier: 6, atk: 46, file: "stone_06_lamina_jade.png", color: "#3fae7a" },
+          { id: "stone_07", name: "Tridente Elétrico", tier: 7, atk: 60, file: "stone_07_tridente_eletrico.png", color: "#ffe259" },
+          { id: "stone_08", name: "Lótus Dourada", tier: 8, atk: 76, file: "stone_08_lotus_dourada.png", color: "#ffd23f" },
+          { id: "stone_09", name: "Estrela Sombria", tier: 9, atk: 96, file: "stone_09_estrela_sombria.png", color: "#8a5adf" },
+          { id: "stone_10", name: "Sol Celestial", tier: 10, atk: 120, file: "stone_10_sol_celestial.png", color: "#ffcf4d" },
+          { id: "stone_11", name: "Coração Esmeralda", tier: 11, atk: 150, file: "stone_11_coracao_esmeralda.png", color: "#2ecc71" },
+          { id: "stone_12", name: "Gota de Fogo", tier: 12, atk: 185, file: "stone_12_gota_de_fogo.png", color: "#ff5a2f" },
+          { id: "stone_13", name: "Floco Glacial", tier: 13, atk: 225, file: "stone_13_floco_glacial.png", color: "#7dd8ff" },
+          { id: "stone_14", name: "Tornado Arcano", tier: 14, atk: 270, file: "stone_14_tornado_arcano.png", color: "#57c8f2" },
+          { id: "stone_15", name: "Orbe Vulcânico", tier: 15, atk: 320, file: "stone_15_orbe_vulcanico.png", color: "#ff6a3d" },
+          { id: "stone_16", name: "Núcleo Elétrico", tier: 16, atk: 375, file: "stone_16_nucleo_eletrico.png", color: "#ffe94d" },
+          { id: "stone_17", name: "Flor Sakura", tier: 17, atk: 435, file: "stone_17_flor_sakura.png", color: "#ff9ec7" },
+          { id: "stone_18", name: "Lua Crescente", tier: 18, atk: 500, file: "stone_18_lua_crescente.png", color: "#c9d4ff" },
+          { id: "stone_19", name: "Diamante Prismático", tier: 19, atk: 570, file: "stone_19_diamante_prismatico.png", color: "#aef3ff" },
+          { id: "stone_20", name: "Pena de Fênix", tier: 20, atk: 650, file: "stone_20_pena_de_fenix.png", color: "#ff8a3d" },
+          { id: "stone_21", name: "Órbita Estelar", tier: 21, atk: 740, file: "stone_21_orbita_estelar.png", color: "#7a6cff" },
+          { id: "stone_22", name: "Crânio Sombrio", tier: 22, atk: 840, file: "stone_22_cranio_sombrio.png", color: "#9a7bff" },
+          { id: "stone_23", name: "Galáxia Arcana", tier: 23, atk: 950, file: "stone_23_galaxia_arcana.png", color: "#b45cff" },
+          { id: "stone_24", name: "Dragão Turquesa", tier: 24, atk: 1080, file: "stone_24_dragao_turquesa.png", color: "#2fd8c8" }
+        ];
+        function evoStoneById(id) { for (var i = 0; i < EVO_STONES.length; i++) if (EVO_STONES[i].id === id) return EVO_STONES[i]; return null; }
+        function evoCount(id) { return Math.max(0, (S.evoStones && S.evoStones[id]) || 0); }
+        function evoImgSrc(def) { return "assets/pedras/" + def.file; }
+        /* faixas de raridade: cor de brilho/efeito por faixa de tier,
+           combinando com a arte das pedras (bag, fusão e equipada) */
+        function evoRarity(tier) {
+          if (tier <= 4) return { label: "Comum", color: "#9aa7b0" };
+          if (tier <= 8) return { label: "Incomum", color: "#57d977" };
+          if (tier <= 12) return { label: "Raro", color: "#57c8f2" };
+          if (tier <= 16) return { label: "Épico", color: "#c98aff" };
+          if (tier <= 20) return { label: "Lendário", color: "#ffb340" };
+          return { label: "Mítico", color: "#ff5a8a" };
+        }
+        function evoEquippedDef() { return S.evoEquipped ? evoStoneById(S.evoEquipped) : null; }
+        function evoAtk() { var d = evoEquippedDef(); return d ? d.atk : 0; }
+        var evoSel = "stone_01";
+        var evoFuseSel = "stone_01";
+        var evoFuseLock = false;
+        /* ÚNICA validação de fusão do sistema: confere existência, topo
+           da cadeia e posse de EXATAMENTE 2+ unidades disponíveis (a
+           equipada não está nas quantidades — ela saiu do inventário
+           ao equipar, então nunca conta para a fusão) */
+        function evoValidateFuse(id) {
+          var def = evoStoneById(id);
+          if (!def) return { ok: false, reason: "Pedra desconhecida." };
+          if (def.tier >= 24) return { ok: false, reason: def.name + " é o topo da cadeia (Nv. 24) — não tem fusão." };
+          if (evoCount(id) < 2) return { ok: false, reason: "Você precisa de 2× " + def.name + " para combinar (tem " + evoCount(id) + ")." };
+          return { ok: true, def: def, next: EVO_STONES[def.tier] };
+        }
+        function evoFuse(id) {
+          if (evoFuseLock) return false; /* trava: operação em andamento */
+          var v = evoValidateFuse(id);
+          if (!v.ok) { setMinaMsg(v.reason, "lose"); return false; }
+          evoFuseLock = true;
+          /* consumo + criação numa operação só, quantidades nunca
+             negativas, e um único salvamento ao final */
+          S.evoStones[v.def.id] = Math.max(0, evoCount(v.def.id) - 2);
+          S.evoStones[v.next.id] = evoCount(v.next.id) + 1;
+          S.evoHistory.unshift({ id: v.next.id, at: Date.now() });
+          if (S.evoHistory.length > 12) S.evoHistory.length = 12;
+          evoFuseSel = v.next.id;
+          scheduleMinaSave();
+          setMinaMsg("Fusão completa: 2× " + v.def.name + " viraram 1× " + v.next.name + " (ATK +" + fmtPts(v.next.atk) + ")!", "win");
+          pushMinaHist("Evoluiu: " + v.next.name, true);
+          if (typeof sfxPlay === "function") sfxPlay("win");
+          renderEvoAnim(v.def, v.next);
+          renderMinaAll();
+          renderEvoAll();
+          setTimeout(function () { evoFuseLock = false; renderEvoAll(); }, 950);
+          return true;
+        }
+        function renderEvoAnim(def, next) {
+          var box = document.getElementById("sEvoAnim");
+          if (!box) return;
+          box.hidden = false;
+          box.innerHTML = "";
+          var i1 = document.createElement("img"); i1.src = evoImgSrc(def); i1.alt = ""; i1.className = "evo-anim-in";
+          var i2 = document.createElement("img"); i2.src = evoImgSrc(def); i2.alt = ""; i2.className = "evo-anim-in-r";
+          var i3 = document.createElement("img"); i3.src = evoImgSrc(next); i3.alt = ""; i3.className = "evo-anim-out";
+          i3.style.filter = "drop-shadow(0 0 14px " + next.color + ")";
+          box.appendChild(i1); box.appendChild(i3); box.appendChild(i2);
+          setTimeout(function () { box.hidden = true; box.innerHTML = ""; }, 1500);
+        }
+        function evoEquip(id) {
+          var def = evoStoneById(id);
+          if (!def || evoCount(id) < 1) { setMinaMsg("Você não tem essa pedra disponível para equipar.", "lose"); return; }
+          if (S.evoEquipped === id) return;
+          if (S.evoEquipped) { var old = evoEquippedDef(); if (old) S.evoStones[old.id] = evoCount(old.id) + 1; }
+          S.evoStones[id] = Math.max(0, evoCount(id) - 1);
+          S.evoEquipped = id;
+          setMinaMsg(def.name + " equipada na Pedra de Poder: ATK +" + fmtPts(def.atk) + " somado ao seu dano!", "win");
+          scheduleMinaSave();
+          renderMinaAll();
+          renderEvoAll();
+        }
+        function evoUnequip() {
+          var def = evoEquippedDef();
+          if (!def) return;
+          S.evoStones[def.id] = evoCount(def.id) + 1;
+          S.evoEquipped = "";
+          setMinaMsg(def.name + " voltou para o inventário de Pedras Evolutivas.", "");
+          scheduleMinaSave();
+          renderMinaAll();
+          renderEvoAll();
+        }
+        function renderEvoAll() {
+          renderEvoBag();
+          renderEvoPowerSlots();
+          renderEvoCrystal();
+        }
+        function renderEvoBag() {
+          var grid = document.getElementById("sEvoGrid");
+          if (!grid) return;
+          var total = 0;
+          EVO_STONES.forEach(function (d) { total += evoCount(d.id); });
+          var cnt = document.getElementById("sEvoCount");
+          if (cnt) cnt.textContent = total + " pedras · " + EVO_STONES.filter(function (d) { return evoCount(d.id) > 0 || S.evoEquipped === d.id; }).length + "/24 tipos";
+          grid.innerHTML = "";
+          EVO_STONES.forEach(function (def) {
+            var n = evoCount(def.id);
+            var rar = evoRarity(def.tier);
+            var cell = document.createElement("button");
+            cell.type = "button";
+            cell.className = "evo-cell" + (n < 1 && S.evoEquipped !== def.id ? " locked" : "") + (evoSel === def.id ? " sel" : "");
+            cell.style.borderColor = def.color;
+            cell.style.boxShadow = "0 0 10px " + def.color + "55, inset 0 0 8px " + def.color + "33";
+            var im = document.createElement("img");
+            im.src = evoImgSrc(def); im.alt = def.name; im.width = 64; im.height = 64; im.loading = "lazy";
+            cell.appendChild(im);
+            var b = document.createElement("b"); b.textContent = def.name; cell.appendChild(b);
+            var sp = document.createElement("span"); sp.textContent = "Nv. " + def.tier + " · " + rar.label + " · ATK +" + fmtPts(def.atk); cell.appendChild(sp);
+            var cn = document.createElement("span"); cn.className = "cnt"; cn.textContent = S.evoEquipped === def.id ? "×" + n + " · 1 equipada" : "×" + n; cell.appendChild(cn);
+            cell.addEventListener("click", function () { evoSel = def.id; renderEvoBag(); });
+            grid.appendChild(cell);
+          });
+          var det = document.getElementById("sEvoDetail");
+          if (det) {
+            var def2 = evoStoneById(evoSel) || EVO_STONES[0];
+            var rar2 = evoRarity(def2.tier);
+            var n2 = evoCount(def2.id);
+            var isEq = S.evoEquipped === def2.id;
+            det.style.borderColor = def2.color;
+            det.style.boxShadow = "0 0 14px " + def2.color + "44";
+            det.innerHTML = "";
+            var im2 = document.createElement("img"); im2.src = evoImgSrc(def2); im2.alt = def2.name; im2.width = 64; im2.height = 64;
+            im2.style.filter = "drop-shadow(0 0 10px " + def2.color + ")";
+            det.appendChild(im2);
+            var tx = document.createElement("div"); tx.className = "tx";
+            var bb = document.createElement("b"); bb.textContent = def2.name + (isEq ? " · EQUIPADA" : ""); tx.appendChild(bb);
+            var s1 = document.createElement("span"); s1.textContent = "Nível " + def2.tier + " de 24 · Raridade " + rar2.label + " · Bônus de ATK +" + fmtPts(def2.atk); tx.appendChild(s1);
+            var s2 = document.createElement("span"); s2.textContent = "Você tem " + n2 + " disponíve" + (n2 === 1 ? "l" : "is") + (def2.tier >= 24 ? " · topo da cadeia, sem fusão" : n2 >= 2 ? " · dá para combinar 2 → " + EVO_STONES[def2.tier].name : " · junte 2 para combinar"); tx.appendChild(s2);
+            det.appendChild(tx);
+            var btns = document.createElement("div"); btns.className = "row-btns";
+            if (isEq) {
+              var un = document.createElement("button"); un.type = "button"; un.className = "btn btn-ghost btn-sm"; un.textContent = "Desequipar";
+              un.addEventListener("click", function () { evoUnequip(); });
+              btns.appendChild(un);
+            } else {
+              var eq = document.createElement("button"); eq.type = "button"; eq.className = "btn btn-accent btn-sm"; eq.textContent = "Equipar na Pedra de Poder";
+              eq.disabled = n2 < 1;
+              eq.addEventListener("click", function () { evoEquip(def2.id); });
+              btns.appendChild(eq);
+            }
+            if (def2.tier < 24) {
+              var fus = document.createElement("button"); fus.type = "button"; fus.className = "btn btn-ghost btn-sm"; fus.textContent = "Combinar no Crystal";
+              fus.addEventListener("click", function () { evoFuseSel = def2.id; renderEvoAll(); goPanel("sCrystal"); });
+              btns.appendChild(fus);
+            }
+            det.appendChild(btns);
+          }
+        }
+        function renderEvoPowerSlots() {
+          ["sPowerSlotBag", "sPowerSlotStats"].forEach(function (cid) {
+            var box = document.getElementById(cid);
+            if (!box) return;
+            var def = evoEquippedDef();
+            box.innerHTML = "";
+            var sb = document.createElement("div"); sb.className = "slot-box";
+            if (def) {
+              sb.style.borderColor = def.color;
+              sb.style.boxShadow = "0 0 12px " + def.color + "88";
+              var im = document.createElement("img"); im.src = evoImgSrc(def); im.alt = def.name; im.width = 32; im.height = 32;
+              sb.appendChild(im);
+            } else {
+              sb.textContent = "Pedra de Poder";
+            }
+            box.appendChild(sb);
+            var tx = document.createElement("div"); tx.className = "tx";
+            var b = document.createElement("b"); b.textContent = def ? def.name + " · ATK +" + fmtPts(def.atk) : "Pedra de Poder · vazia"; tx.appendChild(b);
+            var sp = document.createElement("span"); sp.textContent = def ? "Bônus somado no seu ATK total e no dano · aura " + evoRarity(def.tier).label + " no personagem" : "Equipe UMA pedra evolutiva: o bônus entra no ATK total e o personagem ganha a aura da cor dela."; tx.appendChild(sp);
+            box.appendChild(tx);
+            if (def) {
+              var un = document.createElement("button"); un.type = "button"; un.className = "btn btn-ghost btn-sm"; un.textContent = "Desequipar";
+              un.addEventListener("click", function () { evoUnequip(); });
+              box.appendChild(un);
+            }
+          });
+        }
+        function renderEvoCrystal() {
+          var list = document.getElementById("sEvoFuseList");
+          var prev = document.getElementById("sEvoPreview");
+          var hist = document.getElementById("sEvoHistory");
+          if (!list || !prev) return;
+          if (!evoStoneById(evoFuseSel)) evoFuseSel = "stone_01";
+          list.innerHTML = "";
+          EVO_STONES.forEach(function (def) {
+            if (def.tier >= 24) return;
+            var chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "evo-chip" + (evoFuseSel === def.id ? " sel" : "") + (evoCount(def.id) < 2 ? " locked" : "");
+            chip.style.borderColor = def.color;
+            var im = document.createElement("img"); im.src = evoImgSrc(def); im.alt = ""; im.width = 32; im.height = 32;
+            chip.appendChild(im);
+            chip.appendChild(document.createTextNode(def.name));
+            var sm = document.createElement("small"); sm.textContent = "×" + evoCount(def.id);
+            chip.appendChild(sm);
+            chip.addEventListener("click", function () { evoFuseSel = def.id; renderEvoCrystal(); });
+            list.appendChild(chip);
+          });
+          var v = evoValidateFuse(evoFuseSel);
+          var def = evoStoneById(evoFuseSel);
+          prev.innerHTML = "";
+          if (!def) return;
+          if (def.tier >= 24 || !v.ok) {
+            var p = document.createElement("p");
+            p.className = "shop-note";
+            p.style.margin = "0";
+            p.textContent = def.tier >= 24 ? def.name + " é o topo da cadeia (Nv. 24): não existe fusão acima dela." : v.reason + " Escolha outra pedra ou minere mais.";
+            prev.appendChild(p);
+          } else {
+            var next = v.next;
+            var flow = document.createElement("div"); flow.className = "evo-flow";
+            function fig(d, cap) {
+              var f = document.createElement("figure");
+              var im = document.createElement("img"); im.src = evoImgSrc(d); im.alt = d.name; im.width = 64; im.height = 64;
+              im.style.filter = "drop-shadow(0 0 10px " + d.color + ")";
+              f.appendChild(im);
+              var fc = document.createElement("figcaption"); fc.textContent = cap; f.appendChild(fc);
+              return f;
+            }
+            flow.appendChild(fig(def, def.name));
+            var x2 = document.createElement("span"); x2.className = "evo-x2"; x2.textContent = "×2";
+            flow.appendChild(x2);
+            var ar = document.createElement("span"); ar.className = "evo-arrow"; ar.textContent = "→";
+            flow.appendChild(ar);
+            flow.appendChild(fig(next, next.name + " · resultante"));
+            prev.appendChild(flow);
+            var atk = document.createElement("p"); atk.className = "evo-atk";
+            atk.innerHTML = "Bônus de ATK: <b>+" + fmtPts(def.atk) + "</b> → <b>+" + fmtPts(next.atk) + "</b> · sem chance de falha";
+            prev.appendChild(atk);
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-accent";
+            btn.style.width = "100%";
+            btn.disabled = evoFuseLock;
+            btn.textContent = evoFuseLock ? "Combinando…" : "Combinar · consome 2× " + def.name + " e cria 1× " + next.name;
+            btn.addEventListener("click", function () { evoFuse(def.id); });
+            prev.appendChild(btn);
+          }
+          if (hist) {
+            hist.innerHTML = "";
+            if (!S.evoHistory || !S.evoHistory.length) {
+              hist.innerHTML = '<p class="shop-note">Nenhuma fusão ainda — combine duas pedras iguais aqui em cima e o histórico aparece.</p>';
+            } else {
+              S.evoHistory.forEach(function (h) {
+                var d = evoStoneById(h.id);
+                if (!d) return;
+                var row = document.createElement("div"); row.className = "evo-hist-row";
+                row.style.borderColor = d.color;
+                var im = document.createElement("img"); im.src = evoImgSrc(d); im.alt = ""; im.width = 32; im.height = 32;
+                row.appendChild(im);
+                var b = document.createElement("b"); b.textContent = d.name + " criada · ATK +" + fmtPts(d.atk);
+                row.appendChild(b);
+                var sp = document.createElement("span"); sp.textContent = new Date(h.at).toLocaleString("pt-BR");
+                row.appendChild(sp);
+                hist.appendChild(row);
+              });
+            }
+          }
+        }
         function renderStones() {
           var grid = document.getElementById("sStoneGrid");
           var eqEl = document.getElementById("sStoneEq");
@@ -7069,6 +7443,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             casal: { partner: "", bondXp: 0 },
             items: [], eqItems: {},
             stoneBag: { pedrabruta: 2 }, eqStone: "pedrabruta",
+            evoStones: {}, evoEquipped: "", evoHistory: [],
             rubies: 0,
             mainStones: ["pedrabruta", null, null, null, null, null, null, null],
             eqPlus: {},
@@ -7258,7 +7633,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         GameCore.register("Inventory", { desc: "A Bag: pedras, itens, runas, consumíveis e outros, com as abas e a grade.", api: {} });
         GameCore.register("Equipment", { desc: "Equipamentos equipados, conjuntos (sets) e refino até +15.", api: {} });
         GameCore.register("Mining", { desc: "Minerar rochas nas zonas da mina, dano de clique e recompensas.", api: { mine: coreRef(mineClick) } });
-        GameCore.register("Crystal", { desc: "Pedras principais (Main Stones), combinação 2→1 e evolução de tiers.", api: { combineAll: coreRef(combineAllSilent) } });
+        GameCore.register("Crystal", { desc: "Pedras principais (Main Stones), combinação 2→1 e evolução de tiers + Pedras Evolutivas (24 pedras, fusão 2→1 sem falha e slot Pedra de Poder).", api: { combineAll: coreRef(combineAllSilent), evoFuse: coreRef(evoFuse), evoEquip: coreRef(evoEquip), evoUnequip: coreRef(evoUnequip) } });
         GameCore.register("Monster", { desc: "Monstros das caçadas e das zonas, com HP, ataque e drops.", api: {} });
         GameCore.register("AutoHunt", { desc: "Caçada automática e o botão AUTO de minerar perto da rocha.", api: {} });
         GameCore.register("AutoMining", { desc: "Máquina de mineração automática e ajudantes mineradores.", api: {} });
@@ -9757,7 +10132,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (typeof runeAtkBonus === "function") m *= 1 + runeAtkBonus();
           return m;
         }
-        function clickDmg() { return Math.max(1, Math.round((1 + stoneAtk() + S.pick * 2 + (S.level - 1) + shopStats().dmg) * dmgMult())); }
+        function clickDmg() { return Math.max(1, Math.round((1 + stoneAtk() + evoAtk() + S.pick * 2 + (S.level - 1) + shopStats().dmg) * dmgMult())); }
         function autoDps() { return Math.round(S.auto * (2 + stoneAtk() * 0.5) * dmgMult() * (1 + shopStats().spd / 100) * 10) / 10; }
         function goldMult() {
           var m = 1 + totalPower() * 0.01 + shopStats().luck * 0.01;
@@ -9813,6 +10188,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             inv: S.inv, gear: S.gear, stones: S.stones, skinsOwned: S.skinsOwned, skinsEq: S.skinsEq, casal: S.casal,
             items: S.items, eqItems: S.eqItems,
             stoneBag: S.stoneBag, eqStone: S.eqStone,
+            evoStones: S.evoStones, evoEquipped: S.evoEquipped, evoHistory: S.evoHistory,
             rubies: S.rubies, mainStones: S.mainStones, eqPlus: S.eqPlus,
             pets: S.pets, buffs: S.buffs, rubiBoxReadyAt: S.rubiBoxReadyAt,
             arena: S.arena, attend: S.attend, cons: S.cons, mana: S.mana, runes: S.runes, other: S.other,
@@ -9846,6 +10222,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           MAIN_STONES.forEach(function (st) { if (!S.stones[st.id]) S.stones[st.id] = { plus: 0 }; });
           for (var mi = 0; mi < 8; mi++) if (!S.mainStones[mi]) { var cand = MAIN_STONES[mi]; if (cand) S.mainStones[mi] = cand.id; }
           STONE_TIERS.forEach(function (t) { S.stoneBag[t.id] = Math.max(S.stoneBag[t.id] || 0, 25); });
+          EVO_STONES.forEach(function (t) { S.evoStones[t.id] = Math.max(S.evoStones[t.id] || 0, 2); });
           for (var cat in SKINS) SKINS[cat].forEach(function (sk) { if (S.skinsOwned[cat].indexOf(sk.id) === -1) S.skinsOwned[cat].push(sk.id); });
           for (var gk in S.gear) S.gear[gk] = 15;
           BUFF_DEFS.forEach(function (bd) { S.buffs[bd.id] = bd.max; });
@@ -9900,6 +10277,19 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             }
           }
           S.eqStone = typeof data.eqStone === "string" ? data.eqStone : "";
+          /* v29 · Pedras Evolutivas: quantidades nunca negativas, IDs
+             validados contra o cadastro e a equipada validada */
+          if (data.evoStones && typeof data.evoStones === "object") {
+            S.evoStones = {};
+            for (var evi = 0; evi < EVO_STONES.length; evi++) {
+              var evc = Math.max(0, Math.floor(mNum(data.evoStones[EVO_STONES[evi].id], 0)));
+              if (evc > 0) S.evoStones[EVO_STONES[evi].id] = evc;
+            }
+          }
+          if (typeof data.evoEquipped === "string") S.evoEquipped = evoStoneById(data.evoEquipped) ? data.evoEquipped : "";
+          if (Array.isArray(data.evoHistory)) {
+            S.evoHistory = data.evoHistory.filter(function (h) { return h && evoStoneById(h.id) && typeof h.at === "number"; }).slice(0, 12);
+          }
           fixEqStone();
           if (Array.isArray(data.items)) S.items = data.items.filter(function (id) { return !!findShopItem(id); });
           if (data.eqItems) {
@@ -10166,6 +10556,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             ["Experiência", fmtPts(S.xp) + " / " + fmtPts(xpNext()) + " XP"],
             ["Poder de mineração", fmtPts(totalPower())],
             ["Pedra equipada", eqStoneDef() ? eqStoneDef().name + " · ataque " + fmtPts(eqStoneDef().atk) : "Nenhuma"],
+            ["Pedra de Poder", evoEquippedDef() ? evoEquippedDef().name + " · ATK +" + fmtPts(evoEquippedDef().atk) + " (somado no dano)" : "Nenhuma — equipe na Bag, categoria Pedras"],
             ["Dano por toque", fmtPts(clickDmg())],
             ["Dano automático / seg", fmtPts(Math.round(autoDps()))],
             ["Chance de pedra principal", (mainStoneChance() * 100).toFixed(1).replace(".", ",") + "%"],
@@ -10454,6 +10845,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var dropDef = STONE_TIERS[rollStoneDrop(z) - 1];
           var dropN = (typeof sysStoneDrop === "function") ? sysStoneDrop(dropDef, rock, z) : 1;
           if (dropN > 0) S.stoneBag[dropDef.id] = (S.stoneBag[dropDef.id] || 0) + dropN;
+          /* v29 · a mineração também dropa a Pedra Rúnica (stone_01) das
+             Pedras Evolutivas, para a cadeia 2→1 ser jogável desde o
+             início — sem remover nenhum drop que já existia */
+          if (Math.random() < 0.35) {
+            S.evoStones.stone_01 = (S.evoStones.stone_01 || 0) + 1;
+            spawnFloat("Pedra Rúnica +1", "drop", rock.x, rock.y - 148);
+          }
           spawnFloat("+" + fmtPts(goldGain) + " ouro", "gold", rock.x, rock.y - 92);
           spawnFloat(dropN > 0 ? dropDef.name + " +" + dropN : "Armazém cheio: virou ouro", "drop", rock.x, rock.y - 120);
           spawnFloat(sub.name + " +1", "drop", rock.x, rock.y - 64);
@@ -10836,6 +11234,21 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             /* escala uniforme (v21): o jogador tem a MESMA altura padrão
                dos outros personagens, na cidade e na mina (CHAR_H) */
             var baseH = CHAR_H, feet = player.y + CHAR_H / 2;
+            /* v29 · aura da Pedra de Poder: a pedra evolutiva equipada
+               brilha na cor dela sob o personagem (pulso suave, some
+               se os efeitos estiverem desligados nas configurações) */
+            var evoEqD = (typeof evoEquippedDef === "function") ? evoEquippedDef() : null;
+            if (evoEqD && (!S.settings || S.settings.effects !== false)) {
+              var evoPulse = REDUCED_MOTION ? 0.5 : (Math.sin(worldT * 0.005) + 1) / 2;
+              v.save();
+              v.globalAlpha = 0.30 + evoPulse * 0.30;
+              v.fillStyle = evoEqD.color;
+              v.beginPath(); v.ellipse(player.x, feet - 2, 30 + evoPulse * 6, 10 + evoPulse * 2, 0, 0, Math.PI * 2); v.fill();
+              v.globalAlpha = 0.55;
+              v.strokeStyle = evoEqD.color; v.lineWidth = 2;
+              v.beginPath(); v.ellipse(player.x, feet - 2, 37 + evoPulse * 7, 13 + evoPulse * 3, 0, 0, Math.PI * 2); v.stroke();
+              v.restore();
+            }
             var set = OUTFIT_SPR[e.av.sheetOutfit] || OUTFIT_SPR.gelo;
             if (player.deadT > 0) {
               /* morte: quadro próprio da roupa (a sprite deitada); os
@@ -12386,6 +12799,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           sControlPanel: "Painel do Minerador",
           sShop: "Ruby Shop · Loja",
           sStones: "Mochila · Bag",
+          sCrystal: "Crystal · Pedras Evolutivas",
           sProfile: "Perfil · Stats & Equipamentos",
           sPets: "Mascotes",
           sGM: "GM · Painel de Testes",
@@ -12905,6 +13319,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           { label: "Painel", icon: "bars", img: UI_DIR + "01_hud/hud_buff_sword", m: "#ffb340", r: "#7a4a12", go: function () { goPanel("sControlPanel"); } },
           { label: "GM", icon: "trophy", img: UI_DIR + "01_hud/hud_buff_skull", m: "#ffd23f", r: "#c23b4e", gmOnly: true, go: function () { if (isGM()) { gmUnlockAll(); goPanel("sGM"); } else setMinaMsg("Painel GM: só para o dono do jogo.", "lose"); } },
           { label: "Café", icon: "cafe", img: "menu-cafe", m: "#e8dcc2", r: "#c96a2c", go: function () { renderCafe(); goPanel("sCafe"); } },
+          { label: "Pedras", icon: "gem", m: "#57d977", r: "#c9ffe0", go: function () { renderEvoAll(); goPanel("sCrystal"); } },
           { label: "Configurações", icon: "gear", img: "menu-config", m: "#9aa7b0", r: "#3c4650", go: function () { openSettings(); } }
         ];
         function buildMenuCells() {
@@ -13114,6 +13529,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function renderSystems() {
           renderMainSlots();
           renderBagPanes();
+          if (typeof renderEvoAll === "function") renderEvoAll();
           renderCafe();
           renderPets();
           renderBuffs();
@@ -13209,7 +13625,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             btn.addEventListener("click", function () {
               bagTab = btn.getAttribute("data-bag-tab");
               document.querySelectorAll("#sBagTabs .sys-tab").forEach(function (b2) { b2.classList.toggle("active", b2 === btn); });
-              var panes = { stone: "sBagPaneStone", equip: "sBagPaneEquip", rune: "sBagPaneRune", cons: "sBagPaneCons", other: "sBagPaneOther" };
+              var panes = { stone: "sBagPaneStone", equip: "sBagPaneEquip", rune: "sBagPaneRune", cons: "sBagPaneCons", other: "sBagPaneOther", evo: "sBagPaneEvo" };
               for (var k in panes) { var p = document.getElementById(panes[k]); if (p) p.hidden = k !== bagTab; }
             });
           });
