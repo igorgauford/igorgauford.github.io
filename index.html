@@ -22,7 +22,7 @@
          por carregamento — sem loop infinito (o parâmetro r=1 marca que o
          reload forçado já aconteceu).
          SITE_VERSION é a versão DO SITE, independente da versão do jogo:
-         o GAME_VERSION do Harcal Stone (script principal, hoje 13) controla
+         o GAME_VERSION do Harcal Stone (script principal, hoje 14) controla
          o logout do jogo ao atualizar (users/{uid}.gameVer no login, e o
          vigia ao vivo de 30s para quem já está logado, que lê o campo
          "gameVersion" do mesmo version.json) e NÃO entra nesta comparação. Antes os dois números eram o mesmo, e uma
@@ -31,7 +31,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 20;
+      var SITE_VERSION = 21;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -97,7 +97,7 @@
               tryFetch(urls.slice(1)); /* ex.: version.json servido de assets/ */
             });
         }
-        tryFetch(["version.json", "data:application/json;base64,eyJnYW1lVmVyc2lvbiI6MTMsInZlcnNpb24iOjIwfQ=="]);
+        tryFetch(["version.json", "data:application/json;base64,eyJnYW1lVmVyc2lvbiI6MTQsInZlcnNpb24iOjIxfQ=="]);
       })();
     </script>
     <!-- Rolagem suave MANUAL (script abaixo): o Safari do iPhone ignora a
@@ -1469,7 +1469,11 @@
       @media (max-width: 700px) {
         #minaView .wrap { padding: 0 6px; }
         #minaView.panel { padding: 6px 0 20px; }
-        #sCanvas { height: calc(100vh - 300px); height: calc(100dvh - 300px); min-height: 320px; }
+        /* v21: NADA de altura forçada no canvas. A regra antiga esticava o
+           mundo 900×540 na vertical para "preencher" a tela do celular e
+           deformava todas as sprites. Agora vale o height: auto da regra
+           base: o canvas ocupa a largura toda mantendo a proporção 900×540,
+           e a praça inteira aparece de uma vez, sem esticar e sem cortar. */
         .mina-hero { justify-content: flex-start; }
       }
 
@@ -2601,7 +2605,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <div class="set-box">
                   <div class="battle-head"><b data-i18n="settings">Configurações</b><button type="button" class="mina-travel-close" id="sSetClose" aria-label="Fechar configurações">&times;</button></div>
                   <div class="set-row"><span data-i18n="language">Idioma</span><div class="set-seg" id="sSetLang"><button type="button" data-lang="pt">Português</button><button type="button" data-lang="en">English</button></div></div>
-                  <div class="set-row"><span data-i18n="zoom">Zoom da câmera</span><input type="range" id="sSetZoom" min="1" max="2.2" step="0.1" value="1" aria-label="Zoom da câmera" /></div>
+                  <div class="set-row"><span data-i18n="zoom">Zoom da câmera</span><input type="range" id="sSetZoom" min="0.75" max="2.2" step="0.05" value="1" aria-label="Zoom da câmera" /></div>
                   <div class="set-row"><span data-i18n="quality">Qualidade gráfica</span><div class="set-seg" id="sSetQuality"><button type="button" data-q="alta">Alta</button><button type="button" data-q="media">Média</button><button type="button" data-q="baixa">Baixa</button></div></div>
                   <div class="set-row"><span data-i18n="musicVol">Volume da música</span><input type="range" id="sSetBgm" min="0" max="100" step="5" value="40" aria-label="Volume da música" /></div>
                   <div class="set-row"><span data-i18n="fxVol">Volume dos efeitos</span><input type="range" id="sSetFx" min="0" max="100" step="5" value="60" aria-label="Volume dos efeitos" /></div>
@@ -3277,7 +3281,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            quem já está dentro do jogo também cair na atualização. Por isso
            o version.json precisa trazer {"version": SITE_VERSION,
            "gameVersion": GAME_VERSION} nas duas cópias (raiz e assets/). */
-        var GAME_VERSION = 13;
+        var GAME_VERSION = 14;
         var UPDATE_KICK_MSG = "O jogo foi atualizado! Você saiu da conta para carregar as novas sprites e novidades — toque em “Entrar com Google” para jogar a versão nova.";
         var LIVE_UPDATE_MSG = "Nova atualização disponível — você foi desconectado para carregar a nova versão";
         var pendingUpdateMsg = "";
@@ -3669,7 +3673,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function checkLiveGameVersion() {
           if (liveKickInProgress) return;
           if (!fbAuth || !fbUser) return; /* só quem está logado é verificado */
-          fetchPublishedVersion(["version.json", "data:application/json;base64,eyJnYW1lVmVyc2lvbiI6MTMsInZlcnNpb24iOjIwfQ=="], function (data) {
+          fetchPublishedVersion(["version.json", "data:application/json;base64,eyJnYW1lVmVyc2lvbiI6MTQsInZlcnNpb24iOjIxfQ=="], function (data) {
             if (!data || liveKickInProgress) return;
             var publishedGameVer = parseInt(data.gameVersion, 10);
             if (isNaN(publishedGameVer)) return; /* sem gameVersion legível: não age */
@@ -6632,7 +6636,28 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var REDUCED_MOTION = false;
         try { REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
         var WW = 900, WH = 540;
-        var PIX = 3;
+        /* v21: buffer do mundo em resolução CHEIA (PIX = 1, buffer 900×540).
+           Antes, com PIX = 3, prédios, fonte, tiles e props da folha eram
+           desenhados num buffer de 300×180 e ampliados ×3 — perdiam quase
+           todo o detalhe das sprites e pareciam pequenos/borrados ao lado
+           dos personagens, que sempre foram desenhados em resolução cheia.
+           Agora o mundo inteiro usa a resolução nativa das sprites da
+           folha, e a ampliação final segue SEM suavizar (imageSmoothing
+           desligado): pixel art grande e nítido, como no desenho do Igor. */
+        var PIX = 1;
+        /* ---------- padrão de sprites do guia do Igor (v21) ----------
+           Grade de posicionamento 32×32 e escala ÚNICA para todos os
+           sprites: 1 célula da grade = 48 unidades do mundo (32 × 1,5).
+           Tamanhos-padrão nessa escala: piso 32×32 → 48 · personagem
+           32×48 → altura 72 · monstro 32×32/48×48 → 48/72 · objetos
+           pequenos 32×32 → 48 · árvores 64×64 → 96 · construções em
+           múltiplos da grade. É a base do guia, não regra rígida: os
+           prédios da praça mantêm o enquadramento do desenho da v20.
+           Transparência: todos os sprites são PNGs recortados com fundo
+           REALMENTE transparente (medido na v18) — nenhuma caixa ou fundo
+           de folha aparece atrás de prédio, personagem, monstro ou pet. */
+        var GRID_U = 48;
+        var CHAR_H = 72;
         var sCanvas = document.getElementById("sCanvas");
         var viewCtx = sCanvas ? sCanvas.getContext("2d") : null;
         var bufCanvas = document.createElement("canvas");
@@ -6660,6 +6685,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var partnerPos = { x: 398, y: 416 };
         var minaRaf = null, minaLastT = 0, worldT = 0;
         var bgCanvas = null, bgKey = "";
+        /* câmera do mundo (v21): retângulo visível em coordenadas do mundo.
+           No zoom padrão (1) a câmera mostra o mundo INTEIRO — a praça toda
+           numa tela só — e fica parada; ela só se move (seguindo o jogador,
+           sem nunca mostrar fora do mundo) quando o jogador aproxima o
+           zoom nas configurações. O clique usa estes valores para converter
+           o toque de volta em coordenada do mundo. */
+        var camX = 0, camY = 0, camVW = WW, camVH = WH, camZoom = 1;
+        var viewDpr = 1;
         var stationInside = "";
         var STATIONS = [
           { id: "forja", name: "Forja", x: 128, y: 126 },
@@ -7113,66 +7146,108 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var im = sprImg("prop-5"), s = SPR_SZ["prop-5"];
           b.drawImage(im, s[0] * 0.52, 0, s[0] * 0.48, s[1], x, y, w, h);
         }
+        /* ---------- camadas 2 e 3 da cidade (v21: canvas em camadas) ----------
+           ORDEM DE DESENHO DO MUNDO (guia do Igor):
+             1. piso e terreno (buildCityBgInto / fundo da mina)
+             2. muros e construções · 3. árvores e decorações — ESTA lista:
+                entram na MESMA fila dos personagens, ordenados pela base
+                (Y-sort): quem está ao sul (base maior) desenha por cima de
+                quem está ao norte, então o jogador passa atrás e na frente
+                de prédios, fonte e árvores do jeito certo.
+             4. personagens e monstros (a mesma fila, via drawSheetQueue)
+             5. efeitos mágicos (partículas e textos de dano, por cima)
+             6. interface e controles (minimapa, HUD e painéis em DOM)
+           As posições e tamanhos são EXATAMENTE os da v20 (o layout da
+           praça não muda); o que muda é a camada em que cada item desenha.
+           sortY = base do sprite (o "pé" dele na praça). */
+        var CITY_PROPS = [
+          /* fileira de cima (norte): Forja · Runas · Templo · Poções · Acessórios */
+          { prop: true, name: "predio-ferraria", x: 30, y: 45, w: 146, h: 157, sortY: 202 },
+          { prop: true, name: "predio-magia", x: 189, y: 45, w: 146, h: 157, sortY: 202 },
+          { prop: true, name: "predio-igreja", x: 365, y: 34, w: 170, h: 168, sortY: 202 },
+          { prop: true, name: "predio-loja", x: 562, y: 38, w: 146, h: 164, sortY: 202 },
+          { prop: true, name: "predio-casa", x: 715, y: 53, w: 140, h: 149, sortY: 202 },
+          { prop: true, fx: "forja", sortY: 203 },
+          /* estandartes azuis do Templo */
+          { prop: true, banner: [380, 128, 24, 48], sortY: 176 },
+          { prop: true, banner: [496, 128, 24, 48], sortY: 176 },
+          /* coluna esquerda (oeste): Banco · Loja Geral · Correio */
+          { prop: true, name: "predio-banco", x: 8, y: 210, w: 110, h: 105, sortY: 315 },
+          { prop: true, name: "predio-loja", x: 8, y: 312, w: 110, h: 124, sortY: 436 },
+          { prop: true, name: "predio-casa", x: 8, y: 428, w: 110, h: 107, sortY: 535 },
+          /* coluna direita (leste): Mascotes · Guilda · Clã */
+          { prop: true, name: "predio-loja", x: 782, y: 210, w: 110, h: 124, sortY: 334 },
+          { prop: true, name: "predio-castelo", x: 782, y: 326, w: 110, h: 108, sortY: 434 },
+          { prop: true, name: "predio-casa", x: 782, y: 434, w: 110, h: 101, sortY: 535 },
+          /* fileira de baixo (sul): Trocas (barraca) · Travel (arco) · Leilão */
+          { prop: true, name: "prop-13", x: 252, y: 416, w: 96, h: 120, sortY: 536 },
+          { prop: true, name: "predio-portal-predio", x: 375, y: 393, w: 150, h: 143, sortY: 536 },
+          { prop: true, name: "predio-loja", x: 560, y: 390, w: 130, h: 146, sortY: 536 },
+          /* estandartes azuis do arco do Travel */
+          { prop: true, banner: [380, 452, 24, 48], sortY: 500 },
+          { prop: true, banner: [496, 452, 24, 48], sortY: 500 },
+          /* CENTRO: fonte de cristal (a base com runas fica no chão, camada 1) */
+          { prop: true, name: "fonte", x: 384, y: 254, w: 132, h: 128, sortY: 382 },
+          { prop: true, fit: true, name: "prop-14", cx: 450, base: 332, h: 96, sortY: 382 },
+          /* tochas de pedestal e estandartes ao lado da fonte */
+          { prop: true, fit: true, name: "prop-9", cx: 358, base: 340, h: 64, sortY: 340 },
+          { prop: true, fit: true, name: "prop-9", cx: 542, base: 340, h: 64, sortY: 340 },
+          { prop: true, banner: [394, 292, 26, 52], sortY: 344 },
+          { prop: true, banner: [480, 292, 26, 52], sortY: 344 },
+          /* caixas e baú encostados nas lojas (objeto pequeno padrão: 48) */
+          { prop: true, fit: true, name: "prop-12", cx: 140, base: 448, h: 48, sortY: 448 },
+          { prop: true, fit: true, name: "prop-10", cx: 152, base: 336, h: 48, sortY: 336 },
+          { prop: true, fit: true, name: "prop-12", cx: 742, base: 452, h: 48, sortY: 452 },
+          /* canteiros de flores e arbustos (objeto pequeno padrão: 48) */
+          { prop: true, fit: true, name: "flor-canteiro", cx: 330, base: 282, h: 48, sortY: 282 },
+          { prop: true, fit: true, name: "flor-canteiro", cx: 570, base: 282, h: 48, sortY: 282 },
+          { prop: true, fit: true, name: "flor-canteiro", cx: 330, base: 404, h: 48, sortY: 404 },
+          { prop: true, fit: true, name: "flor-canteiro", cx: 570, base: 404, h: 48, sortY: 404 },
+          { prop: true, fit: true, name: "nat-5", cx: 226, base: 404, h: 48, sortY: 404 },
+          { prop: true, fit: true, name: "nat-7", cx: 674, base: 282, h: 48, sortY: 282 },
+          /* bancos de madeira na praça */
+          { prop: true, fit: true, name: "prop-24", cx: 262, base: 244, h: 48, sortY: 244 },
+          { prop: true, fit: true, name: "prop-24", cx: 638, base: 244, h: 48, sortY: 244 },
+          /* árvores verdes e cerejeiras rosas nos cantos (padrão 64×64 → 96) */
+          { prop: true, fit: true, name: "arvore-3", cx: 168, base: 268, h: 96, sortY: 268 },
+          { prop: true, fit: true, name: "arvore-1", cx: 732, base: 268, h: 96, sortY: 268 },
+          { prop: true, fit: true, name: "arvore-1", cx: 168, base: 516, h: 96, sortY: 516 },
+          { prop: true, fit: true, name: "arvore-3", cx: 732, base: 516, h: 96, sortY: 516 }
+        ];
+        /* lampiões da praça (poste na fila Y-sort + chama como efeito por cima) */
+        CITY_TORCHES.forEach(function (tc, ti) {
+          CITY_PROPS.push({ prop: true, fit: true, name: "prop-4", cx: tc.x, base: tc.y + 6, h: 96, sortY: tc.y + 6 });
+          CITY_PROPS.push({ prop: true, fx: "lampiao", x: tc.x, y: tc.y, odd: ti % 2, sortY: tc.y + 7 });
+        });
+        /* chamas dos braseiros de pedra ao lado da fonte */
+        CITY_BRAZIERS.forEach(function (bz, bi) {
+          CITY_PROPS.push({ prop: true, fx: "braseiro", x: bz.x, y: bz.y, odd: bi % 2, sortY: 341 });
+        });
         function buildCityBgInto(b, rnd) {
           var x, y, i;
-          /* chão da praça: pedra cinza em xadrez de dois tons, na praça inteira */
-          for (y = 0; y < WH; y += 46) for (x = 0; x < WW; x += 46) {
-            var cx = Math.round(x / 46), cy = Math.round(y / 46);
-            dSpr(b, (cx + cy) % 2 ? "tile-pedra" : "tile-pedra2", x, y, 46, 46);
+          /* CAMADA 1 · piso e terreno: pedra cinza em xadrez de dois tons,
+             na grade padrão de 48 (tile 32×32 na escala do guia) */
+          for (y = 0; y < WH; y += GRID_U) for (x = 0; x < WW; x += GRID_U) {
+            var cx = Math.round(x / GRID_U), cy = Math.round(y / GRID_U);
+            dSpr(b, (cx + cy) % 2 ? "tile-pedra" : "tile-pedra2", x, y, GRID_U, GRID_U);
           }
-          /* muros de pedra ao redor: faixa escura nas bordas + muralha no topo */
-          dTile(b, "tile-pedra-escura", 0, 0, 12, WH, 46);
-          dTile(b, "tile-pedra-escura", WW - 12, 0, WW, WH, 46);
-          dTile(b, "tile-pedra-escura", 0, WH - 12, WW, WH, 46);
+          /* muros de pedra ao redor: faixa escura nas bordas + muralha no topo
+             (ficam no fundo: o jogador nunca passa atrás deles) */
+          dTile(b, "tile-pedra-escura", 0, 0, 12, WH, GRID_U);
+          dTile(b, "tile-pedra-escura", WW - 12, 0, WW, WH, GRID_U);
+          dTile(b, "tile-pedra-escura", 0, WH - 12, WW, WH, GRID_U);
           for (x = -6; x < WW; x += 88) dSpr(b, "muro-2", x, -8, 92, 56);
           /* escada com tapete vermelho no canto leste (em cima, como no desenho) */
           pxRect(b, 858, 44, 38, 158, "#8e1f2f");
           pxRect(b, 858, 44, 4, 158, "#c9962c"); pxRect(b, 892, 44, 4, 158, "#c9962c");
           pxRect(b, 858, 116, 38, 4, "rgba(201,150,44,.7)");
           dSpr(b, "escada-1", 854, 92, 46, 52);
-          /* fileira de cima (norte): Forja · Runas · Templo · Poções · Acessórios */
-          dSpr(b, "predio-ferraria", 30, 45, 146, 157);
-          dSpr(b, "predio-magia", 189, 45, 146, 157);
-          dSpr(b, "predio-igreja", 365, 34, 170, 168);
-          dSpr(b, "predio-loja", 562, 38, 146, 164);
-          dSpr(b, "predio-casa", 715, 53, 140, 149);
-          /* coluna esquerda (oeste): Banco · Loja Geral · Correio */
-          dSpr(b, "predio-banco", 8, 210, 110, 105);
-          dSpr(b, "predio-loja", 8, 312, 110, 124);
-          dSpr(b, "predio-casa", 8, 428, 110, 107);
-          /* coluna direita (leste): Mascotes · Guilda · Clã */
-          dSpr(b, "predio-loja", 782, 210, 110, 124);
-          dSpr(b, "predio-castelo", 782, 326, 110, 108);
-          dSpr(b, "predio-casa", 782, 434, 110, 101);
-          /* fileira de baixo (sul): Trocas (barraca) · Travel (arco) · Leilão */
-          dSpr(b, "prop-13", 252, 416, 96, 120);
-          dSpr(b, "predio-portal-predio", 375, 393, 150, 143);
-          dSpr(b, "predio-loja", 560, 390, 130, 146);
-          /* caixas e baú encostados nas lojas */
-          dSprFit(b, "prop-12", 140, 448, 40);
-          dSprFit(b, "prop-10", 152, 336, 42);
-          dSprFit(b, "prop-12", 742, 452, 38);
-          /* CENTRO: fonte circular de pedra com o cristal azul, runas na base */
-          dSpr(b, "fonte", 384, 254, 132, 128);
+          /* base da fonte: anel de runas desenhado no chão (a fonte em si
+             é camada 2/3, na fila Y-sort — ver CITY_PROPS) */
           for (i = 0; i < 10; i++) {
             var ra = i / 10 * Math.PI * 2;
             pxRect(b, 450 + Math.cos(ra) * 58 - 3, 318 + Math.sin(ra) * 46 - 3, 6, 6, i % 2 ? "#57c8f2" : "#2c6e9e");
           }
-          dSprFit(b, "prop-14", 450, 332, 96);
-          /* tochas de pedestal e estandartes azuis ao lado da fonte */
-          dSprFit(b, "prop-9", 358, 340, 64); dSprFit(b, "prop-9", 542, 340, 64);
-          drawBlueBanner(b, 394, 292, 26, 52); drawBlueBanner(b, 480, 292, 26, 52);
-          /* estandartes azuis no Templo e no arco do Travel */
-          drawBlueBanner(b, 380, 128, 24, 48); drawBlueBanner(b, 496, 128, 24, 48);
-          drawBlueBanner(b, 380, 452, 24, 48); drawBlueBanner(b, 496, 452, 24, 48);
-          /* lampiões da praça (a chama acende em drawCityProps) */
-          for (i = 0; i < CITY_TORCHES.length; i++) dSprFit(b, "prop-4", CITY_TORCHES[i].x, CITY_TORCHES[i].y + 6, 100);
-          /* canteiros de flores em caixas de pedra, nos cantos da fonte */
-          dSprFit(b, "flor-canteiro", 330, 282, 44); dSprFit(b, "flor-canteiro", 570, 282, 44);
-          dSprFit(b, "flor-canteiro", 330, 404, 44); dSprFit(b, "flor-canteiro", 570, 404, 44);
-          dSprFit(b, "nat-5", 226, 404, 36); dSprFit(b, "nat-7", 674, 282, 36);
-          /* bancos de madeira na praça */
-          dSprFit(b, "prop-24", 262, 244, 30); dSprFit(b, "prop-24", 638, 244, 30);
           /* ralos no chão da praça */
           var drains = [[296, 322], [580, 322], [296, 446], [580, 446]];
           for (i = 0; i < drains.length; i++) {
@@ -7181,9 +7256,6 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             pxRect(b, drains[i][0] + 10, drains[i][1] + 3, 3, 9, "#6a6a72");
             pxRect(b, drains[i][0] + 17, drains[i][1] + 3, 3, 9, "#6a6a72");
           }
-          /* árvores verdes e cerejeiras rosas nos cantos da praça */
-          dSprFit(b, "arvore-3", 168, 268, 100); dSprFit(b, "arvore-1", 732, 268, 100);
-          dSprFit(b, "arvore-1", 168, 516, 100); dSprFit(b, "arvore-3", 732, 516, 100);
           /* moldura escura do mapa */
           pxRect(b, 0, 0, WW, 6, "#170c02"); pxRect(b, 0, WH - 6, WW, 6, "#170c02");
           pxRect(b, 0, 0, 6, WH, "#170c02"); pxRect(b, WW - 6, 0, 6, WH, "#170c02");
@@ -7938,7 +8010,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (typeof isGM === "function" && isGM()) pushText("★ GM ★", player.x, player.y - 88 + bobN, { size: 12, color: "#ffd23f", align: "center" });
             return;
           }
-          if (typeof isGM === "function" && isGM()) pushText("★ GM ★", player.x, player.y - 140 + (player.moving && !REDUCED_MOTION ? Math.sin(player.phase) * 2 : 0), { size: 12, color: "#ffd23f", align: "center" });
+          if (typeof isGM === "function" && isGM()) pushText("★ GM ★", player.x, player.y - 74 + (player.moving && !REDUCED_MOTION ? Math.sin(player.phase) * 2 : 0), { size: 12, color: "#ffd23f", align: "center" });
           var emb = findSkin("emblema", S.skinsEq.emblema);
           var st = NT_STYLE[S.skinsEq.nametag] || NT_STYLE.madeira;
           c.save();
@@ -7947,7 +8019,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var ew = emb && emb.color ? 24 : 0;
           var w = tw + ew + 26, h = 24;
           var bob = player.moving && !REDUCED_MOTION ? Math.sin(player.phase) * 2 : 0;
-          var x = player.x - w / 2, y = player.y - 126 + bob;
+          var x = player.x - w / 2, y = player.y - 58 + bob;
           if (S.skinsEq.nametag === "asas") {
             c.fillStyle = "rgba(255,217,122,.85)";
             c.beginPath(); c.ellipse(x - 4, y + 12, 12, 5, -0.5, 0, Math.PI * 2); c.fill();
@@ -8081,25 +8153,28 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           drawGemShape(70, 14 + pu * 3, 6, shadeColor(ac, 0.7));
           c.restore();
         }
-        /* detalhes animados da cidade: chamas das tochas e dos braseiros */
-        function drawCityProps(t) {
-          var c = sCtx;
+        /* chamas animadas da cidade (v21): desenham na fila Y-sort, no canvas
+           visível, logo acima do poste/braseiro/forja a que pertencem —
+           antes ficavam no buffer do fundo e os sprites novos as cobriam */
+        function drawCityFx(v, e) {
+          var t = worldT;
           var fl = REDUCED_MOTION ? 0 : Math.round(Math.sin(t * 0.02) * 3 / PIX) * PIX;
           var fl2 = REDUCED_MOTION ? 0 : Math.round(Math.cos(t * 0.017) * 3 / PIX) * PIX;
-          /* brilho quente no alto dos lampiões da praça */
-          for (var i = 0; i < CITY_TORCHES.length; i++) {
-            var tc = CITY_TORCHES[i], f = i % 2 ? fl : fl2;
-            pxRect(c, tc.x - 17, tc.y - 108, 34, 30, "rgba(255,170,60,.12)");
-            pxRect(c, tc.x - 5, tc.y - 100 + f, 10, 12 - f, "rgba(255,190,80,.5)");
-            pxRect(c, tc.x - 2, tc.y - 97 + f, 5, 7 - f, "rgba(255,230,160,.65)");
-          }
-          /* chamas dos braseiros de pedra */
-          for (var j = 0; j < CITY_BRAZIERS.length; j++) {
-            var bz = CITY_BRAZIERS[j], f2 = j % 2 ? fl2 : fl;
-            pxRect(c, bz.x - 20, bz.y - 30, 40, 26, "rgba(255,154,47,.10)");
-            pxRect(c, bz.x - 7, bz.y - 20 + f2, 14, 13 - f2, "#ff7a2f");
-            pxRect(c, bz.x - 3, bz.y - 16 + f2, 7, 9 - f2, "#ffd23f");
-            pxRect(c, bz.x - 1, bz.y - 12 + f2, 3, 5, "#fff3d6");
+          if (e.fx === "forja") {
+            var ffl = REDUCED_MOTION ? 0 : Math.round(Math.sin(t * 0.02 + 7) * 3 / PIX) * PIX;
+            pxRect(v, 97, 190 + ffl, 12, 12 - ffl, "#ff7a2f");
+            pxRect(v, 100, 194 + ffl, 6, 8 - ffl, "#ffd23f");
+          } else if (e.fx === "lampiao") {
+            var f = e.odd ? fl : fl2;
+            pxRect(v, e.x - 17, e.y - 108, 34, 30, "rgba(255,170,60,.12)");
+            pxRect(v, e.x - 5, e.y - 100 + f, 10, 12 - f, "rgba(255,190,80,.5)");
+            pxRect(v, e.x - 2, e.y - 97 + f, 5, 7 - f, "rgba(255,230,160,.65)");
+          } else if (e.fx === "braseiro") {
+            var f2 = e.odd ? fl2 : fl;
+            pxRect(v, e.x - 20, e.y - 30, 40, 26, "rgba(255,154,47,.10)");
+            pxRect(v, e.x - 7, e.y - 20 + f2, 14, 13 - f2, "#ff7a2f");
+            pxRect(v, e.x - 3, e.y - 16 + f2, 7, 9 - f2, "#ffd23f");
+            pxRect(v, e.x - 1, e.y - 12 + f2, 3, 5, "#fff3d6");
           }
         }
         function stationLabel(st, near) {
@@ -8117,18 +8192,16 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var c = sCtx;
           var zi = (effZone() - 1) % 8;
           if (inCity()) {
-            drawCityProps(t);
+            /* prédios e decorações da praça NÃO desenham mais aqui: eles
+               estão em CITY_PROPS, na fila Y-sort com os personagens.
+               Aqui no fundo ficam só o vórtice do Travel (dentro do arco)
+               e os rótulos das estações. */
             for (var ci = 0; ci < CITY_STATIONS.length; ci++) {
               var cst = CITY_STATIONS[ci];
               var cnear = Math.hypot(cst.x - player.x, cst.y - player.y) < 64;
               if (cst.id === "portal") {
                 /* vórtice azul do Travel girando dentro do arco de pedra */
                 if (!dSpr(c, "portal-1", cst.x - 30, cst.y - 84 - Math.round(Math.sin(t * 0.004) * 3 / PIX) * PIX, 60, 106)) drawPortalFigure(cst.x, cst.y, t, 1.1, "#7dd8ff");
-              }
-              else if (cst.id === "forja") {
-                var ffl = REDUCED_MOTION ? 0 : Math.round(Math.sin(t * 0.02 + 7) * 3 / PIX) * PIX;
-                pxRect(c, 97, 190 + ffl, 12, 12 - ffl, "#ff7a2f");
-                pxRect(c, 100, 194 + ffl, 6, 8 - ffl, "#ffd23f");
               }
               stationLabel(cst, cnear);
             }
@@ -8192,6 +8265,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           sCtx.clearRect(0, 0, WW, WH);
           sCtx.drawImage(bgCanvas, 0, 0, WW, WH);
           drawStations(worldT);
+          /* camadas 2 e 3 da cidade entram na fila dos personagens (Y-sort) */
+          if (inCity()) for (var cpi = 0; cpi < CITY_PROPS.length; cpi++) sheetQueue.push(CITY_PROPS[cpi]);
           var ents = [];
           var i;
           if (inCity()) {
@@ -8211,55 +8286,74 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (en.rk) drawRock(en.rk);
             else if (en.h) {
               /* ajudantes também usam roupa da folha 1 (nada de boneco antigo) */
-              pxRect(sCtx, en.h.x - 13, en.h.y + 25, 26, 5, "rgba(0,0,0,.28)");
-              sheetQueue.push({ char: true, outfit: "terra", x: en.h.x, y: en.h.y, face: en.h.dir < 0 ? "oeste" : "leste", moving: en.h.moving, phase: en.h.phase, h: 58 });
+              pxRect(sCtx, en.h.x - 13, en.h.y + 33, 26, 5, "rgba(0,0,0,.28)");
+              sheetQueue.push({ char: true, outfit: "terra", x: en.h.x, y: en.h.y, face: en.h.dir < 0 ? "oeste" : "leste", moving: en.h.moving, phase: en.h.phase, h: CHAR_H });
             } else if (en.pet) {
               if (typeof drawPetWorld === "function") drawPetWorld();
             } else if (en.p) {
               /* parceiro(a) com roupa da folha 1, nunca o boneco antigo */
               var pOut = en.p.id === "luna" ? "celestial" : en.p.id === "theo" ? "terra" : "ranger";
-              pxRect(sCtx, partnerPos.x - 13, partnerPos.y + 25, 26, 5, "rgba(0,0,0,.28)");
-              sheetQueue.push({ char: true, outfit: pOut, x: partnerPos.x, y: partnerPos.y, face: player.face, moving: player.moving, phase: player.phase + 1.5, h: 60 });
+              pxRect(sCtx, partnerPos.x - 13, partnerPos.y + 33, 26, 5, "rgba(0,0,0,.28)");
+              sheetQueue.push({ char: true, outfit: pOut, x: partnerPos.x, y: partnerPos.y, face: player.face, moving: player.moving, phase: player.phase + 1.5, h: CHAR_H });
             } else if (en.npc) {
               var npc = en.npc;
               /* NPCs da praça: só os sprites da folha 1 (arquivos individuais) */
-              pxRect(sCtx, npc.x - 13, npc.y + 25, 26, 5, "rgba(0,0,0,.28)");
+              pxRect(sCtx, npc.x - 13, npc.y + 33, 26, 5, "rgba(0,0,0,.28)");
               sheetQueue.push({ npc: npc });
               drawNpcName(npc);
             } else if (en.rp) {
               /* outros jogadores também com roupa da folha 1 */
               var rpOuts = ["gelo", "fogo", "gold", "ninja", "paladino", "ranger"];
               var rpIdx = 0; for (var rci = 0; rci < (en.rp.name || "").length; rci++) rpIdx += (en.rp.name || "").charCodeAt(rci);
-              pxRect(sCtx, en.rp.x - 13, en.rp.y + 25, 26, 5, "rgba(0,0,0,.28)");
-              sheetQueue.push({ char: true, outfit: rpOuts[rpIdx % rpOuts.length], x: en.rp.x, y: en.rp.y, face: en.rp.dir < 0 ? "oeste" : "leste", moving: en.rp.moving, phase: en.rp.phase, h: 62 });
+              pxRect(sCtx, en.rp.x - 13, en.rp.y + 33, 26, 5, "rgba(0,0,0,.28)");
+              sheetQueue.push({ char: true, outfit: rpOuts[rpIdx % rpOuts.length], x: en.rp.x, y: en.rp.y, face: en.rp.dir < 0 ? "oeste" : "leste", moving: en.rp.moving, phase: en.rp.phase, h: CHAR_H });
               drawRemoteName(en.rp);
             } else {
               /* JOGADOR: sempre uma das 15 roupas da folha 1, nas 4 direções */
               var av = findSkin("avatar", S.skinsEq.avatar) || SKINS.avatar[0];
-              pxRect(sCtx, player.x - 15, player.y + (inCity() ? 25 : 55), 30, 6, "rgba(0,0,0,.3)");
+              pxRect(sCtx, player.x - 15, player.y + 33, 30, 6, "rgba(0,0,0,.3)");
               sheetQueue.push({ pl: true, av: av });
             }
           }
           drawNameplate();
-          var c = sCtx;
-          for (i = 0; i < partsArr.length; i++) {
-            var pa = partsArr[i];
-            c.globalAlpha = Math.max(0, 1 - pa.t / pa.life);
-            pxRect(c, pa.x - pa.sz / 2, pa.y - pa.sz / 2, pa.sz, pa.sz, pa.color);
-          }
-          c.globalAlpha = 1;
-          /* amplia o buffer sem suavizar: nasce o pixel art */
+          /* ---------- CÂMERA (v21) ----------
+             zoom 1 (o padrão amplo): a câmera mostra o mundo INTEIRO —
+             na cidade, a praça toda de uma vez, igual ao desenho, no PC
+             e no celular — e fica parada. Acima de 1, ela aproxima e
+             SEGUE o jogador, travada para nunca mostrar fora do mundo;
+             abaixo de 1, o mundo inteiro aparece com margem ao redor.
+             A câmera entra como transformação do canvas visível, então
+             fundo, prédios, personagens, textos e efeitos se movem
+             juntos; o minimapa (camada 6, interface) fica fixo no canto. */
+          camZoom = Math.min(2.2, Math.max(0.75, (S.settings && S.settings.zoom) || 1));
+          camVW = WW / camZoom; camVH = WH / camZoom;
+          camX = camVW >= WW ? (WW - camVW) / 2 : Math.max(0, Math.min(WW - camVW, player.x - camVW / 2));
+          camY = camVH >= WH ? (WH - camVH) / 2 : Math.max(0, Math.min(WH - camVH, player.y - camVH / 2));
+          viewCtx.setTransform(1, 0, 0, 1, 0, 0);
+          viewCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+          viewCtx.setTransform(viewDpr * camZoom, 0, 0, viewDpr * camZoom, -viewDpr * camX * camZoom, -viewDpr * camY * camZoom);
+          /* camadas 1 a 3 (fundo) + 4 (personagens, Y-sort): sem suavizar,
+             para o pixel art continuar nítido na ampliação */
           viewCtx.save();
           viewCtx.imageSmoothingEnabled = false;
-          viewCtx.clearRect(0, 0, WW, WH);
           viewCtx.drawImage(bufCanvas, 0, 0, WW, WH);
           viewCtx.restore();
           if (typeof drawPetOverlay === "function") drawPetOverlay();
           drawSheetQueue();
           drawTextJobs();
+          /* camada 5 · efeitos: partículas por cima dos personagens */
+          var vc = viewCtx;
+          for (i = 0; i < partsArr.length; i++) {
+            var pa = partsArr[i];
+            vc.globalAlpha = Math.max(0, 1 - pa.t / pa.life);
+            pxRect(vc, pa.x - pa.sz / 2, pa.y - pa.sz / 2, pa.sz, pa.sz, pa.color);
+          }
+          vc.globalAlpha = 1;
+          drawFloats();
+          /* camada 6 · interface: minimapa fixo no canto da tela */
+          viewCtx.setTransform(viewDpr, 0, 0, viewDpr, 0, 0);
           drawMinimap();
           updateHudMain();
-          drawFloats();
         }
         function updateWorld(dt) {
           worldT += dt * 1000;
@@ -8418,6 +8512,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function sizeCanvas() {
           if (!sCanvas) return;
           var dpr = Math.min(2, window.devicePixelRatio || 1);
+          viewDpr = dpr;
           sCanvas.width = WW * dpr;
           sCanvas.height = WH * dpr;
           if (viewCtx) viewCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -8446,8 +8541,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         window.addEventListener("resize", function () { if (document.body.classList.contains("mina-open")) sizeCanvas(); });
         if (sCanvas) sCanvas.addEventListener("pointerdown", function (e) {
           var rect = sCanvas.getBoundingClientRect();
-          var x = (e.clientX - rect.left) * (WW / rect.width);
-          var y = (e.clientY - rect.top) * (WH / rect.height);
+          /* converte o toque pela câmera atual (v21): o que está na tela é
+             o retângulo camX/camY/camVW/camVH do mundo, não o mundo todo */
+          var x = camX + (e.clientX - rect.left) / rect.width * camVW;
+          var y = camY + (e.clientY - rect.top) / rect.height * camVH;
           var st = null;
           if (inCity()) {
             /* na cidade, o clique vale no prédio inteiro (porta ou placa) */
@@ -8717,11 +8814,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (data.settings) for (var sti in f.settings) {
             var stv = data.settings[sti];
             if (sti === "lang") S.settings.lang = stv === "en" ? "en" : "pt";
-            else if (sti === "zoom") S.settings.zoom = Math.min(2.2, Math.max(1, mNum(stv, 1)));
+            else if (sti === "zoom") S.settings.zoom = Math.min(2.2, Math.max(0.75, mNum(stv, 1)));
             else if (sti === "quality") S.settings.quality = (stv === "media" || stv === "baixa") ? stv : "alta";
             else if (sti === "bgm" || sti === "fx") S.settings[sti] = Math.min(100, Math.max(0, mNum(stv, 50)));
             else if (sti === "vib" || sti === "effects") S.settings[sti] = !!stv;
           }
+          /* v21 (zoom amplo): quem tinha zoom aproximado salvo das versões
+             antigas volta UMA vez ao zoom amplo padrão (1 = a praça inteira
+             numa tela só); a marca zoomWide fica salva junto e, a partir
+             daí, o ajuste que o próprio jogador fizer é respeitado. */
+          if (!(data.settings && data.settings.zoomWide === true)) S.settings.zoom = 1;
+          S.settings.zoomWide = true;
           fixEqStone();
           /* pets antigos saíram do jogo: ficam só os 15 da folha do Igor */
           for (var pold in S.pets.owned) if (!petById(pold)) delete S.pets.owned[pold];
@@ -9437,32 +9540,58 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         /* desenha jogador e NPCs com os sprites da folha, por cima do mundo
            (resolução cheia): direções ao andar + idle, correr, ataque, magia e morte */
+        /* Y-sort (v21): a fila inteira — prédios, árvores, decorações,
+           NPCs, outros jogadores e o jogador — desenha ordenada pela BASE
+           (o "pé" de cada um): base maior (mais ao sul, na frente) desenha
+           por último e fica por cima. É o que faz o personagem passar
+           atrás e na frente de prédios, fonte, árvores e jogadores do
+           jeito certo. */
+        function sheetQueueY(e) {
+          if (e.prop) return e.sortY;
+          if (e.pl) return player.y + CHAR_H / 2;
+          if (e.npc) return e.npc.y + CHAR_H / 2;
+          if (e.char) return e.y + CHAR_H / 2;
+          return 0;
+        }
         function drawSheetQueue() {
           if (!viewCtx) return;
           var v = viewCtx;
+          sheetQueue.sort(function (a, b) { return sheetQueueY(a) - sheetQueueY(b); });
           v.save();
           v.imageSmoothingEnabled = true;
           for (var i = 0; i < sheetQueue.length; i++) {
             var e = sheetQueue[i];
+            if (e.prop) {
+              /* camadas 2 e 3 da cidade: prédios, fonte, árvores e
+                 decorações — sem suavizar, pixel art nítido */
+              v.imageSmoothingEnabled = false;
+              if (e.fx) drawCityFx(v, e);
+              else if (e.banner) drawBlueBanner(v, e.banner[0], e.banner[1], e.banner[2], e.banner[3]);
+              else if (e.fit) dSprFit(v, e.name, e.cx, e.base, e.h);
+              else dSpr(v, e.name, e.x, e.y, e.w, e.h);
+              v.imageSmoothingEnabled = true;
+              continue;
+            }
             if (e.npc) {
               var nm = NPC_SPR[e.npc.sheetNpc]; if (!nm) continue;
               var nbob = e.npc.moving && !REDUCED_MOTION ? Math.sin(e.npc.phase * 2.2) * 2 : Math.sin(worldT * 0.0016 + e.npc.bx) * 1.2;
-              dSprFit(v, nm, e.npc.x, e.npc.y + 30 + nbob, 64);
+              dSprFit(v, nm, e.npc.x, e.npc.y + CHAR_H / 2 + nbob, CHAR_H);
               continue;
             }
             if (e.char) {
               var cset = OUTFIT_SPR[e.outfit] || OUTFIT_SPR.gelo;
               var cbob = e.moving && !REDUCED_MOTION ? Math.sin(e.phase * 2.1) * 2.2 : Math.sin(worldT * 0.0022 + e.x) * 1.2;
-              dSprFit(v, cset[e.face] || cset.sul, e.x, e.y + 30 + cbob, e.h || 60);
+              dSprFit(v, cset[e.face] || cset.sul, e.x, e.y + CHAR_H / 2 + cbob, CHAR_H);
               continue;
             }
             if (!e.pl) continue;
-            var city = inCity();
-            var baseH = city ? 66 : 120, feet = player.y + (city ? 30 : 60);
+            /* escala uniforme (v21): o jogador tem a MESMA altura padrão
+               dos outros personagens, na cidade e na mina (CHAR_H) */
+            var baseH = CHAR_H, feet = player.y + CHAR_H / 2;
             var set = OUTFIT_SPR[e.av.sheetOutfit] || OUTFIT_SPR.gelo;
             if (player.deadT > 0) {
               var mr = ANIM_SPR.morte[Math.floor(worldT / 320) % ANIM_SPR.morte.length];
-              dSprFit(v, mr, player.x, feet + 4, city ? 34 : 48);
+              dSprFit(v, mr, player.x, feet + 4, 36);
               continue;
             }
             if (player.castT > 0) {
@@ -9497,7 +9626,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (sprOk(rName)) v.drawImage(sprImg(rName), -dw / 2, -dh / 2, dw, dh);
             v.restore();
             if (player.swingT > 0) {
-              var gw = city ? 52 : 84;
+              var gw = 56;
               var gx = player.x, gy = feet - dh * 0.55;
               if (player.face === "leste") gx += dw * 0.55; else if (player.face === "oeste") gx -= dw * 0.55;
               if (player.face === "norte") gy -= dh * 0.3; else if (player.face === "sul") gy += dh * 0.22;
@@ -11445,15 +11574,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (!S.settings || !S.settings.effects) { floatsArr.length = 0; partsArr.length = 0; }
           else if (S.settings.quality === "baixa") { partsArr.length = 0; }
           else if (S.settings.quality === "media" && partsArr.length > 30) partsArr.length = 30;
-          /* zoom da câmera seguindo o jogador */
-          if (sCanvas && S.settings) {
-            var z = S.settings.zoom || 1;
-            if (Math.abs(z - lastZoom) > 0.001) {
-              lastZoom = z;
-              sCanvas.style.transform = z > 1.01 ? "scale(" + z + ")" : "";
-            }
-            if (z > 1.01) sCanvas.style.transformOrigin = (player.x / 9) + "% " + (player.y / 5.4) + "%";
-          }
+          /* v21: o zoom NÃO é mais um transform CSS no canvas (ele recortava
+             a tela ao redor do jogador e era a "tela apertada"). A câmera de
+             verdade mora no drawWorld: zoom 1 = o mundo inteiro na tela;
+             acima disso a câmera aproxima e segue o jogador. */
           /* auto-combinar */
           if (S.buffs && S.buffs.autoComb > 0) {
             sysAcc.comb += dt;
