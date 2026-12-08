@@ -31,7 +31,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 33;
+      var SITE_VERSION = 35;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -1546,6 +1546,18 @@
       .panel-host .mina-shop, .panel-host .mina-profile { margin: 0; border-radius: 18px; border: 1px solid #6b4a26; background: linear-gradient(180deg, #2a1e11, #1d1409); box-shadow: inset 0 1px 0 rgba(255,217,122,.25), 0 14px 34px rgba(0,0,0,.5); }
       .panel-host .g-controls { background: linear-gradient(180deg, #2a1e11, #1d1409); border: 1px solid #6b4a26; border-radius: 18px; box-shadow: inset 0 1px 0 rgba(255,217,122,.25), 0 14px 34px rgba(0,0,0,.5); }
       @media (max-width: 700px) { .panel-host-body { padding: 8px; } }
+      /* --- v35 · Auto Hunt / Auto Mining: interruptores, grade da sessão --- */
+      .auto2-range { display: flex; align-items: center; gap: 10px; flex: 1; }
+      .auto2-range input[type="range"] { flex: 1; accent-color: #ffb340; height: 28px; }
+      .auto2-range b { min-width: 44px; text-align: right; color: #ffd97a; font-size: 14px; }
+      .auto2-state { display: inline-block; padding: 3px 12px; border-radius: 999px; border: 1px solid #6b4a26; background: #241a10; color: #c9a86a; font-size: 12.5px; font-weight: 800; letter-spacing: .04em; }
+      .auto2-state.on { background: linear-gradient(180deg, #ffe082, #ffb340 55%, #f08c0a); color: #2a1500; border-color: #7a4a12; }
+      .auto2-toggle { width: 100%; min-height: 52px; margin-top: 12px; font-size: 17px; }
+      .auto2-ses { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin-top: 4px; }
+      .auto2-ses div { background: #241a10; border: 1px solid #3a2c1c; border-radius: 12px; padding: 9px 10px; }
+      .auto2-ses span { display: block; font-size: 11px; font-weight: 800; letter-spacing: .06em; color: #c9a86a; }
+      .auto2-ses b { display: block; margin-top: 3px; font-size: 16.5px; color: #ffe9b0; }
+      .auto2-ses p { grid-column: 1 / -1; margin: 0; font-size: 13.5px; color: #e8dcc2; line-height: 1.45; }
       .menu-grid-overlay { z-index: 47; box-shadow: inset 0 0 0 2px #6b4a26, inset 0 0 60px rgba(0,0,0,.6); }
       .set-overlay { z-index: 48; }
       .mina-battle { z-index: 48; }
@@ -3336,6 +3348,70 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           </div>
         </div>
 
+        <!-- AUTO HUNT · v35 (módulo AutoHunt) -->
+        <div class="mina-shop game-panel" id="sAutoHunt">
+          <div class="mina-profile-head"><b>Auto Caça<span>CAÇA AUTOMÁTICA NOS BIOMAS · VOCÊ ESCOLHE ÁREA, ALVOS E HABILIDADES</span></b><span class="auto2-state" id="sAhState">desligado</span></div>
+          <div class="shop-body">
+            <p class="shop-note">O personagem viaja até a área escolhida, procura os monstros marcados, anda até entrar no alcance e luta pelas MESMAS regras das batalhas normais — cada monstro abatido rende o drop uma única vez, pelo caminho de sempre. Desligar para o personagem na hora.</p>
+            <div class="mina-profile-head" style="margin-top:6px"><b>Área de caça<span>BIOMAS DO MUNDO ABERTO</span></b></div>
+            <div class="sys-tabs" id="sAhAreas"></div>
+            <div class="mina-profile-head" style="margin-top:14px"><b>Monstros alvo<span>TOQUE PARA MARCAR OU DESMARCAR</span></b></div>
+            <div class="sys-tabs" id="sAhTargets"></div>
+            <div class="set-row"><label for="sAhBoss">Incluir o boss da área</label><div class="set-seg"><button type="button" id="sAhBoss" aria-pressed="false">Boss: não</button></div></div>
+            <div class="mina-profile-head" style="margin-top:14px"><b>Habilidades<span>O QUE USAR NA BATALHA E EM QUE ORDEM</span></b></div>
+            <div class="set-row"><label>Ataque normal</label><div class="set-seg"><button type="button" id="sAhUseAtk" aria-pressed="true">Usar</button></div></div>
+            <div class="set-row"><label>Magia (20 de mana)</label><div class="set-seg"><button type="button" id="sAhUseMagic" aria-pressed="true">Usar</button></div></div>
+            <div class="set-row"><label>Prioridade</label><div class="set-seg" id="sAhPrio"><button type="button" data-prio="magic">Magia primeiro</button><button type="button" data-prio="atk">Ataque primeiro</button></div></div>
+            <div class="mina-profile-head" style="margin-top:14px"><b>Vida, mana e paradas<span>POÇÃO AUTOMÁTICA E CONDIÇÕES DE INTERRUPÇÃO</span></b></div>
+            <div class="set-row"><label for="sAhPotPct">Usar poção com HP em</label><div class="auto2-range"><input type="range" id="sAhPotPct" min="5" max="95" step="5" value="35" /><b id="sAhPotPctTx">35%</b></div></div>
+            <div class="set-row"><label for="sAhStopHp">Parar com HP abaixo de</label><div class="auto2-range"><input type="range" id="sAhStopHp" min="5" max="95" step="5" value="15" /><b id="sAhStopHpTx">15%</b></div></div>
+            <div class="set-row"><label>Parar se as poções acabarem</label><div class="set-seg"><button type="button" id="sAhStopNoPot" aria-pressed="true">Sim</button></div></div>
+            <div class="set-row"><label>Parar se a Bag de pedras encher</label><div class="set-seg"><button type="button" id="sAhStopBag" aria-pressed="true">Sim</button></div></div>
+            <p class="shop-note">Se você cair em batalha, a Auto Caça desliga sozinha — nada de ressuscitar em loop. A magia só é conjurada com mana suficiente; sem mana, o ataque normal assume.</p>
+            <button type="button" class="btn btn-accent auto2-toggle" id="sAhToggle">Ligar Auto Caça</button>
+            <div class="mina-profile-head" style="margin-top:16px"><b>Sessão<span>RESULTADOS DESTA RODADA DE CAÇA</span></b></div>
+            <div class="auto2-ses">
+              <div><span>TEMPO</span><b id="sAhSesTime">0:00</b></div>
+              <div><span>XP GANHO</span><b id="sAhSesXp">0</b></div>
+              <div><span>OURO</span><b id="sAhSesGold">0</b></div>
+              <div><span>ABATES</span><b id="sAhSesKills">0</b></div>
+              <div><span>PEDRAS (DROPS)</span><b id="sAhSesStones">0</b></div>
+              <div><span>RUNAS</span><b id="sAhSesRunes">0</b></div>
+              <div><span>POÇÕES USADAS</span><b id="sAhSesPots">0</b></div>
+              <p id="sAhSesNote">Nenhuma sessão ainda. Configure e toque em Ligar Auto Caça.</p>
+            </div>
+            <button type="button" class="btn btn-ghost" id="sAhGoMine" style="margin-top:14px">Abrir Auto Mineração</button>
+          </div>
+        </div>
+
+        <!-- AUTO MINING · v35 (módulo AutoMining) -->
+        <div class="mina-shop game-panel" id="sAutoMine">
+          <div class="mina-profile-head"><b>Auto Mineração<span>MINERAÇÃO AUTOMÁTICA NA MINA · MESMAS REGRAS DA MINERAÇÃO MANUAL</span></b><span class="auto2-state" id="sAmState">desligado</span></div>
+          <div class="shop-body">
+            <p class="shop-note">O personagem viaja até a zona escolhida, anda até a rocha mais próxima e minera com os mesmos golpes do botão Minerar — a barra da rocha no topo da tela mostra o progresso, e tudo que cai (materiais, pedras e a Pedra Rúnica) entra no inventário pelos caminhos normais. Desligar para o personagem na hora.</p>
+            <div class="mina-profile-head" style="margin-top:6px"><b>Zona e rocha alvo<span>CADA ZONA TEM O SEU TIPO DE ROCHA</span></b></div>
+            <div id="sAmZones"></div>
+            <div class="mina-profile-head" style="margin-top:14px"><b>Ferramenta<span>ARMA USADA PARA MINERAR · DAS QUE VOCÊ POSSUI</span></b></div>
+            <div id="sAmTools"></div>
+            <p class="bag-count"><span id="sAmToolInfo">Dano por toque: —</span><b id="sAmRockInfo"></b></p>
+            <div class="set-row"><label>AUTO clássico (minera parado ao lado da rocha)</label><div class="set-seg"><button type="button" id="sAmLegacy" aria-pressed="false">Desligado</button></div></div>
+            <p class="shop-note">A Auto Mineração para sozinha quando a Bag de pedras enche ou quando a ferramenta não dá conta da rocha da zona (mais de 300 golpes por rocha). A máquina e os ajudantes comprados nos Buffs continuam trabalhando junto, como sempre.</p>
+            <button type="button" class="btn btn-accent auto2-toggle" id="sAmToggle">Ligar Auto Mineração</button>
+            <div class="mina-profile-head" style="margin-top:16px"><b>Sessão<span>RESULTADOS DESTA RODADA DE MINERAÇÃO</span></b></div>
+            <div class="auto2-ses">
+              <div><span>TEMPO</span><b id="sAmSesTime">0:00</b></div>
+              <div><span>ROCHAS QUEBRADAS</span><b id="sAmSesRocks">0</b></div>
+              <div><span>XP GANHO</span><b id="sAmSesXp">0</b></div>
+              <div><span>OURO</span><b id="sAmSesGold">0</b></div>
+              <div><span>PEDRAS (DROPS)</span><b id="sAmSesStones">0</b></div>
+              <div><span>PEDRAS RÚNICAS</span><b id="sAmSesRunica">0</b></div>
+              <p id="sAmSesItems">Materiais coletados: nenhum ainda.</p>
+              <p id="sAmSesNote">Nenhuma sessão ainda. Configure e toque em Ligar Auto Mineração.</p>
+            </div>
+            <button type="button" class="btn btn-ghost" id="sAmGoHunt" style="margin-top:14px">Abrir Auto Caça</button>
+          </div>
+        </div>
+
         <!-- BOAS-VINDAS · RECOMPENSAS OFFLINE · v32 (módulo IdleRewards) -->
         <div class="mina-shop game-panel" id="sIdle">
           <div class="mina-profile-head"><b>Bem-vindo de volta!<span>ENQUANTO VOCÊ ESTAVA FORA, SEUS AJUDANTES TRABALHARAM</span></b></div>
@@ -3754,7 +3830,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            quem já está dentro do jogo também cair na atualização. Por isso
            o version.json precisa trazer {"version": SITE_VERSION,
            "gameVersion": GAME_VERSION} nas duas cópias (raiz e assets/). */
-        var GAME_VERSION = 26;
+        var GAME_VERSION = 27;
         /* ---------- v26: NENHUMA imagem dos pacotes ui-rpg/pack2 entra
            embutida no HTML ----------
            A exportação para o GitHub embute (base64) todo caminho de
@@ -6220,115 +6296,6 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (typeof sprOk === "function" && sprOk(baseName)) v.drawImage(sprImg(baseName), x, y, dw, dh);
           if (layers) drawLayerList(v, layers.front, x, y, dw, dh);
         }
-        /* ---------- v33 · SET DE GELO v2 (pack novo do Igor) ----------
-           O conjunto de Gelo ganhou o visual oficial desenhado pelo Igor
-           no pack set_gelo_teste: PNGs individuais de 32×48 com
-           transparência real em assets/characters-v2/<camada>/<direção>-
-           <pose>.png — camadas base, cape, helmet, armor, legs, boots,
-           weapon e shield; direções sul/norte/leste/oeste; poses idle e
-           andando_1..andando_4. REGRA DO AUTOR (LEIA-ME do pack): usar
-           os PNGs como estão — sem redimensionar fora da escala do
-           mundo, sem recortar, sem recentralizar e sem smoothing
-           (imageSmoothingEnabled=false, como em todo o personagem);
-           todas as camadas usam a MESMA tela e a MESMA âncora (centro
-           x=16, linha dos pés y=44), então ao trocar de direção ou de
-           pose TODAS trocam juntas para o mesmo nome de arquivo.
-           Ordem de composição dele: cape → base → legs → boots → armor
-           → helmet → shield → weapon. Vale quando QUALQUER peça de Gelo
-           v2 está equipada (elmo/armadura/calças/botas/capa do set Gelo,
-           Espada de Gelo ou Escudo de Gelo): o corpo vira a BASE v2 e as
-           peças de outros conjuntos continuam desenhando pelo sistema
-           de camadas atual, por cima, na mesma âncora. Os demais
-           conjuntos e a base antiga seguem com o ciclo idle/w1/w2. */
-        var V2_DIR = "assets/characters-v2/";
-        var V2_LAYERS = ["base", "cape", "helmet", "armor", "legs", "boots", "weapon", "shield"];
-        var V2_POSES = ["andando_1", "andando_2", "andando_3", "andando_4"];
-        var V2_ORDER = ["cape", "base", "legs", "boots", "armor", "helmet", "shield", "weapon"];
-        function v2LayerFor(it) {
-          if (!it) return null;
-          if (it.id === "espada-gelo") return "weapon";
-          if (it.id === "escudo-gelo") return "shield";
-          if (it.set !== "gelo") return null;
-          if (it.slot === "elmo") return "helmet";
-          if (it.slot === "peito") return "armor";
-          if (it.slot === "pernas") return "legs";
-          if (it.slot === "pes") return "boots";
-          if (it.slot === "capa") return "cape";
-          return null;
-        }
-        function v2Src(layer, face, pose) { return V2_DIR + layer + "/" + face + "-" + pose + ".png"; }
-        /* pose v2: parado = idle; andando = ciclo andando_1→2→3→4 na
-           MESMA fase que troca os quadros -w1/-w2 do sistema antigo
-           (um quarto de ciclo por quadro — ritmo idêntico ao andar) */
-        function v2Pose(moving, phase) {
-          if (!moving || (typeof REDUCED_MOTION !== "undefined" && REDUCED_MOTION)) return "idle";
-          var idx = Math.abs(Math.floor((phase || 0) * 2 / Math.PI)) % 4;
-          return V2_POSES[idx];
-        }
-        function v2ActiveFromDefs(defs) {
-          var ds = defs || [];
-          for (var i = 0; i < ds.length; i++) if (v2LayerFor(ds[i])) return true;
-          return false;
-        }
-        /* lista de arquivos da composição v2 na ordem do autor (a base
-           entra sempre que alguma peça v2 está equipada); null se
-           nenhuma peça v2 estiver equipada */
-        function v2ComposeSrcs(defs, face, pose) {
-          var by = {};
-          (defs || []).forEach(function (it) { var l = v2LayerFor(it); if (l) by[l] = true; });
-          var any = false;
-          for (var k in by) { any = true; break; }
-          if (!any) return null;
-          var out = [];
-          V2_ORDER.forEach(function (l) { if (l === "base" || by[l]) out.push(v2Src(l, face, pose)); });
-          return out;
-        }
-        function drawV2List(v, list, x, y, w, h) {
-          for (var i = 0; i < list.length; i++) {
-            var im = layerImg(list[i]);
-            if (im.complete && im.naturalWidth) v.drawImage(im, Math.round(x), Math.round(y), Math.round(w), Math.round(h));
-          }
-        }
-        /* desenha o personagem no modo Gelo v2 com os pés em (cx, feetY)
-           e a altura h (a mesma CHAR_H do mundo): caixa de 32×48 na
-           proporção do pack, pés na linha y=44/48 da tela dele; as peças
-           de OUTROS conjuntos desenham pelo sistema antigo por cima, na
-           caixa da roupa base, mesma âncora. Retorna true se desenhou
-           no modo v2 (o chamador então NÃO desenha o sistema antigo). */
-        function drawCharV2(v, cx, feetY, h, defs, face, pose, baseName) {
-          var srcs = v2ComposeSrcs(defs, face, pose);
-          if (!srcs) return false;
-          v.imageSmoothingEnabled = false;
-          var dh = Math.round(h), dw = Math.round(dh * 32 / 48);
-          var top = Math.round(feetY - dh * 44 / 48);
-          drawV2List(v, srcs, cx - dw / 2, top, dw, dh);
-          var rest = (defs || []).filter(function (it) { return !v2LayerFor(it); });
-          var old = layerSrcsFromDefs(rest, face);
-          if (old) {
-            var sz = (typeof SPR_SZ !== "undefined" && SPR_SZ[baseName]) || [40, 80];
-            var ow = dh * sz[0] / sz[1];
-            drawLayerList(v, old.back, cx - ow / 2, feetY - dh, ow, dh);
-            drawLayerList(v, old.front, cx - ow / 2, feetY - dh, ow, dh);
-          }
-          return true;
-        }
-        function defsFromEqItems(eqItems) {
-          var defs = [];
-          for (var k in (eqItems || {})) { var it = findShopItem(eqItems[k]); if (it) defs.push(it); }
-          return defs;
-        }
-        function defsFromIds(ids) {
-          var defs = [];
-          (ids || []).forEach(function (id) { var it = findShopItem(id); if (it) defs.push(it); });
-          return defs;
-        }
-        /* pré-carrega os 160 PNGs do pack (8 camadas × 4 direções × 5
-           poses) para a troca de quadros nunca piscar esperando rede */
-        (function () {
-          var dirs = ["sul", "norte", "leste", "oeste"];
-          var poses = ["idle"].concat(V2_POSES);
-          V2_LAYERS.forEach(function (l) { dirs.forEach(function (d) { poses.forEach(function (p) { layerImg(v2Src(l, d, p)); }); }); });
-        })();
         /* boneco em camadas num canvas DOM (Bag e inspeção): sul, parado */
         function drawDollCanvas(cv, outfitName, eqIds) {
           if (!cv) return;
@@ -6338,19 +6305,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           c.clearRect(0, 0, cv.width, cv.height);
           var set = (typeof OUTFIT_SPR !== "undefined" && OUTFIT_SPR[outfitName]) || (typeof OUTFIT_SPR !== "undefined" ? OUTFIT_SPR.gelo : null);
           if (!set) return;
-          /* Set de Gelo v2: com qualquer peça v2 equipada, o boneco da
-             Bag usa a base e as camadas do pack do Igor (sul, idle) */
-          var dDefs = defsFromIds(eqIds);
-          var dV2 = drawCharV2(c, cv.width / 2, cv.height - 2, cv.height - 6, dDefs, "sul", "idle", set.sul);
-          var layers = dV2 ? null : layerSrcsFromIds(eqIds, "sul");
-          if (!dV2) drawLayersFit(c, cv.width / 2, cv.height - 2, cv.height - 6, layers, set.sul);
+          var layers = layerSrcsFromIds(eqIds, "sul");
+          drawLayersFit(c, cv.width / 2, cv.height - 2, cv.height - 6, layers, set.sul);
           /* sprites e camadas carregam de forma assíncrona: redesenha
              quando as imagens chegam, sem travar a interface */
           var pending = false;
           var check = function (im) { if (im && !(im.complete && im.naturalWidth)) pending = true; };
           check(sprImg(set.sul));
           if (layers) layers.back.concat(layers.front).forEach(function (s) { check(layerImg(s)); });
-          if (dV2) v2ComposeSrcs(dDefs, "sul", "idle").forEach(function (s) { check(layerImg(s)); });
           if (pending) setTimeout(function () { drawDollCanvas(cv, outfitName, eqIds); }, 350);
         }
         /* mistura uma cor com branco: o brilho especular (ponto de luz
@@ -7853,6 +7815,19 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             questsClaimed: [],
             tradesDone: [],
             autoMine: false,
+            /* v35 · AUTO HUNT e AUTO MINING completos (módulos AutoHunt /
+               AutoMining do GameCore): estado ligado/desligado e TODA a
+               configuração das duas automações moram aqui e salvam no
+               minaGame como os demais sistemas. hunt.area = índice em
+               BIOMES; hunt.targets = nomes dos monstros alvo da área;
+               hunt.prio = "magic" | "atk" (quem age primeiro quando as
+               duas habilidades estão ligadas); mine.zone = 0 (zona atual)
+               ou 1..8; mine.tool = id da arma (slot arma) usada para
+               minerar, "" = a equipada no momento. */
+            auto2: {
+              hunt: { on: false, area: 0, targets: [], boss: false, useAtk: true, useMagic: true, prio: "magic", potPct: 35, stopHp: 15, stopNoPot: true, stopBag: true },
+              mine: { on: false, zone: 0, tool: "" }
+            },
             /* v32 · ETAPA 4 — Pesca (vara, XP/nível de pescador, mochila de
                peixes, coleção com maior exemplar e HP de comida guardado
                para a próxima batalha), Idle Rewards (recompensa offline
@@ -8124,8 +8099,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         GameCore.register("Mining", { desc: "Minerar rochas nas zonas da mina, dano de clique e recompensas.", api: { mine: coreRef(mineClick) } });
         GameCore.register("Crystal", { desc: "Pedras principais (Main Stones), combinação 2→1 e evolução de tiers + Pedras Evolutivas (24 pedras, fusão 2→1 sem falha e slot Pedra de Poder).", api: { combineAll: coreRef(combineAllSilent), evoFuse: coreRef(evoFuse), evoEquip: coreRef(evoEquip), evoUnequip: coreRef(evoUnequip) } });
         GameCore.register("Monster", { desc: "Monstros das caçadas e das zonas, com HP, ataque e drops.", api: {} });
-        GameCore.register("AutoHunt", { desc: "Caçada automática e o botão AUTO de minerar perto da rocha.", api: {} });
-        GameCore.register("AutoMining", { desc: "Máquina de mineração automática e ajudantes mineradores.", api: {} });
+        GameCore.register("AutoHunt", { desc: "Auto Caça completa (v35): área e monstros alvo configuráveis nos biomas, habilidades (ataque e Magia) com prioridade, poção automática por % de HP, condições de parada (HP baixo, sem poção, Bag cheia, derrota) e painel de resultados da sessão — tudo pelas funções reais de batalha (startBiomeBattle/battleAttack/battleMagic/battlePotion), sem recompensa duplicada. O botão AUTO abre esta configuração; o Auto Caça simples das Caçadas (huntAuto) continua existindo.", api: { start: coreRef(autoHuntStart), stop: coreRef(autoHuntStop), toggle: coreRef(autoHuntToggle), render: coreRef(renderAutoHunt), session: function () { return ahSes; }, config: function () { return S.auto2.hunt; } } });
+        GameCore.register("AutoMining", { desc: "Auto Mineração completa (v35): zona/rocha alvo e ferramenta (arma equipada) configuráveis, o personagem anda até a rocha e minera pela mineClick real — com a barra de progresso da rocha do HUD, drops normais (inclui a Pedra Rúnica) e contadores da sessão; para com a Bag cheia ou quando a ferramenta não dá conta da rocha. A máquina e os ajudantes dos Buffs e o AUTO clássico (S.autoMine) continuam como estavam.", api: { start: coreRef(autoMineStart), stop: coreRef(autoMineStop), toggle: coreRef(autoMineToggle), render: coreRef(renderAutoMine), session: function () { return amSes; }, config: function () { return S.auto2.mine; } } });
         GameCore.register("Pet", { desc: "Sistema de Pets completo (v33): coleção de 35 pets (15 da folha do Igor + 20 originais em assets/pets/, cada um com forma evoluída em -evo), equipar/desequipar com o pet seguindo o jogador em 4 direções com quadros idle/w1/w2, raridades com multiplicador de atributos, XP individual, evolução no Nv. 15 com efeito visual, habilidades passivas aplicadas de verdade (inclui pesca e drop extra), aura por raridade respeitando a qualidade gráfica, fusão 2 iguais → +1 estrela com validação única e trava anti-duplicação, loja em ouro/rubis e drops raros dos bosses de bioma — tudo salvo em minaGame (owned/lvl/xp/stars/evo/count/eq/hist).", api: { def: coreRef(petDef), bonus: coreRef(petBonus), rec: coreRef(petRec), evolve: coreRef(petEvolve), evolveValidate: coreRef(petEvolveValidate), fuse: coreRef(petFuse), fuseValidate: coreRef(petFuseValidate), grant: coreRef(grantPet), collection: function () { return PET_DEFS; }, rarities: function () { return PET_RAR; } } });
         GameCore.register("Dungeon", { desc: "Masmorra da Mina e Torre de Desafios, pelos destinos do Travel.", api: { travel: coreRef(renderTravel) } });
         GameCore.register("Boss", { desc: "Bosses das caçadas e da Torre, com barra de vida na batalha.", api: {} });
@@ -11417,6 +11392,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             arena: S.arena, attend: S.attend, cons: S.cons, mana: S.mana, runes: S.runes, other: S.other,
             shopLim: S.shopLim, vipClaim: S.vipClaim, clan: S.clan, group: S.group,
             questsClaimed: S.questsClaimed, tradesDone: S.tradesDone, autoMine: S.autoMine,
+            /* v35 · configuração + estado das automações Auto Hunt / Auto Mining */
+            auto2: S.auto2,
             /* v32 · pesca, idle (lastSeen = instante deste salvamento: é
                dele que o próximo login calcula o tempo offline), eventos
                e rastreio de objetivos */
@@ -11575,6 +11552,40 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (Array.isArray(data.questsClaimed)) S.questsClaimed = data.questsClaimed.filter(function (x) { return typeof x === "string"; });
           if (Array.isArray(data.tradesDone)) S.tradesDone = data.tradesDone.filter(function (x) { return typeof x === "string"; }).slice(-40);
           S.autoMine = !!data.autoMine;
+          /* v35 · Auto Hunt / Auto Mining: configuração validada campo a
+             campo (área dentro de BIOMES, alvos só com nomes de monstros
+             que existem na área — comum ou boss —, percentuais presos
+             entre 5% e 95%, ferramenta só com arma que o jogador tem).
+             Saves antigos não têm o campo: ficam os padrões da fábrica. */
+          if (data.auto2 && typeof data.auto2 === "object") {
+            var a2h = data.auto2.hunt, a2m = data.auto2.mine;
+            if (a2h && typeof a2h === "object") {
+              var hc = S.auto2.hunt;
+              hc.on = !!a2h.on;
+              hc.area = Math.min(BIOMES.length - 1, Math.max(0, Math.floor(mNum(a2h.area, 0))));
+              var bdef2 = BIOMES[hc.area];
+              var validNames = {};
+              bdef2.monsters.forEach(function (mn) { validNames[mn.name] = 1; });
+              validNames[bdef2.boss.name] = 1;
+              hc.targets = Array.isArray(a2h.targets) ? a2h.targets.filter(function (tn) { return typeof tn === "string" && validNames[tn]; }) : [];
+              hc.boss = !!a2h.boss;
+              hc.useAtk = a2h.useAtk !== false;
+              hc.useMagic = a2h.useMagic !== false;
+              if (!hc.useAtk && !hc.useMagic) hc.useAtk = true;
+              hc.prio = a2h.prio === "atk" ? "atk" : "magic";
+              hc.potPct = Math.min(95, Math.max(5, Math.floor(mNum(a2h.potPct, 35))));
+              hc.stopHp = Math.min(95, Math.max(5, Math.floor(mNum(a2h.stopHp, 15))));
+              hc.stopNoPot = a2h.stopNoPot !== false;
+              hc.stopBag = a2h.stopBag !== false;
+            }
+            if (a2m && typeof a2m === "object") {
+              var mc = S.auto2.mine;
+              mc.on = !!a2m.on;
+              mc.zone = Math.min(8, Math.max(0, Math.floor(mNum(a2m.zone, 0))));
+              var toolIt = typeof a2m.tool === "string" ? findShopItem(a2m.tool) : null;
+              mc.tool = (toolIt && toolIt.slot === "arma" && S.items.indexOf(toolIt.id) !== -1) ? toolIt.id : "";
+            }
+          }
           /* v32 · Pesca: vara validada contra o catálogo, coleção e
              mochila de peixes só com espécies que existem de verdade */
           if (data.fish && typeof data.fish === "object") {
@@ -12647,17 +12658,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                  bem mais visível que a senóide suave de antes */
               var cbob = e.moving && !REDUCED_MOTION ? -Math.abs(Math.sin(e.phase || 0)) * 2.2 : Math.sin(worldT * 0.0022 + e.x) * 1.2;
               var cbase = cset[e.face] || cset.sul;
-              /* Set de Gelo v2 na presença: outro jogador com peça v2
-                 equipada aparece com a base e as camadas do pack, no
-                 ciclo de 5 quadros dele (idle/andando_1..4) */
-              var cDefs = e.eqIds && e.eqIds.length ? defsFromIds(e.eqIds) : [];
-              var cV2 = drawCharV2(v, e.x, e.y + CHAR_H / 2 + cbob, CHAR_H, cDefs, e.face, v2Pose(e.moving, e.phase || 0), cbase);
-              if (!cV2) {
-                var cLayers = e.eqIds && e.eqIds.length ? layerSrcsFromIds(e.eqIds, e.face) : null;
-                if (e.moving && !cLayers) cbase = walkSprName(cbase, e.phase || 0);
-                if (cLayers) drawLayersFit(v, e.x, e.y + CHAR_H / 2 + cbob, CHAR_H, cLayers, cbase);
-                else dSprFit(v, cbase, e.x, e.y + CHAR_H / 2 + cbob, CHAR_H);
-              }
+              var cLayers = e.eqIds && e.eqIds.length ? layerSrcsFromIds(e.eqIds, e.face) : null;
+              if (e.moving && !cLayers) cbase = walkSprName(cbase, e.phase || 0);
+              if (cLayers) drawLayersFit(v, e.x, e.y + CHAR_H / 2 + cbob, CHAR_H, cLayers, cbase);
+              else dSprFit(v, cbase, e.x, e.y + CHAR_H / 2 + cbob, CHAR_H);
               continue;
             }
             if (e.pet) { drawPetSorted(v); continue; }
@@ -12682,10 +12686,6 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             }
             var set = OUTFIT_SPR[e.av.sheetOutfit] || OUTFIT_SPR.gelo;
             var pLayers = layerSrcsFromEq(S.eqItems, player.face);
-            /* Set de Gelo v2: qualquer peça v2 equipada liga o modo v2
-               do pack do Igor para o próprio jogador (mundo inteiro) */
-            var pDefs = defsFromEqItems(S.eqItems);
-            var pV2 = v2ActiveFromDefs(pDefs);
             if (player.deadT > 0) {
               /* morte: quadro próprio da roupa (a sprite deitada); os
                  quadros genéricos da folha ficam de reserva */
@@ -12715,23 +12715,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                   v.fillRect(player.x + Math.cos(spa) * 27 - 1.5, feet - 12 + Math.sin(spa * 2) * 5 - 1.5, 3, 3);
                 }
                 v.restore();
-                if (pV2) drawCharV2(v, player.x, feet, baseH, pDefs, player.face, "idle", cSet2);
-                else if (pLayers) drawLayersFit(v, player.x, feet, baseH, pLayers, cSet2); else dSprFit(v, cSet2, player.x, feet, baseH);
+                if (pLayers) drawLayersFit(v, player.x, feet, baseH, pLayers, cSet2); else dSprFit(v, cSet2, player.x, feet, baseH);
               } else {
                 var cr = ANIM_SPR.magia[Math.floor(worldT / 170) % ANIM_SPR.magia.length];
                 dSprFit(v, cr, player.x, feet, baseH);
-              }
-              continue;
-            }
-            if (player.moving && player.running && !REDUCED_MOTION && pV2) {
-              /* correr com o Set de Gelo v2: o ciclo andando_1..4 dele,
-                 na fase acelerada da corrida, com a poeira de sempre */
-              drawCharV2(v, player.x, feet - Math.abs(Math.sin(player.phase)) * 3, baseH, pDefs, player.face, v2Pose(true, player.phase), set[player.face] || set.sul);
-              if (Math.random() < 0.3) {
-                v.fillStyle = "rgba(210,190,160,.35)";
-                v.beginPath();
-                v.ellipse(player.x - player.dir * 16, feet - 2, 6 + Math.random() * 5, 3, 0, 0, Math.PI * 2);
-                v.fill();
               }
               continue;
             }
@@ -12779,25 +12766,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               else if (player.face === "norte") ly = -lunge;
               else ly = lunge * 0.6;
             }
-            if (pV2) {
-              /* Set de Gelo v2: base + camadas do pack na ordem do autor,
-                 todas no mesmo quadro (direção + pose da fase do passo),
-                 com o mesmo pulo de passo, inclinação e avanço de ataque
-                 do desenho normal — origem nos pés, como a âncora dele */
-              v.save();
-              v.translate(Math.round(player.x + lx), Math.round(feet + bob + ly));
-              if (lean) v.rotate(lean);
-              drawCharV2(v, 0, 0, baseH, pDefs, player.face, v2Pose(player.moving, player.phase), rBase);
-              v.restore();
-            } else {
-              v.save();
-              v.translate(player.x + lx, feet - dh / 2 + bob + ly);
-              if (lean) v.rotate(lean);
-              if (pLayers) drawLayerList(v, pLayers.back, -dw / 2, -dh / 2, dw, dh);
-              if (sprOk(rName)) v.drawImage(sprImg(rName), -dw / 2, -dh / 2, dw, dh);
-              if (pLayers) drawLayerList(v, pLayers.front, -dw / 2, -dh / 2, dw, dh);
-              v.restore();
-            }
+            v.save();
+            v.translate(player.x + lx, feet - dh / 2 + bob + ly);
+            if (lean) v.rotate(lean);
+            if (pLayers) drawLayerList(v, pLayers.back, -dw / 2, -dh / 2, dw, dh);
+            if (sprOk(rName)) v.drawImage(sprImg(rName), -dw / 2, -dh / 2, dw, dh);
+            if (pLayers) drawLayerList(v, pLayers.front, -dw / 2, -dh / 2, dw, dh);
+            v.restore();
             if (player.swingT > 0) {
               var gw = 56;
               var gx = player.x + lx, gy = feet - dh * 0.55 + ly;
@@ -14792,6 +14767,412 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (typeof flashEl === "function") flashEl(el);
         }
         /* ================================================================
+           v35 · AUTO HUNT E AUTO MINING COMPLETOS (módulos AutoHunt e
+           AutoMining do GameCore, registrados lá em cima). Aprofundam as
+           automações básicas que já existiam — o Auto Caça simples das
+           Caçadas (huntAuto) e o AUTO clássico de minerar parado perto
+           da rocha (S.autoMine) continuam funcionando como estavam.
+           Aqui o personagem PROCURA o alvo sozinho, anda até ele
+           respeitando o alcance e usa as MESMAS funções reais de
+           batalha e mineração (startBiomeBattle pelo targetMonster,
+           battleAttack, battleMagic, battlePotion e o mineClick do
+           alvo de andar): nenhum atalho, nenhuma recompensa duplicada —
+           cada monstro abatido e cada rocha quebrada rendem uma única
+           vez, pelos caminhos normais. Configuração e estado
+           ligado/desligado salvam em S.auto2 (minaGame); as sessões
+           (tempo, XP, ouro, drops) são medidas pela diferença dos
+           contadores reais do save (totalGold, totalRocks, stoneBag,
+           runas, inv e o XP acumulado pela fórmula de xpNext()).
+           ================================================================ */
+        var ahSes = null, amSes = null;      /* sessões da rodada atual (não salvam: são desta sessão de jogo) */
+        var ahTimer = null, amTimer = null;  /* relógios dos motoristas das automações */
+        var ahActAcc = 0, ahCloseAcc = 0;    /* acumuladores do motorista da caça */
+        var AH_STEP = 450, AM_STEP = 450;    /* passo dos motoristas (ms) */
+        var AM_MAX_HITS = 300;               /* golpes por rocha acima disso = a ferramenta não dá conta */
+
+        /* XP acumulado total de um (nível, xp): a MESMA fórmula de
+           xpNext() (40 · nível^1,5) somada nível a nível — mede o XP da
+           sessão mesmo quando o personagem sobe de nível no meio */
+        function auto2XpTotal(level, xp) {
+          var s = xp || 0;
+          for (var l = 1; l < level; l++) s += Math.round(40 * Math.pow(l, 1.5));
+          return s;
+        }
+        function auto2Dur(ms) {
+          var s = Math.max(0, Math.floor(ms / 1000));
+          var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+          return (h > 0 ? h + ":" : "") + (h > 0 && m < 10 ? "0" : "") + m + ":" + (ss < 10 ? "0" : "") + ss;
+        }
+        function auto2RunesTotal() { var n = 0; for (var k in S.runes) n += S.runes[k] || 0; return n; }
+        /* liga/desliga os relógios conforme o estado salvo: chamado na
+           virada de cada segundo do sysTick e a cada mudança de estado,
+           então uma automação que estava ligada ao salvar volta a rodar
+           ao entrar no jogo (o motorista revalida área e nível antes de
+           agir, e as condições de parada continuam valendo) */
+        function auto2Ensure() {
+          if (!S.auto2) return;
+          if (S.auto2.hunt.on && S.auto2.mine.on) S.auto2.mine.on = false; /* segurança: uma automação por vez, a caça tem prioridade */
+          if (S.auto2.hunt.on && !ahTimer) { ahActAcc = 0; ahCloseAcc = 0; ahTimer = setInterval(autoHuntTick, AH_STEP); }
+          if (!S.auto2.hunt.on && ahTimer) { clearInterval(ahTimer); ahTimer = null; }
+          if (S.auto2.mine.on && !amTimer) { amTimer = setInterval(autoMineTick, AM_STEP); }
+          if (!S.auto2.mine.on && amTimer) { clearInterval(amTimer); amTimer = null; }
+        }
+
+        /* ---------------- AUTO HUNT ---------------- */
+        function ahCfg() { return S.auto2.hunt; }
+        function ahAreaDef() { return BIOMES[Math.min(BIOMES.length - 1, Math.max(0, ahCfg().area || 0))]; }
+        /* alvos da área: a lista salva; vazia (primeira vez ou área nova)
+           vale TODOS os monstros comuns da área */
+        function ahTargetNames() {
+          var cfg = ahCfg();
+          if (cfg.targets && cfg.targets.length) return cfg.targets.slice();
+          return ahAreaDef().monsters.map(function (m) { return m.name; });
+        }
+        function autoHuntStart() {
+          var cfg = ahCfg();
+          if (!ahTargetNames().length && !cfg.boss) { setMinaMsg("Auto Caça: marque pelo menos um monstro alvo (ou o boss) da área.", "lose"); renderAutoHunt(); return; }
+          if (S.auto2.mine.on) autoMineStop(""); /* uma automação por vez: as duas brigariam pelo personagem */
+          cfg.on = true;
+          ahSes = { t0: Date.now(), gold0: S.totalGold, xp0: auto2XpTotal(S.level, S.xp), stones0: stoneBagTotal(), runes0: auto2RunesTotal(), kills: 0, pots: 0, counted: false, note: "Caçando em " + ahAreaDef().name + "…" };
+          ahActAcc = 0; ahCloseAcc = 0;
+          setMinaMsg("Auto Caça ligada: rumo a " + ahAreaDef().name + ".", "win");
+          scheduleMinaSave(); auto2Ensure(); renderAutoHunt(); renderActBtns();
+        }
+        function autoHuntStop(reason) {
+          var cfg = ahCfg();
+          var was = cfg.on;
+          cfg.on = false;
+          if (targetMonster) targetMonster = null;
+          if (walkTarget && !targetRock) walkTarget = null;
+          if (ahSes && reason) ahSes.note = reason;
+          if (was) { setMinaMsg(reason || "Auto Caça desligada.", reason ? "lose" : ""); scheduleMinaSave(); }
+          auto2Ensure(); renderAutoHunt(); renderActBtns();
+        }
+        function autoHuntToggle() { if (ahCfg().on) autoHuntStop(""); else autoHuntStart(); }
+        function ahCloseBattle() {
+          var batk = document.getElementById("sBattleAtk");
+          if (batk) batk.textContent = "Atacar";
+          endBattle();
+        }
+        /* escolhe a ação do turno pela prioridade configurada: a primeira
+           habilidade LIGADA e UTILIZÁVEL da ordem age; a Magia só entra
+           com mana suficiente — sem mana, o ataque assume; se só a Magia
+           estiver ligada e faltar mana, o turno espera a regeneração */
+        function ahBattleAct() {
+          var cfg = ahCfg();
+          var mana = (typeof S.mana === "number" && !isNaN(S.mana)) ? S.mana : manaMax();
+          var order = cfg.prio === "atk" ? ["atk", "magic"] : ["magic", "atk"];
+          for (var i = 0; i < order.length; i++) {
+            if (order[i] === "atk" && cfg.useAtk) { battleAttack(); return; }
+            if (order[i] === "magic" && cfg.useMagic && mana >= MAGIC_COST) { battleMagic(); return; }
+          }
+        }
+        function ahRenderSession() {
+          if (!ahSes) return;
+          var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+          set("sAhSesTime", auto2Dur(Date.now() - ahSes.t0));
+          set("sAhSesXp", "+" + fmtPts(Math.max(0, auto2XpTotal(S.level, S.xp) - ahSes.xp0)));
+          set("sAhSesGold", "+" + fmtPts(Math.max(0, S.totalGold - ahSes.gold0)));
+          set("sAhSesKills", fmtPts(ahSes.kills));
+          set("sAhSesStones", "+" + Math.max(0, stoneBagTotal() - ahSes.stones0));
+          set("sAhSesRunes", "+" + Math.max(0, auto2RunesTotal() - ahSes.runes0));
+          set("sAhSesPots", fmtPts(ahSes.pots));
+          set("sAhSesNote", ahSes.note || "");
+        }
+        /* o motorista da caça: roda a cada 450ms enquanto estiver ligada */
+        function autoHuntTick() {
+          var cfg = ahCfg();
+          if (!cfg.on) { auto2Ensure(); return; }
+          if (!fbLoaded || !charName) return; /* só caça com o personagem carregado */
+          /* --- dentro de uma batalha: o motorista luta por você --- */
+          if (battle) {
+            if (battle.arena) return; /* a Arena é manual, sempre */
+            if (battle.auto) { /* o auto simples das Caçadas não disputa com este motorista */
+              battle.auto = false;
+              if (battleTimer) { clearInterval(battleTimer); battleTimer = null; }
+              var baut = document.getElementById("sBattleAuto");
+              if (baut) baut.textContent = "Auto: OFF";
+            }
+            if (battle.over) {
+              if (ahSes && !ahSes.counted) {
+                ahSes.counted = true;
+                if (battle.hp > 0) { ahSes.kills += 1; ahSes.note = "Vitória! Procurando o próximo alvo…"; }
+                else { autoHuntStop("Você caiu em batalha — a Auto Caça desligou sozinha, sem ressuscitar em loop. Descanse, recupere-se e tente de novo."); return; }
+              }
+              ahCloseAcc += AH_STEP;
+              if (ahCloseAcc >= 900) { ahCloseAcc = 0; ahCloseBattle(); }
+              ahRenderSession();
+              return;
+            }
+            var hpPct = battle.maxHp > 0 ? (battle.hp / battle.maxHp) * 100 : 100;
+            if (hpPct <= cfg.stopHp) { autoHuntStop("HP abaixo de " + cfg.stopHp + "% — Auto Caça desligada por segurança."); return; }
+            if (cfg.stopBag && stoneBagTotal() >= stoneCap()) { autoHuntStop("A Bag de pedras encheu — Auto Caça desligada."); return; }
+            ahActAcc += AH_STEP;
+            if (ahActAcc >= 900) { /* o mesmo ritmo do auto das batalhas (900ms) */
+              ahActAcc = 0;
+              var pots = (S.cons.pocao || 0) + (S.cons.pocaoG || 0);
+              if (hpPct <= cfg.potPct) {
+                if (pots > 0) { battlePotion(); if (ahSes) ahSes.pots += 1; ahRenderSession(); return; }
+                if (cfg.stopNoPot) { autoHuntStop("As poções acabaram com o HP em " + Math.ceil(hpPct) + "% — Auto Caça desligada."); return; }
+              }
+              ahBattleAct();
+            }
+            ahRenderSession();
+            return;
+          }
+          /* --- fora de batalha: viajar até a área e procurar o alvo --- */
+          if (ahSes) ahSes.counted = false;
+          if (cfg.stopBag && stoneBagTotal() >= stoneCap()) { autoHuntStop("A Bag de pedras encheu — Auto Caça desligada."); return; }
+          if (!inBiome() || biomeId !== cfg.area) {
+            var destName = ahAreaDef().name, destLvl = ahAreaDef().lvl;
+            goBiome(cfg.area);
+            if (!inBiome() || biomeId !== cfg.area) autoHuntStop("Não deu para entrar em " + destName + " (pede Nv. " + destLvl + ") — Auto Caça desligada.");
+            return;
+          }
+          var st = biomeState(); if (!st) return;
+          var names = ahTargetNames();
+          var best = null, bd = 1e12, i, m, d;
+          for (i = 0; i < st.monsters.length; i++) {
+            m = st.monsters[i];
+            if (m.dead || names.indexOf(m.name) === -1) continue;
+            d = Math.hypot(m.x - player.x, m.y - player.y);
+            if (d < bd) { bd = d; best = m; }
+          }
+          if (cfg.boss && st.boss && !st.boss.dead) {
+            d = Math.hypot(st.boss.x - player.x, st.boss.y - player.y);
+            if (d < bd) { bd = d; best = st.boss; }
+          }
+          if (!best) { /* todos abatidos: espera o renascimento deles */
+            if (targetMonster) { targetMonster = null; walkTarget = null; }
+            if (ahSes) ahSes.note = "Alvos abatidos — esperando renascerem em " + ahAreaDef().name + "…";
+            ahRenderSession();
+            return;
+          }
+          if (targetMonster !== best) targetMonster = best;
+          /* o biomeTick persegue o targetMonster e abre a batalha ao
+             entrar no alcance (< 118px): o mesmo caminho do toque/clique */
+          if (ahSes) ahSes.note = "Perseguindo " + best.name + " em " + ahAreaDef().name + "…";
+          ahRenderSession();
+        }
+        function renderAutoHunt() {
+          var cfg = ahCfg(); if (!cfg) return;
+          var def = ahAreaDef();
+          var state = document.getElementById("sAhState");
+          if (state) { state.textContent = cfg.on ? "ligado" : "desligado"; state.classList.toggle("on", !!cfg.on); }
+          var tg = document.getElementById("sAhToggle");
+          if (tg) tg.textContent = cfg.on ? "Desligar Auto Caça" : "Ligar Auto Caça";
+          var ab = document.getElementById("sAhAreas");
+          if (ab) {
+            ab.innerHTML = "";
+            BIOMES.forEach(function (b, i) {
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "sys-tab" + (i === cfg.area ? " active" : "");
+              btn.textContent = b.name + " · Nv. " + b.lvl;
+              btn.setAttribute("aria-pressed", i === cfg.area ? "true" : "false");
+              btn.addEventListener("click", function () { cfg.area = i; cfg.targets = []; scheduleMinaSave(); renderAutoHunt(); });
+              ab.appendChild(btn);
+            });
+          }
+          var tb = document.getElementById("sAhTargets");
+          if (tb) {
+            tb.innerHTML = "";
+            var all = !cfg.targets || !cfg.targets.length;
+            def.monsters.forEach(function (mn) {
+              var on = all || cfg.targets.indexOf(mn.name) !== -1;
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "sys-tab" + (on ? " active" : "");
+              btn.textContent = mn.name;
+              btn.setAttribute("aria-pressed", on ? "true" : "false");
+              btn.addEventListener("click", function () {
+                var cur = ahTargetNames();
+                var ix = cur.indexOf(mn.name);
+                if (ix >= 0) cur.splice(ix, 1); else cur.push(mn.name);
+                cfg.targets = cur;
+                scheduleMinaSave(); renderAutoHunt();
+              });
+              tb.appendChild(btn);
+            });
+          }
+          var bossBtn = document.getElementById("sAhBoss");
+          if (bossBtn) { bossBtn.textContent = cfg.boss ? "Boss: sim · " + def.boss.name : "Boss: não"; bossBtn.setAttribute("aria-pressed", cfg.boss ? "true" : "false"); }
+          var ua = document.getElementById("sAhUseAtk");
+          if (ua) { ua.textContent = cfg.useAtk ? "Usar" : "Não usar"; ua.setAttribute("aria-pressed", cfg.useAtk ? "true" : "false"); }
+          var um = document.getElementById("sAhUseMagic");
+          if (um) { um.textContent = cfg.useMagic ? "Usar" : "Não usar"; um.setAttribute("aria-pressed", cfg.useMagic ? "true" : "false"); }
+          document.querySelectorAll("#sAhPrio button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-prio") === cfg.prio); });
+          var pp = document.getElementById("sAhPotPct");
+          if (pp && document.activeElement !== pp) pp.value = cfg.potPct;
+          var ppt = document.getElementById("sAhPotPctTx"); if (ppt) ppt.textContent = cfg.potPct + "%";
+          var sh = document.getElementById("sAhStopHp");
+          if (sh && document.activeElement !== sh) sh.value = cfg.stopHp;
+          var sht = document.getElementById("sAhStopHpTx"); if (sht) sht.textContent = cfg.stopHp + "%";
+          var snp = document.getElementById("sAhStopNoPot");
+          if (snp) { snp.textContent = cfg.stopNoPot ? "Sim" : "Não"; snp.setAttribute("aria-pressed", cfg.stopNoPot ? "true" : "false"); }
+          var sb = document.getElementById("sAhStopBag");
+          if (sb) { sb.textContent = cfg.stopBag ? "Sim" : "Não"; sb.setAttribute("aria-pressed", cfg.stopBag ? "true" : "false"); }
+          if (ahSes) ahRenderSession();
+          else { var nn = document.getElementById("sAhSesNote"); if (nn && cfg.on) nn.textContent = "Caçando em " + def.name + "…"; }
+        }
+        function openAutoHuntPanel() { renderAutoHunt(); goPanel("sAutoHunt"); }
+
+        /* ---------------- AUTO MINING ---------------- */
+        function amCfg() { return S.auto2.mine; }
+        function amToolItem() {
+          var it = amCfg().tool ? findShopItem(amCfg().tool) : null;
+          return (it && it.slot === "arma" && S.items.indexOf(it.id) !== -1) ? it : null;
+        }
+        function autoMineStart() {
+          var cfg = amCfg();
+          if (S.auto2.hunt.on) autoHuntStop(""); /* uma automação por vez: as duas brigariam pelo personagem */
+          cfg.on = true;
+          var inv0 = {}; for (var k in S.inv) inv0[k] = S.inv[k] || 0;
+          amSes = { t0: Date.now(), gold0: S.totalGold, xp0: auto2XpTotal(S.level, S.xp), stones0: stoneBagTotal(), runica0: S.evoStones.stone_01 || 0, rocks0: S.totalRocks, inv0: inv0, note: "Minerando…" };
+          setMinaMsg("Auto Mineração ligada" + (cfg.zone >= 1 ? ": rumo à Zona " + cfg.zone + " · " + MINA_ZONES[(cfg.zone - 1) % 8] + "." : ": zona atual."), "win");
+          scheduleMinaSave(); auto2Ensure(); renderAutoMine();
+        }
+        function autoMineStop(reason) {
+          var cfg = amCfg();
+          var was = cfg.on;
+          cfg.on = false;
+          if (targetRock) { targetRock = null; walkTarget = null; }
+          if (amSes && reason) amSes.note = reason;
+          if (was) { setMinaMsg(reason || "Auto Mineração desligada.", reason ? "lose" : ""); scheduleMinaSave(); }
+          auto2Ensure(); renderAutoMine();
+        }
+        function autoMineToggle() { if (amCfg().on) autoMineStop(""); else autoMineStart(); }
+        function amRenderSession() {
+          if (!amSes) return;
+          var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+          set("sAmSesTime", auto2Dur(Date.now() - amSes.t0));
+          set("sAmSesRocks", fmtPts(Math.max(0, S.totalRocks - amSes.rocks0)));
+          set("sAmSesXp", "+" + fmtPts(Math.max(0, auto2XpTotal(S.level, S.xp) - amSes.xp0)));
+          set("sAmSesGold", "+" + fmtPts(Math.max(0, S.totalGold - amSes.gold0)));
+          set("sAmSesStones", "+" + Math.max(0, stoneBagTotal() - amSes.stones0));
+          set("sAmSesRunica", "+" + Math.max(0, (S.evoStones.stone_01 || 0) - amSes.runica0));
+          var parts = [];
+          SUB_STONES.forEach(function (st) { var dd = (S.inv[st.id] || 0) - (amSes.inv0[st.id] || 0); if (dd > 0) parts.push(st.name + " +" + dd); });
+          set("sAmSesItems", parts.length ? "Materiais coletados: " + parts.join(" · ") + "." : "Materiais coletados: nenhum ainda.");
+          set("sAmSesNote", amSes.note || "");
+        }
+        /* o motorista da mineração: viaja, mira a rocha e deixa o
+           updateWorld minerar ao chegar — o mesmo mineClick do toque */
+        function autoMineTick() {
+          var cfg = amCfg();
+          if (!cfg.on) { auto2Ensure(); return; }
+          if (!fbLoaded || !charName) return;
+          if (battle) { amRenderSession(); return; } /* espera a batalha acabar */
+          if (stoneBagTotal() >= stoneCap()) { autoMineStop("A Bag de pedras encheu — Auto Mineração desligada."); return; }
+          var tool = amToolItem();
+          if (tool && S.eqItems.arma !== tool.id) { S.eqItems.arma = tool.id; scheduleMinaSave(); renderMinaAll(); }
+          var tz = cfg.zone >= 1 ? cfg.zone : 0;
+          if (inBiome() || inCity()) { goMineZone(tz || minaZone()); amRenderSession(); return; }
+          if (tz && effZone() !== tz) { goMineZone(tz); amRenderSession(); return; }
+          var rk = (targetRock && !targetRock.dead) ? targetRock : (nearestRock(99999) || firstAliveRock());
+          if (!rk) { amRenderSession(); return; }
+          var hits = Math.ceil(rk.max / Math.max(1, clickDmg()));
+          if (hits > AM_MAX_HITS) { autoMineStop("A ferramenta atual (dano " + fmtPts(clickDmg()) + " por toque) não dá conta da " + MINA_ROCKNAMES[(effZone() - 1) % 8] + " (" + fmtPts(rk.max) + " de HP, ±" + fmtPts(hits) + " golpes por rocha) — Auto Mineração desligada. Melhore a picareta, a arma e as pedras e tente de novo."); return; }
+          if (targetRock !== rk) targetRock = rk;
+          walkTarget = { x: rk.x, y: rk.y };
+          /* ao chegar perto da rocha, o updateWorld chama mineClick() no
+             ritmo normal de sempre: a barra da rocha do HUD mostra o
+             progresso e o breakRockFor paga os drops uma única vez */
+          if (amSes) amSes.note = "Minerando na Zona " + effZone() + " · " + MINA_ZONES[(effZone() - 1) % 8] + "…";
+          amRenderSession();
+        }
+        function renderAutoMine() {
+          var cfg = amCfg(); if (!cfg) return;
+          var state = document.getElementById("sAmState");
+          if (state) { state.textContent = cfg.on ? "ligado" : "desligado"; state.classList.toggle("on", !!cfg.on); }
+          var tg = document.getElementById("sAmToggle");
+          if (tg) tg.textContent = cfg.on ? "Desligar Auto Mineração" : "Ligar Auto Mineração";
+          var zb = document.getElementById("sAmZones");
+          if (zb) {
+            zb.innerHTML = "";
+            var mkRow = function (z, title, sub) {
+              var row = document.createElement("div"); row.className = "sys-row";
+              var tx = document.createElement("div"); tx.className = "tx";
+              var b = document.createElement("b"); b.textContent = title;
+              var sp = document.createElement("span"); sp.textContent = sub;
+              tx.appendChild(b); tx.appendChild(sp); row.appendChild(tx);
+              var btn = document.createElement("button"); btn.type = "button";
+              btn.className = "btn " + (cfg.zone === z ? "btn-accent" : "btn-ghost");
+              btn.textContent = cfg.zone === z ? "Alvo atual" : "Escolher";
+              btn.setAttribute("aria-pressed", cfg.zone === z ? "true" : "false");
+              btn.addEventListener("click", function () { cfg.zone = z; scheduleMinaSave(); renderAutoMine(); });
+              row.appendChild(btn); zb.appendChild(row);
+            };
+            mkRow(0, "Zona atual", "Minera onde você já está — ou, se você estiver na cidade ou num bioma, na sua zona de progresso.");
+            for (var z = 1; z <= 8; z++) mkRow(z, "Zona " + z + " · " + MINA_ZONES[z - 1], MINA_ROCKNAMES[z - 1] + " — materiais da zona: " + SUB_STONES.filter(function (st) { return st.minZone <= z; }).map(function (st) { return st.name; }).join(", ") + ".");
+          }
+          var tb = document.getElementById("sAmTools");
+          if (tb) {
+            tb.innerHTML = "";
+            var weapons = SHOP_ITEMS.filter(function (it) { return it.slot === "arma" && S.items.indexOf(it.id) !== -1; });
+            var cur = amToolItem();
+            var mkTool = function (it) {
+              var row = document.createElement("div"); row.className = "sys-row";
+              var tx = document.createElement("div"); tx.className = "tx";
+              var b = document.createElement("b"); b.textContent = it ? it.name : "Arma equipada no momento";
+              var sp = document.createElement("span"); sp.textContent = it ? ("Dano +" + (it.st.dmg || 0) + " · " + (RAR_LABEL[it.rar] || it.rar)) : "Usa a arma que estiver equipada na Bag, com a Picareta Reforçada.";
+              tx.appendChild(b); tx.appendChild(sp); row.appendChild(tx);
+              var active = it ? !!(cur && cur.id === it.id) : !cur;
+              var btn = document.createElement("button"); btn.type = "button";
+              btn.className = "btn " + (active ? "btn-accent" : "btn-ghost");
+              btn.textContent = active ? "Em uso" : "Usar";
+              btn.setAttribute("aria-pressed", active ? "true" : "false");
+              btn.addEventListener("click", function () {
+                if (it) { S.eqItems.arma = it.id; cfg.tool = it.id; setMinaMsg(it.name + " equipada para minerar.", "win"); }
+                else cfg.tool = "";
+                scheduleMinaSave(); renderMinaAll(); renderAutoMine();
+              });
+              row.appendChild(btn); tb.appendChild(row);
+            };
+            mkTool(null);
+            weapons.forEach(mkTool);
+            if (!weapons.length) {
+              var p = document.createElement("p"); p.className = "shop-note";
+              p.textContent = "Você ainda não tem armas próprias: a mineração usa a Picareta Reforçada (Nv. " + S.pick + ") e as suas pedras. Compre uma arma na Loja e ela aparece aqui para você escolher.";
+              tb.appendChild(p);
+            }
+          }
+          var ti = document.getElementById("sAmToolInfo");
+          if (ti) ti.textContent = "Picareta Reforçada Nv. " + S.pick + " · dano por toque: " + fmtPts(clickDmg());
+          var ri = document.getElementById("sAmRockInfo");
+          if (ri) { var rk2 = (!inCity() && !inBiome()) ? firstAliveRock() : null; ri.textContent = rk2 ? ("Rocha atual: ±" + fmtPts(Math.ceil(rk2.max / Math.max(1, clickDmg()))) + " golpes") : ""; }
+          var lg = document.getElementById("sAmLegacy");
+          if (lg) { lg.textContent = S.autoMine ? "Ligado" : "Desligado"; lg.setAttribute("aria-pressed", S.autoMine ? "true" : "false"); }
+          if (amSes) amRenderSession();
+        }
+        function openAutoMinePanel() { renderAutoMine(); goPanel("sAutoMine"); }
+
+        /* fiação dos controles dos dois painéis (uma vez só, no sysInit) */
+        var auto2Wired = false;
+        function auto2Init() {
+          if (auto2Wired) return;
+          auto2Wired = true;
+          var on = function (id, ev, fn) { var el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+          on("sAhToggle", "click", function () { audioInit(); autoHuntToggle(); });
+          on("sAmToggle", "click", function () { audioInit(); autoMineToggle(); });
+          on("sAhGoMine", "click", function () { openAutoMinePanel(); });
+          on("sAmGoHunt", "click", function () { openAutoHuntPanel(); });
+          on("sAhBoss", "click", function () { ahCfg().boss = !ahCfg().boss; scheduleMinaSave(); renderAutoHunt(); });
+          on("sAhUseAtk", "click", function () { var c = ahCfg(); c.useAtk = !c.useAtk; if (!c.useAtk && !c.useMagic) c.useMagic = true; scheduleMinaSave(); renderAutoHunt(); });
+          on("sAhUseMagic", "click", function () { var c = ahCfg(); c.useMagic = !c.useMagic; if (!c.useMagic && !c.useAtk) c.useAtk = true; scheduleMinaSave(); renderAutoHunt(); });
+          document.querySelectorAll("#sAhPrio button").forEach(function (b) { b.addEventListener("click", function () { ahCfg().prio = b.getAttribute("data-prio") === "atk" ? "atk" : "magic"; scheduleMinaSave(); renderAutoHunt(); }); });
+          on("sAhPotPct", "input", function () { ahCfg().potPct = Math.min(95, Math.max(5, Number(this.value) || 35)); var tx = document.getElementById("sAhPotPctTx"); if (tx) tx.textContent = ahCfg().potPct + "%"; scheduleMinaSave(); });
+          on("sAhStopHp", "input", function () { ahCfg().stopHp = Math.min(95, Math.max(5, Number(this.value) || 15)); var tx = document.getElementById("sAhStopHpTx"); if (tx) tx.textContent = ahCfg().stopHp + "%"; scheduleMinaSave(); });
+          on("sAhStopNoPot", "click", function () { ahCfg().stopNoPot = !ahCfg().stopNoPot; scheduleMinaSave(); renderAutoHunt(); });
+          on("sAhStopBag", "click", function () { ahCfg().stopBag = !ahCfg().stopBag; scheduleMinaSave(); renderAutoHunt(); });
+          on("sAmLegacy", "click", function () {
+            S.autoMine = !S.autoMine;
+            setMinaMsg(S.autoMine ? "AUTO clássico ligado: perto de uma rocha, você minera sozinho." : "AUTO clássico desligado.", S.autoMine ? "win" : "");
+            scheduleMinaSave(); renderAutoMine(); renderActBtns();
+          });
+        }
+
+        /* ================================================================
            v32 · ETAPA 4 — IDLE REWARDS, EVENTOS E PESCA
            Os três módulos que faltavam, sobre o GameCore: recompensas de
            tempo offline (calculadas no login, coletadas uma vez só),
@@ -15698,6 +16079,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           { label: "Raid", icon: "gem", img: "menu-raid", m: "#57d977", r: "#c9ffe0", go: function () { goPanel("sHunts"); } },
           { label: "Presença", icon: "calendar", img: UI_DIR + "01_hud/hud_buff_sun", m: "#e8dcc2", r: "#e05252", go: function () { goPanel("sAttend"); } },
           { label: "Buffs", icon: "bars", img: UI_DIR + "01_hud/hud_buff_clover", m: "#57c8f2", r: "#ffd23f", go: function () { goPanel("sBuffs"); } },
+          { label: "Auto Caça", icon: "ghost", m: "#eef4f8", r: "#57c8f2", go: function () { openAutoHuntPanel(); } },
+          { label: "Auto Mineração", icon: "hammer", m: "#9aa7b0", r: "#7a5226", go: function () { openAutoMinePanel(); } },
           { label: "Painel", icon: "bars", img: UI_DIR + "01_hud/hud_buff_sword", m: "#ffb340", r: "#7a4a12", go: function () { goPanel("sControlPanel"); } },
           { label: "GM", icon: "trophy", img: UI_DIR + "01_hud/hud_buff_skull", m: "#ffd23f", r: "#c23b4e", gmOnly: true, go: function () { if (isGM()) { gmUnlockAll(); goPanel("sGM"); } else setMinaMsg("Painel GM: só para o dono do jogo.", "lose"); } },
           { label: "Café", icon: "cafe", img: "menu-cafe", m: "#e8dcc2", r: "#c96a2c", go: function () { renderCafe(); goPanel("sCafe"); } },
@@ -15799,10 +16182,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (pn) pn.textContent = (S.cons.pocao || 0) + (S.cons.pocaoG || 0);
           var ab = document.getElementById("sAutoBtn");
           if (ab) {
-            ab.classList.toggle("on", !!S.autoMine);
-            ab.setAttribute("aria-pressed", S.autoMine ? "true" : "false");
+            /* v35: o botão AUTO abre a Auto Caça — o estado dele mostra
+               se a caça automática está ligada */
+            var ahOn = !!(S.auto2 && S.auto2.hunt.on);
+            ab.classList.toggle("on", ahOn);
+            ab.setAttribute("aria-pressed", ahOn ? "true" : "false");
             var sm = ab.querySelector("small");
-            if (sm) sm.textContent = S.autoMine ? t("autoOn") : t("autoOff");
+            if (sm) sm.textContent = ahOn ? t("autoOn") : t("autoOff");
           }
           var def = eqStoneDef();
           var id = def ? def.id : "";
@@ -15905,6 +16291,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               rb.disabled = left > 0;
               rb.textContent = left > 0 ? "Caixa em " + left + "s" : "Abrir caixa · +" + (3 + S.buffs.rubiBox) + " rubis";
             }
+            if (typeof auto2Ensure === "function") auto2Ensure(); /* v35 · relógios das automações conforme o estado salvo */
             renderAttend();
           }
         }
@@ -15917,6 +16304,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           renderCafe();
           renderPets();
           renderBuffs();
+          if (typeof renderAutoHunt === "function") renderAutoHunt(); /* v35 */
+          if (typeof renderAutoMine === "function") renderAutoMine(); /* v35 */
           renderHunts();
           renderAttend();
           renderQuests();
@@ -15934,6 +16323,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         /* ---------- inicialização dos sistemas ---------- */
         function sysInit() {
           paintPxIcons(document);
+          if (typeof auto2Init === "function") auto2Init(); /* v35 · controles dos painéis Auto Caça / Auto Mineração */
           drawKeeper();
           buildMenuCells();
           var world = document.getElementById("sWorld");
@@ -15957,10 +16347,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var ab = document.getElementById("sAutoBtn");
           if (ab) ab.addEventListener("click", function () {
             audioInit();
-            S.autoMine = !S.autoMine;
-            setMinaMsg(S.autoMine ? "AUTO ligado: perto de uma rocha, você minera sozinho." : "AUTO desligado.", S.autoMine ? "win" : "");
-            scheduleMinaSave();
-            renderActBtns();
+            /* v35: o botão AUTO abre a configuração da Auto Caça (a
+               automação completa, com área, alvos e habilidades); o AUTO
+               clássico de minerar parado perto da rocha continua
+               existindo, com o liga/desliga dele dentro do painel de
+               Auto Mineração */
+            openAutoHuntPanel();
           });
           var am = document.getElementById("sActMine");
           if (am) am.addEventListener("click", function () { audioInit(); mineClick(); });
