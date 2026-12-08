@@ -31,7 +31,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 29;
+      var SITE_VERSION = 30;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -1157,6 +1157,36 @@
       .bag-cell .row-btns { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; margin-top: 3px; }
       .bag-cell .btn { min-height: 36px; padding: 6px 10px; font-size: 12.5px; }
       .gear-wrap { display: grid; grid-template-columns: 92px 1fr 92px; gap: 10px; align-items: start; max-width: 460px; margin: 0 auto 14px; }
+      /* v30 · Bag nova de equipamentos: janela medieval (fundo marrom
+         escuro, bordas douradas), boneco em camadas com 11 slots ao redor
+         e grade de inventário de 8 colunas com células de 48px */
+      .bag2-window { background: linear-gradient(180deg, #2b1c0d, #1d1206); border: 2px solid #d4a03c; border-radius: 12px; box-shadow: inset 0 0 0 1px #6e4a1a, 0 6px 18px rgba(0,0,0,.45); padding: 12px; }
+      .bag2-doll { grid-template-columns: 62px 1fr 62px; max-width: 430px; align-items: center; }
+      .bag2-col { display: flex; flex-direction: column; gap: 7px; align-items: center; }
+      .bag2-slot { position: relative; width: 56px; height: 56px; padding: 3px; border: 2px solid #6e4a1a; border-radius: 8px; background: #17100a url("assets/ui/equipment/slot-frame.png") center / cover no-repeat; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+      .bag2-slot canvas, .bag2-slot img { width: 44px; height: 44px; image-rendering: pixelated; }
+      .bag2-slot .plus { position: absolute; top: -6px; right: -6px; background: #241708; color: #ffd97a; border: 1px solid #d4a03c; border-radius: 999px; font-size: 10px; font-weight: 700; padding: 1px 5px; }
+      .bag2-slot .sl { position: absolute; left: 0; right: 0; bottom: -13px; font-size: 8.5px; color: #c9a86a; text-align: center; white-space: nowrap; }
+      .bag2-slot.empty { opacity: .55; }
+      .bag2-slot.sel { box-shadow: 0 0 0 2px #ffd97a; }
+      .bag2-fig { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 6px; }
+      .bag2-fig canvas { width: 108px; height: 158px; image-rendering: pixelated; }
+      .bag2-fig span { color: #ffe9b0; font-weight: 700; font-size: 13px; }
+      .bag2-fig small { color: #c9a86a; font-size: 11px; text-align: center; }
+      .bag2-detail { margin: 16px 0 10px; background: rgba(0,0,0,.28); border: 1px solid #6e4a1a; border-radius: 10px; padding: 10px 12px; color: #f3e9d7; }
+      .bag2-detail h4 { margin: 0 0 4px; font-size: 15px; }
+      .bag2-detail p { margin: 2px 0; font-size: 12.5px; color: #d8c9a8; }
+      .bag2-detail .bag2-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+      .bag2-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .equip-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+      .equip-cell { position: relative; aspect-ratio: 1 / 1; min-height: 48px; padding: 4px; border: 2px solid #6e4a1a; border-radius: 8px; background: #17100a url("assets/ui/inventory/slot-frame.png") center / cover no-repeat; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+      .equip-cell canvas, .equip-cell img { width: 40px; height: 40px; max-width: 100%; image-rendering: pixelated; }
+      .equip-cell .plus { position: absolute; top: -5px; right: -5px; background: #241708; color: #ffd97a; border: 1px solid #d4a03c; border-radius: 999px; font-size: 9.5px; font-weight: 700; padding: 0 4px; }
+      .equip-cell .eqb { position: absolute; left: -4px; bottom: -4px; background: #2e7d32; color: #eaffea; border-radius: 999px; font-size: 9px; font-weight: 700; padding: 0 5px; }
+      .equip-cell.sel { box-shadow: 0 0 0 2px #ffd97a; }
+      .inspect-panel { margin-top: 12px; }
+      .inspect-flex { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+      .inspect-flex canvas { width: 108px; height: 158px; image-rendering: pixelated; background: #17100a; border: 2px solid #d4a03c; border-radius: 10px; }
       .gear-col { display: grid; gap: 9px; }
       .gear-slot { position: relative; aspect-ratio: 1 / 1; border: 2px solid #3a2c1c; border-radius: 10px; background: #241a10; display: flex; align-items: center; justify-content: center; }
       .gear-slot canvas { width: 78%; height: auto; image-rendering: pixelated; }
@@ -3066,9 +3096,15 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               <p class="stone-eq" id="sStoneEq"></p>
             </div>
             <div id="sBagPaneEquip" hidden>
-              <div class="gear-wrap" id="sGearWrap"></div>
-              <p class="bag-count"><span>Equipment</span><b id="sEquipCount">0/99</b></p>
-              <div class="bag-grid" id="sEquipGrid"></div>
+              <div class="bag2-window">
+                <div class="gear-wrap bag2-doll" id="sGearWrap"></div>
+                <div class="bag2-detail" id="sEquipDetail"><p class="shop-note">Toque num slot do boneco ou num item da grade para ver os detalhes e equipar ou desequipar.</p></div>
+                <div class="bag2-bar">
+                  <p class="bag-count"><span>Equipment</span><b id="sEquipCount">0/99</b></p>
+                  <label class="bag-sort">Ordenar <select id="sEquipSort" aria-label="Ordenar os equipamentos"><option value="raridade">Raridade</option><option value="qualidade">Qualidade (+N)</option><option value="nome">Nome</option></select></label>
+                </div>
+                <div class="equip-grid" id="sEquipGrid"></div>
+              </div>
             </div>
             <div id="sBagPaneRune" hidden>
               <p class="shop-note" data-i18n="runeNote">Runas caem em caçadas, na Torre e no login diário. Cada runa sua dá +1% de ATK, para sempre.</p>
@@ -3330,6 +3366,20 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           </div>
           
         </div>
+        </div>
+
+        <div class="game-panel inspect-panel" id="sInspect" hidden>
+          <div class="mina-profile-head">
+            <b><span>Inspecionar jogador</span><span id="sInspectWhere">Online</span></b>
+            <button class="btn btn-ghost btn-sm" id="sInspectClose" type="button">Fechar</button>
+          </div>
+          <div class="inspect-flex">
+            <canvas id="sInspectCv" width="108" height="158" aria-label="Personagem do jogador inspecionado"></canvas>
+            <div style="flex:1;min-width:220px">
+              <p class="pf-sec-title" style="margin:0 0 7px" id="sInspectName">Jogador</p>
+              <div id="sInspectList"></div>
+            </div>
+          </div>
         </div>
 
         <p class="panel-meta">Jogo de demonstração, sem dinheiro de verdade: o ouro, os rubis, os itens e os níveis são fictícios e valem só dentro do jogo.</p>
@@ -3636,7 +3686,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            quem já está dentro do jogo também cair na atualização. Por isso
            o version.json precisa trazer {"version": SITE_VERSION,
            "gameVersion": GAME_VERSION} nas duas cópias (raiz e assets/). */
-        var GAME_VERSION = 22;
+        var GAME_VERSION = 23;
         /* ---------- v26: NENHUMA imagem dos pacotes ui-rpg/pack2 entra
            embutida no HTML ----------
            A exportação para o GitHub embute (base64) todo caminho de
@@ -5192,7 +5242,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           epico: { label: "Épico", color: "#c98aff" },
           lendario: { label: "Lendário", color: "#ffb340" }
         };
-        var SLOT_LABEL = { elmo: "Coroa / Capacete", capa: "Capa", peito: "Armadura", pernas: "Calça", pes: "Botas", aneis: "Anéis", colar: "Colar", trofeu: "Troféu" };
+        var SLOT_LABEL = { elmo: "Helmet", capa: "Cape", peito: "Armor", pernas: "Legs", pes: "Boots", aneis: "Ring 1", anel2: "Ring 2", colar: "Necklace", trofeu: "Amulet", arma: "Weapon", escudo: "Shield" };
         /* Mapas em pixel art 2D MODELADOS, redesenhados a partir da FOLHA DE
            SPRITES que o próprio Igor desenhou e do print de referência dele
            (o arco HUNT e a picareta com cristais SCAVENGE): nada chapado —
@@ -5984,26 +6034,142 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           { id: "trofeu-prata", name: "Troféu de Prata", slot: "trofeu", rar: "incomum", map: "trofeu1", m: "#c7d2da", price: 420, st: { luck: 3, def: 2 } },
           { id: "trofeu-ouro", name: "Troféu de Ouro", slot: "trofeu", rar: "raro", map: "trofeu2", m: "#ffd23f", price: 1400, st: { luck: 5, dmg: 3, def: 2 } },
           { id: "trofeu-campeao", name: "Troféu do Campeão", slot: "trofeu", rar: "epico", map: "trofeu2", m: "#ffd23f", r: "#e05252", price: 4800, st: { luck: 8, dmg: 6, def: 4 } },
-          { id: "trofeu-harcal", name: "Troféu Lendário de Harcal", slot: "trofeu", rar: "lendario", map: "trofeu2", m: "#ffb340", r: "#57c8f2", price: 17000, st: { luck: 12, dmg: 8, def: 6, spd: 4 } }
+          { id: "trofeu-harcal", name: "Troféu Lendário de Harcal", slot: "trofeu", rar: "lendario", map: "trofeu2", m: "#ffb340", r: "#57c8f2", price: 17000, st: { luck: 12, dmg: 8, def: 6, spd: 4 } },
+          /* v30 · Weapon e Shield: as armas que já existiam desenhadas na
+             folha (espadas, cajados, machados e arcos dos mapas espada1/2,
+             cajado1/2, machado1/2 e arco1/2) viram itens equipáveis de
+             verdade, e os escudos (mapas escudo1/2) entram como itens com
+             atributos — vendidos na mesma loja, com refino e camada visual
+             própria no personagem (assets/characters/weapons|shields). */
+          { id: "espada-gelo", name: "Espada de Gelo", slot: "arma", rar: "incomum", map: "espada1", img: "assets/items/weapons/espada-gelo.png", layer: "espada-gelo", m: "#57b6e8", r: "#dff6ff", price: 620, st: { dmg: 6, crit: 3 } },
+          { id: "machado-guerra", name: "Machado de Guerra", slot: "arma", rar: "incomum", map: "machado1", img: "assets/items/weapons/machado-guerra.png", layer: "machado-guerra", m: "#9aa7b0", r: "#c96a2c", price: 700, st: { dmg: 7 } },
+          { id: "cajado-neve", name: "Cajado de Neve", slot: "arma", rar: "raro", map: "cajado1", img: "assets/items/weapons/cajado-neve.png", layer: "cajado-neve", m: "#57c8f2", r: "#dff6ff", price: 2100, st: { dmg: 9, luck: 3 } },
+          { id: "arco-cacador", name: "Arco do Caçador", slot: "arma", rar: "raro", map: "arco1", img: "assets/items/weapons/arco-cacador.png", layer: "arco-cacador", m: "#7fb069", r: "#8a5a2b", price: 2300, st: { dmg: 10, spd: 4 } },
+          { id: "espada-runas", name: "Espada de Runas", slot: "arma", rar: "epico", map: "espada2", img: "assets/items/weapons/espada-runas.png", layer: "espada-runas", m: "#9a5cff", r: "#ff5ad2", price: 5200, st: { dmg: 14, crit: 5 } },
+          { id: "cajado-fogo", name: "Cajado de Fogo", slot: "arma", rar: "epico", map: "cajado2", img: "assets/items/weapons/cajado-fogo.png", layer: "cajado-fogo", m: "#8a5a2b", r: "#ff5a2f", price: 5400, st: { dmg: 15, crit: 4 } },
+          { id: "machado-runas", name: "Machado Rúnico", slot: "arma", rar: "lendario", map: "machado2", img: "assets/items/weapons/machado-runas.png", layer: "machado-runas", m: "#ffb340", r: "#9a5cff", price: 13500, st: { dmg: 20, crit: 6 } },
+          { id: "arco-runas", name: "Arco de Runas", slot: "arma", rar: "lendario", map: "arco2", img: "assets/items/weapons/arco-runas.png", layer: "arco-runas", m: "#c98aff", r: "#dff6ff", price: 12800, st: { dmg: 18, crit: 8, spd: 3 } },
+          { id: "escudo-ferro", name: "Escudo de Ferro", slot: "escudo", rar: "comum", map: "escudo1", img: "assets/items/shields/escudo-ferro.png", layer: "escudo-ferro", m: "#9aa7b0", r: "#c7d2da", price: 300, st: { def: 4, hp: 20 } },
+          { id: "escudo-gelo", name: "Escudo de Gelo", slot: "escudo", rar: "raro", map: "escudo1", img: "assets/items/shields/escudo-gelo.png", layer: "escudo-gelo", m: "#57b6e8", r: "#dff6ff", price: 1900, st: { def: 8, hp: 35 } },
+          { id: "escudo-runas", name: "Escudo de Runas", slot: "escudo", rar: "epico", map: "escudo2", img: "assets/items/shields/escudo-runas.png", layer: "escudo-runas", m: "#9a5cff", r: "#ff5ad2", price: 5600, st: { def: 12, hp: 60, mp: 20 } },
+          { id: "escudo-dourado", name: "Escudo Dourado", slot: "escudo", rar: "lendario", map: "escudo2", img: "assets/items/shields/escudo-dourado.png", layer: "escudo-dourado", m: "#ffd23f", r: "#e05252", price: 11900, st: { def: 16, hp: 90, crit: 3 } }
         ];
         var selShop = null;
         function findShopItem(id) { for (var i = 0; i < SHOP_ITEMS.length; i++) if (SHOP_ITEMS[i].id === id) return SHOP_ITEMS[i]; return null; }
         function shopStats() {
-          var s = { dmg: 0, def: 0, luck: 0, spd: 0 };
+          /* CharacterStats (v30): soma TODOS os slots equipados — os 11 da
+             Bag nova, incluindo os dois anéis, Weapon e Shield — com o
+             refino de cada item; devolve ATK(dmg), DEF, HP, MP,
+             Velocidade(spd), Crítico(crit) e Sorte(luck). */
+          var s = { dmg: 0, def: 0, luck: 0, spd: 0, hp: 0, mp: 0, crit: 0 };
           for (var slot in S.eqItems) {
             var it = findShopItem(S.eqItems[slot]);
             if (it) {
               var f = 1 + 0.15 * (S.eqPlus[it.id] || 0);
               s.dmg += (it.st.dmg || 0) * f; s.def += (it.st.def || 0) * f; s.luck += (it.st.luck || 0) * f; s.spd += (it.st.spd || 0) * f;
+              s.hp += (it.st.hp || 0) * f; s.mp += (it.st.mp || 0) * f; s.crit += (it.st.crit || 0) * f;
             }
           }
           s.dmg = Math.round(s.dmg); s.def = Math.round(s.def); s.luck = Math.round(s.luck); s.spd = Math.round(s.spd);
+          s.hp = Math.round(s.hp); s.mp = Math.round(s.mp); s.crit = Math.round(s.crit);
           return s;
         }
         function equippedGearVisual() {
           var out = {};
           for (var slot in S.eqItems) { var it = findShopItem(S.eqItems[slot]); if (it) out[slot] = it; }
           return out;
+        }
+        /* ---------- v30 · APARÊNCIA POR CAMADAS (paper-doll) ----------
+           O personagem é montado por camadas PNG independentes e alinhadas
+           (assets/characters/{helmet,armor,legs,boots,cape,weapons,shields}),
+           cada uma no mesmo tamanho nativo do sprite base daquela direção —
+           por isso todas desenham na MESMA caixa: mesmas proporções, pés na
+           mesma linha, sem deformar nem desalinhar. Ordem de desenho:
+           capa atrás (sul/leste/oeste) → corpo base → elmo → armadura →
+           pernas → botas → capa na frente (norte, cobrindo as costas) →
+           arma → escudo. Equipar troca a camada na hora, nas 4 direções,
+           e a mesma montagem aparece no mundo, na Bag, na inspeção e na
+           presença online (os outros jogadores chegam com as camadas deles). */
+        var LAYER_FOLDER = { elmo: "helmet", peito: "armor", pernas: "legs", pes: "boots", capa: "cape" };
+        function layerSrcFor(it, face) {
+          if (!it) return null;
+          if (it.slot === "arma" && it.layer) return "assets/characters/weapons/" + it.layer + "-" + face + ".png";
+          if (it.slot === "escudo" && it.layer) return "assets/characters/shields/" + it.layer + "-" + face + ".png";
+          var dir = LAYER_FOLDER[it.slot];
+          if (dir && it.set) return "assets/characters/" + dir + "/" + it.set + "-" + face + ".png";
+          return null;
+        }
+        var LAYER_IMG = {};
+        function layerImg(src) {
+          var im = LAYER_IMG[src];
+          if (!im) { im = new Image(); im.src = src; LAYER_IMG[src] = im; }
+          return im;
+        }
+        function layerSrcsFromDefs(defs, face) {
+          var by = {};
+          (defs || []).forEach(function (it) { var s = layerSrcFor(it, face); if (s) by[it.slot] = s; });
+          if (!by.elmo && !by.peito && !by.pernas && !by.pes && !by.capa && !by.arma && !by.escudo) return null;
+          var back = [], front = [];
+          if (by.capa && face !== "norte") back.push(by.capa);
+          if (by.elmo) front.push(by.elmo);
+          if (by.peito) front.push(by.peito);
+          if (by.pernas) front.push(by.pernas);
+          if (by.pes) front.push(by.pes);
+          if (by.capa && face === "norte") front.push(by.capa);
+          if (by.arma) front.push(by.arma);
+          if (by.escudo) front.push(by.escudo);
+          return { back: back, front: front };
+        }
+        function itemIconCanvas(it) {
+          var cv = document.createElement("canvas");
+          if (it && !it.img && typeof ITEM_MAPS !== "undefined" && ITEM_MAPS[it.map]) { cv.width = ITEM_MAPS[it.map][0].length; cv.height = ITEM_MAPS[it.map].length; }
+          if (it) drawItemIcon(cv, it);
+          return cv;
+        }
+        function layerSrcsFromEq(eqItems, face) {
+          var defs = [];
+          for (var k in (eqItems || {})) { var it = findShopItem(eqItems[k]); if (it) defs.push(it); }
+          return layerSrcsFromDefs(defs, face);
+        }
+        function layerSrcsFromIds(ids, face) {
+          var defs = [];
+          (ids || []).forEach(function (id) { var it = findShopItem(id); if (it) defs.push(it); });
+          return layerSrcsFromDefs(defs, face);
+        }
+        function drawLayerList(v, list, x, y, w, h) {
+          for (var i = 0; i < list.length; i++) {
+            var im = layerImg(list[i]);
+            if (im.complete && im.naturalWidth) v.drawImage(im, x, y, w, h);
+          }
+        }
+        /* desenha o personagem em camadas com os pés em (cx, feetY) e a
+           altura h — usado no mundo (magia), na Bag e na inspeção */
+        function drawLayersFit(v, cx, feetY, h, layers, baseName) {
+          var sz = (typeof SPR_SZ !== "undefined" && SPR_SZ[baseName]) || [40, 80];
+          var dh = h, dw = dh * sz[0] / sz[1];
+          var x = cx - dw / 2, y = feetY - dh;
+          if (layers) drawLayerList(v, layers.back, x, y, dw, dh);
+          if (typeof sprOk === "function" && sprOk(baseName)) v.drawImage(sprImg(baseName), x, y, dw, dh);
+          if (layers) drawLayerList(v, layers.front, x, y, dw, dh);
+        }
+        /* boneco em camadas num canvas DOM (Bag e inspeção): sul, parado */
+        function drawDollCanvas(cv, outfitName, eqIds) {
+          if (!cv) return;
+          var c = cv.getContext("2d");
+          if (!c) return;
+          c.imageSmoothingEnabled = false;
+          c.clearRect(0, 0, cv.width, cv.height);
+          var set = (typeof OUTFIT_SPR !== "undefined" && OUTFIT_SPR[outfitName]) || (typeof OUTFIT_SPR !== "undefined" ? OUTFIT_SPR.gelo : null);
+          if (!set) return;
+          var layers = layerSrcsFromIds(eqIds, "sul");
+          drawLayersFit(c, cv.width / 2, cv.height - 2, cv.height - 6, layers, set.sul);
+          /* sprites e camadas carregam de forma assíncrona: redesenha
+             quando as imagens chegam, sem travar a interface */
+          var pending = false;
+          var check = function (im) { if (im && !(im.complete && im.naturalWidth)) pending = true; };
+          check(sprImg(set.sul));
+          if (layers) layers.back.concat(layers.front).forEach(function (s) { check(layerImg(s)); });
+          if (pending) setTimeout(function () { drawDollCanvas(cv, outfitName, eqIds); }, 350);
         }
         /* mistura uma cor com branco: o brilho especular (ponto de luz
            estourado) dos sprites modelados, como o reflexo no arco e na
@@ -7205,7 +7371,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (!fbDb || !fbUser || !charName || presenceTimer) return;
           var ref = fbDb.collection("presence").doc(fbUser.uid);
           var beat = function () {
-            ref.set({ name: charName, x: Math.round(player.x), y: Math.round(player.y), area: area, zone: inCity() ? 0 : effZone(), lvl: S.level, atk: clickDmg(), ts: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
+            ref.set({ name: charName, x: Math.round(player.x), y: Math.round(player.y), area: area, zone: inCity() ? 0 : effZone(), lvl: S.level, atk: clickDmg(), out: (function () { var av2 = findSkin("avatar", S.skinsEq.avatar); return av2 && av2.sheetOutfit ? av2.sheetOutfit : "gelo"; })(), eq: Object.keys(S.eqItems).map(function (k) { return S.eqItems[k]; }).filter(Boolean), ts: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
           };
           presenceBeatNow = beat;
           beat();
@@ -7220,13 +7386,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               var ts = d.ts && typeof d.ts.toMillis === "function" ? d.ts.toMillis() : 0;
               if (!ts || now - ts > 45000) return;
               var dArea = typeof d.area === "string" ? d.area : (d.zone === 0 ? "cidade" : "mina");
-              freshAll[doc.id] = { name: d.name || "Jogador", area: dArea, zone: typeof d.zone === "number" ? d.zone : 0 };
+              freshAll[doc.id] = { name: d.name || "Jogador", area: dArea, zone: typeof d.zone === "number" ? d.zone : 0, out: typeof d.out === "string" ? d.out : "", eq: Array.isArray(d.eq) ? d.eq.filter(function (x) { return typeof x === "string"; }) : [] };
               if (dArea !== area) return;
               if (!inCity() && d.zone !== effZone()) return;
               seen[doc.id] = true;
               var rp = remotePlayers[doc.id];
-              if (!rp) remotePlayers[doc.id] = { name: d.name || "Jogador", x: d.x || 450, y: d.y || 400, tx: d.x || 450, ty: d.y || 400, dir: 1, moving: false, phase: Math.random() * 6 };
-              else { rp.tx = d.x || rp.tx; rp.ty = d.y || rp.ty; rp.name = d.name || rp.name; }
+              if (!rp) remotePlayers[doc.id] = { name: d.name || "Jogador", x: d.x || 450, y: d.y || 400, tx: d.x || 450, ty: d.y || 400, dir: 1, moving: false, phase: Math.random() * 6, out: typeof d.out === "string" ? d.out : "", eq: Array.isArray(d.eq) ? d.eq : [] };
+              else { rp.tx = d.x || rp.tx; rp.ty = d.y || rp.ty; rp.name = d.name || rp.name; rp.out = typeof d.out === "string" ? d.out : rp.out; rp.eq = Array.isArray(d.eq) ? d.eq : rp.eq; }
             });
             for (var k in remotePlayers) if (!seen[k]) delete remotePlayers[k];
             allOnline = freshAll;
@@ -7357,6 +7523,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 var b = document.createElement("b"); b.textContent = d.name; tx.appendChild(b);
                 var sp = document.createElement("span"); sp.textContent = onlineWhere(d); tx.appendChild(sp);
                 row.appendChild(tx);
+                var vw = document.createElement("button"); vw.type = "button"; vw.className = "btn btn-ghost btn-sm mini-btn"; vw.textContent = "Ver";
+                vw.title = "Ver o personagem e os equipamentos de " + d.name;
+                vw.addEventListener("click", function () { openInspect(d); });
+                row.appendChild(vw);
                 if (!isFriend(d.name)) {
                   var ad = document.createElement("button"); ad.type = "button"; ad.className = "btn btn-accent btn-sm mini-btn"; ad.textContent = "+ Amigo";
                   ad.addEventListener("click", function () { addFriend(d.name); });
@@ -7368,6 +7538,39 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               });
             }
           }
+        }
+        /* v30 · inspeção de outro jogador: o boneco em camadas DELE e a
+           lista do que ele tem equipado (vem da presença online) */
+        function openInspect(d) {
+          var panel = document.getElementById("sInspect");
+          if (!panel || !d) return;
+          panel.hidden = false;
+          if (typeof openGamePanel === "function") openGamePanel("sInspect");
+          var nm = document.getElementById("sInspectName");
+          if (nm) nm.textContent = d.name;
+          var wh = document.getElementById("sInspectWhere");
+          if (wh) wh.textContent = onlineWhere(d);
+          var cv = document.getElementById("sInspectCv");
+          if (cv) drawDollCanvas(cv, d.out || "gelo", d.eq || []);
+          var list = document.getElementById("sInspectList");
+          if (list) {
+            list.innerHTML = "";
+            var defs = (d.eq || []).map(function (id) { return findShopItem(id); }).filter(Boolean);
+            if (!defs.length) {
+              var e = document.createElement("p"); e.className = "social-empty";
+              e.textContent = "Nenhum equipamento com camada visual equipado no momento.";
+              list.appendChild(e);
+            }
+            defs.forEach(function (it) {
+              var row = document.createElement("div"); row.className = "social-row";
+              var tx = document.createElement("div"); tx.className = "tx";
+              var b = document.createElement("b"); b.textContent = it.name; b.style.color = RARITIES[it.rar].color; tx.appendChild(b);
+              var sp = document.createElement("span"); sp.textContent = SLOT_LABEL[it.slot] + " · " + itemStatsText(it); tx.appendChild(sp);
+              row.appendChild(tx);
+              list.appendChild(row);
+            });
+          }
+          if (typeof flashEl === "function") flashEl(panel);
         }
         function remoteSkin(name) {
           var h = 0;
@@ -7630,8 +7833,19 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function coreRef(fn) { return typeof fn === "function" ? fn : null; }
         /* os 19 módulos da etapa 1 (Fishing fica para a etapa 4) */
         GameCore.register("Character", { desc: "Criação de personagem, nome único, roupas (outfits), atributos e nível.", api: { snapshot: coreRef(minaSnapshot), applySave: coreRef(applyMinaSave) } });
-        GameCore.register("Inventory", { desc: "A Bag: pedras, itens, runas, consumíveis e outros, com as abas e a grade.", api: {} });
-        GameCore.register("Equipment", { desc: "Equipamentos equipados, conjuntos (sets) e refino até +15.", api: {} });
+        /* v30 · módulos lógicos de Inventory/Equipment sobre o GameCore:
+           ItemDatabase é o cadastro (SHOP_ITEMS + camadas), InventoryManager
+           cuida da coleção e da grade, EquipmentManager dos 11 slots
+           (equipar/desequipar com troca devolvendo o antigo), CharacterStats
+           recalcula ATK/DEF/HP/MP/Velocidade/Crítico e InventoryRenderer
+           desenha a Bag nova — tudo apontando para as funções reais. */
+        var ItemDatabase = { items: SHOP_ITEMS, byId: coreRef(findShopItem), layerOf: coreRef(layerSrcFor) };
+        var InventoryManager = { owned: function () { return S.items; }, count: function () { return S.items.length; }, render: coreRef(renderBagPanes) };
+        var EquipmentManager = { equip: coreRef(equipShopItem), unequipSlot: coreRef(unequipSlot), slotFor: coreRef(equipSlotKeyFor), equippedSlotOf: coreRef(equippedSlotOf), layers: coreRef(layerSrcsFromEq) };
+        var CharacterStats = { totals: coreRef(shopStats), damage: coreRef(clickDmg), maxHp: coreRef(battleMaxHp), maxMp: coreRef(manaMax) };
+        var InventoryRenderer = { doll: coreRef(renderGearPanel), detail: coreRef(renderEquipDetail), dollCanvas: coreRef(drawDollCanvas) };
+        GameCore.register("Inventory", { desc: "A Bag nova: boneco de 11 slots, grade de 8 colunas, filtros por abas e ordenação; pedras, runas, consumíveis e outros nas abas próprias.", api: { manager: InventoryManager, database: ItemDatabase, renderer: InventoryRenderer } });
+        GameCore.register("Equipment", { desc: "Equipamentos equipados nos 11 slots (com Weapon, Shield e dois anéis), conjuntos, refino até +15 e aparência por camadas no personagem.", api: { manager: EquipmentManager, stats: CharacterStats } });
         GameCore.register("Mining", { desc: "Minerar rochas nas zonas da mina, dano de clique e recompensas.", api: { mine: coreRef(mineClick) } });
         GameCore.register("Crystal", { desc: "Pedras principais (Main Stones), combinação 2→1 e evolução de tiers + Pedras Evolutivas (24 pedras, fusão 2→1 sem falha e slot Pedra de Poder).", api: { combineAll: coreRef(combineAllSilent), evoFuse: coreRef(evoFuse), evoEquip: coreRef(evoEquip), evoUnequip: coreRef(evoUnequip) } });
         GameCore.register("Monster", { desc: "Monstros das caçadas e das zonas, com HP, ataque e drops.", api: {} });
@@ -9788,7 +10002,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               var rpOuts = ["gelo", "fogo", "gold", "ninja", "paladino", "ranger"];
               var rpIdx = 0; for (var rci = 0; rci < (en.rp.name || "").length; rci++) rpIdx += (en.rp.name || "").charCodeAt(rci);
               pxRect(sCtx, en.rp.x - 13, en.rp.y + 33, 26, 5, "rgba(0,0,0,.28)");
-              sheetQueue.push({ char: true, outfit: rpOuts[rpIdx % rpOuts.length], x: en.rp.x, y: en.rp.y, face: en.rp.dir < 0 ? "oeste" : "leste", moving: en.rp.moving, phase: en.rp.phase, h: CHAR_H });
+              /* v30: a roupa e as camadas vêm da presença DELE — o que ele
+                 equipou aparece igual para quem está olhando */
+              var rpOut = (en.rp.out && OUTFIT_SPR[en.rp.out]) ? en.rp.out : rpOuts[rpIdx % rpOuts.length];
+              sheetQueue.push({ char: true, outfit: rpOut, eqIds: en.rp.eq || [], x: en.rp.x, y: en.rp.y, face: en.rp.dir < 0 ? "oeste" : "leste", moving: en.rp.moving, phase: en.rp.phase, h: CHAR_H });
               drawRemoteName(en.rp);
             } else {
               /* JOGADOR: sempre uma das 15 roupas da folha 1, nas 4 direções */
@@ -10293,12 +10510,15 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           fixEqStone();
           if (Array.isArray(data.items)) S.items = data.items.filter(function (id) { return !!findShopItem(id); });
           if (data.eqItems) {
-            var slotKeys = ["elmo", "capa", "peito", "pernas", "pes", "aneis", "colar", "trofeu"];
+            var slotKeys = ["elmo", "capa", "peito", "pernas", "pes", "aneis", "anel2", "colar", "trofeu", "arma", "escudo"];
             for (var sqi = 0; sqi < slotKeys.length; sqi++) {
               var eid = data.eqItems[slotKeys[sqi]];
               var eit = typeof eid === "string" ? findShopItem(eid) : null;
-              if (eit && eit.slot === slotKeys[sqi] && S.items.indexOf(eid) !== -1) S.eqItems[slotKeys[sqi]] = eid;
+              var wantSlot = slotKeys[sqi] === "anel2" ? "aneis" : slotKeys[sqi];
+              if (eit && eit.slot === wantSlot && S.items.indexOf(eid) !== -1) S.eqItems[slotKeys[sqi]] = eid;
             }
+            /* o mesmo anel não pode ocupar os dois slots ao mesmo tempo */
+            if (S.eqItems.anel2 && S.eqItems.anel2 === S.eqItems.aneis) delete S.eqItems.anel2;
           }
           /* ---- sistemas novos: rubis, main stones, pets, buffs, arena, etc. ---- */
           S.rubies = mNum(data.rubies, 0);
@@ -10528,7 +10748,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             box.appendChild(d);
           });
           foot.innerHTML = "";
-          [["ATK", fmtPts(clickDmg())], ["DEF", fmtPts(ss.def)], ["HP", fmtPts(hpMax)], ["MP", fmtPts(50 + S.level * 10)]].forEach(function (f) {
+          [["ATK", fmtPts(clickDmg())], ["DEF", fmtPts(ss.def)], ["HP", fmtPts(hpMax)], ["MP", fmtPts(manaMax())], ["CRIT", ss.crit + "%"]].forEach(function (f) {
             var d = document.createElement("div");
             d.innerHTML = "<span></span><b></b>";
             d.querySelector("span").textContent = f[0];
@@ -11225,8 +11445,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                  bem mais visível que a senóide suave de antes */
               var cbob = e.moving && !REDUCED_MOTION ? -Math.abs(Math.sin(e.phase || 0)) * 2.2 : Math.sin(worldT * 0.0022 + e.x) * 1.2;
               var cbase = cset[e.face] || cset.sul;
-              if (e.moving) cbase = walkSprName(cbase, e.phase || 0);
-              dSprFit(v, cbase, e.x, e.y + CHAR_H / 2 + cbob, CHAR_H);
+              var cLayers = e.eqIds && e.eqIds.length ? layerSrcsFromIds(e.eqIds, e.face) : null;
+              if (e.moving && !cLayers) cbase = walkSprName(cbase, e.phase || 0);
+              if (cLayers) drawLayersFit(v, e.x, e.y + CHAR_H / 2 + cbob, CHAR_H, cLayers, cbase);
+              else dSprFit(v, cbase, e.x, e.y + CHAR_H / 2 + cbob, CHAR_H);
               continue;
             }
             if (e.pet) { drawPetSorted(v); continue; }
@@ -11250,6 +11472,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               v.restore();
             }
             var set = OUTFIT_SPR[e.av.sheetOutfit] || OUTFIT_SPR.gelo;
+            var pLayers = layerSrcsFromEq(S.eqItems, player.face);
             if (player.deadT > 0) {
               /* morte: quadro próprio da roupa (a sprite deitada); os
                  quadros genéricos da folha ficam de reserva */
@@ -11279,14 +11502,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                   v.fillRect(player.x + Math.cos(spa) * 27 - 1.5, feet - 12 + Math.sin(spa * 2) * 5 - 1.5, 3, 3);
                 }
                 v.restore();
-                dSprFit(v, cSet2, player.x, feet, baseH);
+                if (pLayers) drawLayersFit(v, player.x, feet, baseH, pLayers, cSet2); else dSprFit(v, cSet2, player.x, feet, baseH);
               } else {
                 var cr = ANIM_SPR.magia[Math.floor(worldT / 170) % ANIM_SPR.magia.length];
                 dSprFit(v, cr, player.x, feet, baseH);
               }
               continue;
             }
-            if (player.moving && player.running && !REDUCED_MOTION) {
+            if (player.moving && player.running && !REDUCED_MOTION && !pLayers) {
               /* correr: os quadros de caminhada da própria roupa, em ritmo
                  acelerado (a fase avança mais rápido ao correr) + poeira */
               var rName0 = walkSprName(set[player.face] || set.sul, player.phase);
@@ -11317,7 +11540,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               bob = Math.sin(worldT * 0.0022) * 1.3;
             }
             var rBase = set[player.face] || set.sul;
-            var rName = player.moving ? walkSprName(rBase, player.phase) : rBase;
+            var rName = (player.moving && !pLayers) ? walkSprName(rBase, player.phase) : rBase;
             var rSz = SPR_SZ[rName] || [40, 80];
             var dh = baseH, dw = dh * rSz[0] / rSz[1];
             /* ataque: o corpo avança na direção do golpe (animação de
@@ -11333,7 +11556,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             v.save();
             v.translate(player.x + lx, feet - dh / 2 + bob + ly);
             if (lean) v.rotate(lean);
+            if (pLayers) drawLayerList(v, pLayers.back, -dw / 2, -dh / 2, dw, dh);
             if (sprOk(rName)) v.drawImage(sprImg(rName), -dw / 2, -dh / 2, dw, dh);
+            if (pLayers) drawLayerList(v, pLayers.front, -dw / 2, -dh / 2, dw, dh);
             v.restore();
             if (player.swingT > 0) {
               var gw = 56;
@@ -11648,13 +11873,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         /* ---------- batalha ---------- */
         var battle = null, battleTimer = null, elixirBuff = false;
-        function battleMaxHp() { return Math.round(100 + S.level * 25 + shopStats().def * 12 + (typeof petBonus === "function" ? petBonus("hp") : 0)); }
+        function battleMaxHp() { return Math.round(100 + S.level * 25 + shopStats().def * 12 + shopStats().hp + (typeof petBonus === "function" ? petBonus("hp") : 0)); }
         /* mana (v23): reserva real do jogador — máximo cresce com o
            nível, regenera com o tempo (updateWorld) e é gasta ao
            conjurar a magia na batalha (botão Magia, animação de magia
            da folha). Fica salva na conta junto do resto do progresso. */
         var MAGIC_COST = 20;
-        function manaMax() { return 50 + S.level * 10; }
+        function manaMax() { return 50 + S.level * 10 + shopStats().mp; }
         function drawPxBig(cv, map, m, r, key) {
           if (!cv) return;
           /* monstro da folha 2 do Igor: desenha a região exata da folha */
@@ -12200,28 +12425,46 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               grid.appendChild(cell);
             });
           }
-          /* Equipment */
+          /* Equipment · v30: grade de 8 colunas com células de 48px —
+             sprite, raridade na borda, +N e selo de equipado; a ordenação
+             vem do seletor (raridade, qualidade/+N ou nome) */
           renderGearPanel();
           var ec = document.getElementById("sEquipCount");
           if (ec) ec.textContent = S.items.length + "/99";
           var eg = document.getElementById("sEquipGrid");
           if (eg) {
             eg.innerHTML = "";
-            if (!S.items.length) eg.innerHTML = '<p class="shop-note">Nenhum equipamento — compre na loja CASH.</p>';
-            S.items.slice().sort(function (a, b) { var ia = findShopItem(a), ib = findShopItem(b); return (ib ? ib.price : 0) - (ia ? ia.price : 0); }).forEach(function (id) {
+            if (!S.items.length) eg.innerHTML = '<p class="shop-note" style="grid-column:1/-1">Nenhum equipamento — compre na loja CASH.</p>';
+            var rarW = { comum: 0, incomum: 1, raro: 2, epico: 3, lendario: 4 };
+            var sortedItems = S.items.slice();
+            if (equipSortMode === "nome") sortedItems.sort(function (a, b) { var ia = findShopItem(a), ib = findShopItem(b); return (ia ? ia.name : a).localeCompare(ib ? ib.name : b); });
+            else if (equipSortMode === "qualidade") sortedItems.sort(function (a, b) { return ((S.eqPlus[b] || 0) - (S.eqPlus[a] || 0)) || ((findShopItem(b) || {}).price || 0) - ((findShopItem(a) || {}).price || 0); });
+            else sortedItems.sort(function (a, b) { var ia = findShopItem(a), ib = findShopItem(b); return ((rarW[ib ? ib.rar : "comum"] || 0) - (rarW[ia ? ia.rar : "comum"] || 0)) || ((ib ? ib.price : 0) - (ia ? ia.price : 0)); });
+            sortedItems.forEach(function (id) {
               var it = findShopItem(id);
               if (!it) return;
+              var eqSlot2 = equippedSlotOf(id);
               var cell = document.createElement("button");
               cell.type = "button";
-              cell.className = "bag-cell" + (S.eqItems[it.slot] === id ? " equipped" : "");
+              cell.className = "equip-cell" + (bagSel && bagSel.itemId === id ? " sel" : "");
               cell.style.borderColor = RARITIES[it.rar].color;
-              var cv = document.createElement("canvas");
-              cv.width = ITEM_MAPS[it.map][0].length; cv.height = ITEM_MAPS[it.map].length;
-              drawItemIcon(cv, it);
+              var cv = itemIconCanvas(it);
+              cv.style.width = "40px"; cv.style.height = "40px";
               cell.appendChild(cv);
-              var b = document.createElement("b"); b.textContent = it.name + (S.eqPlus[id] ? " +" + S.eqPlus[id] : ""); cell.appendChild(b);
-              var sp = document.createElement("span"); sp.textContent = SLOT_LABEL[it.slot] + (S.eqItems[it.slot] === id ? " · equipado" : " · tocar equipa"); cell.appendChild(sp);
-              cell.addEventListener("click", function () { equipShopItem(id); });
+              if (S.eqPlus[id]) {
+                var pl2 = document.createElement("span");
+                pl2.className = "plus";
+                pl2.textContent = "+" + S.eqPlus[id];
+                cell.appendChild(pl2);
+              }
+              if (eqSlot2) {
+                var eb = document.createElement("span");
+                eb.className = "eqb";
+                eb.textContent = "Equipado";
+                cell.appendChild(eb);
+              }
+              cell.title = it.name + " · " + RARITIES[it.rar].label + " · " + itemStatsText(it) + (eqSlot2 ? " · equipado em " + SLOT_LABEL[eqSlot2] : "") + " — toque para ver detalhes";
+              cell.addEventListener("click", function () { bagSel = { itemId: id, slotKey: eqSlot2 || equipSlotKeyFor(it) }; renderGearPanel(); renderBagPanes(); });
               eg.appendChild(cell);
             });
           }
@@ -12428,79 +12671,190 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           scheduleMinaSave();
           renderMinaAll();
         }
+        /* v30 · EquipmentManager: equipar confere o tipo × slot; anéis têm
+           DOIS slots (aneis = Ring 1, anel2 = Ring 2) — com o Ring 1 ocupado
+           por outro anel, o novo vai para o Ring 2; trocar com o slot
+           ocupado devolve o item antigo para a mochila (ele sai do slot e
+           volta a aparecer na grade, sem sair da coleção do jogador). */
+        function equipSlotKeyFor(it) {
+          if (!it) return null;
+          if (it.slot === "aneis") {
+            if (S.eqItems.aneis === it.id) return "aneis";
+            if (S.eqItems.anel2 === it.id) return "anel2";
+            if (!S.eqItems.aneis) return "aneis";
+            if (!S.eqItems.anel2) return "anel2";
+            return "aneis";
+          }
+          return it.slot;
+        }
+        function equippedSlotOf(id) {
+          for (var k in S.eqItems) if (S.eqItems[k] === id) return k;
+          return null;
+        }
+        function unequipSlot(slotKey) {
+          var id = S.eqItems[slotKey];
+          if (!id) return;
+          var it = findShopItem(id);
+          delete S.eqItems[slotKey];
+          setMinaMsg((it ? it.name : "Item") + " desequipado — voltou para a mochila.", "");
+          if (typeof presenceBeatNow === "function") presenceBeatNow();
+          scheduleMinaSave();
+          renderMinaAll();
+        }
         function equipShopItem(id) {
           var it = findShopItem(id);
           if (!it || S.items.indexOf(id) === -1) return;
-          if (S.eqItems[it.slot] === id) {
+          var slotKey = equipSlotKeyFor(it);
+          if (S.eqItems[slotKey] === id) {
             selEnh = { kind: "shop", id: id };
             goPanel("sProfile", "equip");
             renderGear(); renderMainStones(); renderEnhance();
             setMinaMsg(it.name + " já está equipado — a forja abriu para você refinar o item.", "");
             return;
           }
-          S.eqItems[it.slot] = id;
-          setMinaMsg(it.name + " equipado! Ele aparece no seu minerador.", "win");
+          var oldId = S.eqItems[slotKey];
+          var oldIt = oldId && oldId !== id ? findShopItem(oldId) : null;
+          S.eqItems[slotKey] = id;
+          setMinaMsg(it.name + " equipado!" + (oldIt ? " " + oldIt.name + " voltou para a mochila." : "") + " O visual já aparece no seu personagem.", "win");
+          if (typeof presenceBeatNow === "function") presenceBeatNow();
           scheduleMinaSave();
           renderMinaAll();
         }
         function renderGearPanel() {
+          /* v30 · Bag nova: boneco em camadas no centro e os 11 slots ao
+             redor (Helmet, Necklace, Armor, Weapon, Shield, Legs, Boots,
+             Cape, Ring 1, Ring 2, Amulet). Slot mostra ícone, borda da
+             raridade, +N e nome; vazio mostra o nome do slot. Tocar num
+             slot ou num item da grade abre os detalhes com Equipar /
+             Desequipar — nada aqui é decorativo. */
           var wrap = document.getElementById("sGearWrap");
           if (!wrap) return;
           wrap.innerHTML = "";
-          var cols = [["elmo", "peito", "pernas", "pes"], null, ["capa", "aneis", "colar", "trofeu"]];
+          var cols = [["elmo", "peito", "arma", "pernas", "aneis"], null, ["colar", "escudo", "capa", "pes", "anel2", "trofeu"]];
           cols.forEach(function (colSlots, ci) {
             if (ci === 1) {
               var fig = document.createElement("div");
-              fig.className = "gear-fig";
+              fig.className = "bag2-fig";
               var cv = document.createElement("canvas");
-              drawAvatarPreview(cv, findSkin("avatar", S.skinsEq.avatar) || SKINS.avatar[0]);
+              cv.width = 108; cv.height = 158;
+              var av = findSkin("avatar", S.skinsEq.avatar) || SKINS.avatar[0];
+              var eqIds = Object.keys(S.eqItems).map(function (k) { return S.eqItems[k]; }).filter(Boolean);
+              drawDollCanvas(cv, av.sheetOutfit || "gelo", eqIds);
               fig.appendChild(cv);
               var nm = document.createElement("span");
               nm.textContent = charName || "Minerador";
               fig.appendChild(nm);
               var pw = document.createElement("small");
-              pw.textContent = "ATK " + fmtPts(clickDmg());
+              var ss2 = shopStats();
+              pw.textContent = "ATK " + fmtPts(clickDmg()) + " · DEF " + fmtPts(ss2.def) + " · HP " + fmtPts(battleMaxHp()) + " · MP " + fmtPts(manaMax()) + " · Vel +" + ss2.spd + "% · Crít +" + ss2.crit + "%";
               fig.appendChild(pw);
               wrap.appendChild(fig);
               return;
             }
             var col = document.createElement("div");
-            col.style.display = "flex";
-            col.style.flexDirection = "column";
-            col.style.gap = "8px";
+            col.className = "bag2-col";
             colSlots.forEach(function (slot) {
               var it = S.eqItems[slot] ? findShopItem(S.eqItems[slot]) : null;
               var b = document.createElement("button");
               b.type = "button";
-              b.className = "gear-slot" + (it ? "" : " empty");
+              b.className = "bag2-slot" + (it ? "" : " empty") + (bagSel && bagSel.slotKey === slot ? " sel" : "");
+              if (it) b.style.borderColor = RARITIES[it.rar].color;
               if (it) {
-                var icv = document.createElement("canvas");
-                icv.width = ITEM_MAPS[it.map][0].length; icv.height = ITEM_MAPS[it.map].length;
-                drawItemIcon(icv, it);
+                var icv = itemIconCanvas(it);
+                icv.style.width = "44px"; icv.style.height = "44px";
                 b.appendChild(icv);
-                var pl = document.createElement("span");
-                pl.className = "plus";
-                pl.textContent = "+" + (S.eqPlus[it.id] || 0);
-                b.appendChild(pl);
-                var sn = document.createElement("small");
-                sn.className = "sl";
-                sn.textContent = it.name;
-                b.appendChild(sn);
-                b.title = it.name + " · refino +" + (S.eqPlus[it.id] || 0) + " — toque para refinar na forja";
-                b.addEventListener("click", function () {
-                  selEnh = { kind: "shop", id: it.id };
-                  goPanel("sProfile", "equip");
-                  renderGear(); renderMainStones(); renderEnhance();
-                });
+                if (S.eqPlus[it.id]) {
+                  var pl = document.createElement("span");
+                  pl.className = "plus";
+                  pl.textContent = "+" + S.eqPlus[it.id];
+                  b.appendChild(pl);
+                }
+                b.title = it.name + " · " + RARITIES[it.rar].label + " · refino +" + (S.eqPlus[it.id] || 0) + " — toque para ver e desequipar";
+                b.addEventListener("click", function () { bagSel = { slotKey: slot, itemId: it.id }; renderGearPanel(); renderEquipDetail(); renderBagPanes(); });
               } else {
-                b.innerHTML = "<small class=\"sl\">" + SLOT_LABEL[slot] + "</small>";
-                b.title = SLOT_LABEL[slot] + " vazio — compre na loja CASH";
+                b.title = SLOT_LABEL[slot] + " vazio — compre na loja CASH ou equipe um item da grade";
+                b.addEventListener("click", function () { bagSel = { slotKey: slot, itemId: null }; renderGearPanel(); renderEquipDetail(); renderBagPanes(); });
               }
+              var sn = document.createElement("small");
+              sn.className = "sl";
+              sn.textContent = SLOT_LABEL[slot];
+              b.appendChild(sn);
               col.appendChild(b);
             });
             wrap.appendChild(col);
           });
+          renderEquipDetail();
         }
+        /* detalhe do item selecionado na Bag nova: nome, raridade,
+           atributos reais e o botão Equipar/Desequipar */
+        var bagSel = null;
+        var equipSortMode = "raridade";
+        function itemStatsText(it) {
+          var parts = [];
+          var st = it.st || {};
+          if (st.dmg) parts.push("ATK +" + st.dmg);
+          if (st.def) parts.push("DEF +" + st.def);
+          if (st.hp) parts.push("HP +" + st.hp);
+          if (st.mp) parts.push("MP +" + st.mp);
+          if (st.spd) parts.push("Velocidade +" + st.spd + "%");
+          if (st.crit) parts.push("Crítico +" + st.crit + "%");
+          if (st.luck) parts.push("Sorte +" + st.luck);
+          return parts.length ? parts.join(" · ") : "Sem atributos";
+        }
+        function renderEquipDetail() {
+          var box = document.getElementById("sEquipDetail");
+          if (!box) return;
+          if (!bagSel || (!bagSel.itemId && !bagSel.slotKey)) {
+            box.innerHTML = '<p class="shop-note">Toque num slot do boneco ou num item da grade para ver os detalhes e equipar ou desequipar.</p>';
+            return;
+          }
+          box.innerHTML = "";
+          if (!bagSel.itemId) {
+            var h0 = document.createElement("h4");
+            h0.textContent = SLOT_LABEL[bagSel.slotKey] + " — vazio";
+            box.appendChild(h0);
+            var p0 = document.createElement("p");
+            p0.textContent = "Nenhum item neste slot. Compre na loja CASH ou toque num item da grade abaixo e em Equipar.";
+            box.appendChild(p0);
+            return;
+          }
+          var it = findShopItem(bagSel.itemId);
+          if (!it) { bagSel = null; return; }
+          var eqSlot = equippedSlotOf(it.id);
+          var h = document.createElement("h4");
+          h.textContent = it.name + (S.eqPlus[it.id] ? " +" + S.eqPlus[it.id] : "");
+          h.style.color = RARITIES[it.rar].color;
+          box.appendChild(h);
+          var p1 = document.createElement("p");
+          p1.textContent = SLOT_LABEL[eqSlot || equipSlotKeyFor(it)] + " · " + RARITIES[it.rar].label + (it.set ? " · Conjunto " + it.set : "");
+          box.appendChild(p1);
+          var p2 = document.createElement("p");
+          p2.textContent = itemStatsText(it) + ((S.eqPlus[it.id] || 0) ? " · refino +" + S.eqPlus[it.id] + " (atributos ×" + (1 + 0.15 * S.eqPlus[it.id]).toFixed(2).replace(".", ",") + ")" : "");
+          box.appendChild(p2);
+          var acts = document.createElement("div");
+          acts.className = "bag2-actions";
+          if (eqSlot) {
+            var un = document.createElement("button");
+            un.type = "button"; un.className = "btn btn-ghost btn-sm"; un.textContent = "Desequipar";
+            un.addEventListener("click", function () { unequipSlot(eqSlot); bagSel = { slotKey: eqSlot, itemId: null }; renderGearPanel(); renderBagPanes(); });
+            acts.appendChild(un);
+            var fg = document.createElement("button");
+            fg.type = "button"; fg.className = "btn btn-accent btn-sm"; fg.textContent = "Refinar na forja";
+            fg.addEventListener("click", function () { selEnh = { kind: "shop", id: it.id }; goPanel("sProfile", "equip"); renderGear(); renderMainStones(); renderEnhance(); });
+            acts.appendChild(fg);
+          } else {
+            var eq = document.createElement("button");
+            eq.type = "button"; eq.className = "btn btn-accent btn-sm"; eq.textContent = "Equipar";
+            eq.addEventListener("click", function () { equipShopItem(it.id); bagSel = { slotKey: equipSlotKeyFor(it), itemId: it.id }; renderGearPanel(); renderBagPanes(); });
+            acts.appendChild(eq);
+          }
+          box.appendChild(acts);
+        }
+        var equipSortEl = document.getElementById("sEquipSort");
+        if (equipSortEl) equipSortEl.addEventListener("change", function () { equipSortMode = equipSortEl.value; renderBagPanes(); });
+        var inspectCloseEl = document.getElementById("sInspectClose");
+        if (inspectCloseEl) inspectCloseEl.addEventListener("click", function () { goPanel("sSocial"); });
+
         /* ---------- Ruby Shop ---------- */
         var shopTab = "cash", shopSel = null, shopKey = "";
         function dayKey() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
@@ -12799,6 +13153,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           sControlPanel: "Painel do Minerador",
           sShop: "Ruby Shop · Loja",
           sStones: "Mochila · Bag",
+          sInspect: "Inspecionar jogador",
           sCrystal: "Crystal · Pedras Evolutivas",
           sProfile: "Perfil · Stats & Equipamentos",
           sPets: "Mascotes",
