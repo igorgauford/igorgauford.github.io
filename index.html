@@ -36,7 +36,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 65;
+      var SITE_VERSION = 66;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -2815,18 +2815,18 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <div class="field">
                   <label>Escolha a aparência</label>
                   <div class="char-skins" id="charSkins">
-                    <label class="skin-opt sel"><input type="radio" name="charSkin" value="afro" checked /><img src="assets/painel/heroi_afro_frente.png?v=65" alt="" /><span>Herói afro</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="chapeu" /><img src="assets/painel/chapeu_preto_frente.png?v=65" alt="" /><span>Chapéu preto</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="ruiva" /><img src="assets/painel/ruiva_frente.png?v=65" alt="" /><span>Ruiva</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="bone" /><img src="assets/painel/bone_verde_frente.png?v=65" alt="" /><span>Boné verde</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="garcom" /><img src="assets/painel/garcom_frente.png?v=65" alt="" /><span>Garçom</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="executiva" /><img src="assets/painel/executiva_frente.png?v=65" alt="" /><span>Executiva</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="moca_vestido" /><img src="assets/painel/moca_vestido_frente.png?v=65" alt="" /><span>Moça de vestido</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="bone_vermelho" /><img src="assets/painel/bone_vermelho_frente.png?v=65" alt="" /><span>Boné vermelho</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="ruivo_moletom" /><img src="assets/painel/ruivo_moletom_frente.png?v=65" alt="" /><span>Ruivo de moletom</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="loira_vestido" /><img src="assets/painel/loira_vestido_frente.png?v=65" alt="" /><span>Loira de vestido</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="barbudo_terno" /><img src="assets/painel/barbudo_terno_frente.png?v=65" alt="" /><span>Barbudo de terno</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="cabelo_roxo" /><img src="assets/painel/cabelo_roxo_frente.png?v=65" alt="" /><span>Cabelo roxo</span></label>
+                    <label class="skin-opt sel"><input type="radio" name="charSkin" value="afro" checked /><img src="assets/painel/heroi_afro_frente.png?v=66" alt="" /><span>Herói afro</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="chapeu" /><img src="assets/painel/chapeu_preto_frente.png?v=66" alt="" /><span>Chapéu preto</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="ruiva" /><img src="assets/painel/ruiva_frente.png?v=66" alt="" /><span>Ruiva</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="bone" /><img src="assets/painel/bone_verde_frente.png?v=66" alt="" /><span>Boné verde</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="garcom" /><img src="assets/painel/garcom_frente.png?v=66" alt="" /><span>Garçom</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="executiva" /><img src="assets/painel/executiva_frente.png?v=66" alt="" /><span>Executiva</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="moca_vestido" /><img src="assets/painel/moca_vestido_frente.png?v=66" alt="" /><span>Moça de vestido</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="bone_vermelho" /><img src="assets/painel/bone_vermelho_frente.png?v=66" alt="" /><span>Boné vermelho</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="ruivo_moletom" /><img src="assets/painel/ruivo_moletom_frente.png?v=66" alt="" /><span>Ruivo de moletom</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="loira_vestido" /><img src="assets/painel/loira_vestido_frente.png?v=66" alt="" /><span>Loira de vestido</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="barbudo_terno" /><img src="assets/painel/barbudo_terno_frente.png?v=66" alt="" /><span>Barbudo de terno</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="cabelo_roxo" /><img src="assets/painel/cabelo_roxo_frente.png?v=66" alt="" /><span>Cabelo roxo</span></label>
                   </div>
                 </div>
                 <p class="char-err" id="charErr" aria-live="polite"></p>
@@ -4149,7 +4149,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            1 aberto, 3 assento = só passo final), SENTAR AUTOMÁTICO
            ao chegar num assento, chat máx. 100 caracteres com trava
            de flood e histórico das ÚLTIMAS 1 HORA. Moradores: SÓ 5,
-           mudos. Pets: SÓ 3 passeando. Montarias: 7, só na externa.
+           mudos. Pets: SÓ 3 passeando, pequenos e afastados.
+           Montarias: NENHUMA (removidas na v66 — não estão na
+           referência e amontoadas na externa tapavam a piscina).
            No celular, o andar é pelo JOYSTICK FLUTUANTE que aparece
            onde o dedo toca (igual ao Harcal); no PC, WASD/setas ou
            clique no chão. A engrenagem abre as CONFIGURAÇÕES (zoom,
@@ -4216,7 +4218,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         /* monitor da análise do dia: tela pendurada na parede
            esquerda, com o placar −100..+100 e os botões COMPRAR /
            AGUARDAR / VENDER (o desenho é o roomDrawPanel) */
-        var ROOM_PANEL = { x: 170, y: 190, w: 290, h: 168 };   /* v65 · a tela da análise fica pendurada na parede esquerda, sobre a faixa da parede (sem cobrir o jardim da frente) */
+        var ROOM_PANEL = { x: 216, y: 200, w: 290, h: 168 };   /* v66 · monitor de parede em ESCALA NORMAL: o desenho interno (290×168) é renderizado com escala 0.5 (≈151×90 na parede esquerda, no trecho livre ao lado do lounge — sem cobrir janela, porta nem jardim) */
         var ROOM_COIN_META = {
           "bitcoin": { label: "BITCOIN", sym: "BTC" },
           "usd-coin": { label: "USDC", sym: "USDC" }
@@ -4325,103 +4327,101 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           "quarto_tile_cinza", "quarto_parede_bar_dir", "quarto_palco", "quarto_booth_u", "quarto_quiosque_bar",
           "quarto_piscina_grande", "quarto_mesa_guarda_sol_vermelho", "quarto_pergola_rede"
         ].forEach(function (k) { roomLoadSprite(k, "assets/painel/" + k + ".png?v=" + SITE_VERSION); });   /* v65 · ?v=<SITE_VERSION>: depois de uma atualização o navegador NUNCA serve sprite velha do cache */
-        /* MÓVEIS NA GRADE (v65 · QUARTO DE 450 TILES, layout_quarto450.json
-           do Igor, fiel à imagem dele): gx, gy = tile do canto do fundo da
+        /* MÓVEIS NA GRADE (v66 · QUARTO DE 450 TILES, REMONTADO pela
+           imagem de referência do Igor): gx, gy = tile do canto do fundo da
            pegada; w, h = pegada em tiles. O sprite entra no tamanho natural,
            com a base ancorada no canto da frente da pegada. coin = estação
            com computador: o preço do Bitcoin flutua ao vivo sobre ela.
            seatDir/seatTiles = assentos (estado 3, só passo final, com a
-           rotação do móvel). Zonas: escritório gx 0–18/gy 0–5, bar
-           gx 19–29/gy 0–5 (parede escura), lounge gx 2–18/gy 6–11 (piso
-           cinza) e a externa (areia/grama/deck) no resto do mapa. */
+           rotação do móvel). CORREÇÃO v66: a montagem da v65 empilhava
+           peças (mesa de piquenique DENTRO do sofá de canto e da jacuzzi,
+           tocha dentro da mesa de vidro, poste dentro do lago, mesa
+           executiva duplicada no meio do lounge) e encostava sprites
+           maiores que a pegada uns nos outros. Agora NENHUMA pegada
+           sobrepõe outra (só o troféu sobre o palco, que é proposital)
+           e toda peça grande tem pelo menos 1 tile de respiro das
+           vizinhas, como na referência: palco do troféu na ponta do
+           escritório, mesa executiva no centro com a segunda estação
+           junto às janelas, booth em U e balcões no bar, lounge espaçado
+           no piso cinza e a externa com piscina, jacuzzi, quiosque,
+           mesas de piquenique, guarda-sóis, pérgola, lago e cachoeira
+           cada um no seu lugar, com os corredores livres. Zonas:
+           escritório gx 0–19/gy 0–5, bar gx 19–29/gy 0–5 (parede
+           escura), lounge gx 2–18/gy 6–11 (piso cinza) e a externa
+           (areia/grama/deck) no resto do mapa. */
         var ROOM_FURNITURE = [
           /* ---------- ESCRITÓRIO (madeira, canto superior esquerdo) ---------- */
           { key: "quarto_palco", gx: 0, gy: 4, w: 4, h: 3, name: "Palco de madeira", status: "patamar com escada; o trofeu fica em cima" },
           { key: "esc_trofeu", gx: 1, gy: 5, w: 1, h: 1, yBoost: 3, name: "Troféu", status: "taça dourada sobre o palco" },
-          { key: "esc_mesa_executiva_pc", gx: 4, gy: 1, w: 3, h: 2, coin: "bitcoin", name: "Mesa executiva com PC", status: "a mesa do chefe, com monitor e teclado" },
-          { key: "esc_cadeira_preta", gx: 5, gy: 0, w: 1, h: 1, seatDir: 4, name: "Cadeira do chefe", status: "atrás da mesa executiva — clique para sentar" },
-          { key: "esc_cadeira_bege", gx: 4, gy: 3, w: 1, h: 1, seatDir: 0, name: "Cadeira de visita", status: "tecido bege — clique para sentar" },
+          { key: "esc_mesa_executiva_pc", gx: 6, gy: 1, w: 3, h: 2, coin: "bitcoin", name: "Mesa executiva com PC", status: "a mesa do chefe, com monitor e teclado" },
+          { key: "esc_cadeira_preta", gx: 7, gy: 0, w: 1, h: 1, seatDir: 4, name: "Cadeira do chefe", status: "atrás da mesa executiva — clique para sentar" },
           { key: "esc_cadeira_bege", gx: 6, gy: 3, w: 1, h: 1, seatDir: 0, name: "Cadeira de visita", status: "tecido bege — clique para sentar" },
-          /* ---------- ÁREA EXTERNA (areia, grama e deck) ---------- */
-          { key: "esc_mesa_executiva_v2", gx: 0, gy: 7, w: 3, h: 2, name: "Mesa executiva", status: "livro e papéis sobre a mesa" },
-          { key: "esc_cadeira_preta_v2", gx: 1, gy: 9, w: 1, h: 1, seatDir: 0, name: "Cadeira de couro", status: "preta, com rodinhas — clique para sentar" },
-          /* ---------- ESCRITÓRIO (madeira, canto superior esquerdo) ---------- */
+          { key: "esc_cadeira_bege", gx: 8, gy: 3, w: 1, h: 1, seatDir: 0, name: "Cadeira de visita", status: "tecido bege — clique para sentar" },
+          { key: "esc_mesa_executiva_pc_v2", gx: 2, gy: 1, w: 3, h: 2, coin: "bitcoin", name: "Mesa com PC", status: "a segunda estação de trabalho, junto à parede das janelas" },
+          { key: "esc_cadeira_preta_v2", gx: 3, gy: 3, w: 1, h: 1, seatDir: 0, name: "Cadeira de couro", status: "preta, com rodinhas — clique para sentar" },
           { key: "esc_armario_vidro", gx: 0, gy: 0, w: 1, h: 1, name: "Armário de vidro", status: "documentos e pastas do escritório" },
           { key: "esc_arquivo_alto", gx: 0, gy: 1, w: 1, h: 1, name: "Arquivo alto", status: "quatro gavetas de contratos" },
           { key: "esc_bebedouro", gx: 0, gy: 2, w: 1, h: 1, name: "Bebedouro", status: "água gelada para a equipe" },
           { key: "esc_planta_grande", gx: 0, gy: 3, w: 1, h: 1, name: "Planta grande", status: "vaso quadrado preto" },
-          { key: "esc_cafeteira_mesa", gx: 7, gy: 0, w: 1, h: 1, name: "Mesinha do café", status: "máquina de espresso no canto" },
-          { key: "esc_impressora", gx: 8, gy: 0, w: 1, h: 1, name: "Impressora", status: "multifuncional com a bandeja aberta" },
-          { key: "esc_gaveteiro_lampada", gx: 9, gy: 0, w: 1, h: 1, name: "Gaveteiro com luminária", status: "a luminária fica acesa o dia todo" },
-          { key: "esc_estante_escritorio", gx: 10, gy: 0, w: 2, h: 1, name: "Estante do escritório", status: "livros e caixas de arquivo" },
-          { key: "esc_geladeira", gx: 12, gy: 0, w: 1, h: 1, name: "Frigobar", status: "latinhas geladas atrás do vidro" },
-          { key: "esc_banner_btc", gx: 12, gy: 1, w: 1, h: 1, name: "Estandarte Bitcoin", status: "o ₿ dourado do escritório" },
-          { key: "ext_torre_som", gx: 18, gy: 0, w: 1, h: 1, name: "Torre de som", status: "na entrada do bar" },
-          /* ---------- BAR (parede escura, canto superior direito) ---------- */
-          { key: "ext_balcao_bar", gx: 23, gy: 0, w: 3, h: 2, name: "Balcão do bar", status: "torneiras e garrafas" },
-          { key: "ext_balcao_cafe", gx: 26, gy: 0, w: 3, h: 2, name: "Balcão do café", status: "o trecho da máquina de café do bar" },
-          { key: "ext_banqueta_branca", gx: 23, gy: 2, w: 1, h: 1, seatDir: 0, name: "Banqueta", status: "clique para sentar no balcão" },
-          { key: "ext_banqueta_preta", gx: 24, gy: 2, w: 1, h: 1, seatDir: 0, name: "Banqueta", status: "clique para sentar no balcão" },
-          { key: "ext_banqueta_vermelha", gx: 26, gy: 2, w: 1, h: 1, seatDir: 0, name: "Banqueta", status: "clique para sentar no balcão" },
-          { key: "ext_banqueta_vermelha", gx: 27, gy: 2, w: 1, h: 1, seatDir: 0, name: "Banqueta", status: "clique para sentar no balcão" },
-          { key: "quarto_booth_u", gx: 20, gy: 0, w: 3, h: 3, seatTiles: [[0,0,4],[1,0,4],[2,0,4],[0,1,2],[1,1,4],[2,1,6],[0,2,0],[1,2,0],[2,2,0]], name: "Booth vermelho em U", status: "sofá em U com mesa redonda — clique para sentar" },
-          { key: "ext_jukebox", gx: 19, gy: 1, w: 1, h: 1, name: "Jukebox", status: "as músicas do bar saem daqui" },
-          /* ---------- ESCRITÓRIO (madeira, canto superior esquerdo) ---------- */
+          { key: "esc_cafeteira_mesa", gx: 10, gy: 0, w: 1, h: 1, name: "Mesinha do café", status: "máquina de espresso no canto" },
+          { key: "esc_impressora", gx: 11, gy: 0, w: 1, h: 1, name: "Impressora", status: "multifuncional com a bandeja aberta" },
+          { key: "esc_gaveteiro_lampada", gx: 12, gy: 0, w: 1, h: 1, name: "Gaveteiro com luminária", status: "a luminária fica acesa o dia todo" },
+          { key: "esc_banner_btc", gx: 13, gy: 1, w: 1, h: 1, name: "Estandarte Bitcoin", status: "o ₿ dourado do escritório" },
+          { key: "esc_geladeira", gx: 15, gy: 0, w: 1, h: 1, name: "Frigobar", status: "latinhas geladas atrás do vidro" },
+          { key: "esc_estante_escritorio", gx: 17, gy: 0, w: 2, h: 1, name: "Estante do escritório", status: "livros e caixas de arquivo" },
+          { key: "ext_torre_som", gx: 19, gy: 0, w: 1, h: 1, name: "Torre de som", status: "na entrada do bar" },
           { key: "ext_microfone", gx: 17, gy: 4, w: 1, h: 1, name: "Pedestal de microfone", status: "pronto para o karaokê" },
-          { key: "ext_microfone", gx: 18, gy: 5, w: 1, h: 1, name: "Pedestal de microfone", status: "pronto para o karaokê" },
+          { key: "ext_microfone", gx: 19, gy: 4, w: 1, h: 1, name: "Pedestal de microfone", status: "pronto para o karaokê" },
           { key: "esc_divisoria_vidro", gx: 10, gy: 5, w: 2, h: 1, name: "Divisória de vidro", status: "separa o escritório do lounge" },
           { key: "esc_divisoria_vidro", gx: 12, gy: 5, w: 2, h: 1, name: "Divisória de vidro", status: "separa o escritório do lounge" },
           { key: "ext_corda_veludo", gx: 14, gy: 5, w: 2, h: 1, name: "Cordão de veludo", status: "a entrada VIP do lounge" },
           { key: "ext_corda_veludo", gx: 16, gy: 5, w: 2, h: 1, name: "Cordão de veludo", status: "a entrada VIP do lounge" },
+          /* ---------- BAR (parede escura, canto superior direito) ---------- */
+          { key: "quarto_booth_u", gx: 20, gy: 0, w: 3, h: 3, seatTiles: [[0,0,4],[1,0,4],[2,0,4],[0,1,2],[1,1,4],[2,1,6],[0,2,0],[1,2,0],[2,2,0]], name: "Booth vermelho em U", status: "sofá em U com mesa redonda — clique para sentar" },
+          { key: "ext_jukebox", gx: 19, gy: 1, w: 1, h: 1, name: "Jukebox", status: "as músicas do bar saem daqui" },
+          { key: "ext_balcao_bar", gx: 24, gy: 0, w: 3, h: 2, name: "Balcão do bar", status: "torneiras e garrafas" },
+          { key: "ext_balcao_cafe", gx: 27, gy: 0, w: 3, h: 2, name: "Balcão do café", status: "o trecho da máquina de café do bar" },
+          { key: "ext_banqueta_branca", gx: 24, gy: 2, w: 1, h: 1, seatDir: 0, name: "Banqueta", status: "clique para sentar no balcão" },
+          { key: "ext_banqueta_preta", gx: 25, gy: 2, w: 1, h: 1, seatDir: 0, name: "Banqueta", status: "clique para sentar no balcão" },
+          { key: "ext_banqueta_vermelha", gx: 27, gy: 2, w: 1, h: 1, seatDir: 0, name: "Banqueta", status: "clique para sentar no balcão" },
+          { key: "ext_banqueta_vermelha", gx: 28, gy: 2, w: 1, h: 1, seatDir: 0, name: "Banqueta", status: "clique para sentar no balcão" },
+          { key: "ext_balanco", gx: 20, gy: 4, w: 3, h: 2, name: "Balanço de madeira", status: "na saída do bar, de frente para a externa" },
+          { key: "ext_palmeira1a", gx: 27, gy: 3, w: 2, h: 2, anim: { frames: ["ext_palmeira1a", "ext_palmeira1b"], period: 1200 }, name: "Palmeira", status: "balança com o vento" },
           /* ---------- LOUNGE (piso cinza, centro) ---------- */
-          { key: "esc_sofa_preto3", gx: 6, gy: 6, w: 3, h: 1, seatDir: 4, name: "Sofá preto de 3 lugares", status: "couro preto, estrutura cromada — clique para sentar" },
-          { key: "esc_mesa_centro", gx: 6, gy: 8, w: 2, h: 1, name: "Mesa de centro", status: "madeira com tampo escuro" },
+          { key: "esc_sofa_preto3", gx: 5, gy: 6, w: 3, h: 1, seatDir: 4, name: "Sofá preto de 3 lugares", status: "couro preto, estrutura cromada — clique para sentar" },
+          { key: "esc_mesa_centro", gx: 5, gy: 8, w: 2, h: 1, name: "Mesa de centro", status: "madeira com tampo escuro" },
           { key: "esc_poltrona_branca", gx: 9, gy: 7, w: 1, h: 1, seatDir: 4, name: "Poltrona creme", status: "clique para sentar" },
           { key: "esc_poltrona_marrom", gx: 9, gy: 9, w: 1, h: 1, seatDir: 0, name: "Poltrona marrom", status: "clique para sentar" },
           { key: "ext_sofa_canto_creme", gx: 11, gy: 7, w: 3, h: 2, seatTiles: [[0,0,4],[1,0,4],[2,0,4],[0,1,0],[1,1,0],[2,1,0]], name: "Sofá de canto creme", status: "o canto creme do lounge — clique para sentar" },
-          { key: "esc_mesa_centro_vidro", gx: 12, gy: 9, w: 2, h: 1, name: "Mesa de centro de vidro", status: "no meio do lounge" },
-          { key: "esc_sofa_preto2", gx: 4, gy: 10, w: 2, h: 1, seatDir: 0, name: "Sofá preto de 2 lugares", status: "clique para sentar" },
-          { key: "esc_gaveteiro_lampada", gx: 14, gy: 8, w: 1, h: 1, name: "Gaveteiro com luminária", status: "luz quente no lounge" },
-          { key: "esc_planta_grande", gx: 15, gy: 10, w: 1, h: 1, name: "Planta grande", status: "o verde do lounge" },
+          { key: "esc_mesa_centro_vidro", gx: 11, gy: 10, w: 2, h: 1, name: "Mesa de centro de vidro", status: "no meio do lounge" },
+          { key: "esc_sofa_preto2", gx: 3, gy: 10, w: 2, h: 1, seatDir: 0, name: "Sofá preto de 2 lugares", status: "clique para sentar" },
+          { key: "esc_gaveteiro_lampada", gx: 16, gy: 7, w: 1, h: 1, name: "Gaveteiro com luminária", status: "luz quente no lounge" },
+          { key: "esc_planta_grande", gx: 16, gy: 10, w: 1, h: 1, name: "Planta grande", status: "o verde do lounge" },
           { key: "ext_corda_veludo", gx: 2, gy: 11, w: 2, h: 1, name: "Cordão de veludo", status: "a borda VIP do lounge" },
-          { key: "ext_mesa_piquenique", gx: 17, gy: 6, w: 3, h: 2, name: "Mesa de piquenique", status: "para comer ao ar livre" },
-          { key: "ext_mesa_piquenique", gx: 13, gy: 7, w: 3, h: 2, name: "Mesa de piquenique", status: "para comer ao ar livre" },
-          /* ---------- BAR (parede escura, canto superior direito) ---------- */
-          { key: "ext_balanco", gx: 21, gy: 5, w: 3, h: 2, name: "Balanço de madeira", status: "sob o pergolado, de frente para a externa" },
-          { key: "quarto_quiosque_bar", gx: 25, gy: 5, w: 4, h: 3, name: "Quiosque-bar tiki", status: "balcão de palha com garrafas — o bar da piscina" },
           /* ---------- ÁREA EXTERNA (areia, grama e deck) ---------- */
+          { key: "ext_mesa_piquenique", gx: 18, gy: 6, w: 3, h: 2, name: "Mesa de piquenique", status: "para comer ao ar livre" },
+          { key: "ext_mesa_piquenique", gx: 22, gy: 7, w: 3, h: 2, name: "Mesa de piquenique", status: "para comer ao ar livre" },
+          { key: "quarto_quiosque_bar", gx: 25, gy: 5, w: 4, h: 3, name: "Quiosque-bar tiki", status: "balcão de palha com garrafas — o bar da piscina" },
           { key: "ext_banqueta_amarela", gx: 25, gy: 8, w: 1, h: 1, seatDir: 0, name: "Banqueta do quiosque", status: "clique para sentar no quiosque" },
           { key: "ext_banqueta_amarela", gx: 27, gy: 8, w: 1, h: 1, seatDir: 0, name: "Banqueta do quiosque", status: "clique para sentar no quiosque" },
-          /* ---------- LOUNGE (piso cinza, centro) ---------- */
           { key: "ext_jacuzzi", gx: 15, gy: 8, w: 3, h: 2, name: "Jacuzzi redonda", status: "água borbulhando no deck" },
-          { key: "quarto_piscina_grande", gx: 18, gy: 9, w: 6, h: 4, name: "Piscina", status: "a piscina grande, com escada de inox" },
-          /* ---------- ÁREA EXTERNA (areia, grama e deck) ---------- */
-          { key: "ext_cachoeira1", gx: 27, gy: 10, w: 3, h: 2, anim: { frames: ["ext_cachoeira1", "ext_cachoeira2", "ext_cachoeira3"], period: 450 }, name: "Cachoeira de pedra", status: "cai no laguinho de pedra" },
-          /* ---------- BAR (parede escura, canto superior direito) ---------- */
-          { key: "ext_palmeira1a", gx: 24, gy: 3, w: 2, h: 2, anim: { frames: ["ext_palmeira1a", "ext_palmeira1b"], period: 1200 }, name: "Palmeira", status: "balança com o vento" },
-          /* ---------- ÁREA EXTERNA (areia, grama e deck) ---------- */
+          { key: "quarto_piscina_grande", gx: 19, gy: 9, w: 6, h: 4, name: "Piscina", status: "a piscina grande, com escada de inox" },
+          { key: "ext_cachoeira1", gx: 27, gy: 9, w: 3, h: 2, anim: { frames: ["ext_cachoeira1", "ext_cachoeira2", "ext_cachoeira3"], period: 450 }, name: "Cachoeira de pedra", status: "cai no laguinho de pedra" },
           { key: "ext_palmeira2a", gx: 28, gy: 12, w: 2, h: 2, anim: { frames: ["ext_palmeira2a", "ext_palmeira2b"], period: 1200, off: 600 }, name: "Palmeira", status: "balança com o vento" },
-          { key: "quarto_mesa_guarda_sol_vermelho", gx: 24, gy: 11, w: 3, h: 3, name: "Mesa com guarda-sol vermelho", status: "sombra ao lado da piscina" },
-          /* ---------- LOUNGE (piso cinza, centro) ---------- */
-          { key: "ext_mesa_guarda_sol", gx: 14, gy: 10, w: 3, h: 2, name: "Mesa com guarda-sol branco", status: "mesa redonda com cadeiras de vime" },
-          /* ---------- ÁREA EXTERNA (areia, grama e deck) ---------- */
+          { key: "quarto_mesa_guarda_sol_vermelho", gx: 25, gy: 12, w: 3, h: 3, name: "Mesa com guarda-sol vermelho", status: "sombra ao lado da piscina" },
+          { key: "ext_mesa_guarda_sol", gx: 21, gy: 13, w: 3, h: 2, name: "Mesa com guarda-sol branco", status: "mesa redonda com cadeiras de vime" },
           { key: "ext_lago1", gx: 10, gy: 12, w: 3, h: 2, anim: { frames: ["ext_lago1", "ext_lago2"], period: 800 }, name: "Lago redondo", status: "vitórias-régias e uma flor de lótus" },
-          /* ---------- LOUNGE (piso cinza, centro) ---------- */
-          { key: "quarto_pergola_rede", gx: 4, gy: 11, w: 4, h: 3, name: "Pérgola com rede", status: "rede esticada sob a pérgola de madeira" },
-          /* ---------- ÁREA EXTERNA (areia, grama e deck) ---------- */
+          { key: "quarto_pergola_rede", gx: 3, gy: 12, w: 4, h: 3, name: "Pérgola com rede", status: "rede esticada sob a pérgola de madeira" },
           { key: "ext_barril", gx: 19, gy: 13, w: 1, h: 1, name: "Barril", status: "decorando a borda do deck" },
           { key: "ext_barril", gx: 20, gy: 13, w: 1, h: 1, name: "Barril", status: "decorando a borda do deck" },
-          { key: "ext_barril", gx: 24, gy: 8, w: 1, h: 1, name: "Barril", status: "ao lado do quiosque" },
-          /* ---------- LOUNGE (piso cinza, centro) ---------- */
           { key: "ext_tocha", gx: 13, gy: 9, w: 1, h: 1, name: "Tocha tiki", status: "acesa o dia todo" },
-          /* ---------- ÁREA EXTERNA (areia, grama e deck) ---------- */
-          { key: "ext_tocha", gx: 23, gy: 13, w: 1, h: 1, name: "Tocha tiki", status: "acesa o dia todo" },
+          { key: "ext_tocha", gx: 24, gy: 14, w: 1, h: 1, name: "Tocha tiki", status: "acesa o dia todo" },
           { key: "ext_poste_baixo", gx: 9, gy: 13, w: 1, h: 1, name: "Poste de jardim", status: "ilumina o caminho do lago" },
-          { key: "ext_poste_baixo", gx: 11, gy: 12, w: 1, h: 1, name: "Poste de jardim", status: "ilumina o caminho do lago" },
+          { key: "ext_poste_baixo", gx: 13, gy: 13, w: 1, h: 1, name: "Poste de jardim", status: "ilumina o caminho do lago" },
           { key: "ext_pedras", gx: 13, gy: 14, w: 2, h: 1, name: "Pedras", status: "na borda da grama" },
           { key: "ext_arbusto_flores", gx: 0, gy: 12, w: 1, h: 1, name: "Arbusto de flores", status: "na grama da frente" },
-          { key: "ext_planta_tropical_a", gx: 3, gy: 13, w: 1, h: 1, anim: { frames: ["ext_planta_tropical_a", "ext_planta_tropical_b"], period: 1200 }, name: "Planta tropical", status: "folhas balançando" },
-          { key: "ext_cocos", gx: 27, gy: 13, w: 1, h: 1, name: "Cocos", status: "caíram da palmeira" }
+          { key: "ext_planta_tropical_a", gx: 2, gy: 13, w: 1, h: 1, anim: { frames: ["ext_planta_tropical_a", "ext_planta_tropical_b"], period: 1200 }, name: "Planta tropical", status: "folhas balançando" },
+          { key: "ext_cocos", gx: 28, gy: 14, w: 1, h: 1, name: "Cocos", status: "caíram da palmeira" }
         ];
                 /* PISOS DO QUARTO 450 (v65): o mapa tile a tile do layout do Igor
            (layout_quarto450.json) — uma letra por tile, 30 colunas × 15 linhas:
@@ -4453,7 +4453,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         /* tapetes, plataformas e caminhos desenhados sobre o piso
            (sem colisão): gx, gy = canto do fundo da peça */
         var ROOM_FLOOR_OVERLAYS = [
-          { key: "esc_tapete_escuro", gx: 3, gy: 2 }
+          { key: "esc_tapete_escuro", gx: 5, gy: 2 }
         ];
         /* tiles de ÁGUA ANIMADA (a lagoa da cachoeira): bloqueados,
            desenhados a cada frame com os 3 quadros do kit */
@@ -4512,8 +4512,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            marca o tile como ocupado) */
         var ROOM_NPCS = [
           /* v65 · os mesmos 5 moradores mudos, um por zona do quarto novo */
-          { skin: "executiva", sit: true, x: 5.5, y: 0.5, dir: 4, name: "Marina · gerente", status: "sentada na mesa executiva, trabalhando", fx: "fx_aura_verde", fxOff: 0 },
-          { skin: "bone_vermelho", sit: true, x: 24.5, y: 2.5, dir: 0, name: "Lucas · trader", status: "sentado no balcão do bar, de olho no quadro do Bitcoin" },
+          { skin: "executiva", sit: true, x: 7.5, y: 0.5, dir: 4, name: "Marina · gerente", status: "sentada na mesa executiva, trabalhando", fx: "fx_aura_verde", fxOff: 0 },
+          { skin: "bone_vermelho", sit: true, x: 25.5, y: 2.5, dir: 0, name: "Lucas · trader", status: "sentado no balcão do bar, de olho no quadro do Bitcoin" },
           { skin: "garcom", x: 26.5, y: 6.5, dir: 4, name: "Bia · bartender", status: "no quiosque da piscina, servindo as bebidas", fx: "fx_coracoes", fxOff: 3 },
           { skin: "moca_vestido", sit: true, x: 9.5, y: 7.5, dir: 4, name: "Mel · cliente", status: "sentada no lounge, com o notebook" },
           { skin: "loira_vestido", x: 17.5, y: 10.5, dir: 0, name: "Luna · visitante", status: "na beira da piscina", fx: "fx_aura_azul", fxOff: 6 }
@@ -4523,7 +4523,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            circularem pelo mapa inteiro */
         var ROOM_SPOTS = [
           { x: 8.5, y: 4.5 }, { x: 14.5, y: 3.5 }, { x: 8.5, y: 9.5 }, { x: 17.5, y: 3.5 },
-          { x: 22.5, y: 13.5 }, { x: 8.5, y: 13.5 }, { x: 26.5, y: 9.5 }, { x: 12.5, y: 6.5 }
+          { x: 17.5, y: 13.5 }, { x: 8.5, y: 13.5 }, { x: 26.5, y: 9.5 }, { x: 12.5, y: 6.5 }
         ];
         var ROOM_SPOTS_BOARD = [];
         /* os três personagens móveis: passeiam pelo mapa inteiro
@@ -4751,7 +4751,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            (tile) e um raio — escolhe um tile livre perto, anda até
            lá pelo A*, descansa uns segundos e repete. Não bloqueiam
            tile nenhum: são ambiente.
-           MONTARIAS: as 7 ficam na área externa; clicar numa monta
+           MONTARIAS: REMOVIDAS na v66 (ROOM_MOUNT_DEFS vazio) — o
+           código abaixo fica dormente; clicar numa monta
            nela (o personagem é desenhado SOBRE a sela, deslocado
            para cima por código, e anda com o ciclo da montaria, mais
            rápido); clicar de novo na própria montaria (ou no tile
@@ -4765,7 +4766,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
              um na grama do lago e um no deck da piscina */
           { id: "gato_preto", label: "Gato preto", hx: 13, hy: 11, r: 3 },
           { id: "coelho_branco", label: "Coelho branco", hx: 9, hy: 12, r: 2 },
-          { id: "cachorro_caramelo", label: "Cachorro caramelo", hx: 22, hy: 13, r: 3 }
+          { id: "cachorro_caramelo", label: "Cachorro caramelo", hx: 18, hy: 14, r: 2 }
         ];
         var roomPets = [];
         function roomPetPick(p) {
@@ -4801,15 +4802,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
           roomHits.push({ x: pt.x - 26, y: pt.y - 56, w: 52, h: 58, title: p.def.label, text: "pet da sala, passeando tranquilo" });
         }
-        var ROOM_MOUNT_DEFS = [
-          { id: "cavalo_marrom", label: "Cavalo marrom", hx: 28, hy: 14 },
-          { id: "cavalo_branco", label: "Cavalo branco", hx: 1, hy: 13 },
-          { id: "camelo", label: "Camelo", hx: 16, hy: 14 },
-          { id: "dino", label: "Dinossauro", hx: 26, hy: 14 },
-          { id: "elefante", label: "Elefante", hx: 8, hy: 14 },
-          { id: "unicornio", label: "Unicórnio", hx: 21, hy: 14 },
-          { id: "urso_polar", label: "Urso polar", hx: 13, hy: 13 }
-        ];
+        var ROOM_MOUNT_DEFS = [];   /* v66 · MONTARIAS REMOVIDAS da sala: na referência do Igor não há nenhuma — as 7 ficavam amontoadas na fileira da frente da externa, tapando a piscina e o lago. As funções de desenho/montaria ficam no código, mas sem definições nenhuma montaria é criada. */
         var roomMounts = [];
         function roomDrawMountSprite(x, y, defId, dir, moving, phase) {
           var pt = roomIso(x, y);
@@ -5155,6 +5148,15 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            painel e a cada ~15 min; o resto acompanha as cotações. */
         function roomDrawPanel() {
           var p = ROOM_PANEL, c = roomCtx;
+          /* v66 · ESCALA DE MONITOR DE PAREDE (0.5): todo o desenho
+             interno segue no espaço de projeto 290×168, mas é
+             renderizado pela metade (≈151×90 px de mundo) — nada de
+             painel gigante cobrindo a parede */
+          var PS = 0.5;
+          c.save();
+          c.translate(Math.round(p.x), Math.round(p.y));
+          c.scale(PS, PS);
+          c.translate(-p.x, -p.y);
           /* v62 - a tela fica pendurada na parede esquerda do quarto
              isometrico, sem suporte de chao */
           /* moldura e tela */
@@ -5237,8 +5239,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             c.globalAlpha = 1;
           }
           c.textAlign = "left";
+          c.restore();
           roomHits.push({
-            x: p.x - 6, y: p.y - 6, w: p.w + 12, h: p.h + 30, wide: true,
+            x: p.x - 3, y: p.y - 3, w: Math.round((p.w + 12) * PS), h: Math.round((p.h + 12) * PS) + 12, wide: true,
             title: "Monitor da análise do dia (DCA)",
             text: ana ? (
               "Gráfico: RSI " + Math.round(ana.rsi) + ", " + ana.distTop.toFixed(1).replace(".", ",") + "% do topo de 7 dias · " +
