@@ -31,7 +31,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 41;
+      var SITE_VERSION = 42;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -3903,7 +3903,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            quem já está dentro do jogo também cair na atualização. Por isso
            o version.json precisa trazer {"version": SITE_VERSION,
            "gameVersion": GAME_VERSION} nas duas cópias (raiz e assets/). */
-        var GAME_VERSION = 33;
+        var GAME_VERSION = 34;
         /* ---------- v26: NENHUMA imagem dos pacotes ui-rpg/pack2 entra
            embutida no HTML ----------
            A exportação para o GitHub embute (base64) todo caminho de
@@ -8570,23 +8570,22 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            x 2064..2304, y 1872..2064 e a fonte em 2118..2250 ×
            2144..2272 — os pontos iniciais ficam FORA dos dois). */
         var SHOW_BOSS_DIRS = ["sul", "norte", "leste", "oeste"];
-        /* v41 TESTE: no ar SÓ os bosses 01 (Dragão Vermelho), 02 (Golem de
-           Gelo) e 03 (Treant Ancestral) — os arquivos deles já estão
-           publicados. Os bosses 04–09 ficam DESATIVADOS por enquanto
-           (entradas comentadas logo abaixo, sem apagar código nem
-           arquivos) e voltam na próxima versão. */
+        /* v42: os 9 bosses ATIVOS na vitrine (01–03 já estavam no ar desde
+           a v41; 04–09 reativados agora, com todos os arquivos publicados).
+           Pontos iniciais ajustados para a colisão com VOLUME da v42: os
+           bosses 01 e 02 nasciam colados nos bancos do norte da praça
+           (base dos bancos em y 2112) e o 03 nascia dentro da elipse da
+           fonte — os três desceram/subiram para o piso aberto. */
         var CITY_BOSSES = [
-          { id: "boss-01", name: "Dragão Vermelho", hx: 1920, hy: 2122, x: 1920, y: 2122, face: "sul", tx: 1920, ty: 2122, wait: 0.6, moving: false, phase: 0 },
-          { id: "boss-02", name: "Golem de Gelo", hx: 2448, hy: 2122, x: 2448, y: 2122, face: "sul", tx: 2448, ty: 2122, wait: 1.5, moving: false, phase: 2 },
-          { id: "boss-03", name: "Treant Ancestral", hx: 2184, hy: 2118, x: 2184, y: 2118, face: "sul", tx: 2184, ty: 2118, wait: 2.4, moving: false, phase: 4 }
-          /* v41 TESTE · DESATIVADOS por enquanto (voltam na próxima versão):
+          { id: "boss-01", name: "Dragão Vermelho", hx: 1920, hy: 2162, x: 1920, y: 2162, face: "sul", tx: 1920, ty: 2162, wait: 0.6, moving: false, phase: 0 },
+          { id: "boss-02", name: "Golem de Gelo", hx: 2470, hy: 2162, x: 2470, y: 2162, face: "sul", tx: 2470, ty: 2162, wait: 1.5, moving: false, phase: 2 },
+          { id: "boss-03", name: "Treant Ancestral", hx: 2184, hy: 2096, x: 2184, y: 2096, face: "sul", tx: 2184, ty: 2096, wait: 2.4, moving: false, phase: 4 },
           { id: "boss-04", name: "Demônio Rubro", hx: 1985, hy: 2262, x: 1985, y: 2262, face: "norte", tx: 1985, ty: 2262, wait: 1.1, moving: false, phase: 1 },
           { id: "boss-05", name: "Lich Rei", hx: 2385, hy: 2262, x: 2385, y: 2262, face: "norte", tx: 2385, ty: 2262, wait: 2.0, moving: false, phase: 3 },
           { id: "boss-06", name: "Hidra Sombria", hx: 2184, hy: 1808, x: 2184, y: 1808, face: "sul", tx: 2184, ty: 1808, wait: 0.9, moving: false, phase: 5 },
           { id: "boss-07", name: "Cavaleiro Negro", hx: 2184, hy: 2354, x: 2184, y: 2354, face: "norte", tx: 2184, ty: 2354, wait: 1.8, moving: false, phase: 2 },
           { id: "boss-08", name: "Dragão de Gelo", hx: 1846, hy: 2344, x: 1846, y: 2344, face: "norte", tx: 1846, ty: 2344, wait: 1.3, moving: false, phase: 4 },
           { id: "boss-09", name: "Fênix", hx: 2490, hy: 2344, x: 2490, y: 2344, face: "norte", tx: 2490, ty: 2344, wait: 2.2, moving: false, phase: 1 }
-          */
         ];
         /* pré-carrega os 216 quadros pelo cache de imagens do jogo
            (mesmo caminho do herói da v38: por caminho, nada embutido) */
@@ -8597,20 +8596,70 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 itemSpriteImg("assets/bosses/" + CITY_BOSSES[bi].id + "/" + SHOW_BOSS_DIRS[di] + "-" + fi + ".png");
         })();
         function showBossImg(b, face, frame) { return itemSpriteImg("assets/bosses/" + b.id + "/" + face + "-" + frame + ".png"); }
-        /* ponto válido para os pés de um boss: dentro do raio da casa,
-           fora das áreas que o jogo já barra (cityBlockedAt: prédios,
-           água, cercas, troncos) e fora da plataforma da fonte — a fonte
-           NÃO está em cityBlockedAt (o jogador é empurrado à parte), por
-           isso a elipse dela é testada aqui, com folga */
-        function showBossFree(x, y) {
+        /* ---------- v42 · COLISÃO COM VOLUME dos bosses de vitrine ----------
+           Antes só o PONTO CENTRAL dos pés era testado: o corpo de 96×96
+           atravessava bancos, canteiros e postes e encostava nas casas.
+           Agora vale a CAIXA DOS PÉS (64 de largura × 28 de altura,
+           ancorada nos pés), amostrada em 8 pontos (cantos + meio das
+           bordas). Um ponto barra se estiver: (a) numa área que o jogo já
+           barra (cityBlockedAt: prédios, água, cercas, troncos); (b) na
+           elipse da fonte (a fonte NÃO está em cityBlockedAt — o jogador
+           é empurrado à parte —, por isso ela é testada aqui, com folga);
+           ou (c) dentro de um objeto da praça da lista de obstáculos dos
+           bosses (bancos, canteiros de flores, postes de luz, caixas/
+           barris e tochas de pedestal) — objetos que o JOGADOR pode
+           atravessar, mas os bosses não: eles ficam só no piso aberto. */
+        var SHOW_BOSS_BOX = [[-32, -28], [32, -28], [-32, 0], [32, 0], [0, -28], [0, 0], [-32, -14], [32, -14]];
+        var SHOW_BOSS_OBSTACLES = { "prop-24": 1, "flor-canteiro": 1, "prop-4": 1, "prop-9": 1, "prop-10": 1, "prop-12": 1 };
+        var showBossObstacleRects = null;
+        /* retângulos [x, y, w, h] da faixa do CHÃO de cada objeto-obstáculo
+           de CITY_PROPS (montados uma vez, das posições já deslocadas da
+           praça): nos props "fit" a largura sai da proporção real do
+           sprite (SPR_SZ) na altura desenhada; nos de retângulo, é a
+           própria base do retângulo */
+        function bossObstacleRects() {
+          if (showBossObstacleRects) return showBossObstacleRects;
+          var rects = [];
+          if (typeof CITY_PROPS !== "undefined") {
+            for (var i = 0; i < CITY_PROPS.length; i++) {
+              var p = CITY_PROPS[i];
+              if (!p.name || !SHOW_BOSS_OBSTACLES[p.name]) continue;
+              if (p.fit) {
+                var sz = SPR_SZ[p.name];
+                if (!sz || !sz[1]) continue;
+                var w = p.h * sz[0] / sz[1];
+                rects.push([p.cx - w / 2, p.base - 26, w, 26]);
+              } else if (typeof p.x === "number" && typeof p.w === "number") {
+                rects.push([p.x, p.y + p.h - 26, p.w, 26]);
+              }
+            }
+          }
+          showBossObstacleRects = rects;
+          return rects;
+        }
+        function showBossPointFree(x, y) {
           if (cityBlockedAt(x, y)) return false;
           var fdx = (x - 2184) / 108, fdy = (y - 2208) / 92;
           if (fdx * fdx + fdy * fdy < 1) return false;
+          var obs = bossObstacleRects();
+          for (var i = 0; i < obs.length; i++) {
+            var r = obs[i];
+            if (x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]) return false;
+          }
           return true;
         }
-        /* o caminho em linha reta até o alvo também precisa estar livre
-           (amostrado a cada ~24px), para o boss não tentar atravessar o
-           canto de um prédio nem a fonte entre ele e o destino */
+        /* posição válida para um boss = TODOS os pontos da caixa dos pés
+           livres (x/y são os pés: centro horizontal, base do sprite) */
+        function showBossFree(x, y) {
+          for (var i = 0; i < SHOW_BOSS_BOX.length; i++) {
+            if (!showBossPointFree(x + SHOW_BOSS_BOX[i][0], y + SHOW_BOSS_BOX[i][1])) return false;
+          }
+          return true;
+        }
+        /* o caminho em linha reta até o alvo também precisa estar livre:
+           a CAIXA dos pés é amostrada a cada ~24px do trajeto, para o
+           boss não tentar atravessar o canto de um prédio, um banco nem
+           a fonte entre ele e o destino */
         function showBossPathFree(b, tx, ty) {
           var d = Math.hypot(tx - b.x, ty - b.y), steps = Math.max(1, Math.ceil(d / 24));
           for (var i = 1; i <= steps; i++) {
@@ -8619,10 +8668,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           return true;
         }
         function pickShowBossTarget(b) {
-          /* raio curto ao redor do ponto inicial (~3 tiles): a vizinhança
-             do templo, sem se afastar da área da vitrine */
+          /* v42: raio de passeio MENOR (~2,3 tiles no máximo): os bosses
+             ficam na área aberta ao redor do templo/fonte, longe das
+             fachadas — e o destino só vale com a caixa dos pés inteira
+             livre e o caminho em linha reta desimpedido */
           for (var t = 0; t < 10; t++) {
-            var a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 110;
+            var a = Math.random() * Math.PI * 2, r = 30 + Math.random() * 80;
             var tx = b.hx + Math.cos(a) * r, ty = b.hy + Math.sin(a) * r;
             if (showBossFree(tx, ty) && showBossPathFree(b, tx, ty)) { b.tx = tx; b.ty = ty; return true; }
           }
@@ -8640,25 +8691,30 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (d < 5) { b.moving = false; b.wait = 1.4 + Math.random() * 2.2; continue; }
             b.face = Math.abs(dx) > Math.abs(dy) ? (dx >= 0 ? "leste" : "oeste") : (dy >= 0 ? "sul" : "norte");
             var sp = 30, nx = b.x + dx / d * sp * dt, ny = b.y + dy / d * sp * dt;
+            /* v42: o passo testa a caixa dos pés INTEIRA — se qualquer
+               ponto colidir, o boss PARA (nunca desliza por dentro das
+               coisas) e, ao fim da espera, escolhe outro rumo */
             if (showBossFree(nx, ny)) { b.x = nx; b.y = ny; b.moving = true; }
             else { b.moving = false; b.wait = 0.5; }
           }
         }
         /* placa de nome no estilo das do mundo: nome em dourado sobre
-           placa escura e o selo BOSS em vermelho logo acima */
-        function drawShowBossName(b) {
+           placa escura e o selo BOSS em vermelho logo acima — desenhada
+           no contexto passado (v42: o da fila Y-sort), sempre por cima
+           do sprite do próprio boss */
+        function drawShowBossName(c, b) {
           var topY = b.y - 96;
           var bw = 34;
-          pxRect(sCtx, b.x - bw / 2 - 2, topY - 34, bw + 4, 11, "rgba(10,4,2,.72)");
-          pxRect(sCtx, b.x - bw / 2, topY - 33, bw, 8, "#571c1c");
+          pxRect(c, b.x - bw / 2 - 2, topY - 34, bw + 4, 11, "rgba(10,4,2,.72)");
+          pxRect(c, b.x - bw / 2, topY - 33, bw, 8, "#571c1c");
           pushText("BOSS", b.x, topY - 26, { size: 9, color: "#ff8a75", align: "center" });
           var w = Math.min(120, Math.max(56, b.name.length * 7.4));
-          pxRect(sCtx, b.x - w / 2 - 2, topY - 21, w + 4, 13, "rgba(10,6,2,.72)");
-          pxRect(sCtx, b.x - w / 2, topY - 20, w, 10, "#4a3410");
+          pxRect(c, b.x - w / 2 - 2, topY - 21, w + 4, 13, "rgba(10,6,2,.72)");
+          pxRect(c, b.x - w / 2, topY - 20, w, 10, "#4a3410");
           pushText(b.name, b.x, topY - 11, { size: 11.5, color: "#ffd97a", align: "center" });
         }
-        function drawShowBoss(b) {
-          var c = sCtx; if (!c) return;
+        function drawShowBoss(c, b) {
+          if (!c) return;
           /* andando: cicla os 6 quadros da direção a ~7 FPS; parado:
              quadro 0 da direção atual */
           var frame = b.moving ? Math.floor(worldT / 143 + b.phase) % 6 : 0;
@@ -8667,7 +8723,63 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (im && im.complete && im.naturalWidth > 0) {
             c.drawImage(im, Math.round(b.x - 48), Math.round(b.y + 4 - 96), 96, 96);
           }
-          drawShowBossName(b);
+          drawShowBossName(c, b);
+        }
+        /* ---------- v42 · COLISÃO DO JOGADOR CONTRA CRIATURAS ----------
+           O jogador também não atravessa ninguém: bosses da vitrine,
+           NPCs da praça, outros jogadores (presença multiplayer) e
+           monstros/boss dos biomas têm uma caixa de pés que barra o
+           PASSO do jogador (o ponto testado é o chão dele, player.y+32),
+           com o mesmo deslize por eixo da colisão de cenário. É
+           colisão só do MOVIMENTO: falar com NPC (npcAt, até 100px),
+           clicar em prédio/NPC e atacar monstro (clique e perseguição
+           do targetMonster, batalha a até 118px) medem distância/clique
+           e continuam funcionando — a caixa para o jogador bem antes
+           dessas distâncias. Pet e parceiro(a) ficam de fora de
+           propósito: eles SEGUEM o jogador e encostam nele por desenho. */
+        function creatureBlockedAt(fx, fy) {
+          var i, cx, cy;
+          if (inCity()) {
+            /* bosses da vitrine: a mesma caixa dos pés 64×28 deles,
+               com uma folga pequena para o corpo do jogador */
+            for (i = 0; i < CITY_BOSSES.length; i++) {
+              cx = CITY_BOSSES[i].x; cy = CITY_BOSSES[i].y;
+              if (fx >= cx - 36 && fx <= cx + 36 && fy >= cy - 30 && fy <= cy + 4) return true;
+            }
+            /* NPCs da praça: caixa de pés em volta de (x, y+32) */
+            for (i = 0; i < CITY_NPCS.length; i++) {
+              cx = CITY_NPCS[i].x; cy = CITY_NPCS[i].y + 32;
+              if (fx >= cx - 16 && fx <= cx + 16 && fy >= cy - 24 && fy <= cy + 6) return true;
+            }
+            /* outros jogadores na mesma sala */
+            for (var rk in remotePlayers) {
+              cx = remotePlayers[rk].x; cy = remotePlayers[rk].y + 32;
+              if (fx >= cx - 16 && fx <= cx + 16 && fy >= cy - 24 && fy <= cy + 6) return true;
+            }
+            return false;
+          }
+          if (inBiome()) {
+            var st = biomeState(); if (!st) return false;
+            var all = st.boss && !st.boss.dead ? st.monsters.concat([st.boss]) : st.monsters;
+            for (i = 0; i < all.length; i++) {
+              var m = all[i]; if (m.dead) continue;
+              var hw = m.boss ? 48 : 22, top = m.boss ? 30 : 20;
+              if (fx >= m.x - hw && fx <= m.x + hw && fy >= m.y - top && fy <= m.y + 4) return true;
+            }
+          }
+          return false;
+        }
+        function resolveCreatureCollision(prevX, prevY) {
+          if (!creatureBlockedAt(player.x, player.y + 32)) return;
+          /* já estava sobreposto (a criatura andou até o jogador parado,
+             ou ele nasceu encostado): não trava — deixa sair andando */
+          if (creatureBlockedAt(prevX, prevY + 32)) return;
+          var keepX = player.x, keepY = player.y;
+          player.x = prevX;
+          if (creatureBlockedAt(player.x, player.y + 32)) {
+            player.x = keepX; player.y = prevY;
+            if (creatureBlockedAt(player.x, player.y + 32)) { player.x = prevX; player.y = prevY; }
+          }
         }
         /* lampiões da praça (prop-4 desenhado no fundo, chama animada por cima) */
         var CITY_TORCHES = [
@@ -11322,8 +11434,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var i;
           if (inCity()) {
             for (i = 0; i < CITY_NPCS.length; i++) ents.push({ y: CITY_NPCS[i].y, npc: CITY_NPCS[i] });
-            /* v39 · bosses de vitrine do templo entram na MESMA fila
-               Y-sort, ordenados pelos pés, como qualquer entidade */
+            /* v42 · bosses de vitrine do templo NÃO desenham mais nesta
+               fila de entidades (buffer): eles entram na sheetQueue, a
+               MESMA fila Y-sort dos objetos altos (ver o laço de desenho
+               abaixo) — antes os prédios/árvores/postes desenhavam DEPOIS
+               e cobriam o boss mesmo com ele na frente deles */
             for (i = 0; i < CITY_BOSSES.length; i++) ents.push({ y: CITY_BOSSES[i].y, sb: CITY_BOSSES[i] });
           } else if (inBiome()) {
             /* v31 · biomas: props (árvores, rochas, cristais, portais) e
@@ -11348,7 +11463,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var en = ents[i];
             if (en.bp) drawBiomeProp(en.bp);
             else if (en.bm) drawBiomeMonster(en.bm);
-            else if (en.sb) drawShowBoss(en.sb);
+            else if (en.sb) sheetQueue.push({ sb: en.sb }); /* v42: o boss só DESENHA na sheetQueue, junto dos objetos altos, ordenado pelos pés */
             else if (en.rk) drawRock(en.rk);
             else if (en.h) {
               /* ajudantes também usam roupa da folha 1 (nada de boneco antigo) */
@@ -11526,6 +11641,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               } else stuckAcc = 0;
             }
           }
+          /* v42 · criaturas são sólidas para o jogador (bosses da
+             vitrine, NPCs, outros jogadores e monstros de bioma):
+             resolve DEPOIS da colisão de cenário, com deslize por eixo */
+          resolveCreatureCollision(prevPX, prevPY);
           if (player.swingT > 0) player.swingT = Math.max(0, player.swingT - dt);
           if (player.deadT > 0) player.deadT = Math.max(0, player.deadT - dt);
           if (player.castT > 0) player.castT = Math.max(0, player.castT - dt);
@@ -13104,6 +13223,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function sheetQueueY(e) {
           if (e.prop) return e.sortY;
+          if (e.sb) return e.sb.y; /* v42: o boss ordena pela linha dos PÉS, igual à base (sortY) dos objetos altos */
           if (e.pl) return player.y + CHAR_H / 2;
           if (e.pet) return petPos.y; /* v27: a base (os pés) do pet ordena ele na fila */
           if (e.npc) return e.npc.y + CHAR_H / 2;
@@ -13133,9 +13253,18 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               else if (e.fit) { if (e.cx < vX0 || e.cx > vX1 || e.base < vY0 || e.base > vY1) continue; }
               else if (e.x + e.w < vX0 || e.x > vX1 || e.y + e.h < vY0 || e.y > vY1) continue;
             }
+            else if (e.sb) { if (e.sb.x < vX0 || e.sb.x > vX1 || e.sb.y < vY0 || e.sb.y > vY1) continue; }
             else if (e.npc) { if (e.npc.x < vX0 || e.npc.x > vX1 || e.npc.y < vY0 || e.npc.y > vY1) continue; }
             else if (e.char) { if (e.x < vX0 || e.x > vX1 || e.y < vY0 || e.y > vY1) continue; }
             else if (e.pet) { if (petPos.x < vX0 || petPos.x > vX1 || petPos.y < vY0 || petPos.y > vY1) continue; }
+            if (e.sb) {
+              /* v42 · BOSS DE VITRINE NA FILA DOS OBJETOS ALTOS: desenha
+                 AQUI, na ordem da base — pés abaixo da base do objeto =
+                 por cima dele; pés acima = por baixo. A placa de nome
+                 sai junto, acima do sprite do boss. */
+              drawShowBoss(v, e.sb);
+              continue;
+            }
             if (e.prop) {
               /* camadas 2 e 3 da cidade: prédios, fonte, árvores e
                  decorações — sem suavizar, pixel art nítido */
