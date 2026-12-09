@@ -36,7 +36,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 56;
+      var SITE_VERSION = 57;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -592,6 +592,15 @@
       .room-tip b { color:#f2c879; display:block; font-size:12px; }
       .room-tip[hidden] { display:none; }
       .room-foot { margin:0; padding:10px 14px; background:#0d130f; color:#8b978c; font-size:12.5px; font-family:"JetBrains Mono",monospace; }
+      /* v57 · painel proporcional no celular e no PC: o canvas ocupa
+         100% da largura disponível mantendo o aspect 16/9 (nunca
+         estica sprite), e no celular a moldura/balão encolhem junto */
+      @media (max-width: 640px) {
+        .trade-room { border-width: 2px; border-radius: 10px; }
+        .room-tip { max-width: 180px; font-size: 11px; white-space: normal; }
+        .panel { padding: 20px 0 56px; }
+        .panel-top { margin-bottom: 24px; }
+      }
       /* ---------- calculadora de DCA (abaixo da sala de operações) ---------- */
       .dca-section { margin-top: 38px; }
       .dca-section h3 { font-size: clamp(22px,3.4vw,30px); font-weight:800; letter-spacing:-.02em; margin:0 0 6px; }
@@ -3906,10 +3915,22 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           return { cls: "neutral", label: "● NEUTRO" };
         }
         /* --- sala de operações: cena 2D em <canvas> (pixel art) ---
-           v56: SALA RETANGULAR compacta, na proporção 16:9 da planta que o
+           v57: SALA RETANGULAR compacta, na proporção 16:9 da planta que o
            Igor enviou: grid de 36×20 tiles de 32×32 px = mundo de 1152×640 px,
-           com CÂMERA (arrastar para passear, scroll/pinça para dar zoom),
-           abrindo centralizada no quadro grande da parede superior.
+           com CÂMERA que abre na vista de ENCAIXE (fit, zoom 0.8333) igual
+           à do jogo Harcal: a sala INTEIRA aparece de uma vez no canvas,
+           no celular e no PC, sem precisar arrastar para ver o resto —
+           arrastar (pan) e scroll/pinça (zoom) continuam como extra para
+           aproximar. Quadro da parede alargado para 288×96 (~9 tiles),
+           SEM a etiqueta flutuante de preço sobre a bancada abaixo dele;
+           UM tapete azul horizontal largo sob a bancada; monitores
+           assentados SOBRE o tampo das mesas; corredor esquerdo sempre
+           no piso quadriculado real; e a estação da análise do dia
+           (Medo e Ganância + placar + COMPRAR/AGUARDAR/VENDER) fixa no
+           CANTO INFERIOR ESQUERDO da sala. O loop de animação roda
+           protegido (try/catch + próximo frame no finally) e SEMPRE —
+           inclusive com prefers-reduced-motion do sistema — para a
+           cena nunca mais congelar no PC (ver roomFrame/startRoomAnim).
            Zonas da planta: ala esquerda de piso claro (salas com ilhas de
            mesas, bebedouros, máquina de café, gato dormindo no tapete do
            corredor quadriculado), salão central aberto de convivência
@@ -3942,7 +3963,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            desenho/câmera passam por Math.round(). TAMANHOS EXATOS:
            todos os sprites entram nas caixas dele via roomDrawFit()
            (contain, sem esticar) — piso 32×32, paredes/portas 32×64,
-           janelas 64×64, quadro 224×96, ícones 24×24, mesas 64×32 /
+           janelas 64×64, quadro 288×96, ícones 24×24, mesas 64×32 /
            96×32 / 96×64 (L), monitores 32×32 e 48×32, cadeiras 28×32,
            NPCs 32×48, pets 28×28, tapetes 96×64, 64×64 (redondos) e o
            tapetão único do salão central 128×96 (ROOM_RUG_BIG_PX).
@@ -3982,7 +4003,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var roomStatic = false;                  /* prefers-reduced-motion: cena parada */
         var roomGrid = [], roomSeated = [], roomWalkers = [], roomPets = [], roomHits = [], roomEnts = [];
         var roomStaticCanvas = null, roomStaticCtx = null, roomStaticDirty = true;
-        var roomCam = { x: 96, y: 0, zoom: 1 };  /* câmera: abre centrada no quadro da parede superior */
+        var roomCam = { x: 0, y: -4, zoom: 0.8333 };  /* v57: vista de ENCAIXE (fit) igual à do Harcal — a sala INTEIRA (1152×640) cabe no canvas de uma vez, sem precisar arrastar; pan/zoom ficam como extra para aproximar */
         var roomPointers = {}, roomDrag = null;
         /* Dados da cena (objeto JSON configurável): o quadro e os monitores
            leem daqui. candles = velas (OHLC) do Bitcoin alimentadas pelo
@@ -3992,13 +4013,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            são as da Binance (BN_CANDLES, 1 minuto, ao vivo). */
         var ROOM_DATA = { focus: "bitcoin", candles: [], candleStart: 0, seeded: false, coins: {}, fng: null, analysis: null, updatedAt: 0 };
         var ROOM_CANDLE_MS = 120000;
-        var ROOM_BOARD = { x: 464, y: 16, w: 224, h: 96 };   /* quadro grande: 7×3 tiles, centrado na parede */
+        var ROOM_BOARD = { x: 432, y: 16, w: 288, h: 96 };   /* v57: quadro grande de ~9×3 tiles (288×96), centrado na parede */
         /* ilhas de mesas: desks = nº de mesas lado a lado (1 ou 2); cada
            mesa tem estação em cima (monitor duplo) e embaixo (simples) */
         var ROOM_ISLANDS = [
           { x: 144, y: 160, coin: "bitcoin", desk: "desk2", desks: 2 },
           { x: 80, y: 344, coin: "usd-coin", desk: "desk5", desks: 2 },
-          { x: 80, y: 472, coin: "bitcoin", desk: "desk6", desks: 2 },
+          { x: 416, y: 360, coin: "bitcoin", desk: "desk6", desks: 2 },   /* v57: esta ilha saiu do canto inferior esquerdo (agora é a estação da análise) e veio para o centro-sul, onde a análise ficava */
           { x: 560, y: 512, coin: "bitcoin", desk: "desk2", desks: 1 },
           { x: 608, y: 160, coin: "bitcoin", desk: "desk6", desks: 2, balcao: true },
           { x: 880, y: 160, coin: "usd-coin", desk: "desk2", desks: 2 },
@@ -4020,7 +4041,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var ROOM_MON_PX = { w: 32, h: 32 };                      /* monitor simples: 32×32 */
         var ROOM_MON_DUAL_PX = { w: 48, h: 32 };                 /* monitor duplo/ultrawide: 48×32 */
         var ROOM_CHAIR_PX = { w: 28, h: 32 };                    /* cadeiras: 28×32 */
-        var ROOM_NPC_PX = { w: 32, h: 48 };                      /* NPCs sentados/andando: 32×48 */
+        var ROOM_NPC_PX = { w: 32, h: 48 };                      /* NPCs sentados/andando: 32×48 — a proporção do Harcal (personagem 32×48 sobre o tile de 32) */
         var ROOM_PET_PX = 28;                                    /* gato e cachorro: 28×28 */
         var ROOM_RUG_PX = { w: 96, h: 64 };                      /* tapetes retangulares: 96×64 */
         var ROOM_RUG_ROUND_PX = 64;                              /* tapetes redondos: 64×64 */
@@ -4096,8 +4117,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         /* pontos de interesse dos NPCs que andam (piso livre do grid) */
         var ROOM_SPOTS = [
           { x: 480, y: 152, board: true }, { x: 560, y: 152, board: true },
-          { x: 352, y: 330 }, { x: 200, y: 330 }, { x: 600, y: 330 },
-          { x: 520, y: 330 }, { x: 760, y: 330 }, { x: 1000, y: 306 },
+          { x: 352, y: 330 }, { x: 200, y: 330 }, { x: 600, y: 316 },
+          { x: 520, y: 316 }, { x: 760, y: 330 }, { x: 1000, y: 306 },
           { x: 1050, y: 380 }, { x: 300, y: 540 }, { x: 700, y: 470 },
           { x: 850, y: 470 }, { x: 320, y: 500 }, { x: 304, y: 452 }
         ];
@@ -4107,7 +4128,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           { x: 1050, y: 380 }, { x: 1000, y: 306 }, { x: 850, y: 470 }, { x: 760, y: 330 }, { x: 1080, y: 470 }
         ];
         var ROOM_PET_SPOTS_CAT = [
-          { x: 1108, y: 220 }, { x: 600, y: 330 }, { x: 1050, y: 380 }, { x: 850, y: 470 }
+          { x: 1108, y: 220 }, { x: 600, y: 316 }, { x: 1050, y: 380 }, { x: 850, y: 470 }
         ];
         /* ---------- sprites da sala (assets/painel/ = folhas enviadas pelo Igor) ----------
            Ambiente (pisos por zona, parede, mesas, monitores, cadeiras,
@@ -4251,8 +4272,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var isl = ROOM_ISLANDS[j];
             roomBlock(isl.x - 8, isl.y - 30, (isl.desks - 1) * ROOM_DESK_GAP + ROOM_DESK_W + 16, 124);
           }
-          /* estação da análise do dia (centro-sul da sala) */
-          roomBlock(392, 336, 240, 184);
+          /* v57: estação da análise do dia no CANTO INFERIOR ESQUERDO */
+          roomBlock(32, 428, 240, 180);
           /* mobília fixa: sofás, poltronas, mesas de centro, bancada do
              café + banquinhos, bebedouros, rack e plantas */
           roomBlock(400, 176, 128, 36);                     /* sofá grande do salão */
@@ -4264,7 +4285,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomBlock(712, 528, 48, 28);                      /* mesa de centro inferior */
           roomBlock(32, 184, 44, 108);                      /* bancada do café (ala esquerda) */
           roomBlock(84, 200, 28, 92);                       /* banquinhos do café */
-          roomBlock(1104, 134, 42, 66); roomBlock(36, 544, 42, 66); roomBlock(644, 448, 42, 66);  /* bebedouros */
+          roomBlock(1104, 134, 42, 66); roomBlock(644, 448, 42, 66);  /* bebedouros (o do canto inferior esquerdo saiu: o canto agora é da estação da análise) */
           roomBlock(1114, 172, 38, 108);                    /* rack de servidores */
           roomBlock(36, 134, 38, 42); roomBlock(548, 146, 38, 42); roomBlock(820, 140, 38, 42);
           roomBlock(36, 296, 38, 42); roomBlock(296, 560, 38, 42);  /* plantas */
@@ -4382,14 +4403,16 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           /* setor inferior direito: miolo de madeira, borda quadriculada */
           if (tx >= 28 && ty >= 14) {
             if (tx >= 30 && ty >= 16 && tx <= 34 && ty <= 18) return "floorWood";
-            return ((tx + ty) % 2 === 0) ? "floorLight" : "floorCheck";
+            return "floorLight";   /* v57: borda no quadriculado real (piso-branco), sem alternar com o mármore liso */
           }
           /* ala direita e faixa inferior central: parquet espinha */
           if (tx >= 26 || (ty >= 15 && tx >= 17)) return "floorParquet";
           /* corredores quadriculados: vertical (coluna 10) e o
-             horizontal (linhas 9..10) */
+             horizontal (linhas 9..10) — v57: SEMPRE o piso quadriculado
+             real (piso-branco, a grade de azulejos), nunca a faixa lisa
+             de mármore (piso-marmore) que deixava o corredor cinza */
           if (tx === 10 || (ty >= 9 && ty <= 10 && tx <= 22))
-            return ((tx + ty) % 2 === 0) ? "floorLight" : "floorCheck";
+            return "floorLight";
           return "floorLight";   /* piso claro: ala esquerda e salão */
         }
         function roomWallTile(x, y) {
@@ -4438,7 +4461,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (roomSpriteReady(ROOM_SPRITES.winDouble)) {
               c.drawImage(ROOM_SPRITES.winDouble, 40, 32, ROOM_WIN_PX.w, ROOM_WIN_PX.h); c.drawImage(ROOM_SPRITES.winDouble, 144, 32, ROOM_WIN_PX.w, ROOM_WIN_PX.h);
               c.drawImage(ROOM_SPRITES.winDouble, 288, 32, ROOM_WIN_PX.w, ROOM_WIN_PX.h); c.drawImage(ROOM_SPRITES.winDouble, 368, 32, ROOM_WIN_PX.w, ROOM_WIN_PX.h);
-              c.drawImage(ROOM_SPRITES.winDouble, 712, 32, ROOM_WIN_PX.w, ROOM_WIN_PX.h); c.drawImage(ROOM_SPRITES.winDouble, 856, 32, ROOM_WIN_PX.w, ROOM_WIN_PX.h); c.drawImage(ROOM_SPRITES.winDouble, 944, 32, ROOM_WIN_PX.w, ROOM_WIN_PX.h);
+              c.drawImage(ROOM_SPRITES.winDouble, 728, 32, ROOM_WIN_PX.w, ROOM_WIN_PX.h); c.drawImage(ROOM_SPRITES.winDouble, 856, 32, ROOM_WIN_PX.w, ROOM_WIN_PX.h); c.drawImage(ROOM_SPRITES.winDouble, 944, 32, ROOM_WIN_PX.w, ROOM_WIN_PX.h);   /* v57: 1ª janela da direita saiu de 712 para 728 — o quadro alargou para 288 e terminava em cima dela */
             }            if (roomSpriteReady(ROOM_SPRITES.wallPilar)) {
               c.drawImage(ROOM_SPRITES.wallPilar, 116, 0, 20, ROOM_WALL_H); c.drawImage(ROOM_SPRITES.wallPilar, 214, 0, 18, ROOM_WALL_H);
               c.drawImage(ROOM_SPRITES.wallPilar, 444, 0, 18, ROOM_WALL_H); c.drawImage(ROOM_SPRITES.wallPilar, 692, 0, 18, ROOM_WALL_H);
@@ -4457,9 +4480,15 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           /* moldura do quadro grande (quadro.png); a tela é desenhada
              por cima a cada frame, com as velas ao vivo */
           var b = ROOM_BOARD;
+          /* v57: painel de fundo de madeira escura na caixa cheia do
+             quadro novo (288×96 + respiro = ~9 tiles na parede) e a
+             moldura (quadro.png) desenhada por cima em "contain",
+             centrada e SEM distorcer o sprite — a tela ao vivo
+             (roomDrawBoard) é dimensionada para caber dentro da
+             abertura da moldura */
+          roomR(b.x - 5, b.y - 6, b.w + 10, b.h + 12, "#3a2415");
+          roomR(b.x - 5, b.y - 6, b.w + 10, 3, "#5d3a22");
           if (roomSpriteReady(ROOM_SPRITES.boardFrame)) {
-            /* moldura contida na caixa do quadro (224×96 + respiro),
-               preservando o aspect ratio do sprite (sem esticar) */
             var bf = ROOM_SPRITES.boardFrame, bsc = Math.min((b.w + 10) / bf.naturalWidth, (b.h + 12) / bf.naturalHeight);
             var bfw = Math.round(bf.naturalWidth * bsc), bfh = Math.round(bf.naturalHeight * bsc);
             c.drawImage(bf, Math.round(b.x + (b.w - bfw) / 2), Math.round(b.y + (b.h - bfh) / 2), bfw, bfh);
@@ -4483,9 +4512,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             c.drawImage(ROOM_SPRITES.rugRed, 256, 400, ROOM_RUG_PX.w, ROOM_RUG_PX.h);
           }
           if (roomSpriteReady(ROOM_SPRITES.rugBlue)) {
-            for (var dgx = 0; dgx < 2; dgx++)
-              c.drawImage(ROOM_SPRITES.rugBlue, 624 + dgx * ROOM_RUG_PX.w, 232, ROOM_RUG_PX.w, ROOM_RUG_PX.h);
-            c.drawImage(ROOM_SPRITES.rugBlue, 640, 336, ROOM_RUG_PX.w, ROOM_RUG_PX.h);
+            /* v57: UM tapete azul só, horizontal e largo (224×64),
+               sob a bancada que fica abaixo do quadro — saíram os 3
+               tapetes azuis separados/esticados que havia antes */
+            c.drawImage(ROOM_SPRITES.rugBlue, 596, 214, 224, 64);
           }
           if (roomSpriteReady(ROOM_SPRITES.rugRound)) {
             /* tapete redondo contido na caixa 64×64 (contain, sem
@@ -4495,8 +4525,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             c.drawImage(rgi, Math.round(960 - rgw / 2), Math.round(564 - rgh / 2), rgw, rgh);
             c.drawImage(rgi, Math.round(1088 - rgw / 2), Math.round(564 - rgh / 2), rgw, rgh);
           }
-          /* cachorro dormindo no tapete do balcão: caixa do pet 28×28 */
-          roomDrawFit(ROOM_SPRITES.dogSleep, 720, 288, ROOM_PET_PX, ROOM_PET_PX, false);
+          /* cachorro dormindo no tapete azul do balcão: caixa do pet 28×28 */
+          roomDrawFit(ROOM_SPRITES.dogSleep, 720, 272, ROOM_PET_PX, ROOM_PET_PX, false);
           /* plantas nos cantos e junto às zonas de convivência */
           roomDrawPlant(36, 134, "bush1"); roomDrawPlant(548, 146, "bush2"); roomDrawPlant(820, 140, "bush3");
           roomDrawPlant(36, 296, "bush4"); roomDrawPlant(296, 560, "bush1");
@@ -4621,7 +4651,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function roomDrawBoard() {
           var b = ROOM_BOARD, c = roomCtx;
-          var ix = b.x + 16, iy = b.y + 9, iw = b.w - 32, ih = b.h - 18;
+          /* v57: a tela ao vivo fica dentro da abertura da moldura
+             (moldura "contain" de 244×108 centrada no quadro de 288):
+             ix = centro − 100, iw = 200 — cabe na abertura sem vazar
+             pelas laterais do quadro.png */
+          var ix = b.x + 44, iy = b.y + 9, iw = b.w - 88, ih = b.h - 18;
           roomR(ix, iy, iw, ih, "#0a1622");
           roomR(ix, iy, iw, 1, "#1d3a4d"); roomR(ix, iy + ih - 1, iw, 1, "#1d3a4d");
           var meta = ROOM_COIN_META[ROOM_DATA.focus], q = ROOM_DATA.coins[ROOM_DATA.focus];
@@ -4725,8 +4759,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           ROOM_DATA.candleStart = Date.now();
           if (roomStatic) roomDraw();
         }
-        /* ---------- monitor especial do canto direito: análise do dia + botões ----------
-           Um computador dedicado no canto direito da sala. À esquerda, o
+        /* ---------- monitor especial do canto inferior esquerdo: análise do dia + botões ----------
+           Um computador dedicado no canto inferior esquerdo da sala (v57). À esquerda, o
            Fear & Greed Index (alternative.me) como INFORMAÇÃO (medidor
            0–100 + classificação) — ele é só UM fator da análise. Os TRÊS
            BOTÕES COMPRAR / AGUARDAR / VENDER são decididos pelo PLACAR
@@ -5007,29 +5041,31 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           c.fillText(txt, cx, y + 12.5);
           c.textAlign = "left";
         }
-        function roomDrawStation(cx, my, coinId, kind) {
+        function roomDrawStation(cx, my, coinId, kind, noTag) {   /* noTag: sem a etiqueta flutuante de preço (bancada abaixo do quadro, pedido do Igor na v57) */
           var meta = ROOM_COIN_META[coinId], q = ROOM_DATA.coins[coinId], c = roomCtx;
           var sig = signalFor(q ? q.chg1h : null), sigColor = roomSigColor(sig.cls);
           var sigTxt = sig.cls === "nodata" ? "SEM DADOS" : sig.label.replace("● ", "");
           c.textBaseline = "alphabetic";
           if (kind === "double") {
-            roomDrawPriceTag(cx, my - 16, coinId);
+            if (!noTag) roomDrawPriceTag(cx, my - 16, coinId);
             if (roomSpriteReady(ROOM_SPRITES.monDouble)) {
-              /* monitor duplo contido na caixa 48×32 (contain) */
+              /* v57: monitor duplo SUBIU (my+4 → my−3) para ficar SOBRE
+                 o tampo da mesa, e não deslocado para baixo dela;
+                 textos da tela acompanham o mesmo offset */
               var mdImg = ROOM_SPRITES.monDouble, mdH = Math.round(ROOM_MON_DUAL_PX.w * mdImg.naturalHeight / mdImg.naturalWidth);
-              c.drawImage(mdImg, Math.round(cx - ROOM_MON_DUAL_PX.w / 2), my + 4, ROOM_MON_DUAL_PX.w, mdH);
-              roomR(cx - 22, my + 7, 20, 19, "rgba(6,16,22,.52)");
-              roomR(cx + 2, my + 7, 20, 19, "rgba(6,16,22,.52)");
+              c.drawImage(mdImg, Math.round(cx - ROOM_MON_DUAL_PX.w / 2), my - 3, ROOM_MON_DUAL_PX.w, mdH);
+              roomR(cx - 22, my, 20, 19, "rgba(6,16,22,.52)");
+              roomR(cx + 2, my, 20, 19, "rgba(6,16,22,.52)");
               c.textAlign = "left";
               c.font = '700 6px "JetBrains Mono", monospace'; c.fillStyle = "#f2c879";
-              c.fillText(meta.sym, cx - 21, my + 15);
+              c.fillText(meta.sym, cx - 21, my + 8);
               c.fillStyle = "#ffffff";
-              c.fillText(roomShortPrice(q, coinId), cx - 21, my + 24);
+              c.fillText(roomShortPrice(q, coinId), cx - 21, my + 17);
               c.textAlign = "center";
               c.fillStyle = sigColor;
-              c.fillText(sigTxt, cx + 12, my + 15);
+              c.fillText(sigTxt, cx + 12, my + 8);
               c.font = '700 5.5px "JetBrains Mono", monospace'; c.fillStyle = "#8fd9a8";
-              c.fillText("1h " + fmtPct(q ? q.chg1h : null), cx + 12, my + 24);
+              c.fillText("1h " + fmtPct(q ? q.chg1h : null), cx + 12, my + 17);
               c.textAlign = "left";
             } else {
               roomR(cx - 24, my, 46, 30, "#14181d"); roomR(cx - 22, my + 2, 42, 26, "#0a1520");
@@ -5040,19 +5076,20 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               c.font = '700 7px "JetBrains Mono", monospace'; c.fillStyle = sigColor;
               c.fillText(sigTxt, cx - 19, my + 27);
             }
-            if (roomSpriteReady(ROOM_SPRITES.mouse)) c.drawImage(ROOM_SPRITES.mouse, cx + 38, my + 26, 8, 11);
+            if (roomSpriteReady(ROOM_SPRITES.mouse)) c.drawImage(ROOM_SPRITES.mouse, cx + 38, my + 19, 8, 11);
           } else {
-            roomDrawPriceTag(cx, my - 18, coinId);
+            if (!noTag) roomDrawPriceTag(cx, my - 18, coinId);
             if (roomSpriteReady(ROOM_SPRITES.monSingle)) {
-              /* monitor simples contido na caixa 32×32 (contain) */
+              /* v57: monitor simples também SUBIU (my+3 → my−3) para
+                 assentar sobre o tampo da mesa; textos acompanham */
               var msImg = ROOM_SPRITES.monSingle, msH = Math.round(ROOM_MON_PX.w * msImg.naturalHeight / msImg.naturalWidth);
-              c.drawImage(msImg, Math.round(cx - ROOM_MON_PX.w / 2), my + 3, ROOM_MON_PX.w, msH);
-              roomR(cx - 14, my + 6, 28, 20, "rgba(6,16,22,.52)");
+              c.drawImage(msImg, Math.round(cx - ROOM_MON_PX.w / 2), my - 3, ROOM_MON_PX.w, msH);
+              roomR(cx - 14, my, 28, 20, "rgba(6,16,22,.52)");
               c.textAlign = "center";
               c.font = '700 7px "JetBrains Mono", monospace'; c.fillStyle = "#ffffff";
-              c.fillText(roomShortPrice(q, coinId), cx, my + 16);
+              c.fillText(roomShortPrice(q, coinId), cx, my + 10);
               c.font = '700 6.5px "JetBrains Mono", monospace'; c.fillStyle = sigColor;
-              c.fillText(sigTxt, cx, my + 24);
+              c.fillText(sigTxt, cx, my + 18);
               c.textAlign = "left";
             } else {
               roomR(cx - 24, my, 46, 30, "#14181d"); roomR(cx - 22, my + 2, 42, 26, "#0a1520");
@@ -5070,7 +5107,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function roomDrawSetupScreen(rect, isl) {
           var q = ROOM_DATA.coins[isl.coin], c = roomCtx, meta = ROOM_COIN_META[isl.coin];
           var sig = signalFor(q ? q.chg1h : null), sigColor = roomSigColor(sig.cls);
-          roomDrawPriceTag(rect.x + rect.w / 2, rect.y - 14, isl.coin);
+          if (!isl.balcao) roomDrawPriceTag(rect.x + rect.w / 2, rect.y - 14, isl.coin);
           /* a tela ao vivo cai sobre o monitor que já vem no sprite do
              setup: região proporcional à do desenho original
              (21%..79% da largura × 11%..47% da altura do sprite) */
@@ -5098,7 +5135,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               roomR(deskX, isl.y, ROOM_DESK_W, ROOM_DESK_H, "#a06a35"); roomR(deskX, isl.y, ROOM_DESK_W, 3, "#bb8547");
               roomDrawStation(cx, isl.y + 1, isl.coin, "double");
             }
-            roomDrawStation(cx, isl.y + 33, isl.coin, "single");
+            roomDrawStation(cx, isl.y + 33, isl.coin, "single", !!isl.balcao);
             return;
           }
           if (key === "desk5" || key === "desk6") {
@@ -5126,8 +5163,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           /* gabinete numa ponta da mesa e cabos na outra */
           if (roomSpriteReady(ROOM_SPRITES.tower)) c.drawImage(ROOM_SPRITES.tower, deskX + 70, isl.y + 34, 13, 30);
           if (roomSpriteReady(ROOM_SPRITES.cables)) c.drawImage(ROOM_SPRITES.cables, deskX + 58, isl.y + 5, 18, 19);
-          roomDrawStation(cx, isl.y + 1, isl.coin, "double");
-          roomDrawStation(cx, isl.y + 33, isl.coin, "single");
+          roomDrawStation(cx, isl.y + 1, isl.coin, "double", !!isl.balcao);
+          roomDrawStation(cx, isl.y + 33, isl.coin, "single", !!isl.balcao);
           /* papéis e caneca sobre a mesa */
           roomR(deskX + 30, isl.y + 44, 14, 9, "#f4f1e6"); roomR(deskX + 32, isl.y + 47, 10, 1, "#c9c2ae");
           roomR(deskX + 60, isl.y + 40, 6, 6, "#c23b4e");
@@ -5151,7 +5188,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomHits.push({ x: s.cx - 17, y: s.npcBottom - 52, w: 34, h: 54, title: s.def.name + " · " + s.def.job, text: s.def.status });
         }
         function roomDrawFngStation() {
-          var c = roomCtx, sx = 400, sy = 344, sw = 224, sh = 118, cx = sx + sw / 2;
+          /* v57: a estação da análise do dia fica no CANTO INFERIOR
+             ESQUERDO da sala (sx=40, encostada na parede esquerda e
+             perto do rodapé), como painel fixo daquele canto — saiu do
+             centro-sul, onde parecia um medidor solto no meio do chão */
+          var c = roomCtx, sx = 40, sy = 436, sw = 224, sh = 118, cx = sx + sw / 2;
           /* mesa da estação (a cadeira e a analista vêm no fim):
              duas mesas na caixa em L 96×64 lado a lado sob a tela,
              contidas com o aspect ratio preservado (sem esticar) */
@@ -5385,7 +5426,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomDrawBoard();
           /* tooltip do gato dormindo no tapete do corredor */
           roomHits.push({ x: 256, y: 400, w: 96, h: 64, title: "Soneca — mascote do escritório", text: "dormindo no tapete (shhh…)" });
-          roomHits.push({ x: 694, y: 252, w: 52, h: 40, title: "Totó — mascote do escritório", text: "dormindo no tapete do balcão" });
+          roomHits.push({ x: 694, y: 236, w: 52, h: 40, title: "Totó — mascote do escritório", text: "dormindo no tapete do balcão" });
           /* Y-sorting: atualiza a chave de quem anda e ordena tudo —
              quem está mais embaixo na sala é desenhado por cima */
           var i, e;
@@ -5528,6 +5569,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
           roomCanvas.width = Math.round(w * dpr);
           roomCanvas.height = Math.round(w * (ROOM_VH / ROOM_VW) * dpr);
+          /* v57 · responsivo proporcional: a vista lógica é fixa
+             (960×540) e o mundo inteiro (1152×640) é encaixado nela
+             pela câmera de fit — o canvas só muda a resolução interna
+             (DPR) conforme a largura real da tela, então a MESMA
+             porção da sala aparece no celular e no PC, sem distorcer
+             sprite nenhum (aspect ratio sempre preservado) */
+          roomClampCam();
           if (roomStatic) roomDraw();
         }
         function buildRoom() {
@@ -5554,7 +5602,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 skin: ROOM_SKINS[base % ROOM_SKINS.length], hair: ROOM_HAIRS[(base + 1) % ROOM_HAIRS.length], phase: base * 1.37
               };
               var sb = {
-                kind: "bottom", island: isl, cx: cx, npcBottom: isl.y + 86, chairBottom: isl.y + 90,
+                kind: "bottom", island: isl, cx: cx, npcBottom: isl.y + 82, chairBottom: isl.y + 86,   /* v57: 4px mais junto da mesa (cadeira encostada no tampo) */
                 chairKey: base % 2 ? "chair6" : "chair5", chairH: 32, def: ROOM_SEATED_DEFS[base + 1], defIdx: base + 1,
                 skin: ROOM_SKINS[(base + 1) % ROOM_SKINS.length], hair: ROOM_HAIRS[(base + 2) % ROOM_HAIRS.length], phase: (base + 1) * 1.37
               };
@@ -5563,9 +5611,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               seatIdx += 2;
             }
           });
-          /* analista-chefe no monitor da análise do dia (de costas) */
+          /* analista-chefe no monitor da análise do dia (de costas),
+             agora no canto inferior esquerdo: tela em x 40..264,
+             analista sentada em frente a ela, junto ao rodapé */
           roomAnalyst = {
-            kind: "fng", cx: 512, npcBottom: 512, chairBottom: 516,
+            kind: "fng", cx: 152, npcBottom: 600, chairBottom: 604,
             chairKey: "chair5", chairH: 32, defIdx: 34,
             def: { name: "Carla", job: "Analista-chefe", status: "de olho no placar do dia", char: 3 },
             skin: ROOM_SKINS[2], hair: ROOM_HAIRS[0], phase: 0.9
@@ -5593,7 +5643,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           /* entidades Y-ordenadas: mobília com profundidade + gente + pets */
           roomEnts = [];
           ROOM_ISLANDS.forEach(function (isl) { roomEnts.push({ kind: "island", isl: isl, y: isl.y + 90 }); });
-          roomEnts.push({ kind: "fng", y: 516 });
+          roomEnts.push({ kind: "fng", y: 604 });   /* v57: canto inferior esquerdo */
           roomEnts.push({ kind: "counter", y: 292 });
           roomEnts.push({ kind: "sofa", x: 400, yy: 176, w: 128, h: 36, y: 212 });
           roomEnts.push({ kind: "sofa", x: 364, yy: 220, w: 36, h: 56, y: 276 });
@@ -5605,7 +5655,6 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomEnts.push({ kind: "table", x: 664, yy: 336, w: 48, h: 28, y: 364 });
           roomEnts.push({ kind: "table", x: 712, yy: 528, w: 48, h: 28, y: 556 });
           roomEnts.push({ kind: "cooler", x: 1108, yy: 138, y: 196 });
-          roomEnts.push({ kind: "cooler", x: 40, yy: 548, y: 606 });
           roomEnts.push({ kind: "cooler", x: 648, yy: 452, y: 510 });
           roomEnts.push({ kind: "rack", x: 1116, yy: 180, w: 26, h: 92, y: 272 });
           roomWalkers.forEach(function (w) { roomEnts.push({ kind: "walker", wlk: w, y: w.y }); });
@@ -5618,25 +5667,47 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomCanvas.addEventListener("wheel", roomWheel, { passive: false });
           roomCanvas.style.cursor = "grab";
           window.addEventListener("resize", roomResize);
+          window.addEventListener("orientationchange", roomResize);   /* v57: girar o celular recalcula a resolução proporcional */
           roomResize();
           roomBinanceStart();   /* velas de 1m da Binance para o quadro */
           applyQuotesToRoom();
         }
         function roomFrame(ts) {
+          /* v57 · CORREÇÃO DO CONGELAMENTO NO PC: o frame inteiro roda
+             protegido por try/catch e o PRÓXIMO frame é agendado no
+             finally — uma falha pontual (sprite que falhou, dado de
+             vela estranho, entidade com caminho inválido) NÃO mata
+             mais o loop. Antes, qualquer exceção em roomDraw() ou num
+             update cancelava o requestAnimationFrame para sempre e a
+             cena virava uma foto: bonecos, pets e gráfico parados.
+             Cada NPC/pet também atualiza no seu próprio try/catch,
+             para um só quebrar sem parar os outros. */
           if (!roomCtx) { roomRaf = null; return; }
-          if (!roomLastTs) roomLastTs = ts;
-          var dt = Math.min(0.05, (ts - roomLastTs) / 1000); roomLastTs = ts;
-          roomTime += dt;
-          for (var i = 0; i < roomWalkers.length; i++) roomUpdateWalker(roomWalkers[i], dt);
-          for (var j = 0; j < roomPets.length; j++) roomUpdatePet(roomPets[j], dt);
-          roomDraw();
-          roomRaf = requestAnimationFrame(roomFrame);
+          try {
+            if (!roomLastTs) roomLastTs = ts;
+            var dt = Math.min(0.05, (ts - roomLastTs) / 1000); roomLastTs = ts;
+            roomTime += dt;
+            for (var i = 0; i < roomWalkers.length; i++) { try { roomUpdateWalker(roomWalkers[i], dt); } catch (e1) {} }
+            for (var j = 0; j < roomPets.length; j++) { try { roomUpdatePet(roomPets[j], dt); } catch (e2) {} }
+            try { roomDraw(); } catch (e3) {}
+          } catch (e) {
+            /* falha inesperada no frame: ignora ESTE frame, o loop segue */
+          } finally {
+            roomRaf = requestAnimationFrame(roomFrame);
+          }
         }
         function startRoomAnim() {
           if (!roomCanvas) buildRoom();
           if (!roomCtx || roomRaf) return;
           roomResize();
-          if (roomStatic) { roomDraw(); return; }
+          /* v57: o loop roda SEMPRE, no PC e no celular — inclusive
+             quando o sistema reporta prefers-reduced-motion. Era esse
+             o outro caminho do congelamento no desktop: no Windows,
+             desligar os "efeitos de animação" do sistema faz o Chrome
+             reportar reduce, e a cena inteira virava uma imagem
+             estática (um frame só, sem loop). A sala é um painel de
+             dados ao vivo pedido pelo Igor — ela se move sempre;
+             roomStatic agora só evita redesenhos fora do loop. */
           roomLastTs = 0;
           roomRaf = requestAnimationFrame(roomFrame);
         }
@@ -5786,12 +5857,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
              com os preços coletados a cada atualização (ver roomFeedCandle) */
           var ohlcUrl = "https://api.coingecko.com/api/v3/coins/bitcoin/ohlc?vs_currency=usd&days=1";
           /* índice de Medo e Ganância (alternative.me, gratuito): alimenta
-             o monitor especial do canto direito da sala; se falhar, o
+             o monitor especial do canto inferior esquerdo da sala; se falhar, o
              monitor mostra SEM DADOS e nenhum botão acende */
           var fngUrl = "https://api.alternative.me/fng/?limit=1";
           /* velas de 7 dias do Bitcoin (mesma fonte): base da análise do
              gráfico (RSI, topo e média de 7 dias) que decide os botões
-             COMPRAR/AGUARDAR/VENDER do monitor do canto direito */
+             COMPRAR/AGUARDAR/VENDER do monitor do canto inferior esquerdo */
           var ohlc7Url = "https://api.coingecko.com/api/v3/coins/bitcoin/ohlc?vs_currency=usd&days=7";
           /* grandes traders: dados públicos da Binance Futuros (sem chave) —
              razão dos top traders, razão geral de contas, funding e juros
