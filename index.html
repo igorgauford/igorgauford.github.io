@@ -36,7 +36,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 57;
+      var SITE_VERSION = 58;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -621,12 +621,15 @@
       .dca-bar-res { background: #d99a26; height: 100%; transition: width .35s ease; }
       .dca-why { color: var(--ink-soft); font-size: 15px; line-height: 1.55; margin: 16px 0 0; }
       .dca-note { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
-      /* cenários de queda da calculadora: quanto a reserva compraria
-         de BTC se o preço cair −5/−10/−15/−20% do valor atual */
-      .dca-scenarios { display: grid; gap: 8px; margin-top: 16px; }
-      .dca-scenarios:empty { display: none; }
+      /* escada de DCA da calculadora (v58): o valor do mês dividido
+         entre os níveis — agora, −5%, −10%, −15% e −20% — uma linha
+         por nível com preço-alvo, parcela (R$ e %) e BTC da parcela */
+      .dca-ladder { display: grid; gap: 8px; }
+      .dca-ladder:empty { display: none; }
+      .dca-total { color: var(--muted); font-family: "JetBrains Mono", monospace; font-size: 13.5px; font-weight: 700; margin: 14px 0 0; }
       .dca-scen { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; background: var(--surface-2); border-radius: 10px; padding: 10px 14px; font-family: "JetBrains Mono", monospace; font-size: 13.5px; }
       .dca-scen .d-drop { font-weight: 800; color: #ff8a3d; }
+      .dca-scen .d-amt { font-weight: 800; color: var(--accent-strong); }
       .dca-scen .d-tgt { font-weight: 700; }
       .dca-scen .d-btc { font-weight: 700; color: var(--muted); }
       .project-cta { border-style: dashed; }
@@ -2716,23 +2719,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         <div class="dca-section" id="calculadoraDca">
           <div class="dca-card">
             <div class="field">
-              <label for="dcaAmount">Quanto você tem para comprar agora (R$)</label>
-              <input id="dcaAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 1.000,00" />
+              <label for="dcaAmount">Quanto você tem para investir neste mês (R$)</label>
+              <input id="dcaAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 100,00" />
             </div>
-            <div class="dca-results">
-              <div class="dca-result buy">
-                <span class="p-sym">COMPRAR AGORA</span>
-                <span class="dca-amt" id="dcaBuyAmt">—</span>
-                <span class="dca-btc" id="dcaBuyBtc">digite um valor para calcular</span>
-              </div>
-              <div class="dca-result reserve">
-                <span class="p-sym">GUARDAR DE RESERVA</span>
-                <span class="dca-amt" id="dcaResAmt">—</span>
-                <span class="dca-btc" id="dcaResNote">para um possível mergulho maior</span>
-              </div>
-            </div>
-            <div class="dca-bar" aria-hidden="true"><div class="dca-bar-buy" id="dcaBarBuy" style="width:0%"></div><div class="dca-bar-res" id="dcaBarRes" style="width:0%"></div></div>
-            <div class="dca-scenarios" id="dcaScenarios"></div>
+            <div class="dca-ladder" id="dcaLadder"></div>
+            <p class="dca-total" id="dcaTotal">Digite o valor do mês para ver a divisão em cada nível.</p>
           </div>
         </div>
       </div>
@@ -3915,19 +3906,26 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           return { cls: "neutral", label: "● NEUTRO" };
         }
         /* --- sala de operações: cena 2D em <canvas> (pixel art) ---
-           v57: SALA RETANGULAR compacta, na proporção 16:9 da planta que o
-           Igor enviou: grid de 36×20 tiles de 32×32 px = mundo de 1152×640 px,
-           com CÂMERA que abre na vista de ENCAIXE (fit, zoom 0.8333) igual
-           à do jogo Harcal: a sala INTEIRA aparece de uma vez no canvas,
-           no celular e no PC, sem precisar arrastar para ver o resto —
-           arrastar (pan) e scroll/pinça (zoom) continuam como extra para
-           aproximar. Quadro da parede alargado para 288×96 (~9 tiles),
-           SEM a etiqueta flutuante de preço sobre a bancada abaixo dele;
-           UM tapete azul horizontal largo sob a bancada; monitores
-           assentados SOBRE o tampo das mesas; corredor esquerdo sempre
-           no piso quadriculado real; e a estação da análise do dia
-           (Medo e Ganância + placar + COMPRAR/AGUARDAR/VENDER) fixa no
-           CANTO INFERIOR ESQUERDO da sala. O loop de animação roda
+           v58: a sala foi RECONSTRUÍDA sobre o pacote oficial de sprites
+           do Igor ("sprites_escritorio_separadas_32x32", pacote v2
+           melhorado: 115 PNGs individuais em assets/painel/ com os
+           nomes do pacote — fonte ÚNICA de sprites da sala; os NPCs
+           vêm em canvas 32×32 padronizado, ver roomDrawNpc). Mantém
+           tudo o que a v57 definiu: SALA RETANGULAR compacta, na
+           proporção 16:9 da planta que o Igor enviou: grid de 36×20
+           tiles de 32×32 px = mundo de 1152×640 px, com CÂMERA que abre
+           na vista de ENCAIXE (fit, zoom 0.8333) igual à do jogo Harcal:
+           a sala INTEIRA aparece de uma vez no canvas, no celular e no
+           PC, sem precisar arrastar para ver o resto — arrastar (pan) e
+           scroll/pinça (zoom) continuam como extra para aproximar.
+           Quadro da parede com o wall_board_big do pacote (caixa de
+           288×120, sprite 224×120 em "contain"), SEM a etiqueta
+           flutuante de preço sobre a bancada abaixo dele; UM tapete
+           azul horizontal largo sob a bancada; monitores assentados
+           SOBRE o tampo das mesas; corredor esquerdo sempre no piso
+           quadriculado do pacote (floor_1); e a estação da análise do
+           dia (Medo e Ganância + placar + COMPRAR/AGUARDAR/VENDER) fixa
+           no CANTO INFERIOR ESQUERDO da sala. O loop de animação roda
            protegido (try/catch + próximo frame no finally) e SEMPRE —
            inclusive com prefers-reduced-motion do sistema — para a
            cena nunca mais congelar no PC (ver roomFrame/startRoomAnim).
@@ -3940,12 +3938,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            inferior direito de piso quadriculado com duas mesas em L sobre
            tapetes redondos. Perímetro fechado de paredes com pilares,
            janelas de persiana na parede superior e duas portas.
-           As PESSOAS são os sprites do Igor (assets/painel/pessoa-N-*.png:
-           5 personagens × 8 poses): sentadas digitando (costas/frente/lado
-           conforme a estação) e andando com animação de 4 direções; cada
-           NPC mantém sempre o mesmo personagem. Os PETS (gato e cachorro
-           dos sprites dele) descansam nos tapetes e passeiam pela ala
-           direita. NPCs e pets andam com pathfinding A* no grid 36×20,
+           As PESSOAS são os NPCs do pacote (npc0..npc4 × pose0..7, no
+           mesmo mapeamento de poses da folha anterior): sentadas
+           digitando (costas/frente/lado conforme a estação) e andando
+           com animação de 4 direções; cada NPC mantém sempre o mesmo
+           personagem. Os PETS (pet_0..5 do pacote: gato e cachorro)
+           descansam nos tapetes e passeiam pela ala direita. NPCs e pets andam com pathfinding A* no grid 36×20,
            desviando de mesas, cadeiras, sofás e paredes, com pausas e
            conversa em frente ao quadro. Tudo é desenhado com Y-sorting
            (quem está mais embaixo na sala aparece na frente). Passar o
@@ -3963,17 +3961,21 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            desenho/câmera passam por Math.round(). TAMANHOS EXATOS:
            todos os sprites entram nas caixas dele via roomDrawFit()
            (contain, sem esticar) — piso 32×32, paredes/portas 32×64,
-           janelas 64×64, quadro 288×96, ícones 24×24, mesas 64×32 /
-           96×32 / 96×64 (L), monitores 32×32 e 48×32, cadeiras 28×32,
-           NPCs 32×48, pets 28×28, tapetes 96×64, 64×64 (redondos) e o
-           tapetão único do salão central 128×96 (ROOM_RUG_BIG_PX).
-           O ambiente usa as folhas de sprites do Igor (assets/painel/):
-           pisos por zona (claro, quadriculado, parquet espinha, madeira),
-           parede com janelas, mesas, monitores, cadeiras, o quadro.png
-           como moldura, tapetes, moedas e bichinhos; plantas são os
-           arbustos do Harcal (objects/trees/); sofás, poltronas, mesas
-           de centro, racks e bebedouros são desenhados por código em
-           pixel art combinando com o estilo. A camada estática (pisos,
+           janelas 64×64, quadro 288×120 (sprite 224×120), ícones 24×24,
+           mesas 64×32 / 96×32 / 96×64 (L), monitores 32×32 e 48×32,
+           cadeiras 28×32, NPCs 32×48, pets 28×28, tapetes 96×64, 64×64
+           (redondos) e o tapetão único do salão central 128×96
+           (ROOM_RUG_BIG_PX) — sempre preservando o aspect ratio de
+           cada sprite do pacote.
+           O ambiente usa SÓ o pacote v58 (assets/painel/): pisos por
+           zona (floor_0 claro, floor_1 quadriculado, floor_5 parquet
+           espinha, floor_4 madeira), paredes wall_0..8, o
+           wall_board_big como quadro, mesas desk_0..5, computadores
+           pc_0..7, cadeiras chair_0..7, tapetes rug_0..2, moedas
+           crypto_0..5 e os pets pet_0..5; o que o pacote não cobre
+           (sofás, poltronas, mesas de centro, racks, bebedouros,
+           bancada do café e plantas) é desenhado por código em pixel
+           art combinando com o estilo. A camada estática (pisos,
            paredes, tapetes, plantas) é pré-renderizada num canvas fora
            da tela de 1152×640 — o quadro por frame é 1 drawImage dela
            (recortado pela câmera) + as entidades vivas ordenadas por Y,
@@ -3986,8 +3988,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            O QUADRO GRANDE, centralizado na parede superior com os ícones
            de Bitcoin e USDC, mostra as velas de 1 MINUTO do par BTC/USDC
            da BINANCE (REST + WebSocket ao vivo), desenhadas com os
-           sprites de vela em pixel art do Igor (vela-verde/vermelha
-           01..10): para cada vela, o sprite escolhido é o de formato
+           sprites de vela em pixel art do pacote (candle_green_0..9 /
+           candle_red_0..9): para cada vela, o sprite escolhido é o de formato
            mais parecido com as proporções dela (corpo × pavios). Se a
            Binance estiver inacessível ou um sprite falhar, o quadro usa
            as velas alimentadas pelo CoinGecko (nunca fica vazio), as
@@ -4013,19 +4015,19 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            são as da Binance (BN_CANDLES, 1 minuto, ao vivo). */
         var ROOM_DATA = { focus: "bitcoin", candles: [], candleStart: 0, seeded: false, coins: {}, fng: null, analysis: null, updatedAt: 0 };
         var ROOM_CANDLE_MS = 120000;
-        var ROOM_BOARD = { x: 432, y: 16, w: 288, h: 96 };   /* v57: quadro grande de ~9×3 tiles (288×96), centrado na parede */
+        var ROOM_BOARD = { x: 432, y: 4, w: 288, h: 120 };   /* v58: quadro grande centrado na parede; o sprite wall_board_big do pacote (224×120) é desenhado "contain" nesta caixa, sem distorcer */
         /* ilhas de mesas: desks = nº de mesas lado a lado (1 ou 2); cada
            mesa tem estação em cima (monitor duplo) e embaixo (simples) */
         var ROOM_ISLANDS = [
-          { x: 144, y: 160, coin: "bitcoin", desk: "desk2", desks: 2 },
-          { x: 80, y: 344, coin: "usd-coin", desk: "desk5", desks: 2 },
-          { x: 416, y: 360, coin: "bitcoin", desk: "desk6", desks: 2 },   /* v57: esta ilha saiu do canto inferior esquerdo (agora é a estação da análise) e veio para o centro-sul, onde a análise ficava */
-          { x: 560, y: 512, coin: "bitcoin", desk: "desk2", desks: 1 },
-          { x: 608, y: 160, coin: "bitcoin", desk: "desk6", desks: 2, balcao: true },
-          { x: 880, y: 160, coin: "usd-coin", desk: "desk2", desks: 2 },
-          { x: 784, y: 312, coin: "bitcoin", desk: "desk5", desks: 2 },
-          { x: 912, y: 512, coin: "bitcoin", desk: "deskSetup", desks: 1 },
-          { x: 1040, y: 512, coin: "usd-coin", desk: "deskSetup", desks: 1 }
+          { x: 144, y: 160, coin: "bitcoin", desk: "desk_1", desks: 2 },
+          { x: 80, y: 344, coin: "usd-coin", desk: "desk_4", desks: 2 },
+          { x: 416, y: 360, coin: "bitcoin", desk: "desk_5", desks: 2 },   /* v57: esta ilha saiu do canto inferior esquerdo (agora é a estação da análise) e veio para o centro-sul, onde a análise ficava */
+          { x: 560, y: 512, coin: "bitcoin", desk: "desk_0", desks: 1 },
+          { x: 608, y: 160, coin: "bitcoin", desk: "desk_2", desks: 2, balcao: true },
+          { x: 880, y: 160, coin: "usd-coin", desk: "desk_1", desks: 2 },
+          { x: 784, y: 312, coin: "bitcoin", desk: "desk_3", desks: 2 },
+          { x: 912, y: 512, coin: "bitcoin", desk: "desk_2", desks: 1, setup: true },
+          { x: 1040, y: 512, coin: "usd-coin", desk: "desk_5", desks: 1, setup: true }
         ];
         /* TAMANHOS EXATOS de desenho (px do mundo; base 1 tile = 32×32),
            como o Igor especificou: cada sprite é desenhado DENTRO da sua
@@ -4130,12 +4132,20 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var ROOM_PET_SPOTS_CAT = [
           { x: 1108, y: 220 }, { x: 600, y: 316 }, { x: 1050, y: 380 }, { x: 850, y: 470 }
         ];
-        /* ---------- sprites da sala (assets/painel/ = folhas enviadas pelo Igor) ----------
-           Ambiente (pisos por zona, parede, mesas, monitores, cadeiras,
-           quadro, tapetes, moedas, bichinhos), pessoas (5 personagens ×
-           8 poses) e velas do quadro (10 verdes + 10 vermelhas). As
-           plantas são os arbustos do Harcal (objects/trees/). Tudo
-           desenhado com imageSmoothingEnabled = false. */
+        /* ---------- sprites da sala: PACOTE OFICIAL v58 (assets/painel/) ----------
+           FONTE ÚNICA da sala: os 115 PNGs individuais do pacote
+           MELHORADO do Igor ("sprites_escritorio_separadas_32x32",
+           pacote v2 — substitui o pacote anterior), copiados para
+           assets/painel/ COM OS NOMES DO PACOTE:
+           floor_0..7, rug_0..2, wall_0..8 + wall_board_big, desk_0..5,
+           pc_0..7, chair_0..7, pet_0..5, crypto_0..5, npc0..4 ×
+           pose0..7 e candle_green_0..9 / candle_red_0..9. Nenhum sprite
+           de pacote anterior nem de outra pasta é usado nesta sala;
+           o que o pacote NÃO cobre (sofás, poltronas, mesas de centro,
+           bebedouros, rack, bancada do café e plantas) continua
+           desenhado por código em pixel art, como na v57. Tudo é
+           desenhado com imageSmoothingEnabled = false e preservando o
+           aspect ratio de cada sprite (contain, sem esticar). */
         var ROOM_SPRITES = {};
         function roomLoadSprite(key, src) {
           var img = new Image();
@@ -4144,74 +4154,88 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           ROOM_SPRITES[key] = img;
         }
         function roomSpriteReady(img) { return !!(img && img.complete && img.naturalWidth > 0); }
-        roomLoadSprite("floorLight", "assets/painel/piso-branco.png");
-        roomLoadSprite("floorCheck", "assets/painel/piso-marmore.png");
-        roomLoadSprite("floorWood", "assets/painel/piso-madeira-clara.png");
-        roomLoadSprite("floorParquet", "assets/painel/piso-madeira-espinha.png");
-        roomLoadSprite("wallPlain", "assets/painel/parede-lisa.png");
-        roomLoadSprite("winDouble", "assets/painel/parede-janela-dupla.png");
-        roomLoadSprite("winSingle", "assets/painel/parede-janela.png");
-        roomLoadSprite("wallPilar", "assets/painel/parede-pilar.png");
-        roomLoadSprite("wallColuna", "assets/painel/parede-coluna.png");
-        roomLoadSprite("wallCorner", "assets/painel/parede-canto-janela.png");
-        roomLoadSprite("boardFrame", "assets/painel/quadro.png");
-        roomLoadSprite("desk2", "assets/painel/mesa-2.png");
-        roomLoadSprite("desk5", "assets/painel/mesa-5.png");
-        roomLoadSprite("desk6", "assets/painel/mesa-6.png");
-        roomLoadSprite("deskSetup", "assets/painel/setup.png");
-        roomLoadSprite("monSingle", "assets/painel/monitor.png");
-        roomLoadSprite("monDouble", "assets/painel/monitor-duplo.png");
-        roomLoadSprite("monUltra", "assets/painel/monitor-ultrawide.png");
-        roomLoadSprite("keyboard", "assets/painel/teclado.png");
-        roomLoadSprite("mouse", "assets/painel/mouse.png");
-        roomLoadSprite("tower", "assets/painel/gabinete.png");
-        roomLoadSprite("cables", "assets/painel/cabos.png");
-        roomLoadSprite("chair1", "assets/painel/cadeira-1.png");
-        roomLoadSprite("chair2", "assets/painel/cadeira-2.png");
-        roomLoadSprite("chair5", "assets/painel/cadeira-5.png");
-        roomLoadSprite("chair6", "assets/painel/cadeira-6.png");
-        roomLoadSprite("chair8", "assets/painel/cadeira-8.png");
-        roomLoadSprite("rugRed", "assets/painel/tapete-vermelho.png");
-        roomLoadSprite("rugBlue", "assets/painel/tapete-azul.png");
-        roomLoadSprite("rugRound", "assets/painel/tapete-redondo.png");
-        roomLoadSprite("coinBtc", "assets/painel/moeda-btc.png");
-        roomLoadSprite("coinBtcPile", "assets/painel/moedas-btc-pilha.png");
-        roomLoadSprite("coinUsdc", "assets/painel/moeda-usdc.png");
-        roomLoadSprite("coinUsdcPile", "assets/painel/moedas-usdc-pilha.png");
-        roomLoadSprite("catSleep", "assets/painel/gato-dormindo.png");
-        roomLoadSprite("catSit", "assets/painel/gato-sentado.png");
-        roomLoadSprite("catStand", "assets/painel/gato-em-pe.png");
-        roomLoadSprite("dogSit", "assets/painel/cachorro-sentado.png");
-        roomLoadSprite("dogStand", "assets/painel/cachorro-em-pe.png");
-        roomLoadSprite("dogSleep", "assets/painel/cachorro-dormindo.png");
-        roomLoadSprite("floorA", "assets/tilesets/city/tile_r3_c1.png");
-        roomLoadSprite("floorB", "assets/tilesets/city/tile_r3_c5.png");
-        roomLoadSprite("bush1", "assets/objects/trees/tree_05.png");
-        roomLoadSprite("bush2", "assets/objects/trees/tree_06.png");
-        roomLoadSprite("bush3", "assets/objects/trees/tree_07.png");
-        roomLoadSprite("bush4", "assets/objects/trees/tree_08.png");
-        /* pessoas: 5 personagens × 8 poses (frente, costas, andando 1/2,
-           sentado frente/costas/lado 1/2) — chave "p<N><Pose>" */
-        var ROOM_POSES = [["Frente", "frente"], ["Costas", "costas"], ["Andando1", "andando-1"], ["Andando2", "andando-2"], ["SentadoFrente", "sentado-frente"], ["SentadoCostas", "sentado-costas"], ["SentadoLado1", "sentado-lado-1"], ["SentadoLado2", "sentado-lado-2"]];
-        for (var rp = 1; rp <= 5; rp++)
+        /* pisos do pacote: floor_0 claro · floor_1 quadriculado ·
+           floor_4 madeira · floor_5 parquet espinha · floor_2 terrazzo */
+        roomLoadSprite("floorLight", "assets/painel/floor_0.png");
+        roomLoadSprite("floorCheck", "assets/painel/floor_1.png");
+        roomLoadSprite("floorWood", "assets/painel/floor_4.png");
+        roomLoadSprite("floorParquet", "assets/painel/floor_5.png");
+        roomLoadSprite("floorTerrazzo", "assets/painel/floor_2.png");
+        /* paredes do pacote: wall_3 painel liso · wall_1 pilar/canto ·
+           wall_6 janela · wall_4 porta · wall_8 canto com janelas ·
+           wall_0 tramo liso curto */
+        roomLoadSprite("wallPlain", "assets/painel/wall_3.png");
+        roomLoadSprite("wallPilar", "assets/painel/wall_1.png");
+        roomLoadSprite("winDouble", "assets/painel/wall_6.png");
+        roomLoadSprite("wallDoor", "assets/painel/wall_4.png");
+        roomLoadSprite("wallCorner", "assets/painel/wall_8.png");
+        roomLoadSprite("wallTrim", "assets/painel/wall_0.png");
+        /* quadro grande do pacote, já montado com moldura */
+        roomLoadSprite("boardFrame", "assets/painel/wall_board_big.png");
+        /* mesas do pacote: desk_0..5 (retas claras/escuras e em L) */
+        for (var rdk = 0; rdk <= 5; rdk++) roomLoadSprite("desk_" + rdk, "assets/painel/desk_" + rdk + ".png");
+        /* computadores do pacote: pc_0 monitor · pc_1 monitores duplos ·
+           pc_2 ultrawide · pc_3 teclado · pc_4 mouse · pc_5 gabinete ·
+           pc_6 setup completo · pc_7 cabos com gabinete */
+        roomLoadSprite("monSingle", "assets/painel/pc_0.png");
+        roomLoadSprite("monDouble", "assets/painel/pc_1.png");
+        roomLoadSprite("monUltra", "assets/painel/pc_2.png");
+        roomLoadSprite("keyboard", "assets/painel/pc_3.png");
+        roomLoadSprite("mouse", "assets/painel/pc_4.png");
+        roomLoadSprite("tower", "assets/painel/pc_5.png");
+        roomLoadSprite("deskSetup", "assets/painel/pc_6.png");
+        roomLoadSprite("cables", "assets/painel/pc_7.png");
+        /* cadeiras do pacote: chair_0..7 (costas, frente e lados) */
+        for (var rch = 0; rch <= 7; rch++) roomLoadSprite("chair_" + rch, "assets/painel/chair_" + rch + ".png");
+        /* tapetes do pacote: rug_0 estampado vermelho · rug_1 azul
+           escuro · rug_2 redondo */
+        roomLoadSprite("rugRed", "assets/painel/rug_0.png");
+        roomLoadSprite("rugBlue", "assets/painel/rug_1.png");
+        roomLoadSprite("rugRound", "assets/painel/rug_2.png");
+        /* moedas do pacote: crypto_0 BTC · crypto_1 USDC · crypto_2 BTC
+           em perspectiva · crypto_3 pilha BTC · crypto_4 USDC em
+           perspectiva · crypto_5 pilha USDC */
+        roomLoadSprite("coinBtc", "assets/painel/crypto_0.png");
+        roomLoadSprite("coinUsdc", "assets/painel/crypto_1.png");
+        roomLoadSprite("coinBtcPile", "assets/painel/crypto_3.png");
+        roomLoadSprite("coinUsdcPile", "assets/painel/crypto_5.png");
+        /* pets do pacote: pet_0 gato em pé · pet_1 gato dormindo ·
+           pet_2 gatinho sentado · pet_3 cachorro em pé · pet_4
+           cachorro sentado · pet_5 cachorro dormindo */
+        roomLoadSprite("catStand", "assets/painel/pet_0.png");
+        roomLoadSprite("catSleep", "assets/painel/pet_1.png");
+        roomLoadSprite("catSit", "assets/painel/pet_2.png");
+        roomLoadSprite("dogStand", "assets/painel/pet_3.png");
+        roomLoadSprite("dogSit", "assets/painel/pet_4.png");
+        roomLoadSprite("dogSleep", "assets/painel/pet_5.png");
+        /* pessoas do pacote v2: npc0..npc4 × pose0..7, no MESMO
+           mapeamento da folha anterior — pose0=frente, pose1=costas,
+           pose2/pose3=andando de lado (2 frames), pose4=sentado de
+           frente, pose5=sentado de costas, pose6/pose7=sentado de
+           lado. DIFERENÇA do pacote v2: cada pose vem num canvas
+           transparente PADRONIZADO de 32×32 (âncora consistente entre
+           poses), desenhado por roomDrawNpc() com os pés na base.
+           Chave interna "p<N><Pose>", N = personagem + 1. */
+        var ROOM_POSES = ["Frente", "Costas", "Andando1", "Andando2", "SentadoFrente", "SentadoCostas", "SentadoLado1", "SentadoLado2"];
+        for (var rp = 0; rp <= 4; rp++)
           for (var rq = 0; rq < ROOM_POSES.length; rq++)
-            roomLoadSprite("p" + rp + ROOM_POSES[rq][0], "assets/painel/pessoa-" + rp + "-" + ROOM_POSES[rq][1] + ".png");
-        /* velas do quadro: 10 verdes + 10 vermelhas, com o perfil de
-           formato de cada uma medido do sprite (corpo, pavio de cima e
-           pavio de baixo como fração da altura) — o desenho escolhe o
-           sprite de perfil mais parecido com o da vela real */
+            roomLoadSprite("p" + (rp + 1) + ROOM_POSES[rq], "assets/painel/npc" + rp + "_pose" + rq + ".png");
+        /* velas do quadro: candle_green_0..9 + candle_red_0..9, com o
+           perfil de formato de cada uma MEDIDO do sprite do pacote
+           (corpo, pavio de cima e pavio de baixo como fração da
+           altura) — o desenho escolhe o sprite de perfil mais parecido
+           com o da vela real */
         var ROOM_CANDLE_PROFILES = {
-          g: [[0.23, 0.39, 0.38], [0.20, 0.00, 0.80], [0.28, 0.72, 0.00], [0.55, 0.22, 0.22], [0.42, 0.29, 0.29], [0.63, 0.19, 0.18], [0.62, 0.19, 0.19], [0.95, 0.02, 0.02], [0.64, 0.27, 0.09], [0.70, 0.15, 0.15]],
-          r: [[0.22, 0.38, 0.39], [0.20, 0.80, 0.00], [0.28, 0.00, 0.72], [0.55, 0.22, 0.23], [0.42, 0.29, 0.29], [0.63, 0.19, 0.18], [0.62, 0.19, 0.19], [0.95, 0.02, 0.02], [0.64, 0.09, 0.27], [0.70, 0.15, 0.15]]
+          g: [[0.23, 0.36, 0.41], [0.21, 0.00, 0.79], [0.29, 0.71, 0.00], [0.56, 0.20, 0.24], [0.44, 0.28, 0.28], [0.63, 0.18, 0.18], [0.60, 0.20, 0.20], [0.96, 0.02, 0.02], [0.63, 0.27, 0.10], [0.71, 0.15, 0.15]],
+          r: [[0.23, 0.36, 0.41], [0.23, 0.77, 0.00], [0.29, 0.00, 0.71], [0.56, 0.20, 0.24], [0.44, 0.28, 0.28], [0.63, 0.18, 0.18], [0.61, 0.20, 0.20], [0.96, 0.02, 0.02], [0.63, 0.10, 0.27], [0.70, 0.15, 0.15]]
         };
-        for (var rc = 1; rc <= 10; rc++) {
-          var rcs = (rc < 10 ? "0" : "") + rc;
-          roomLoadSprite("candleG" + rc, "assets/painel/vela-verde-" + rcs + ".png");
-          roomLoadSprite("candleR" + rc, "assets/painel/vela-vermelha-" + rcs + ".png");
+        for (var rc = 0; rc <= 9; rc++) {
+          roomLoadSprite("candleG" + (rc + 1), "assets/painel/candle_green_" + rc + ".png");
+          roomLoadSprite("candleR" + (rc + 1), "assets/painel/candle_red_" + rc + ".png");
         }
-        /* ilha i usa a mesa i: reta clara, reta escura, em L e o setup;
-           a segunda mesa da ilha usa a mesa seguinte da lista */
-        var ROOM_DESK_KEYS = ["desk2", "desk5", "desk6", "deskSetup"];
+        /* mesas das ilhas: a de cada ilha é a do pacote (desk_0..5);
+           numa ilha de 2 mesas, a segunda usa a mesa seguinte da lista */
+        var ROOM_DESK_KEYS = ["desk_0", "desk_1", "desk_2", "desk_3", "desk_4", "desk_5"];
         function roomR(x, y, w, h, c) { roomCtx.fillStyle = c; roomCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
         function roomSigColor(cls) { return cls === "buy" ? "#22e06c" : cls === "wait" ? "#ff5252" : cls === "neutral" ? "#ffd83d" : "#5a6b5e"; }
         function roomShortPrice(q, coinId) {
@@ -4241,9 +4265,33 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
           return { x: x, y: y, w: w, h: h };
         }
-        /* pessoas e pets entram sempre nas caixas exatas: NPC 32×48
-           (ROOM_NPC_PX) e pet 28×28 (ROOM_PET_PX) */
+        /* pets entram sempre na caixa exata de 28×28 (ROOM_PET_PX) */
         function roomDrawPpl(img, cx, bottomY, bw, bh, flip) { return roomDrawFit(img, cx, bottomY, bw, bh, flip); }
+        /* NPCs do pacote v2: cada pose vem num canvas transparente
+           PADRONIZADO de 32×32, com o personagem ocupando a altura
+           toda do canvas, centrado na horizontal e com os pés na base
+           do canvas (âncora consistente entre as 8 poses — nada de
+           recortes de tamanhos variados como no pacote anterior).
+           O canvas é desenhado a 48×48 (escala uniforme de 1,5×, sem
+           distorcer): o personagem (~16×32 dentro do canvas) aparece
+           em ~24×48 na sala — o mesmo tamanho de tela da caixa de
+           NPC 32×48 definida nas versões anteriores — sempre com os
+           pés exatamente na linha de base (bottomY) e o centro em cx. */
+        var ROOM_NPC_CANVAS_PX = 48;   /* canvas 32×32 do pacote × 1,5 */
+        function roomDrawNpc(img, cx, bottomY, flip) {
+          if (!roomSpriteReady(img)) return false;
+          var s = ROOM_NPC_CANVAS_PX;
+          var x = Math.round(cx - s / 2), y = Math.round(bottomY - s);
+          if (flip) {
+            var c = roomCtx;
+            c.save(); c.translate(Math.round(cx), 0); c.scale(-1, 1);
+            c.drawImage(img, -Math.round(s / 2), y, s, s);
+            c.restore();
+          } else {
+            roomCtx.drawImage(img, x, y, s, s);
+          }
+          return { x: x, y: y, w: s, h: s };
+        }
         /* ---------- grid de colisão (36×20) ---------- */
         function roomBlock(x, y, w, h) {
           var x0 = Math.max(0, Math.floor(x / ROOM_TILE)), x1 = Math.min(ROOM_GW - 1, Math.floor((x + w - 1) / ROOM_TILE));
@@ -4403,17 +4451,16 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           /* setor inferior direito: miolo de madeira, borda quadriculada */
           if (tx >= 28 && ty >= 14) {
             if (tx >= 30 && ty >= 16 && tx <= 34 && ty <= 18) return "floorWood";
-            return "floorLight";   /* v57: borda no quadriculado real (piso-branco), sem alternar com o mármore liso */
+            return "floorCheck";   /* v58: borda do setor no quadriculado do pacote (floor_1) */
           }
-          /* ala direita e faixa inferior central: parquet espinha */
+          /* ala direita e faixa inferior central: parquet espinha do pacote (floor_5) */
           if (tx >= 26 || (ty >= 15 && tx >= 17)) return "floorParquet";
           /* corredores quadriculados: vertical (coluna 10) e o
-             horizontal (linhas 9..10) — v57: SEMPRE o piso quadriculado
-             real (piso-branco, a grade de azulejos), nunca a faixa lisa
-             de mármore (piso-marmore) que deixava o corredor cinza */
+             horizontal (linhas 9..10) — v58: SEMPRE o quadriculado do
+             pacote (floor_1), nunca uma faixa lisa desenhada */
           if (tx === 10 || (ty >= 9 && ty <= 10 && tx <= 22))
-            return "floorLight";
-          return "floorLight";   /* piso claro: ala esquerda e salão */
+            return "floorCheck";
+          return "floorLight";   /* piso claro do pacote (floor_0): ala esquerda e salão */
         }
         function roomWallTile(x, y) {
           /* tile de divisória interna: painel de madeira com friso */
@@ -4424,13 +4471,34 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomR(x, y + 30, 32, 2, "rgba(0,0,0,.25)");
         }
         function roomDrawDoor(x) {
-          /* porta na parede superior: vão de 1 tile de parede
-             (ROOM_WALL_PX.w = 32) com batente de madeira */
+          /* porta na parede superior: o tramo de porta do pacote
+             (wall_4, com batente e vão) desenhado sem distorcer; o vão
+             escuro segue do fim do sprite até o piso, com as ombreiras
+             de madeira por código */
+          var img = ROOM_SPRITES.wallDoor;
+          if (roomSpriteReady(img)) {
+            var sc = Math.min(60 / img.naturalWidth, 120 / img.naturalHeight);
+            var w = Math.round(img.naturalWidth * sc), h = Math.round(img.naturalHeight * sc);
+            roomCtx.drawImage(img, Math.round(x + ROOM_WALL_PX.w / 2 - w / 2), 4, w, h);
+            roomR(x + 1, 4 + h, 30, ROOM_WALL_H - 4 - h, "#241708");
+            roomR(x - 3, 4 + h - 4, 4, ROOM_WALL_H - h, "#6b4a2c"); roomR(x + 31, 4 + h - 4, 4, ROOM_WALL_H - h, "#6b4a2c");
+            roomR(x - 2, ROOM_WALL_H - 6, 36, 6, "#8a5a30");
+            return;
+          }
           roomR(x, 26, ROOM_WALL_PX.w, 102, "#241708");
           roomR(x + 4, 34, 24, 94, "#2e1e0e");
           roomR(x - 4, 18, 40, 10, "#6b4a2c");
           roomR(x - 4, 18, 6, 110, "#6b4a2c"); roomR(x + 30, 18, 6, 110, "#6b4a2c");
           roomR(x - 2, 124, 36, 6, "#8a5a30");
+        }
+        /* retângulo onde o wall_board_big é desenhado dentro da caixa
+           do quadro (contain, centrado, aspect ratio do pacote) */
+        function roomBoardSpriteRect() {
+          var b = ROOM_BOARD, img = ROOM_SPRITES.boardFrame;
+          var nw = roomSpriteReady(img) ? img.naturalWidth : 224, nh = roomSpriteReady(img) ? img.naturalHeight : 120;
+          var sc = Math.min(b.w / nw, b.h / nh);
+          var w = Math.round(nw * sc), h = Math.round(nh * sc);
+          return { x: Math.round(b.x + (b.w - w) / 2), y: Math.round(b.y + (b.h - h) / 2), w: w, h: h };
         }
         function roomRenderStatic() {
           if (!roomStaticCanvas) {
@@ -4451,49 +4519,59 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               else roomR(tx * 32, ty * 32, 32, 32, key === "floorParquet" || key === "floorWood" ? "#b98d5a" : ((tx + ty) % 2 === 0 ? "#ddd5c2" : "#cfc5ae"));
             }
           }
-          /* parede superior: faixa de parede lisa com janelas de
-             persiana, pilares, relógio, duas portas e a moldura do quadro */
+          /* parede superior (v58, sprites do pacote): base de madeira
+             por código, painéis wall_3 lado a lado, janelas wall_6 nas
+             caixas 64×64 da planta, pilares wall_1, cantos wall_8,
+             duas portas wall_4 e o quadro no centro — na sequência da
+             foto: janela, janela, porta, janela, janela, QUADRO,
+             janela, porta, janela, janela */
+          roomR(0, 0, ROOM_W, ROOM_WALL_H, "#6e4525");
+          roomR(0, 0, ROOM_W, 10, "#8a5a30");
+          roomR(0, ROOM_WALL_H - 26, ROOM_W, 26, "#7c4f2a");
+          roomR(0, ROOM_WALL_H - 28, ROOM_W, 3, "#c99a5b");
           if (roomSpriteReady(ROOM_SPRITES.wallPlain)) {
             var wp = ROOM_SPRITES.wallPlain;
-            for (var wx = 0; wx < ROOM_W; wx += 120)
-              c.drawImage(wp, 0, 0, 140, 150, wx, 0, 120, ROOM_WALL_H);
-            if (roomSpriteReady(ROOM_SPRITES.wallCorner)) c.drawImage(ROOM_SPRITES.wallCorner, 0, 0, 26, ROOM_WALL_H);
+            for (var wx = 0; wx < ROOM_W; wx += 64)
+              c.drawImage(wp, wx, 28, 64, 64);
             if (roomSpriteReady(ROOM_SPRITES.winDouble)) {
-              c.drawImage(ROOM_SPRITES.winDouble, 40, 32, ROOM_WIN_PX.w, ROOM_WIN_PX.h); c.drawImage(ROOM_SPRITES.winDouble, 144, 32, ROOM_WIN_PX.w, ROOM_WIN_PX.h);
-              c.drawImage(ROOM_SPRITES.winDouble, 288, 32, ROOM_WIN_PX.w, ROOM_WIN_PX.h); c.drawImage(ROOM_SPRITES.winDouble, 368, 32, ROOM_WIN_PX.w, ROOM_WIN_PX.h);
-              c.drawImage(ROOM_SPRITES.winDouble, 728, 32, ROOM_WIN_PX.w, ROOM_WIN_PX.h); c.drawImage(ROOM_SPRITES.winDouble, 856, 32, ROOM_WIN_PX.w, ROOM_WIN_PX.h); c.drawImage(ROOM_SPRITES.winDouble, 944, 32, ROOM_WIN_PX.w, ROOM_WIN_PX.h);   /* v57: 1ª janela da direita saiu de 712 para 728 — o quadro alargou para 288 e terminava em cima dela */
-            }            if (roomSpriteReady(ROOM_SPRITES.wallPilar)) {
-              c.drawImage(ROOM_SPRITES.wallPilar, 116, 0, 20, ROOM_WALL_H); c.drawImage(ROOM_SPRITES.wallPilar, 214, 0, 18, ROOM_WALL_H);
-              c.drawImage(ROOM_SPRITES.wallPilar, 444, 0, 18, ROOM_WALL_H); c.drawImage(ROOM_SPRITES.wallPilar, 692, 0, 18, ROOM_WALL_H);
-              c.drawImage(ROOM_SPRITES.wallPilar, 838, 0, 18, ROOM_WALL_H); c.drawImage(ROOM_SPRITES.wallPilar, 1024, 0, 20, ROOM_WALL_H);
+              c.drawImage(ROOM_SPRITES.winDouble, 40, 28, ROOM_WIN_PX.w, ROOM_WIN_PX.h); c.drawImage(ROOM_SPRITES.winDouble, 144, 28, ROOM_WIN_PX.w, ROOM_WIN_PX.h);
+              c.drawImage(ROOM_SPRITES.winDouble, 288, 28, ROOM_WIN_PX.w, ROOM_WIN_PX.h); c.drawImage(ROOM_SPRITES.winDouble, 368, 28, ROOM_WIN_PX.w, ROOM_WIN_PX.h);
+              c.drawImage(ROOM_SPRITES.winDouble, 728, 28, ROOM_WIN_PX.w, ROOM_WIN_PX.h); c.drawImage(ROOM_SPRITES.winDouble, 856, 28, ROOM_WIN_PX.w, ROOM_WIN_PX.h); c.drawImage(ROOM_SPRITES.winDouble, 944, 28, ROOM_WIN_PX.w, ROOM_WIN_PX.h);
             }
-          } else {
-            roomR(0, 0, ROOM_W, ROOM_WALL_H, "#9c5f3d");
-            for (var yy = 0; yy < ROOM_WALL_H; yy += 16) roomR(0, yy, ROOM_W, 2, "rgba(0,0,0,.16)");
+            if (roomSpriteReady(ROOM_SPRITES.wallPilar)) {
+              var pil = ROOM_SPRITES.wallPilar, pilX = [108, 188, 912, 1024];   /* só nos vãos entre janelas/portas/quadro, para não cobrir os sprites vizinhos */
+              for (var pi = 0; pi < pilX.length; pi++) {
+                var psc = Math.min(32 / pil.naturalWidth, 64 / pil.naturalHeight);
+                var pw2 = Math.round(pil.naturalWidth * psc), ph2 = Math.round(pil.naturalHeight * psc);
+                c.drawImage(pil, Math.round(pilX[pi] + 16 - pw2 / 2), Math.round(28 + (64 - ph2) / 2), pw2, ph2);
+              }
+            }
+            if (roomSpriteReady(ROOM_SPRITES.wallCorner)) {
+              var cor = ROOM_SPRITES.wallCorner, csc2 = Math.min(42 / cor.naturalWidth, 64 / cor.naturalHeight);
+              var cw2 = Math.round(cor.naturalWidth * csc2), ch2 = Math.round(cor.naturalHeight * csc2);
+              c.drawImage(cor, 0, Math.round(28 + (64 - ch2) / 2), cw2, ch2);
+              c.drawImage(cor, ROOM_W - cw2, Math.round(28 + (64 - ch2) / 2), cw2, ch2);
+            }
           }
-          roomDrawDoor(232); roomDrawDoor(800);
+          roomDrawDoor(232); roomDrawDoor(808);   /* portas centradas nos vãos entre as janelas (e a 2ª fora do caminho do quadro) */
           /* relógio de parede entre a janela e o quadro */
           roomR(1056, 44, 24, 24, "#4a3220"); roomR(1059, 47, 18, 18, "#f2ede0");
           roomR(1067, 49, 2, 7, "#39424e"); roomR(1067, 55, 6, 2, "#39424e"); roomR(1066, 54, 3, 3, "#c23b4e");
           roomR(0, ROOM_WALL_H - 4, ROOM_W, 4, "#5d3a22");            /* rodapé */
           roomR(0, ROOM_WALL_H, ROOM_W, 10, "rgba(60,40,20,.14)");    /* sombra da parede no piso */
-          /* moldura do quadro grande (quadro.png); a tela é desenhada
-             por cima a cada frame, com as velas ao vivo */
+          /* moldura do quadro grande (wall_board_big do pacote); a
+             tela é desenhada por cima a cada frame, com as velas ao vivo */
           var b = ROOM_BOARD;
-          /* v57: painel de fundo de madeira escura na caixa cheia do
-             quadro novo (288×96 + respiro = ~9 tiles na parede) e a
-             moldura (quadro.png) desenhada por cima em "contain",
-             centrada e SEM distorcer o sprite — a tela ao vivo
-             (roomDrawBoard) é dimensionada para caber dentro da
-             abertura da moldura */
-          roomR(b.x - 5, b.y - 6, b.w + 10, b.h + 12, "#3a2415");
-          roomR(b.x - 5, b.y - 6, b.w + 10, 3, "#5d3a22");
-          if (roomSpriteReady(ROOM_SPRITES.boardFrame)) {
-            var bf = ROOM_SPRITES.boardFrame, bsc = Math.min((b.w + 10) / bf.naturalWidth, (b.h + 12) / bf.naturalHeight);
-            var bfw = Math.round(bf.naturalWidth * bsc), bfh = Math.round(bf.naturalHeight * bsc);
-            c.drawImage(bf, Math.round(b.x + (b.w - bfw) / 2), Math.round(b.y + (b.h - bfh) / 2), bfw, bfh);
-          }
-          else roomR(b.x - 5, b.y - 5, b.w + 10, b.h + 10, "#05080a");
+          /* v58: painel de fundo de madeira escura na caixa cheia do
+             quadro (288×120) e o wall_board_big do pacote desenhado
+             por cima em "contain", centrado e SEM distorcer o sprite —
+             a tela ao vivo (roomDrawBoard) é dimensionada para caber
+             dentro da tela do sprite (roomBoardSpriteRect) */
+          roomR(b.x - 5, b.y - 4, b.w + 10, b.h + 8, "#3a2415");
+          roomR(b.x - 5, b.y - 4, b.w + 10, 3, "#5d3a22");
+          var bsr0 = roomBoardSpriteRect();
+          if (roomSpriteReady(ROOM_SPRITES.boardFrame)) c.drawImage(ROOM_SPRITES.boardFrame, bsr0.x, bsr0.y, bsr0.w, bsr0.h);
+          else roomR(bsr0.x, bsr0.y, bsr0.w, bsr0.h, "#05080a");
           /* divisórias internas da planta (as passagens ficam livres) */
           var wt;
           for (wt = 4; wt <= 7; wt++) roomWallTile(352, wt * 32);
@@ -4506,16 +4584,25 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
              estampado grande no salão, azul na convivência, vermelho no
              corredor e os redondos sob as mesas em L do setor */
           if (roomSpriteReady(ROOM_SPRITES.rugRed)) {
-            /* salão central: UM tapetão estampado só (128×96), com o
-               sofá encostado na borda de cima dele */
-            c.drawImage(ROOM_SPRITES.rugRed, 400, 208, ROOM_RUG_BIG_PX.w, ROOM_RUG_BIG_PX.h);
-            c.drawImage(ROOM_SPRITES.rugRed, 256, 400, ROOM_RUG_PX.w, ROOM_RUG_PX.h);
+            /* salão central: UM tapetão estampado só (rug_0), contido
+               na caixa 128×96 com o aspect ratio do pacote preservado,
+               com o sofá encostado na borda de cima dele; o segundo
+               rug_0 fica no corredor, sob o gato dormindo */
+            var rr = ROOM_SPRITES.rugRed, rsc1 = Math.min(ROOM_RUG_BIG_PX.w / rr.naturalWidth, ROOM_RUG_BIG_PX.h / rr.naturalHeight);
+            var rrw = Math.round(rr.naturalWidth * rsc1), rrh = Math.round(rr.naturalHeight * rsc1);
+            c.drawImage(rr, Math.round(464 - rrw / 2), Math.round(256 - rrh / 2), rrw, rrh);
+            var rsc2 = Math.min(ROOM_RUG_PX.w / rr.naturalWidth, ROOM_RUG_PX.h / rr.naturalHeight);
+            var rrw2 = Math.round(rr.naturalWidth * rsc2), rrh2 = Math.round(rr.naturalHeight * rsc2);
+            c.drawImage(rr, Math.round(304 - rrw2 / 2), Math.round(432 - rrh2 / 2), rrw2, rrh2);
           }
           if (roomSpriteReady(ROOM_SPRITES.rugBlue)) {
-            /* v57: UM tapete azul só, horizontal e largo (224×64),
-               sob a bancada que fica abaixo do quadro — saíram os 3
-               tapetes azuis separados/esticados que havia antes */
-            c.drawImage(ROOM_SPRITES.rugBlue, 596, 214, 224, 64);
+            /* v58: tapete azul do pacote (rug_1) em 3 tramos lado a
+               lado formando UM tapete horizontal largo sob a bancada
+               que fica abaixo do quadro — sem esticar o sprite */
+            var rb = ROOM_SPRITES.rugBlue;
+            c.drawImage(rb, 609, 214, rb.naturalWidth, rb.naturalHeight);
+            c.drawImage(rb, 675, 214, rb.naturalWidth, rb.naturalHeight);
+            c.drawImage(rb, 741, 214, rb.naturalWidth, rb.naturalHeight);
           }
           if (roomSpriteReady(ROOM_SPRITES.rugRound)) {
             /* tapete redondo contido na caixa 64×64 (contain, sem
@@ -4531,10 +4618,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomDrawPlant(36, 134, "bush1"); roomDrawPlant(548, 146, "bush2"); roomDrawPlant(820, 140, "bush3");
           roomDrawPlant(36, 296, "bush4"); roomDrawPlant(296, 560, "bush1");
           /* moedas de BTC/USDC de decoração */
-          if (roomSpriteReady(ROOM_SPRITES.coinBtcPile)) c.drawImage(ROOM_SPRITES.coinBtcPile, 620, 300, 34, 32);
-          if (roomSpriteReady(ROOM_SPRITES.coinUsdcPile)) c.drawImage(ROOM_SPRITES.coinUsdcPile, 1080, 300, 34, 32);
-          if (roomSpriteReady(ROOM_SPRITES.coinBtc)) c.drawImage(ROOM_SPRITES.coinBtc, 500, 584, 28, 30);
-          if (roomSpriteReady(ROOM_SPRITES.coinUsdc)) c.drawImage(ROOM_SPRITES.coinUsdc, 420, 584, 28, 30);
+          if (roomSpriteReady(ROOM_SPRITES.coinBtcPile)) c.drawImage(ROOM_SPRITES.coinBtcPile, 620, 300, 28, 24);
+          if (roomSpriteReady(ROOM_SPRITES.coinUsdcPile)) c.drawImage(ROOM_SPRITES.coinUsdcPile, 1080, 300, 28, 24);
+          if (roomSpriteReady(ROOM_SPRITES.coinBtc)) c.drawImage(ROOM_SPRITES.coinBtc, 500, 584, 24, 24);
+          if (roomSpriteReady(ROOM_SPRITES.coinUsdc)) c.drawImage(ROOM_SPRITES.coinUsdc, 420, 584, 25, 24);
           /* gato dormindo no tapete do corredor (sprite fixo; o "Zzz" e
              o tooltip são desenhados na camada viva) */
           roomDrawFit(ROOM_SPRITES.catSleep, 304, 452, ROOM_PET_PX, ROOM_PET_PX, false);
@@ -4559,9 +4646,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (roomStatic) roomDraw();
         }
         function roomDrawPlant(px, py, bushKey) {
-          /* planta = arbusto do jogo (assets/objects/trees/) ampliado,
-             sentado num vaso de barro desenhado por código */
-          var img = ROOM_SPRITES[bushKey], cx = px + 17, baseY = py + 38;
+          /* planta desenhada por código (o pacote v58 não traz planta):
+             folhagem em pixel art sobre um vaso de barro, sem sprite
+             de fora do pacote */
+          var img = null, cx = px + 17, baseY = py + 38;
           roomR(cx - 13, baseY - 13, 26, 5, "#8a3d1e");
           roomR(cx - 11, baseY - 8, 22, 8, "#b3542e");
           roomR(cx - 8, baseY, 16, 3, "#8a3d1e");
@@ -4651,11 +4739,15 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function roomDrawBoard() {
           var b = ROOM_BOARD, c = roomCtx;
-          /* v57: a tela ao vivo fica dentro da abertura da moldura
-             (moldura "contain" de 244×108 centrada no quadro de 288):
-             ix = centro − 100, iw = 200 — cabe na abertura sem vazar
-             pelas laterais do quadro.png */
-          var ix = b.x + 44, iy = b.y + 9, iw = b.w - 88, ih = b.h - 18;
+          /* v58: a tela ao vivo fica dentro da TELA do wall_board_big
+             do pacote — o retângulo do sprite (roomBoardSpriteRect)
+             com o recuo medido da arte dele (moldura e cantos de
+             metal): x de 5,5% a 94,5% e y de 8,5% a 91,5% do sprite.
+             Por cima da arte original do quadro entram o cabeçalho com
+             preço/sinal e as velas ao vivo em sprites candle_* */
+          var bsr = roomBoardSpriteRect();
+          var ix = Math.round(bsr.x + bsr.w * 0.055), iy = Math.round(bsr.y + bsr.h * 0.085);
+          var iw = Math.round(bsr.w * 0.89), ih = Math.round(bsr.h * 0.83);
           roomR(ix, iy, iw, ih, "#0a1622");
           roomR(ix, iy, iw, 1, "#1d3a4d"); roomR(ix, iy + ih - 1, iw, 1, "#1d3a4d");
           var meta = ROOM_COIN_META[ROOM_DATA.focus], q = ROOM_DATA.coins[ROOM_DATA.focus];
@@ -4686,7 +4778,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomDrawBoardCandles({ x: ix + 8, y: iy + 54, w: iw - 16, h: ih - 58 }, useBn ? BN_CANDLES : ROOM_DATA.candles);
           /* flash rápido na borda a cada atualização de preço */
           var fa = 1 - (roomTime - roomBoardFlashAt) / 0.9;
-          if (fa > 0) { c.strokeStyle = "rgba(61,220,132," + (fa * 0.85).toFixed(3) + ")"; c.lineWidth = 2; c.strokeRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4); }
+          if (fa > 0) { c.strokeStyle = "rgba(61,220,132," + (fa * 0.85).toFixed(3) + ")"; c.lineWidth = 2; c.strokeRect(bsr.x - 2, bsr.y - 2, bsr.w + 4, bsr.h + 4); }
           roomHits.push({ x: b.x - 5, y: b.y - 5, w: b.w + 10, h: b.h + 10, title: "Quadro grande · Bitcoin", text: roomBoardTipText(), board: true });
         }
         function roomDrawBoardCandles(a, cs) {
@@ -4999,10 +5091,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           else if (o.prop === "papel") { var pp = o.dir === "left" ? x - 15 : x + 9; roomR(pp, y - 19, 7, 9, "#f4f1e6"); roomR(pp + 1, y - 16, 5, 1, "#b9b09c"); roomR(pp + 1, y - 13, 5, 1, "#b9b09c"); }
         }
         function roomDrawChair(s) {
-          /* cadeiras de escritório da folha do Igor: costas (cadeira-1/2)
-             atrás de quem senta do lado de lá da mesa e frente
-             (cadeira-5/6) na frente de quem senta do lado de cá.
-             Reserva: desenho por código na cor da cadeira. */
+          /* cadeiras de escritório do pacote (chair_0..7): costas
+             (chair_0/chair_4) atrás de quem senta do lado de lá da
+             mesa e frente (chair_1/chair_5) na frente de quem senta
+             do lado de cá. Reserva: desenho por código na cor da cadeira. */
           var img = ROOM_SPRITES[s.chairKey], cx = s.cx;
           if (roomSpriteReady(img)) {
             var csc = Math.min(ROOM_CHAIR_PX.w / img.naturalWidth, ROOM_CHAIR_PX.h / img.naturalHeight);
@@ -5098,21 +5190,21 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               c.font = '700 7.5px "JetBrains Mono", monospace'; c.fillStyle = sigColor;
               c.fillText(sigTxt, cx - 19, my + 22);
             }
-            if (roomSpriteReady(ROOM_SPRITES.keyboard)) c.drawImage(ROOM_SPRITES.keyboard, cx - 46, my + 14, 30, 12);
+            if (roomSpriteReady(ROOM_SPRITES.keyboard)) c.drawImage(ROOM_SPRITES.keyboard, cx - 46, my + 14, 33, 12);
             if (roomSpriteReady(ROOM_SPRITES.mouse)) c.drawImage(ROOM_SPRITES.mouse, cx + 30, my + 14, 7, 10);
           }
         }
-        /* tela do setup.png (estação completa): preço e sinal ao vivo
-           desenhados sobre a tela do monitor que já vem no sprite */
+        /* tela do pc_6 (setup completo do pacote): preço e sinal ao
+           vivo desenhados sobre a tela do monitor que já vem no sprite */
         function roomDrawSetupScreen(rect, isl) {
           var q = ROOM_DATA.coins[isl.coin], c = roomCtx, meta = ROOM_COIN_META[isl.coin];
           var sig = signalFor(q ? q.chg1h : null), sigColor = roomSigColor(sig.cls);
           if (!isl.balcao) roomDrawPriceTag(rect.x + rect.w / 2, rect.y - 14, isl.coin);
           /* a tela ao vivo cai sobre o monitor que já vem no sprite do
-             setup: região proporcional à do desenho original
-             (21%..79% da largura × 11%..47% da altura do sprite) */
-          var sx = Math.round(rect.x + rect.w * 0.21), sy = Math.round(rect.y + rect.h * 0.11);
-          var sw = Math.round(rect.w * 0.58), sh = Math.round(rect.h * 0.36);
+             pc_6: região proporcional à do desenho original
+             (8%..56% da largura × 10%..48% da altura do sprite) */
+          var sx = Math.round(rect.x + rect.w * 0.08), sy = Math.round(rect.y + rect.h * 0.10);
+          var sw = Math.round(rect.w * 0.48), sh = Math.round(rect.h * 0.38);
           roomR(sx, sy, sw, sh, "rgba(6,16,22,.55)");
           c.textAlign = "center"; c.textBaseline = "alphabetic";
           c.font = '700 7px "JetBrains Mono", monospace'; c.fillStyle = "#f2c879";
@@ -5127,9 +5219,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var deskX = isl.x + d * ROOM_DESK_GAP, cx = deskX + ROOM_DESK_W / 2, c = roomCtx;
           var keyIdx = ROOM_DESK_KEYS.indexOf(isl.desk);
           var key = ROOM_DESK_KEYS[(keyIdx + d) % ROOM_DESK_KEYS.length], img = ROOM_SPRITES[key];
-          if (key === "deskSetup") {
-            /* setup (estação completa) na caixa da mesa em L: 96×64 */
-            var srect = roomDrawFit(img, cx, isl.y + ROOM_DESK_L.h, ROOM_DESK_L.w, ROOM_DESK_L.h, false);
+          if (isl.setup) {
+            /* setor em L: o setup completo do pacote (pc_6 — mesa com
+               monitor, gabinete, teclado e mouse) contido na caixa
+               96×64, com a tela ao vivo sobre o monitor do sprite */
+            var srect = roomDrawFit(ROOM_SPRITES.deskSetup, cx, isl.y + ROOM_DESK_L.h, ROOM_DESK_L.w, ROOM_DESK_L.h, false);
             if (srect) roomDrawSetupScreen(srect, isl);
             else {
               roomR(deskX, isl.y, ROOM_DESK_W, ROOM_DESK_H, "#a06a35"); roomR(deskX, isl.y, ROOM_DESK_W, 3, "#bb8547");
@@ -5138,46 +5232,31 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             roomDrawStation(cx, isl.y + 33, isl.coin, "single", !!isl.balcao);
             return;
           }
-          if (key === "desk5" || key === "desk6") {
-            /* mesa em L: um sprite só, contido na caixa 96×64 que
-               cobre o par de estações (contain, sem esticar) */
-            if (!roomDrawFit(img, cx, isl.y + ROOM_DESK_L.h, ROOM_DESK_L.w, ROOM_DESK_L.h, false)) {
-              roomR(deskX, isl.y, ROOM_DESK_W, ROOM_DESK_H, "#a06a35");
-              roomR(deskX, isl.y, ROOM_DESK_W, 3, "#bb8547");
-              roomR(deskX, isl.y + 30, ROOM_DESK_W, 2, "rgba(0,0,0,.10)");
-              roomR(deskX, isl.y + 58, ROOM_DESK_W, 4, "#7a4a26");
-            }
-          } else {
-            /* mesa reta: o par frente a frente nas caixas exatas —
-               a de cima na caixa larga 96×32 (estação dupla) e a de
-               baixo na caixa simples 64×32 (estação simples) */
-            var topOk = roomDrawFit(img, cx, isl.y + ROOM_DESK_WIDE.h, ROOM_DESK_WIDE.w, ROOM_DESK_WIDE.h, false);
-            var botOk = roomDrawFit(img, cx, isl.y + ROOM_DESK_H, ROOM_DESK_SIMPLE.w, ROOM_DESK_SIMPLE.h, false);
-            if (!topOk || !botOk) {
-              roomR(deskX, isl.y, ROOM_DESK_W, ROOM_DESK_H, "#a06a35");
-              roomR(deskX, isl.y, ROOM_DESK_W, 3, "#bb8547");
-              roomR(deskX, isl.y + 30, ROOM_DESK_W, 2, "rgba(0,0,0,.10)");
-              roomR(deskX, isl.y + 58, ROOM_DESK_W, 4, "#7a4a26");
-            }
+          /* mesa do pacote (desk_0..5, reta ou em L): um sprite só,
+             contido na caixa 96×64 do slot, preservando o aspect
+             ratio original (sem esticar nem achatar) */
+          if (!roomDrawFit(img, cx, isl.y + ROOM_DESK_L.h, ROOM_DESK_L.w, ROOM_DESK_L.h, false)) {
+            roomR(deskX, isl.y, ROOM_DESK_W, ROOM_DESK_H, "#a06a35");
+            roomR(deskX, isl.y, ROOM_DESK_W, 3, "#bb8547");
+            roomR(deskX, isl.y + 30, ROOM_DESK_W, 2, "rgba(0,0,0,.10)");
+            roomR(deskX, isl.y + 58, ROOM_DESK_W, 4, "#7a4a26");
           }
-          /* gabinete numa ponta da mesa e cabos na outra */
-          if (roomSpriteReady(ROOM_SPRITES.tower)) c.drawImage(ROOM_SPRITES.tower, deskX + 70, isl.y + 34, 13, 30);
-          if (roomSpriteReady(ROOM_SPRITES.cables)) c.drawImage(ROOM_SPRITES.cables, deskX + 58, isl.y + 5, 18, 19);
+          /* gabinete (pc_5) numa ponta da mesa e cabos (pc_7) na outra,
+             nos tamanhos proporcionais aos sprites do pacote */
+          if (roomSpriteReady(ROOM_SPRITES.tower)) c.drawImage(ROOM_SPRITES.tower, deskX + 72, isl.y + 32, 12, 30);
+          if (roomSpriteReady(ROOM_SPRITES.cables)) c.drawImage(ROOM_SPRITES.cables, deskX + 56, isl.y + 4, 22, 18);
           roomDrawStation(cx, isl.y + 1, isl.coin, "double", !!isl.balcao);
           roomDrawStation(cx, isl.y + 33, isl.coin, "single", !!isl.balcao);
-          /* papéis e caneca sobre a mesa */
-          roomR(deskX + 30, isl.y + 44, 14, 9, "#f4f1e6"); roomR(deskX + 32, isl.y + 47, 10, 1, "#c9c2ae");
-          roomR(deskX + 60, isl.y + 40, 6, 6, "#c23b4e");
         }
         /* ---------- pessoas: sentados (sprites do Igor) ---------- */
         function roomDrawSeatedNPC(s) {
           var bob = Math.round(Math.sin(roomTime * 2.2 + s.phase) * 0.9), ok = false;
           var pre = "p" + s.def.char;
-          if (s.kind === "top") ok = roomDrawPpl(ROOM_SPRITES[pre + "SentadoFrente"], s.cx, s.npcBottom + bob, ROOM_NPC_PX.w, ROOM_NPC_PX.h, false);
+          if (s.kind === "top") ok = roomDrawNpc(ROOM_SPRITES[pre + "SentadoFrente"], s.cx, s.npcBottom + bob, false);
           else if (s.kind === "lado") {
             var frame = (Math.floor(roomTime * 1.4 + s.phase) % 2) ? "SentadoLado2" : "SentadoLado1";   /* alterna os frames = digitando */
-            ok = roomDrawPpl(ROOM_SPRITES[pre + frame], s.cx, s.npcBottom + bob, ROOM_NPC_PX.w, ROOM_NPC_PX.h, !!s.flip);
-          } else ok = roomDrawPpl(ROOM_SPRITES[pre + "SentadoCostas"], s.cx, s.npcBottom + bob, ROOM_NPC_PX.w, ROOM_NPC_PX.h, false);
+            ok = roomDrawNpc(ROOM_SPRITES[pre + frame], s.cx, s.npcBottom + bob, !!s.flip);
+          } else ok = roomDrawNpc(ROOM_SPRITES[pre + "SentadoCostas"], s.cx, s.npcBottom + bob, false);
           if (!ok) {
             roomDrawPerson(s.cx, s.npcBottom, {
               shirt: ROOM_CHAR_SHIRT[s.def.char] || "#3d7be0", skin: s.skin, hair: s.hair,
@@ -5196,8 +5275,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           /* mesa da estação (a cadeira e a analista vêm no fim):
              duas mesas na caixa em L 96×64 lado a lado sob a tela,
              contidas com o aspect ratio preservado (sem esticar) */
-          var fngDeskOk = roomDrawFit(ROOM_SPRITES.desk2, sx + 56, sy + sh + 36, ROOM_DESK_L.w, ROOM_DESK_L.h, false);
-          roomDrawFit(ROOM_SPRITES.desk2, sx + 168, sy + sh + 36, ROOM_DESK_L.w, ROOM_DESK_L.h, false);
+          var fngDeskOk = roomDrawFit(ROOM_SPRITES.desk_1, sx + 56, sy + sh + 36, ROOM_DESK_L.w, ROOM_DESK_L.h, false);
+          roomDrawFit(ROOM_SPRITES.desk_1, sx + 168, sy + sh + 36, ROOM_DESK_L.w, ROOM_DESK_L.h, false);
           if (!fngDeskOk) { roomR(sx + 8, sy + sh + 24, sw - 16, 12, "#a06a35"); roomR(sx + 14, sy + sh + 36, 10, 40, "#5d3a1e"); roomR(sx + sw - 24, sy + sh + 36, 10, 40, "#5d3a1e"); }
           /* tela */
           roomR(sx - 4, sy - 4, sw + 8, sh + 8, "#05080a");
@@ -5293,7 +5372,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
           roomR(w.x - 10, w.y - 2, 20, 4, "rgba(0,0,0,.16)");   /* sombra no chão */
           var bob = w.moving && (w.dir === "down" || w.dir === "up") ? Math.round(Math.sin(w.phase * 2) * 1) : 0;
-          var ok = key ? roomDrawPpl(ROOM_SPRITES[pre + key], w.x, w.y + bob, ROOM_NPC_PX.w, ROOM_NPC_PX.h, flip) : false;
+          var ok = key ? roomDrawNpc(ROOM_SPRITES[pre + key], w.x, w.y + bob, flip) : false;
           if (!ok) roomDrawPerson(w.x, w.y, { shirt: ROOM_CHAR_SHIRT[w.def.char] || w.def.shirt || "#3d7be0", skin: w.skin, hair: w.hair, dir: w.dir, seated: false, faceUp: false, phase: w.phase, moving: w.moving, prop: w.def.prop });
           roomHits.push({ x: w.x - 16, y: w.y - 52, w: 32, h: 54, title: w.def.name + " · " + w.def.job, text: w.status });
         }
@@ -5598,12 +5677,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               var cx = isl.x + d * ROOM_DESK_GAP + ROOM_DESK_W / 2, base = seatIdx;
               var st = {
                 kind: "top", island: isl, cx: cx, npcBottom: isl.y + 22, chairBottom: isl.y + 20,
-                chairKey: base % 2 ? "chair1" : "chair2", chairH: 32, def: ROOM_SEATED_DEFS[base], defIdx: base,
+                chairKey: base % 2 ? "chair_4" : "chair_0", chairH: 32, def: ROOM_SEATED_DEFS[base], defIdx: base,
                 skin: ROOM_SKINS[base % ROOM_SKINS.length], hair: ROOM_HAIRS[(base + 1) % ROOM_HAIRS.length], phase: base * 1.37
               };
               var sb = {
                 kind: "bottom", island: isl, cx: cx, npcBottom: isl.y + 82, chairBottom: isl.y + 86,   /* v57: 4px mais junto da mesa (cadeira encostada no tampo) */
-                chairKey: base % 2 ? "chair6" : "chair5", chairH: 32, def: ROOM_SEATED_DEFS[base + 1], defIdx: base + 1,
+                chairKey: base % 2 ? "chair_5" : "chair_1", chairH: 32, def: ROOM_SEATED_DEFS[base + 1], defIdx: base + 1,
                 skin: ROOM_SKINS[(base + 1) % ROOM_SKINS.length], hair: ROOM_HAIRS[(base + 2) % ROOM_HAIRS.length], phase: (base + 1) * 1.37
               };
               isl.seatTop.push(st); isl.seatBottom.push(sb);
@@ -5616,7 +5695,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
              analista sentada em frente a ela, junto ao rodapé */
           roomAnalyst = {
             kind: "fng", cx: 152, npcBottom: 600, chairBottom: 604,
-            chairKey: "chair5", chairH: 32, defIdx: 34,
+            chairKey: "chair_1", chairH: 32, defIdx: 34,
             def: { name: "Carla", job: "Analista-chefe", status: "de olho no placar do dia", char: 3 },
             skin: ROOM_SKINS[2], hair: ROOM_HAIRS[0], phase: 0.9
           };
@@ -5730,23 +5809,30 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
         }
         /* ---------- calculadora de DCA (seção abaixo da sala) ----------
-           A pessoa digita quanto tem disponível (R$) e a calculadora
-           divide entre COMPRAR AGORA e GUARDAR DE RESERVA usando a MESMA
-           análise do dia do monitor da sala (latestBtcAnalysis: placar
-           combinado −100..+100, RSI, distância do topo de 7 dias, preço
-           vs média e tendência de curto prazo):
-             · placar ≥ +30 (COMPRAR): 50–70% agora — sobe com o placar
-               e com a profundidade da queda (RSI menor e preço mais
-               longe do topo empurram o % para cima, até ~70%);
-             · placar entre −30 e +30 (AGUARDAR): 20–30% agora;
-             · placar ≤ −30 (VENDER/mercado aquecido): 0–10% agora.
-           Ajuste de tendência: curto prazo ainda em queda (preço abaixo
-           da média e caindo) tira 8 pontos do % de agora e engorda a
-           reserva; queda perdendo força/virando devolve 5 pontos. O %
-           final fica sempre entre 0% e 80%. Tudo é calculado no
-           navegador, na hora: o valor digitado NÃO é salvo nem enviado
-           para lugar nenhum, e a divisão recalcula a cada digitação e a
-           cada atualização de preços/análise (30s). */
+           v58 · CORREÇÃO DO CÁLCULO (pedido do Igor): a calculadora NÃO
+           é mais "comprar agora × reserva". A pessoa digita o valor
+           TOTAL que tem para investir NESTE MÊS (ex.: R$ 100) e a
+           calculadora DIVIDE esse total em parcelas, uma para cada
+           nível da escada de compras:
+             (1) comprar agora, no preço atual;
+             (2) se o Bitcoin cair −5%;
+             (3) se cair −10%;
+             (4) se cair −15%;
+             (5) se cair −20%.
+           Cada linha mostra o preço-alvo do nível (R$ e US$), QUANTO
+           dos R$ aplicar ali (R$ e % do total) e ≈ quanto de BTC aquela
+           parcela compra naquele preço. A SOMA das parcelas é sempre
+           100% do valor digitado — todo real tem um nível definido,
+           sem "reserva" genérica sem destino.
+           A divisão é PONDERADA pela análise do dia (latestBtcAnalysis,
+           o mesmo placar −100..+100 do monitor da sala): dia neutro
+           divide igual (20/20/20/20/20); momento favorável (placar
+           positivo) pesa mais o "agora" e as quedas rasas; momento
+           desfavorável (placar negativo) pesa mais as quedas fundas.
+           Sem análise carregada, vale a divisão igual. Tudo é
+           calculado no navegador, na hora: o valor digitado NÃO é
+           salvo nem enviado para lugar nenhum, e a divisão recalcula
+           a cada digitação e a cada atualização de preços (30s). */
         function dcaParseAmount(raw) {
           if (raw == null) return NaN;
           var s = String(raw).replace(/[^\d.,]/g, "");
@@ -5756,92 +5842,81 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var v = parseFloat(s);
           return (isNaN(v) || v <= 0) ? NaN : v;
         }
-        function dcaComputePct(ana) {
-          var score = ana.score, pct;
-          if (score >= 30) {
-            pct = 50 + (score - 30) / 70 * 12;                                          /* 50 → 62 pelo placar */
-            if (ana.rsi != null) pct += Math.max(0, Math.min(1, (45 - ana.rsi) / 25)) * 4;          /* queda mais funda (RSI): até +4 */
-            if (ana.distTop != null) pct += Math.max(0, Math.min(1, (-ana.distTop - 3) / 12)) * 4; /* mais longe do topo: até +4 */
-          } else if (score <= -30) {
-            pct = Math.max(0, 10 + (score + 30) / 70 * 10);                             /* −30 → 10% · −100 → 0% */
-          } else {
-            pct = 25 + score / 30 * 5;                                                  /* −30 → 20% · +30 → 30% */
+        /* níveis da escada de DCA: 0 = agora; 5/10/15/20 = quedas */
+        var DCA_LEVELS = [0, 5, 10, 15, 20];
+        /* pesos de cada nível conforme o placar do dia (−100..+100):
+           t = placar/100 (−1..+1). Pesos-base 1 para todos (divisão
+           igual, 20% cada); o nível i (0=agora … 4=−20%) ganha
+           t × (2 − i) × 0,22 — placar positivo pesa o começo da
+           escada, placar negativo pesa o fim. Nenhum peso fica abaixo
+           de 0,35: TODO nível sempre recebe uma parcela definida. */
+        function dcaLevelWeights(ana) {
+          var t = 0;
+          if (ana && ana.score != null && !isNaN(ana.score)) t = Math.max(-1, Math.min(1, ana.score / 100));
+          if (ana && ana.trendDown) t -= 0.15;         /* ainda caindo: empurra um pouco mais para as quedas */
+          else if (ana && ana.trendTurning) t += 0.1;  /* queda perdendo força: antecipa um pouco */
+          t = Math.max(-1, Math.min(1, t));
+          var ws = [], sum = 0, i, w;
+          for (i = 0; i < DCA_LEVELS.length; i++) {
+            w = Math.max(0.35, 1 + t * (2 - i) * 0.22);
+            ws.push(w); sum += w;
           }
-          if (ana.trendDown) pct -= 8;          /* ainda caindo: guarda mais para comprar mais depois */
-          else if (ana.trendTurning) pct += 5;  /* queda perdendo força: antecipa um pouco do aporte */
-          return Math.max(0, Math.min(80, Math.round(pct)));
+          return ws.map(function (x) { return x / sum; });   /* frações que somam exatamente 1 */
         }
-        /* cenários de queda: se o Bitcoin cair −5/−10/−15/−20% do preço
-           atual, quanto da RESERVA compraria de BTC em cada preço-alvo
-           (em R$ e US$). Recalcula a cada atualização de preço (30s) e
-           a cada digitação — tudo local, sem salvar nem enviar nada. */
-        function dcaRenderScenarios(reserve, btc) {
-          var box = document.getElementById("dcaScenarios");
-          if (!box) return;
+        /* divide o valor do mês entre os níveis SEM erro de soma:
+           arredonda cada parcela para centavos e joga a diferença de
+           arredondamento na maior parcela — o total exibido fecha
+           sempre no valor digitado */
+        function dcaSplitAmount(amount, weights) {
+          var parts = [], sum = 0, i, big = 0;
+          for (i = 0; i < weights.length; i++) {
+            parts.push(Math.round(amount * weights[i] * 100) / 100);
+            sum += parts[i];
+            if (parts[i] > parts[big]) big = i;
+          }
+          parts[big] = Math.round((parts[big] + (amount - sum)) * 100) / 100;
+          return parts;
+        }
+        function updateDcaCalc() {
+          var input = document.getElementById("dcaAmount");
+          var box = document.getElementById("dcaLadder");
+          var totalEl = document.getElementById("dcaTotal");
+          if (!input || !box || !totalEl) return;
+          var amount = dcaParseAmount(input.value);
+          var btc = (latestQuotes && latestQuotes.bitcoin) || {};
+          var btcBrl = (btc.brl != null && !isNaN(btc.brl)) ? btc.brl : null;
+          var btcUsd = (btc.usd != null && !isNaN(btc.usd)) ? btc.usd : null;
           box.innerHTML = "";
-          if (reserve == null || !btc || btc.brl == null || isNaN(btc.brl) || btc.usd == null || isNaN(btc.usd)) return;
-          [5, 10, 15, 20].forEach(function (drop) {
-            var tgtBrl = btc.brl * (1 - drop / 100);
-            var tgtUsd = btc.usd * (1 - drop / 100);
+          if (isNaN(amount)) { totalEl.textContent = "Digite o valor do mês para ver a divisão em cada nível."; return; }
+          if (btcBrl == null || btcUsd == null) { totalEl.textContent = "Cotação do Bitcoin indisponível agora — a divisão aparece quando o preço carregar."; return; }
+          var weights = dcaLevelWeights(latestBtcAnalysis);
+          var parts = dcaSplitAmount(amount, weights);
+          var totalBtc = 0;
+          DCA_LEVELS.forEach(function (drop, i) {
+            var part = parts[i];
+            var pct = amount > 0 ? Math.round(part / amount * 100) : 0;
+            var tgtBrl = btcBrl * (1 - drop / 100);
+            var tgtUsd = btcUsd * (1 - drop / 100);
+            var btcAmt = part / tgtBrl;
+            totalBtc += btcAmt;
             var row = document.createElement("div");
             row.className = "dca-scen";
             var dEl = document.createElement("span");
             dEl.className = "d-drop";
-            dEl.textContent = "−" + drop + "%";
+            dEl.textContent = drop === 0 ? "AGORA" : "−" + drop + "%";
+            var aEl = document.createElement("span");
+            aEl.className = "d-amt";
+            aEl.textContent = fmtCur(part, "BRL") + " (" + pct + "%)";
             var tEl = document.createElement("span");
             tEl.className = "d-tgt";
-            tEl.textContent = fmtCur(tgtBrl, "BRL") + " · " + fmtCur(tgtUsd, "USD");
+            tEl.textContent = (drop === 0 ? "preço atual " : "se cair para ") + fmtCur(tgtBrl, "BRL") + " · " + fmtCur(tgtUsd, "USD");
             var bEl = document.createElement("span");
             bEl.className = "d-btc";
-            bEl.textContent = "≈ " + (reserve / tgtBrl).toFixed(8).replace(".", ",") + " BTC com a reserva";
-            row.appendChild(dEl); row.appendChild(tEl); row.appendChild(bEl);
+            bEl.textContent = "≈ " + btcAmt.toFixed(8).replace(".", ",") + " BTC";
+            row.appendChild(dEl); row.appendChild(aEl); row.appendChild(tEl); row.appendChild(bEl);
             box.appendChild(row);
           });
-        }
-        function updateDcaCalc() {
-          var input = document.getElementById("dcaAmount");
-          var buyAmtEl = document.getElementById("dcaBuyAmt");
-          if (!input || !buyAmtEl) return;
-          var buyBtcEl = document.getElementById("dcaBuyBtc");
-          var resAmtEl = document.getElementById("dcaResAmt");
-          var resNoteEl = document.getElementById("dcaResNote");
-          var barBuy = document.getElementById("dcaBarBuy");
-          var barRes = document.getElementById("dcaBarRes");
-          var amount = dcaParseAmount(input.value);
-          var ana = latestBtcAnalysis;
-          var btc = (latestQuotes && latestQuotes.bitcoin) || {};
-          var btcBrl = (btc.brl != null && !isNaN(btc.brl)) ? btc.brl : null;
-          if (isNaN(amount)) {
-            buyAmtEl.textContent = "—";
-            resAmtEl.textContent = "—";
-            buyBtcEl.textContent = "digite um valor para calcular";
-            resNoteEl.textContent = "para um possível mergulho maior";
-            if (barBuy) barBuy.style.width = "0%";
-            if (barRes) barRes.style.width = "0%";
-            dcaRenderScenarios(null, null);
-            return;
-          }
-          if (!ana) {
-            buyAmtEl.textContent = "—";
-            resAmtEl.textContent = "—";
-            buyBtcEl.textContent = "análise do dia ainda sem dados";
-            resNoteEl.textContent = "aguarde as cotações carregarem";
-            if (barBuy) barBuy.style.width = "0%";
-            if (barRes) barRes.style.width = "0%";
-            dcaRenderScenarios(null, null);
-            return;
-          }
-          var pct = dcaComputePct(ana);
-          var resPct = 100 - pct;
-          var buyNow = amount * pct / 100;
-          var reserve = amount - buyNow;
-          buyAmtEl.textContent = fmtCur(buyNow, "BRL") + " (" + pct + "%)";
-          resAmtEl.textContent = fmtCur(reserve, "BRL") + " (" + resPct + "%)";
-          buyBtcEl.textContent = btcBrl ? "≈ " + (buyNow / btcBrl).toFixed(8).replace(".", ",") + " BTC pela cotação atual" : "cotação do Bitcoin indisponível agora";
-          resNoteEl.textContent = ana.trendDown ? "tendência de queda: reserva maior para comprar mais depois" : "guardada para aproveitar uma eventual queda";
-          if (barBuy) barBuy.style.width = pct + "%";
-          if (barRes) barRes.style.width = resPct + "%";
-          dcaRenderScenarios(reserve, btc);
+          totalEl.textContent = "Total: " + fmtCur(amount, "BRL") + " (100%) · ≈ " + totalBtc.toFixed(8).replace(".", ",") + " BTC se todos os níveis forem atingidos";
         }
         var dcaInputEl = document.getElementById("dcaAmount");
         if (dcaInputEl) dcaInputEl.addEventListener("input", updateDcaCalc);
