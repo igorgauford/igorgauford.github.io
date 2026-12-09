@@ -31,7 +31,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 43;
+      var SITE_VERSION = 44;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -3925,7 +3925,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            quem já está dentro do jogo também cair na atualização. Por isso
            o version.json precisa trazer {"version": SITE_VERSION,
            "gameVersion": GAME_VERSION} nas duas cópias (raiz e assets/). */
-        var GAME_VERSION = 35;
+        var GAME_VERSION = 36;
         /* ---------- v26: NENHUMA imagem dos pacotes ui-rpg/pack2 entra
            embutida no HTML ----------
            A exportação para o GitHub embute (base64) todo caminho de
@@ -8722,6 +8722,36 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
           return false;
         }
+        /* v44 · desvio imediato do boss de vitrine que esbarrou no
+           JOGADOR: ele abandona o destino atual na hora e escolhe um
+           novo rumo em leque a partir da direção OPOSTA ao jogador
+           (longe dele primeiro, depois as diagonais e as
+           perpendiculares), a ~110px (ou ~64px, na segunda varredura)
+           da posição atual. Vale o primeiro destino com a caixa dos
+           pés livre, fora do jogador e com o caminho em linha reta
+           desimpedido — e a caminhada recomeça no quadro seguinte,
+           sem espera. Se o boss já estiver SOBREPOSTO ao jogador
+           (nasceu/teleportou em cima), o caminho não é medido (o
+           primeiro passo ainda encosta nele): vale o destino livre.
+           Sem nenhum destino no leque, cai no sorteio normal ao redor
+           da casa (pickShowBossTarget). */
+        function pickShowBossDodge(b) {
+          var pfy = player.y + 32;
+          var away = Math.atan2(b.y - pfy, b.x - player.x);
+          var spread = [0, 0.7, -0.7, Math.PI / 2, -Math.PI / 2, 1.5, -1.5, 2.4, -2.4];
+          var overlapped = showBossHitsPlayer(b.x, b.y);
+          for (var s = 0; s < spread.length; s++) {
+            var a = away + spread[s];
+            for (var rd = 0; rd < 2; rd++) {
+              var dist = rd === 0 ? 110 : 64;
+              var tx = b.x + Math.cos(a) * dist, ty = b.y + Math.sin(a) * dist;
+              if (!showBossFree(tx, ty) || showBossHitsPlayer(tx, ty)) continue;
+              if (!overlapped && !showBossPathFree(b, tx, ty)) continue;
+              b.tx = tx; b.ty = ty; return true;
+            }
+          }
+          return pickShowBossTarget(b);
+        }
         function updateShowBosses(dt) {
           for (var i = 0; i < CITY_BOSSES.length; i++) {
             var b = CITY_BOSSES[i];
@@ -8740,11 +8770,23 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             b.face = Math.abs(dx) > Math.abs(dy) ? (dx >= 0 ? "leste" : "oeste") : (dy >= 0 ? "sul" : "norte");
             var sp = 30, nx = b.x + dx / d * sp * dt, ny = b.y + dy / d * sp * dt;
             /* v42: o passo testa a caixa dos pés INTEIRA — se qualquer
-               ponto colidir, o boss PARA (nunca desliza por dentro das
-               coisas) e, ao fim da espera, escolhe outro rumo.
-               v43: a caixa do JOGADOR entra no mesmo teste — o boss
-               para diante dele como diante de um banco ou da fonte */
+               ponto colidir com o CENÁRIO, o boss PARA (nunca desliza
+               por dentro das coisas) e, ao fim da espera, escolhe outro
+               rumo. v43: a caixa do JOGADOR entra no mesmo teste.
+               v44: os dois bloqueios se separam — cenário mantém o
+               comportamento da v42/v43; bloqueio SÓ pelo jogador faz o
+               boss DESVIAR na hora (ramo do meio, pickShowBossDodge),
+               sem ficar travado pressionando o jogador */
             if (showBossFree(nx, ny) && !showBossHitsPlayer(nx, ny)) { b.px = b.x; b.py = b.y; b.x = nx; b.y = ny; b.moving = true; }
+            else if (showBossHitsPlayer(nx, ny) && showBossFree(nx, ny)) {
+              /* v44 · o passo foi barrado SÓ pelo jogador (o cenário
+                 naquele ponto está livre): o boss NÃO espera encostado
+                 nele — abandona o destino na hora, desvia para outro
+                 rumo (pickShowBossDodge) e segue andando; só se nenhum
+                 desvio existir é que ele faz uma pausa curta */
+              b.moving = false;
+              if (!pickShowBossDodge(b)) b.wait = 0.35;
+            }
             else { b.moving = false; b.wait = 0.5; }
           }
         }
@@ -10042,6 +10084,26 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             c.globalAlpha = 1;
           }
         }
+        /* v44 · desvio imediato do monstro/boss de bioma que esbarrou
+           no JOGADOR: destinos em leque a partir da direção OPOSTA ao
+           jogador (longe dele primeiro, depois diagonais e
+           perpendiculares), valendo o primeiro livre do cenário e fora
+           da caixa dos pés do jogador; o ciclo de passeio (wT) é
+           renovado para a criatura ANDAR até o novo destino em vez de
+           sortear outro na hora seguinte */
+        function pickBiomeDodge(m) {
+          var away = Math.atan2(m.y - player.y, m.x - player.x);
+          var spread = [0, 0.7, -0.7, Math.PI / 2, -Math.PI / 2, 1.5, -1.5, Math.PI];
+          var dist = m.boss ? 96 : 112;
+          for (var s = 0; s < spread.length; s++) {
+            var a = away + spread[s];
+            var tx = m.x + Math.cos(a) * dist, ty = m.y + Math.sin(a) * dist;
+            if (biomeBlockedAt(tx, ty + 28) || biomeMonsterHitsPlayer(m, tx, ty)) continue;
+            m.tx = tx; m.ty = ty; m.wT = 1.8 + Math.random() * 1.6;
+            return true;
+          }
+          return false;
+        }
         /* ---------- o coração dos biomas: roda no tick do GameCore ---------- */
         function biomeWander(list, dt) {
           var st = biomeState(); if (!st) return;
@@ -10072,8 +10134,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               var nx = m.x + dx / d * sp * dt, ny = m.y + dy / d * sp * dt;
               /* v43: o jogador é obstáculo sólido para a criatura,
                  igual ao cenário — passo que sobrepõe a caixa dos pés
-                 dele é recusado e a criatura escolhe outro rumo */
-              if (!biomeBlockedAt(nx, ny + 28) && !biomeMonsterHitsPlayer(m, nx, ny)) { m.px = m.x; m.py = m.y; m.x = nx; m.y = ny; } else m.wT = 0;
+                 dele é recusado. v44: os bloqueios se separam — se o
+                 passo foi barrado SÓ pelo jogador (cenário livre ali),
+                 a criatura desvia NA HORA para outro rumo
+                 (pickBiomeDodge) e segue andando, sem ficar travada
+                 nele; bloqueio de cenário mantém o sorteio de sempre */
+              if (!biomeBlockedAt(nx, ny + 28) && !biomeMonsterHitsPlayer(m, nx, ny)) { m.px = m.x; m.py = m.y; m.x = nx; m.y = ny; }
+              else if (biomeMonsterHitsPlayer(m, nx, ny) && !biomeBlockedAt(nx, ny + 28)) { if (!pickBiomeDodge(m)) m.wT = 0; }
+              else m.wT = 0;
             }
           }
         }
@@ -11907,12 +11975,24 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             for (var ni = 0; ni < CITY_NPCS.length; ni++) {
               var npc2 = CITY_NPCS[ni];
               if (npc2.wander) {
-                var off = Math.sin(worldT * 0.001 * npc2.speed * 10 + ni * 2.1) * npc2.wander;
+                /* v44: a fase da patrulha virou ACUMULADA por NPC
+                   (npc2.ph, avançando na direção npc2.pdir), com a
+                   mesma senóide, velocidade e fase inicial de antes —
+                   a mudança é que a direção agora pode INVERTER.
+                   v43: o NPC tratava o jogador como obstáculo e
+                   ESPERAVA no lugar enquanto o ponto da patrulha
+                   estivesse dentro dele (ficava travado encostado).
+                   v44: ao esbarrar no jogador, o NPC muda de rumo na
+                   hora (pdir inverte, com trava de 900ms contra
+                   vibração) e volta pelo outro lado da patrulha */
+                if (npc2.ph === undefined) { npc2.ph = ni * 2.1; npc2.pdir = 1; npc2.flipT = -1e9; }
+                npc2.ph += npc2.pdir * dt * npc2.speed * 10;
+                var off = Math.sin(npc2.ph) * npc2.wander;
                 var nx = npc2.bx + off;
-                /* v43: o NPC que patrulha também trata o jogador como
-                   obstáculo — se o próximo ponto da patrulha cair na
-                   caixa dos pés dele, o NPC espera no lugar neste quadro */
-                if (edgesOverlap([nx - 16, npc2.y + 8, nx + 16, npc2.y + 38], playerFeetEdges())) nx = npc2.x;
+                if (edgesOverlap([nx - 16, npc2.y + 8, nx + 16, npc2.y + 38], playerFeetEdges())) {
+                  nx = npc2.x;
+                  if (worldT - npc2.flipT > 900) { npc2.pdir = -npc2.pdir; npc2.flipT = worldT; }
+                }
                 npc2.moving = Math.abs(nx - npc2.x) > 0.4;
                 npc2.dir = nx >= npc2.x ? 1 : -1;
                 npc2.x = nx;
@@ -12005,8 +12085,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            (canvasTapAt): o mouse chama na hora do pointerdown, como
            sempre; o TOQUE passa antes pelo crivo do joystick — toque
            curto sem arrastar cai aqui do mesmo jeito (tap-to-walk,
-           prédios, NPCs, pesca, rochas), arrastar na metade esquerda
-           vira joystick e NÃO dispara o toque */
+           prédios, NPCs, pesca, rochas), arrastar em qualquer ponto
+           do canvas vira joystick (v44) e NÃO dispara o toque */
         function canvasTapAt(clientX, clientY) {
           /* converte o toque pela câmera atual (v28 · WorldMap): o que
              está na tela é o retângulo camX/camY/camVW/camVH do mundo —
@@ -12058,32 +12138,43 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           targetRock = null;
           walkTarget = { x: Math.max(34, Math.min(WW - 34, x)), y: Math.max(168, Math.min(WH - 14, y)) };
         }
-        /* ---------- v43 · JOYSTICK VIRTUAL FLUTUANTE (só toque) ----------
-           O polegar que encosta na metade esquerda do canvas (60% da
-           largura) ganha um joystick que NASCE naquele ponto: base e
-           manete em DOM leve, semi-transparentes, por cima do mundo sem
-           interceptar toques (pointer-events: none). Arrastar além de
-           ~14px liga o movimento (joyVec analógico, com a mesma
-           velocidade do teclado); soltar apaga tudo. Toque curto sem
-           arrastar — em qualquer ponto do canvas — continua sendo o
-           tap-to-walk de sempre (canvasTapAt, disparado ao soltar).
-           Os botões de ação são elementos DOM acima do canvas: o toque
-           neles nem chega aqui, então não há conflito com a área do
-           joystick. Um segundo dedo no canvas é ignorado enquanto o
-           primeiro segura o joystick. */
-        var joyId = null, joyOX = 0, joyOY = 0, joyT0 = 0, joyDrag = false, joyZone = false;
+        /* ---------- v44 · JOYSTICK VIRTUAL FLUTUANTE (só toque) ----------
+           v44: a base NASCE EXATAMENTE no ponto do toque, em QUALQUER
+           lugar do canvas. A v43 prendia o joystick aos 60% esquerdos
+           da tela: toque mais à direita não ganhava joystick nenhum e,
+           na prática, ele só aparecia no meio da tela, em cima do
+           personagem. Agora o toque é convertido para as coordenadas
+           do canvas (rect do canvas) e a base é ancorada nesse ponto
+           dentro de #sWorld (que é o pai posicionado da base e coincide
+           com o canto do canvas): tocar à direita mostra o joystick à
+           direita, tocar à esquerda mostra à esquerda — sem zona, sem
+           metade de tela e sem saltar para o centro/personagem.
+           Base e manete em DOM leve, semi-transparentes, por cima do
+           mundo sem interceptar toques (pointer-events: none).
+           Arrastar além de ~14px liga o movimento (joyVec analógico,
+           com a mesma velocidade do teclado); soltar apaga tudo. Toque
+           curto sem arrastar — em qualquer ponto do canvas — continua
+           sendo o tap-to-walk de sempre (canvasTapAt, disparado ao
+           soltar). Os botões de ação são elementos DOM acima do canvas:
+           o toque neles nem chega aqui, então não há conflito com a
+           área do joystick. Um segundo dedo no canvas é ignorado
+           enquanto o primeiro segura o joystick. */
+        var joyId = null, joyOX = 0, joyOY = 0, joyT0 = 0, joyDrag = false;
         var sJoyBase = document.getElementById("sJoyBase"), sJoyKnob = document.getElementById("sJoyKnob"), sWorldEl = document.getElementById("sWorld");
         function joyShow(show) { if (sJoyBase) sJoyBase.hidden = !show; }
         function joyTouchStart(e) {
           if (joyId !== null) return;
           joyId = e.pointerId; joyOX = e.clientX; joyOY = e.clientY; joyT0 = performance.now();
           joyDrag = false; joyOn = false; joyVec.x = 0; joyVec.y = 0;
-          var rect = sCanvas.getBoundingClientRect();
-          joyZone = (e.clientX - rect.left) < rect.width * 0.6;
-          if (joyZone && sJoyBase && sWorldEl) {
+          if (sJoyBase && sWorldEl && sCanvas) {
+            /* converte o toque para as coordenadas do canvas e ancora
+               a base EXATAMENTE ali: (toque − canto do canvas) dá o
+               ponto dentro do canvas; somando o deslocamento do canvas
+               dentro de #sWorld, sai a posição da base no pai dela */
+            var cr = sCanvas.getBoundingClientRect();
             var wr = sWorldEl.getBoundingClientRect();
-            sJoyBase.style.left = (e.clientX - wr.left) + "px";
-            sJoyBase.style.top = (e.clientY - wr.top) + "px";
+            sJoyBase.style.left = ((e.clientX - cr.left) + (cr.left - wr.left)) + "px";
+            sJoyBase.style.top = ((e.clientY - cr.top) + (cr.top - wr.top)) + "px";
             if (sJoyKnob) sJoyKnob.style.transform = "translate(0px, 0px)";
             joyShow(true);
           }
@@ -12092,7 +12183,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (e.pointerId !== joyId) return;
           var dx = e.clientX - joyOX, dy = e.clientY - joyOY;
           var mag = Math.hypot(dx, dy);
-          if (!joyDrag && joyZone && mag > 14) {
+          if (!joyDrag && mag > 14) {
             joyDrag = true;
             /* o arrasto é o último comando: cancela o alvo do toque */
             walkTarget = null; targetRock = null;
