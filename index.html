@@ -36,7 +36,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 50;
+      var SITE_VERSION = 51;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -3869,7 +3869,15 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            tocar num NPC ou no quadro abre um balãozinho com nome/status.
            Os preços entram pelo applyQuotesToRoom() a cada atualização do
            painel (30s) SEM reiniciar a animação. imageSmoothingEnabled fica
-           sempre false para os pixels ficarem nítidos, inclusive em retina. */
+           sempre false para os pixels ficarem nítidos, inclusive em retina.
+           Desde a v51, o AMBIENTE da sala usa os sprites do próprio jogo
+           (Harcal Stone Online), servidos dos assets/ deste mesmo site:
+           piso e parede com os tiles de pedra da cidade, tapete vermelho
+           do tileset em frente ao quadro e arbustos de objects/trees/
+           como plantas nos vasos. O que o jogo não tem (mesas com
+           monitores duplos, cadeiras, quadro de velas, café) continua
+           desenhado por código no mesmo estilo. Se um sprite falhar ao
+           carregar, a cena cai de volta no desenho por código. */
         var ROOM_VW = 480, ROOM_VH = 300;        /* resolução virtual da cena */
         var ROOM_TILE = 10;                      /* célula do grid de colisão */
         var ROOM_GW = ROOM_VW / ROOM_TILE, ROOM_GH = ROOM_VH / ROOM_TILE;
@@ -3922,6 +3930,28 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           { x: 96, y: 286 }, { x: 250, y: 286 }, { x: 404, y: 286 },
           { x: 60, y: 78 }, { x: 150, y: 78 }
         ];
+        /* ---------- sprites do Harcal Stone Online (assets do próprio site) ----------
+           Tiles de pedra da cidade (piso/parede), tapete vermelho do tileset
+           e arbustos de objects/trees/ usados como plantas da sala. Cada
+           sprite é desenhado no seu tamanho nativo de grade (tiles 32×32),
+           com imageSmoothingEnabled = false para o pixel ficar nítido. */
+        var ROOM_SPRITES = {};
+        function roomLoadSprite(key, src) {
+          var img = new Image();
+          img.onload = function () { if (roomStatic && roomCtx) roomDraw(); };
+          img.src = src;
+          ROOM_SPRITES[key] = img;
+        }
+        function roomSpriteReady(img) { return !!(img && img.complete && img.naturalWidth > 0); }
+        roomLoadSprite("floorA", "assets/tilesets/city/tile_r3_c1.png");
+        roomLoadSprite("floorB", "assets/tilesets/city/tile_r3_c5.png");
+        roomLoadSprite("floorC", "assets/tilesets/city/tile_r3_c2.png");
+        roomLoadSprite("floorD", "assets/tilesets/city/tile_r5_c3.png");
+        roomLoadSprite("rug", "assets/tilesets/city/tile_r6_c5.png");
+        roomLoadSprite("bush1", "assets/objects/trees/tree_05.png");
+        roomLoadSprite("bush2", "assets/objects/trees/tree_06.png");
+        roomLoadSprite("bush3", "assets/objects/trees/tree_07.png");
+        roomLoadSprite("bush4", "assets/objects/trees/tree_08.png");
         function roomR(x, y, w, h, c) { roomCtx.fillStyle = c; roomCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
         function roomSigColor(cls) { return cls === "buy" ? "#22e06c" : cls === "wait" ? "#ff5252" : cls === "neutral" ? "#ffd83d" : "#5a6b5e"; }
         function roomShortPrice(q, coinId) {
@@ -4022,10 +4052,30 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         /* ---------- desenho: piso, parede, janelas e quadro ---------- */
         function roomDrawFloor() {
-          roomR(0, 66, ROOM_VW, ROOM_VH - 66, "#d9d2bf");
-          for (var ty = 66; ty < ROOM_VH; ty += 20)
-            for (var tx = 0; tx < ROOM_VW; tx += 20)
-              if (((tx / 20) + Math.floor((ty - 66) / 20)) % 2 === 0) roomR(tx, ty, 20, Math.min(20, ROOM_VH - ty), "#c8c0aa");
+          var c = roomCtx;
+          if (roomSpriteReady(ROOM_SPRITES.floorA) && roomSpriteReady(ROOM_SPRITES.floorB)) {
+            /* piso de pedra da cidade do Harcal: grade de tiles 32×32 no
+               tamanho nativo, dois desenhos alternados em xadrez e duas
+               variantes raras (determinísticas) para dar textura ao chão */
+            for (var gy = 2; gy * 32 < ROOM_VH; gy++) {
+              for (var gx = 0; gx * 32 < ROOM_VW; gx++) {
+                var hsh = (gx * 7 + gy * 13) % 11, img;
+                if (hsh === 0 && roomSpriteReady(ROOM_SPRITES.floorC)) img = ROOM_SPRITES.floorC;
+                else if (hsh === 5 && roomSpriteReady(ROOM_SPRITES.floorD)) img = ROOM_SPRITES.floorD;
+                else img = ((gx + gy) % 2 === 0) ? ROOM_SPRITES.floorA : ROOM_SPRITES.floorB;
+                c.drawImage(img, gx * 32, gy * 32, 32, 32);
+              }
+            }
+            /* tapete vermelho do tileset, em frente ao quadro grande */
+            if (roomSpriteReady(ROOM_SPRITES.rug)) {
+              for (var rx = 224; rx < 448; rx += 32) c.drawImage(ROOM_SPRITES.rug, rx, 66, 32, 32);
+            }
+          } else {
+            roomR(0, 66, ROOM_VW, ROOM_VH - 66, "#d9d2bf");
+            for (var ty = 66; ty < ROOM_VH; ty += 20)
+              for (var tx = 0; tx < ROOM_VW; tx += 20)
+                if (((tx / 20) + Math.floor((ty - 66) / 20)) % 2 === 0) roomR(tx, ty, 20, Math.min(20, ROOM_VH - ty), "#c8c0aa");
+          }
           roomR(0, 66, ROOM_VW, 8, "rgba(60,40,20,.14)");   /* sombra da parede no piso */
         }
         function roomDrawWindow(wx) {
@@ -4038,11 +4088,22 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomR(wx - 2, 56, 76, 4, "#6b4a2c");
         }
         function roomDrawWall() {
-          roomR(0, 0, ROOM_VW, 66, "#9c5f3d");
-          for (var yy = 0; yy < 66; yy += 8) {
-            roomR(0, yy, ROOM_VW, 1, "rgba(0,0,0,.16)");
-            var off = (yy / 8) % 2 ? 12 : 0;
-            for (var xx = off; xx < ROOM_VW; xx += 24) roomR(xx, yy, 1, 8, "rgba(0,0,0,.13)");
+          if (roomSpriteReady(ROOM_SPRITES.floorA) && roomSpriteReady(ROOM_SPRITES.floorB)) {
+            /* parede com os tiles de pedra do tileset da cidade do jogo,
+               escurecidos com um véu para separar a parede do piso */
+            for (var wx = 0; wx * 32 < ROOM_VW; wx++) {
+              roomCtx.drawImage(ROOM_SPRITES.floorA, wx * 32, 0, 32, 32);
+              roomCtx.drawImage(ROOM_SPRITES.floorB, wx * 32, 32, 32, 32);
+            }
+            roomR(0, 0, ROOM_VW, 66, "rgba(26,20,40,.44)");
+            roomR(0, 0, ROOM_VW, 66, "rgba(150,90,40,.08)");
+          } else {
+            roomR(0, 0, ROOM_VW, 66, "#9c5f3d");
+            for (var yy = 0; yy < 66; yy += 8) {
+              roomR(0, yy, ROOM_VW, 1, "rgba(0,0,0,.16)");
+              var off = (yy / 8) % 2 ? 12 : 0;
+              for (var xx = off; xx < ROOM_VW; xx += 24) roomR(xx, yy, 1, 8, "rgba(0,0,0,.13)");
+            }
           }
           roomDrawWindow(14); roomDrawWindow(98);
           /* relógio de parede entre as janelas e o quadro */
@@ -4154,10 +4215,28 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (roomStatic) roomDraw();
         }
         /* ---------- desenho: mobília (quadro branco, café, plantas) ---------- */
-        function roomDrawPlant(px, py) {
-          roomR(px + 2, py + 10, 12, 7, "#b3542e"); roomR(px + 1, py + 9, 14, 2, "#8a3d1e");
-          roomR(px + 6, py + 1, 4, 8, "#2f8f3e"); roomR(px + 1, py + 4, 5, 6, "#3f9e4d"); roomR(px + 10, py + 4, 5, 6, "#3f9e4d");
-          roomR(px + 4, py + 3, 3, 4, "#57b368"); roomR(px + 9, py + 3, 3, 4, "#57b368");
+        function roomDrawPlant(px, py, bushKey) {
+          /* planta da sala = arbusto do jogo (assets/objects/trees/) no
+             tamanho nativo, sentado num vaso de barro desenhado por código;
+             cada canto da sala usa um arbusto diferente (um deles florido);
+             junto ao quadro vai o arbusto mais baixo, para não cobrir o
+             gráfico de velas */
+          var img = ROOM_SPRITES[bushKey];
+          var cx = px + 8, baseY = py + 18;
+          if (roomSpriteReady(img)) {
+            cx = Math.max(cx, Math.ceil(img.naturalWidth / 2) + 1);
+            cx = Math.min(cx, ROOM_VW - Math.ceil(img.naturalWidth / 2) - 1);
+          }
+          /* vaso de barro */
+          roomR(cx - 8, baseY - 8, 16, 3, "#8a3d1e");
+          roomR(cx - 7, baseY - 5, 14, 5, "#b3542e");
+          roomR(cx - 5, baseY, 10, 2, "#8a3d1e");
+          if (roomSpriteReady(img)) {
+            roomCtx.drawImage(img, Math.round(cx - img.naturalWidth / 2), Math.round(baseY - img.naturalHeight + 3), img.naturalWidth, img.naturalHeight);
+          } else {
+            roomR(cx - 2, py + 1, 4, 8, "#2f8f3e"); roomR(cx - 7, py + 4, 5, 6, "#3f9e4d"); roomR(cx + 2, py + 4, 5, 6, "#3f9e4d");
+            roomR(cx - 4, py + 3, 3, 4, "#57b368"); roomR(cx + 1, py + 3, 3, 4, "#57b368");
+          }
         }
         function roomDrawFurniture() {
           /* quadro branco com lembretes coloridos */
@@ -4177,7 +4256,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomR(387, 88, 6, 4, "#3d7be0"); roomR(383, 92, 14, 18, "#7ec3e8"); roomR(385, 94, 4, 14, "rgba(255,255,255,.35)");
           roomR(380, 110, 20, 42, "#e8e6df"); roomR(380, 110, 20, 3, "#c9c5b8");
           roomR(384, 120, 3, 3, "#3d7be0"); roomR(392, 120, 3, 3, "#e05252");
-          roomDrawPlant(6, 68); roomDrawPlant(322, 68); roomDrawPlant(318, 262); roomDrawPlant(454, 256);
+          roomDrawPlant(6, 68, "bush1"); roomDrawPlant(322, 68, "bush2"); roomDrawPlant(318, 262, "bush3"); roomDrawPlant(454, 256, "bush4");
         }
         /* ---------- desenho: pessoas (4 direções, digitação, itens na mão) ---------- */
         function roomDrawPerson(cx, feetY, o) {
