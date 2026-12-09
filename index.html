@@ -36,7 +36,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 49;
+      var SITE_VERSION = 50;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -581,50 +581,17 @@
       .panel-meta { color: var(--muted); font-size: 14px; margin: 22px 0 0; }
       .live-badge { display:inline-flex; align-items:center; gap:7px; font-family:"JetBrains Mono",monospace; font-size:11px; font-weight:700; letter-spacing:.08em; color:#0a3d22; background:#3ddc84; border-radius:999px; padding:4px 10px; vertical-align:middle; margin-left:10px; }
       .live-badge i { width:8px; height:8px; border-radius:50%; background:#0a7c44; animation:pulse 1.6s infinite; display:block; }
-      /* ---------- sala de operações (cena animada, só visual) ---------- */
+      /* ---------- sala de operações (cena 2D em canvas, pixel art) ---------- */
       .room-section { margin-top: 38px; }
       .room-section h3 { font-size: clamp(22px,3.4vw,30px); font-weight:800; letter-spacing:-.02em; margin:0 0 6px; }
       .room-section > p { color: var(--ink-soft); margin:0 0 16px; font-size:15.5px; max-width:44em; }
-      .trade-room { border:3px solid #1c2a20; border-radius:14px; overflow:hidden; background:#16211a; box-shadow: var(--shadow); image-rendering:pixelated; }
-      .room-wall { background: linear-gradient(180deg,#24382a 0%,#2b4632 78%,#3a2e22 78%,#3a2e22 100%); padding:14px 14px 10px; display:flex; gap:12px; align-items:stretch; flex-wrap:wrap; }
-      .room-board { flex:1 1 300px; min-width:220px; background:#0d1f14; border:4px solid #6b4a26; box-shadow:inset 0 0 0 2px #0a0f0b; padding:10px 12px; color:#c9f5d6; font-family:"JetBrains Mono",monospace; }
-      .room-board b { display:block; font-size:12px; letter-spacing:.1em; color:#f2c879; margin-bottom:6px; }
-      .room-board svg { width:100%; height:44px; }
-      .room-board span { display:block; font-size:11px; color:#8fd9a8; margin-top:4px; }
-      .room-sign { flex:0 0 132px; background:#101c13; border:3px solid #3ddc84; color:#3ddc84; font-family:"JetBrains Mono",monospace; font-weight:700; font-size:12px; letter-spacing:.08em; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:10px 6px; text-align:center; }
-      .room-sign small { color:#c9f5d6; font-size:10px; letter-spacing:.04em; }
-      .room-floor { position:relative; background: repeating-linear-gradient(0deg,#4a3826 0 26px,#54402c 26px 52px), #4a3826; background-blend-mode:normal; padding:16px 12px 8px; overflow:hidden; }
-      .room-floor::before { content:""; position:absolute; inset:0; background: repeating-linear-gradient(90deg, rgba(0,0,0,.14) 0 2px, transparent 2px 104px); pointer-events:none; }
-      .desks-row { position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:6px; z-index:2; }
-      @media (max-width:700px){ .desks-row{ grid-template-columns:1fr; } .room-sign{ flex:1 1 100%; } }
-      .desk { display:flex; flex-direction:column; align-items:center; }
-      .monitor { width:100%; max-width:230px; background:#050807; border:4px solid #222; border-bottom-width:8px; box-shadow:0 0 0 2px #3a3a3a, inset 0 0 18px rgba(61,220,132,.12); padding:8px 9px 7px; font-family:"JetBrains Mono",monospace; color:#e9eee9; min-height:104px; }
-      .mon-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-      .mon-coin { font-size:11px; font-weight:700; letter-spacing:.09em; color:#f2c879; }
-      .mon-dot { width:13px; height:13px; flex:none; border-radius:50%; background:#666; border:2px solid #000; box-shadow:0 0 8px rgba(255,255,255,.15); }
-      .mon-dot.buy { background:#22e06c; box-shadow:0 0 10px #22e06c; }
-      .mon-dot.wait { background:#ff5252; box-shadow:0 0 10px #ff5252; }
-      .mon-dot.neutral { background:#ffd83d; box-shadow:0 0 10px #ffd83d; }
-      .mon-price { font-size:clamp(15px,2vw,19px); font-weight:700; line-height:1.25; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-      .mon-chg { font-size:11px; color:#9fb6ad; margin-top:2px; }
-      .mon-signal { margin-top:6px; font-size:12px; font-weight:700; letter-spacing:.07em; }
-      .mon-signal.buy{ color:#22e06c; } .mon-signal.wait{ color:#ff7b7b; } .mon-signal.neutral{ color:#ffd83d; } .mon-signal.nodata{ color:#8b978c; }
-      .desk-surface { width:92%; height:12px; background:#7a4a26; border:2px solid #4a2c12; border-top:none; margin-top:0; position:relative; z-index:1; }
-      .desk-legs { width:84%; display:flex; justify-content:space-between; } .desk-legs i{ width:8px; height:14px; background:#4a2c12; display:block; }
-      .seated { margin-top:-2px; display:flex; flex-direction:column; align-items:center; }
-      .seated svg, .walker svg { image-rendering:pixelated; }
-      .arm-l { transform-origin: 6px 22px; animation: typing .38s steps(2) infinite alternate; }
-      .arm-r { transform-origin: 26px 22px; animation: typing .34s steps(2) infinite alternate-reverse; }
-      @keyframes typing { from{ transform:translateY(0);} to{ transform:translateY(2px);} }
-      .bob { animation: bob 1.6s steps(2) infinite alternate; } @keyframes bob{ from{transform:translateY(0);} to{transform:translateY(1px);} }
-      .chair { width:44px; height:10px; background:#26395a; border:2px solid #101c2e; margin-top:-4px; }
-      .walk-lane { position:relative; height:86px; margin:2px 0 4px; z-index:3; }
-      .walk-lane::before { content:""; position:absolute; left:0; right:0; bottom:8px; height:3px; background:rgba(0,0,0,.22); }
-      .walker { position:absolute; bottom:8px; left:0; width:36px; will-change:transform; }
-      .walker .hold { position:absolute; right:-7px; top:20px; font-size:13px; line-height:1; }
-      .plant { position:absolute; bottom:10px; width:30px; z-index:4; text-align:center; } .plant .pot{ width:22px; height:14px; background:#b3542e; border:2px solid #6b2d14; margin:0 auto; } .plant .leaf{ font-size:22px; line-height:1; }
+      .trade-room { border:3px solid #1c2a20; border-radius:14px; overflow:hidden; background:#141a13; box-shadow: var(--shadow); }
+      .room-canvas-wrap { position:relative; line-height:0; }
+      #roomCanvas { display:block; width:100%; height:auto; aspect-ratio: 8 / 5; image-rendering:pixelated; background:#20241e; touch-action: manipulation; }
+      .room-tip { position:absolute; z-index:5; max-width:240px; background:#0d1f14; color:#e9f5ec; border:2px solid #3ddc84; border-radius:8px; padding:7px 10px; font-family:"JetBrains Mono",monospace; font-size:12px; line-height:1.45; pointer-events:none; transform:translate(-50%,-118%); box-shadow:0 8px 20px rgba(0,0,0,.45); white-space:nowrap; }
+      .room-tip b { color:#f2c879; display:block; font-size:12px; }
+      .room-tip[hidden] { display:none; }
       .room-foot { margin:0; padding:10px 14px; background:#0d130f; color:#8b978c; font-size:12.5px; font-family:"JetBrains Mono",monospace; }
-      @media (prefers-reduced-motion: reduce){ .arm-l,.arm-r,.bob{ animation:none; } }
       .project-cta { border-style: dashed; }
       .project-cta .pv-body { align-items: flex-start; justify-content: center; background: var(--surface-2); font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--muted); gap: 6px; }
       .pv-game { background: #0a0f0b; }
@@ -2678,8 +2645,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           </div>
         </div>
         <p class="sec-label">painel · cripto</p>
-        <h2>Bitcoin, Ethereum &amp; USDC ao vivo <span class="live-badge"><i></i>AO VIVO</span></h2>
-        <p class="panel-lead">Painel de cotações criado por mim: acompanha o Bitcoin e o Ethereum em dólares e em reais e o USDC em reais. Com esta página aberta, os valores são buscados ao abrir o painel e atualizados automaticamente ao vivo, a cada 30 segundos, sem precisar recarregar — inclusive nos monitores da sala de operações abaixo.</p>
+        <h2>Bitcoin &amp; USDC ao vivo <span class="live-badge"><i></i>AO VIVO</span></h2>
+        <p class="panel-lead">Painel de cotações criado por mim: acompanha o Bitcoin em dólares e em reais e o USDC em reais. Com esta página aberta, os valores são buscados ao abrir o painel e atualizados automaticamente ao vivo, a cada 30 segundos, sem precisar recarregar — inclusive nos monitores da sala de operações abaixo.</p>
         <div class="panel-grid">
           <div class="p-card">
             <span class="p-sym">BITCOIN · DÓLAR</span>
@@ -2694,47 +2661,22 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             <span class="p-chg" id="btcBrlChg1h">1h: —</span>
           </div>
           <div class="p-card">
-            <span class="p-sym">ETHEREUM · DÓLAR</span>
-            <span class="p-val" id="ethUsd">—</span>
-            <span class="p-chg" id="ethUsdChg">24h: —</span>
-            <span class="p-chg" id="ethUsdChg1h">1h: —</span>
-          </div>
-          <div class="p-card">
-            <span class="p-sym">ETHEREUM · REAL</span>
-            <span class="p-val" id="ethBrl">—</span>
-            <span class="p-chg" id="ethBrlChg">24h: —</span>
-            <span class="p-chg" id="ethBrlChg1h">1h: —</span>
-          </div>
-          <div class="p-card">
             <span class="p-sym">USDC · REAL</span>
             <span class="p-val" id="usdcBrl">—</span>
             <span class="p-chg" id="usdcBrlChg">24h: —</span>
             <span class="p-chg" id="usdcBrlChg1h">1h: —</span>
           </div>
-          <div class="p-card">
-            <span class="p-sym">USDC · DÓLAR</span>
-            <span class="p-val" id="usdcUsd">—</span>
-            <span class="p-chg" id="usdcUsdChg">24h: —</span>
-            <span class="p-chg" id="usdcUsdChg1h">1h: —</span>
-          </div>
         </div>
         <p class="panel-meta" id="panelUpdated">Última atualização: —</p>
-        <p class="panel-meta">Fonte: CoinGecko · valores de mercado — a cotação da sua corretora ou banco pode ser diferente. O valor em reais do Ethereum é calculado a partir do preço em dólares pela cotação do USDC, como no Bitcoin.</p>
+        <p class="panel-meta">Fonte: CoinGecko · valores de mercado — a cotação da sua corretora ou banco pode ser diferente.</p>
 
         <div class="room-section" id="salaOperacoes">
           <h3>Sala de operações</h3>
-          <p>Cena animada da sala de cotações: cada mesa acompanha uma moeda e o monitor mostra o preço, a variação e o sinal calculado pela última hora. É só uma cena visual — não é um jogo e não tem controles.</p>
-          <div class="trade-room" aria-label="Sala de operações animada com mesas de Bitcoin, Ethereum e USDC">
-            <div class="room-wall">
-              <div class="room-board"><b>QUADRO · MERCADO</b><svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,34 35,28 70,31 105,18 140,22 175,10 210,16 245,8 280,13 300,6" fill="none" stroke="#3ddc84" stroke-width="3"/><polyline points="0,38 40,36 80,30 120,33 160,26 200,29 240,22 300,25" fill="none" stroke="#f2c879" stroke-width="2"/></svg><span data-room-board-line>BTC · ETH · USDC — acompanhando o mercado</span></div>
-              <div class="room-sign">SALA DE<br>OPERAÇÕES<small>preços ao vivo · 30s</small></div>
-            </div>
-            <div class="room-floor" id="roomFloor">
-              <div class="plant" style="left:6px"><div class="leaf" aria-hidden="true">🌿</div><div class="pot"></div></div>
-              <div class="plant" style="right:6px"><div class="leaf" aria-hidden="true">🌿</div><div class="pot"></div></div>
-              <div class="desks-row" id="desksRow1"></div>
-              <div class="walk-lane" id="walkLane"></div>
-              <div class="desks-row" id="desksRow2"></div>
+          <p>Cena animada em pixel art da sala de cotações: cada mesa acompanha uma moeda — Bitcoin ou USDC — e os monitores mostram o preço e o sinal calculado pela última hora; o quadro grande na parede exibe o gráfico de velas ao vivo do Bitcoin com o sinal em destaque. Passe o mouse ou toque em um bonequinho ou no quadro para ver o nome e o status de cada um. É só uma cena visual — não é um jogo e não tem controles.</p>
+          <div class="trade-room">
+            <div class="room-canvas-wrap">
+              <canvas id="roomCanvas" width="480" height="300" aria-label="Sala de operações animada em pixel art, com mesas de Bitcoin e USDC e um quadro grande com o gráfico do Bitcoin"></canvas>
+              <div class="room-tip" id="roomTip" hidden></div>
             </div>
             <p class="room-foot">Sinal visual calculado pela variação da última hora — não é recomendação de investimento.</p>
           </div>
@@ -3887,7 +3829,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           });
         }
 
-        /* ---------- painel bitcoin, ethereum & usdc ---------- */
+        /* ---------- painel bitcoin & usdc ---------- */
         var panel = document.getElementById("painelView");
         var panelTimer = null;
         var roomRaf = null;
@@ -3913,110 +3855,611 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (chg1h >= 1.5) return { cls: "wait", label: "● AGUARDAR" };
           return { cls: "neutral", label: "● NEUTRO" };
         }
-        /* --- sala de operações: mesas e bonequinhos (cena visual, sem controles) --- */
-        var ROOM_COINS = [
-          { id: "bitcoin", label: "BITCOIN", cur: "USD" },
-          { id: "ethereum", label: "ETHEREUM", cur: "USD" },
-          { id: "usd-coin", label: "USDC", cur: "BRL" }
+        /* --- sala de operações: cena 2D em <canvas> (pixel art procedural) ---
+           Cena desenhada 100% por código num canvas, em vista 3/4 top-down
+           inspirada numa sala de operações: parede de tijolinhos com janelas
+           grandes à esquerda, QUADRO DIGITAL GIGANTE na parede do fundo com o
+           gráfico do Bitcoin, ilhas de mesas de madeira com monitores duplos,
+           cadeiras coloridas, plantas e o cantinho do café com bebedouro.
+           NÃO é um jogo: ninguém controla personagem. Os bonequinhos são
+           NPCs ambientes — uns sentados digitando, outros andando pela sala
+           com pathfinding A* sobre um grid de colisão (não atravessam mesas,
+           cadeiras, plantas nem paredes), com animação de 4 direções, pausas
+           aleatórias e conversas em frente ao quadro. Passar o mouse ou
+           tocar num NPC ou no quadro abre um balãozinho com nome/status.
+           Os preços entram pelo applyQuotesToRoom() a cada atualização do
+           painel (30s) SEM reiniciar a animação. imageSmoothingEnabled fica
+           sempre false para os pixels ficarem nítidos, inclusive em retina. */
+        var ROOM_VW = 480, ROOM_VH = 300;        /* resolução virtual da cena */
+        var ROOM_TILE = 10;                      /* célula do grid de colisão */
+        var ROOM_GW = ROOM_VW / ROOM_TILE, ROOM_GH = ROOM_VH / ROOM_TILE;
+        var roomCanvas = null, roomCtx = null, roomTipEl = null, roomTipHit = null, roomTipTimer = null;
+        var roomTime = 0, roomLastTs = 0, roomBoardFlashAt = -10;
+        var roomStatic = false;                  /* prefers-reduced-motion: cena parada */
+        var roomGrid = [], roomSeated = [], roomWalkers = [], roomHits = [];
+        /* Dados da cena (objeto JSON configurável): o quadro e os monitores
+           leem daqui. candles = velas (OHLC) do Bitcoin do quadro grande:
+           nascem da semente de OHLC do CoinGecko (roomSeedCandles) e seguem
+           AO VIVO com os preços coletados a cada atualização — cada vela
+           cobre 2 minutos (ROOM_CANDLE_MS); a vela atual muda a cada preço
+           novo e, virado o período, uma vela nova nasce à direita. */
+        var ROOM_DATA = { focus: "bitcoin", candles: [], candleStart: 0, seeded: false, coins: {}, updatedAt: 0 };
+        var ROOM_CANDLE_MS = 120000;
+        var ROOM_BOARD = { x: 190, y: 4, w: 280, h: 57 };
+        var ROOM_ISLANDS = [
+          { x: 28, y: 108, coin: "bitcoin" },
+          { x: 188, y: 108, coin: "usd-coin" },
+          { x: 28, y: 214, coin: "usd-coin" },
+          { x: 188, y: 214, coin: "bitcoin" }
         ];
-        var SHIRTS = ["#e05252", "#3d7be0", "#f2a541", "#7c5cd6", "#2fbf71", "#e06ab0"];
-        var SKINS = ["#f2c09a", "#c68642", "#8d5524", "#ffdbac"];
-        var HAIRS = ["#201612", "#5a3a1a", "#111111", "#8a8a8a", "#b3542e"];
-        function seatedSVG(i) {
-          var s = SHIRTS[i % SHIRTS.length], sk = SKINS[i % SKINS.length], h = HAIRS[i % HAIRS.length];
-          return '<svg width="54" height="52" viewBox="0 0 32 32" aria-hidden="true">'
-            + '<rect x="10" y="1" width="12" height="4" fill="' + h + '"/><rect x="11" y="5" width="10" height="8" fill="' + sk + '"/>'
-            + '<rect x="8" y="13" width="16" height="10" fill="' + s + '"/>'
-            + '<g class="arm-l"><rect x="3" y="15" width="6" height="3" fill="' + s + '"/><rect x="7" y="17" width="4" height="3" fill="' + sk + '"/></g>'
-            + '<g class="arm-r"><rect x="23" y="15" width="6" height="3" fill="' + s + '"/><rect x="21" y="17" width="4" height="3" fill="' + sk + '"/></g>'
-            + '<rect x="9" y="23" width="14" height="4" fill="#26395a"/><rect x="10" y="27" width="4" height="3" fill="#111"/><rect x="18" y="27" width="4" height="3" fill="#111"/></svg>';
+        var ROOM_COIN_META = {
+          "bitcoin": { label: "BITCOIN", sym: "BTC" },
+          "usd-coin": { label: "USDC", sym: "USDC" }
+        };
+        var ROOM_SKINS = ["#f2c09a", "#c68642", "#8d5524", "#ffdbac"];
+        var ROOM_HAIRS = ["#201612", "#5a3a1a", "#111111", "#8a8a8a", "#b3542e"];
+        var ROOM_SEATED_DEFS = [
+          { name: "Marina", job: "Analista", status: "processando dados", shirt: "#e05252", chair: "#c23b4e" },
+          { name: "Rafael", job: "Trader", status: "de olho no Bitcoin", shirt: "#3d7be0", chair: "#2f6fb2" },
+          { name: "Camila", job: "Analista", status: "conferindo o USDC", shirt: "#f2a541", chair: "#7c5cd6" },
+          { name: "Diego", job: "Trader", status: "acompanhando o gráfico", shirt: "#2fbf71", chair: "#3d7be0" },
+          { name: "Lúcia", job: "Analista", status: "processando dados", shirt: "#7c5cd6", chair: "#e0a53d" },
+          { name: "Bruno", job: "Suporte", status: "monitorando o USDC", shirt: "#3d7be0", chair: "#2fbf71" },
+          { name: "Paula", job: "Trader", status: "de olho no Bitcoin", shirt: "#e06ab0", chair: "#c23b4e" },
+          { name: "Tiago", job: "Analista", status: "atualizando a planilha", shirt: "#2fbf71", chair: "#5a6b7a" }
+        ];
+        var ROOM_WALKER_DEFS = [
+          { name: "Felipe", job: "Dev", status: "tomando café", shirt: "#3d7be0", prop: "cafe", speed: 30, spot: 8 },
+          { name: "Aline", job: "Analista", status: "com o relatório na mão", shirt: "#e05252", prop: "tablet", speed: 26, spot: 0 },
+          { name: "Caio", job: "Estagiário", status: "levando documentos", shirt: "#f2a541", prop: "papel", speed: 34, spot: 6 },
+          { name: "Beatriz", job: "Gerente", status: "circulando pela sala", shirt: "#7c5cd6", prop: "", speed: 24, spot: 10 }
+        ];
+        /* pontos de interesse dos NPCs que andam (piso livre do grid) */
+        var ROOM_SPOTS = [
+          { x: 250, y: 78, board: true }, { x: 352, y: 78, board: true }, { x: 415, y: 78, board: true },
+          { x: 388, y: 172, cafe: true }, { x: 388, y: 224, cafe: true },
+          { x: 52, y: 178 }, { x: 160, y: 178 }, { x: 336, y: 178 },
+          { x: 96, y: 286 }, { x: 250, y: 286 }, { x: 404, y: 286 },
+          { x: 60, y: 78 }, { x: 150, y: 78 }
+        ];
+        function roomR(x, y, w, h, c) { roomCtx.fillStyle = c; roomCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+        function roomSigColor(cls) { return cls === "buy" ? "#22e06c" : cls === "wait" ? "#ff5252" : cls === "neutral" ? "#ffd83d" : "#5a6b5e"; }
+        function roomShortPrice(q, coinId) {
+          if (!q) return "—";
+          if (coinId === "bitcoin") return q.usd == null ? "—" : "$" + Math.round(q.usd).toLocaleString("en-US");
+          return q.brl == null ? "—" : "R$ " + Number(q.brl).toFixed(2).replace(".", ",");
         }
-        function walkerSVG(i, shirt) {
-          var sk = SKINS[(i + 1) % SKINS.length], h = HAIRS[(i + 2) % HAIRS.length];
-          return '<svg width="36" height="52" viewBox="0 0 24 38" aria-hidden="true">'
-            + '<rect x="7" y="1" width="10" height="4" fill="' + h + '"/><rect x="8" y="5" width="8" height="7" fill="' + sk + '"/>'
-            + '<rect x="6" y="12" width="12" height="11" fill="' + shirt + '"/>'
-            + '<rect x="2" y="13" width="4" height="9" fill="' + shirt + '"/><rect x="18" y="13" width="4" height="9" fill="' + shirt + '"/>'
-            + '<rect x="7" y="23" width="4" height="11" fill="#26395a"/><rect x="13" y="23" width="4" height="11" fill="#1b2942"/>'
-            + '<rect x="6" y="34" width="6" height="3" fill="#111"/><rect x="12" y="34" width="6" height="3" fill="#111"/></svg>';
+        /* ---------- grid de colisão ---------- */
+        function roomBlock(x, y, w, h) {
+          var x0 = Math.max(0, Math.floor(x / ROOM_TILE)), x1 = Math.min(ROOM_GW - 1, Math.floor((x + w - 1) / ROOM_TILE));
+          var y0 = Math.max(0, Math.floor(y / ROOM_TILE)), y1 = Math.min(ROOM_GH - 1, Math.floor((y + h - 1) / ROOM_TILE));
+          for (var gy = y0; gy <= y1; gy++) for (var gx = x0; gx <= x1; gx++) roomGrid[gy * ROOM_GW + gx] = 1;
+        }
+        function roomBuildGrid() {
+          roomGrid = [];
+          for (var i = 0; i < ROOM_GW * ROOM_GH; i++) roomGrid.push(0);
+          roomBlock(0, 0, ROOM_VW, 66);                    /* parede do fundo */
+          roomBlock(0, 0, 4, ROOM_VH); roomBlock(ROOM_VW - 4, 0, 4, ROOM_VH);
+          for (var j = 0; j < ROOM_ISLANDS.length; j++) {
+            var isl = ROOM_ISLANDS[j];
+            roomBlock(isl.x - 3, isl.y - 24, 126, 84);     /* mesa + cadeiras + NPCs sentados */
+          }
+          roomBlock(402, 148, 76, 50);                     /* bancada do café */
+          roomBlock(378, 100, 24, 52);                     /* bebedouro */
+          roomBlock(4, 148, 28, 52);                       /* quadro branco */
+          roomBlock(6, 68, 16, 16); roomBlock(322, 68, 16, 16);
+          roomBlock(318, 262, 16, 16); roomBlock(454, 256, 16, 16);  /* plantas */
+        }
+        /* ---------- pathfinding A* (4 direções) no grid ---------- */
+        function roomHeur(a, b) {
+          return Math.abs((a % ROOM_GW) - (b % ROOM_GW)) + Math.abs(Math.floor(a / ROOM_GW) - Math.floor(b / ROOM_GW));
+        }
+        function roomFindPath(sx, sy, tx, ty) {
+          var s = Math.floor(sy / ROOM_TILE) * ROOM_GW + Math.floor(sx / ROOM_TILE);
+          var g = Math.floor(ty / ROOM_TILE) * ROOM_GW + Math.floor(tx / ROOM_TILE);
+          if (roomGrid[g]) return null;
+          if (s === g) return [{ x: tx, y: ty }];
+          var came = {}, gScore = {}, fScore = {}, closed = {}, open = [s], guard = 0;
+          gScore[s] = 0; fScore[s] = roomHeur(s, g);
+          while (open.length && guard++ < 4000) {
+            var bi = 0;
+            for (var i = 1; i < open.length; i++) if ((fScore[open[i]] || 1e9) < (fScore[open[bi]] || 1e9)) bi = i;
+            var cur = open.splice(bi, 1)[0];
+            if (cur === g) {
+              var path = [], n = g;
+              while (n !== s) { path.push({ x: (n % ROOM_GW) * ROOM_TILE + ROOM_TILE / 2, y: Math.floor(n / ROOM_GW) * ROOM_TILE + ROOM_TILE / 2 }); n = came[n]; }
+              path.reverse(); path.push({ x: tx, y: ty });
+              return path;
+            }
+            closed[cur] = 1;
+            var cx = cur % ROOM_GW, cy = Math.floor(cur / ROOM_GW), dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+            for (var d = 0; d < 4; d++) {
+              var nx = cx + dirs[d][0], ny = cy + dirs[d][1];
+              if (nx < 0 || ny < 0 || nx >= ROOM_GW || ny >= ROOM_GH) continue;
+              var ni = ny * ROOM_GW + nx;
+              if (roomGrid[ni] || closed[ni]) continue;
+              var tg = (gScore[cur] || 0) + 1;
+              if (gScore[ni] == null || tg < gScore[ni]) {
+                came[ni] = cur; gScore[ni] = tg; fScore[ni] = tg + roomHeur(ni, g);
+                if (open.indexOf(ni) === -1) open.push(ni);
+              }
+            }
+          }
+          return null;
+        }
+        /* ---------- NPCs que andam: destino, pausa e conversa ---------- */
+        function roomWalkerArrive(w) {
+          w.pause = 1.4 + Math.random() * 3.2;
+          if (w.spot && w.spot.board) { w.dir = "up"; w.status = "observando o quadro"; }
+          else if (w.spot && w.spot.cafe) { w.dir = "right"; w.status = "pegando um café"; }
+          else w.status = w.def.status;
+        }
+        function roomWalkerPick(w) {
+          var r = Math.random(), spot;
+          if (r < 0.36) spot = ROOM_SPOTS[Math.floor(Math.random() * 3)];                 /* ir ver o quadro */
+          else if (r < 0.52) spot = ROOM_SPOTS[3 + Math.floor(Math.random() * 2)];        /* passar no café */
+          else spot = ROOM_SPOTS[Math.floor(Math.random() * ROOM_SPOTS.length)];
+          if (spot === w.spot) { w.pause = 0.6 + Math.random() * 1.5; return; }
+          var path = roomFindPath(w.x, w.y, spot.x, spot.y);
+          if (!path || !path.length) { w.pause = 0.8 + Math.random() * 2; return; }
+          w.path = path; w.spot = spot; w.status = w.def.status;
+        }
+        function roomUpdateWalker(w, dt) {
+          w.moving = false;
+          if (w.pause > 0) { w.pause -= dt; if (w.pause <= 0) roomWalkerPick(w); return; }
+          if (!w.path || !w.path.length) { w.pause = 0.5; return; }
+          var t = w.path[0], dx = t.x - w.x, dy = t.y - w.y;
+          var d = Math.sqrt(dx * dx + dy * dy), step = w.def.speed * dt;
+          if (d <= step) {
+            w.x = t.x; w.y = t.y; w.path.shift();
+            if (!w.path.length) { roomWalkerArrive(w); return; }
+          } else {
+            w.x += dx / d * step; w.y += dy / d * step;
+          }
+          w.moving = true;
+          w.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+          w.phase += dt * 8;
+        }
+        /* ---------- desenho: piso, parede, janelas e quadro ---------- */
+        function roomDrawFloor() {
+          roomR(0, 66, ROOM_VW, ROOM_VH - 66, "#d9d2bf");
+          for (var ty = 66; ty < ROOM_VH; ty += 20)
+            for (var tx = 0; tx < ROOM_VW; tx += 20)
+              if (((tx / 20) + Math.floor((ty - 66) / 20)) % 2 === 0) roomR(tx, ty, 20, Math.min(20, ROOM_VH - ty), "#c8c0aa");
+          roomR(0, 66, ROOM_VW, 8, "rgba(60,40,20,.14)");   /* sombra da parede no piso */
+        }
+        function roomDrawWindow(wx) {
+          roomR(wx, 8, 72, 48, "#4a3220");
+          roomR(wx + 3, 11, 66, 42, "#9fc9dd");
+          roomR(wx + 3, 11, 66, 13, "#cfeaf5");
+          roomR(wx + 10, 11, 10, 42, "rgba(255,255,255,.20)");
+          roomR(wx + 40, 11, 6, 42, "rgba(255,255,255,.14)");
+          roomR(wx + 34, 11, 3, 42, "#4a3220"); roomR(wx + 3, 30, 66, 3, "#4a3220");
+          roomR(wx - 2, 56, 76, 4, "#6b4a2c");
+        }
+        function roomDrawWall() {
+          roomR(0, 0, ROOM_VW, 66, "#9c5f3d");
+          for (var yy = 0; yy < 66; yy += 8) {
+            roomR(0, yy, ROOM_VW, 1, "rgba(0,0,0,.16)");
+            var off = (yy / 8) % 2 ? 12 : 0;
+            for (var xx = off; xx < ROOM_VW; xx += 24) roomR(xx, yy, 1, 8, "rgba(0,0,0,.13)");
+          }
+          roomDrawWindow(14); roomDrawWindow(98);
+          /* relógio de parede entre as janelas e o quadro */
+          roomR(171, 16, 13, 13, "#4a3220"); roomR(173, 18, 9, 9, "#f2ede0");
+          roomR(177, 19, 1, 4, "#39424e"); roomR(177, 22, 3, 1, "#39424e"); roomR(176, 21, 2, 2, "#c23b4e");
+          roomR(0, 63, ROOM_VW, 3, "#5d3a22");              /* rodapé */
+          roomDrawBoard();
+        }
+        function roomBoardTipText() {
+          var q = ROOM_DATA.coins[ROOM_DATA.focus];
+          if (!q || q.usd == null) return "Aguardando as cotações ao vivo…";
+          var sig = signalFor(q.chg1h);
+          return fmtCur(q.usd, "USD") + " · 1h " + fmtPct(q.chg1h) + " · sinal " + (sig.cls === "nodata" ? "SEM DADOS" : sig.label.replace("● ", ""));
+        }
+        function roomDrawBoard() {
+          var b = ROOM_BOARD, c = roomCtx;
+          roomR(b.x - 3, b.y - 3, b.w + 6, b.h + 6, "#05080a");
+          roomR(b.x, b.y, b.w, b.h, "#0a1622");
+          roomR(b.x, b.y, b.w, 1, "#1d3a4d"); roomR(b.x, b.y + b.h - 1, b.w, 1, "#1d3a4d");
+          var meta = ROOM_COIN_META[ROOM_DATA.focus], q = ROOM_DATA.coins[ROOM_DATA.focus];
+          var sig = signalFor(q ? q.chg1h : null), sigColor = roomSigColor(sig.cls);
+          c.textBaseline = "alphabetic";
+          c.font = '700 9px "JetBrains Mono", monospace'; c.fillStyle = "#f2c879"; c.textAlign = "left";
+          c.fillText(meta.label, b.x + 8, b.y + 13);
+          c.font = '700 10px "JetBrains Mono", monospace'; c.fillStyle = "#ffffff"; c.textAlign = "right";
+          c.fillText(q && q.usd != null ? fmtCur(q.usd, "USD") : "—", b.x + b.w - 8, b.y + 13);
+          c.textAlign = "left";
+          /* selo do sinal em destaque + variação de 1h */
+          roomR(b.x + 8, b.y + 18, 58, 11, sigColor);
+          c.font = '700 7px "JetBrains Mono", monospace'; c.fillStyle = "#0a0f0b"; c.textAlign = "center";
+          c.fillText(sig.cls === "nodata" ? "SEM DADOS" : sig.label.replace("● ", ""), b.x + 37, b.y + 26);
+          c.textAlign = "left"; c.fillStyle = "#8fd9a8";
+          c.fillText("1h " + fmtPct(q ? q.chg1h : null), b.x + 72, b.y + 26);
+          c.fillStyle = "#7d8b7f"; c.textAlign = "right";
+          c.fillText("VELAS · AO VIVO", b.x + b.w - 8, b.y + 26);
+          c.textAlign = "left";
+          roomR(b.x + 8, b.y + 29, b.w - 16, 1, "#1d3a4d");
+          roomDrawBoardCandles(b);
+          /* flash rápido na borda a cada atualização de preço */
+          var fa = 1 - (roomTime - roomBoardFlashAt) / 0.9;
+          if (fa > 0) { c.strokeStyle = "rgba(61,220,132," + (fa * 0.85).toFixed(3) + ")"; c.lineWidth = 2; c.strokeRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4); }
+          roomHits.push({ x: b.x - 3, y: b.y - 3, w: b.w + 6, h: b.h + 6, title: "Quadro grande · Bitcoin", text: roomBoardTipText(), board: true });
+        }
+        /* gráfico de VELAS (candlestick) ao vivo do Bitcoin no quadro:
+           velas verdes de alta e vermelhas de baixa, com pavios, sobre o
+           fundo escuro do quadro; a linha tracejada marca o preço atual */
+        function roomDrawBoardCandles(b) {
+          var c = roomCtx, x0 = b.x + 8, y0 = b.y + 31, w = b.w - 16, h = b.h - 34, cs = ROOM_DATA.candles;
+          roomR(x0, y0 + Math.floor(h / 2), w, 1, "rgba(120,180,220,.10)");
+          roomR(x0, y0 + Math.floor(h / 4), w, 1, "rgba(120,180,220,.06)");
+          roomR(x0, y0 + Math.floor(h * 3 / 4), w, 1, "rgba(120,180,220,.06)");
+          if (cs.length < 2) {
+            c.font = '700 6px "JetBrains Mono", monospace'; c.fillStyle = "#7d8b7f"; c.textAlign = "left";
+            c.fillText(cs.length ? "COLETANDO DADOS…" : "AGUARDANDO COTAÇÕES…", x0 + 2, y0 + 13);
+            return;
+          }
+          var vis = cs.slice(-24), mn = Infinity, mx = -Infinity, i, k;
+          for (i = 0; i < vis.length; i++) { k = vis[i]; if (k.l < mn) mn = k.l; if (k.h > mx) mx = k.h; }
+          if (mx - mn < 0.0001) { mn -= 1; mx += 1; }
+          var pad = (mx - mn) * 0.1; mn -= pad; mx += pad;
+          function yOf(v) { return y0 + h - ((v - mn) / (mx - mn)) * h; }
+          var slot = w / 24, startX = x0 + (24 - vis.length) * slot;   /* velas novas nascem à direita */
+          for (i = 0; i < vis.length; i++) {
+            k = vis[i];
+            var cxp = Math.round(startX + i * slot + slot / 2);
+            var col = k.c >= k.o ? "#3ddc84" : "#ff5252";
+            var yH = Math.round(yOf(k.h)), yL = Math.round(yOf(k.l));
+            roomR(cxp, yH, 1, Math.max(1, yL - yH), col);                       /* pavio */
+            var top = Math.round(Math.min(yOf(k.o), yOf(k.c)));
+            roomR(cxp - 3, top, 6, Math.max(1, Math.round(Math.abs(yOf(k.c) - yOf(k.o)))), col);  /* corpo */
+          }
+          /* linha tracejada do preço atual, pulsando de leve */
+          var py = Math.round(yOf(vis[vis.length - 1].c));
+          var alpha = (0.16 + 0.09 * (0.5 + 0.5 * Math.sin(roomTime * 3))).toFixed(3);
+          for (var dx = 0; dx < w; dx += 6) roomR(x0 + dx, py, 3, 1, "rgba(255,255,255," + alpha + ")");
+        }
+        /* alimenta o gráfico de velas com um preço real novo: atualiza a
+           vela atual (fecha/máxima/mínima) e, virado o período da vela,
+           fecha a atual e abre outra à direita a partir do último preço */
+        function roomFeedCandle(p) {
+          var now = Date.now(), cs = ROOM_DATA.candles;
+          if (!cs.length) { cs.push({ o: p, h: p, l: p, c: p }); ROOM_DATA.candleStart = now; return; }
+          if (!ROOM_DATA.candleStart) ROOM_DATA.candleStart = now;
+          var cur = cs[cs.length - 1];
+          if (now - ROOM_DATA.candleStart >= ROOM_CANDLE_MS) {
+            cs.push({ o: cur.c, h: Math.max(cur.c, p), l: Math.min(cur.c, p), c: p });
+            if (cs.length > 40) cs.shift();
+            ROOM_DATA.candleStart = now;
+          } else {
+            cur.c = p;
+            if (p > cur.h) cur.h = p;
+            if (p < cur.l) cur.l = p;
+          }
+        }
+        /* semente do gráfico: últimas 24 velas de OHLC do CoinGecko
+           (buscadas junto com os preços); roda uma vez só — depois disso
+           o gráfico segue ao vivo com roomFeedCandle */
+        function roomSeedCandles(ohlc) {
+          if (ROOM_DATA.seeded || !ohlc || !ohlc.length) return;
+          var tail = ohlc.slice(-24), out = [];
+          for (var i = 0; i < tail.length; i++) {
+            var k = tail[i];
+            if (k && k.length >= 5) out.push({ o: k[1], h: k[2], l: k[3], c: k[4] });
+          }
+          if (!out.length) return;
+          ROOM_DATA.candles = out;
+          ROOM_DATA.seeded = true;
+          ROOM_DATA.candleStart = Date.now();
+          if (roomStatic) roomDraw();
+        }
+        /* ---------- desenho: mobília (quadro branco, café, plantas) ---------- */
+        function roomDrawPlant(px, py) {
+          roomR(px + 2, py + 10, 12, 7, "#b3542e"); roomR(px + 1, py + 9, 14, 2, "#8a3d1e");
+          roomR(px + 6, py + 1, 4, 8, "#2f8f3e"); roomR(px + 1, py + 4, 5, 6, "#3f9e4d"); roomR(px + 10, py + 4, 5, 6, "#3f9e4d");
+          roomR(px + 4, py + 3, 3, 4, "#57b368"); roomR(px + 9, py + 3, 3, 4, "#57b368");
+        }
+        function roomDrawFurniture() {
+          /* quadro branco com lembretes coloridos */
+          roomR(9, 194, 3, 8, "#39424e"); roomR(24, 194, 3, 8, "#39424e");
+          roomR(6, 148, 26, 46, "#39424e"); roomR(8, 150, 22, 42, "#eef1ee");
+          roomR(11, 154, 6, 6, "#ffd83d"); roomR(19, 154, 6, 6, "#ff9db0"); roomR(11, 163, 6, 6, "#7ec3e8"); roomR(20, 164, 5, 5, "#b5e48c");
+          roomR(11, 174, 16, 1, "#b9b09c"); roomR(11, 178, 13, 1, "#b9b09c"); roomR(11, 182, 15, 1, "#b9b09c");
+          /* cantinho do café: prateleira com canecas, máquina e bancada */
+          roomR(406, 102, 36, 3, "#6b4a2c");
+          roomR(409, 95, 5, 7, "#e05252"); roomR(417, 95, 5, 7, "#f2a541"); roomR(425, 95, 5, 7, "#3d7be0");
+          roomR(438, 120, 32, 26, "#2b2f36"); roomR(442, 124, 12, 9, "#454c57"); roomR(442, 124, 12, 2, "#7ec3e8");
+          roomR(466, 126, 2, 2, "#ff5252"); roomR(456, 138, 6, 5, "#f0ead8");
+          roomR(404, 146, 72, 6, "#c99a5b");
+          roomR(404, 152, 72, 44, "#8a5a30"); roomR(404, 152, 72, 2, "rgba(255,255,255,.14)");
+          roomR(410, 160, 26, 30, "#7a4e28"); roomR(442, 160, 26, 30, "#7a4e28");
+          /* bebedouro com garrafão de água */
+          roomR(387, 88, 6, 4, "#3d7be0"); roomR(383, 92, 14, 18, "#7ec3e8"); roomR(385, 94, 4, 14, "rgba(255,255,255,.35)");
+          roomR(380, 110, 20, 42, "#e8e6df"); roomR(380, 110, 20, 3, "#c9c5b8");
+          roomR(384, 120, 3, 3, "#3d7be0"); roomR(392, 120, 3, 3, "#e05252");
+          roomDrawPlant(6, 68); roomDrawPlant(322, 68); roomDrawPlant(318, 262); roomDrawPlant(454, 256);
+        }
+        /* ---------- desenho: pessoas (4 direções, digitação, itens na mão) ---------- */
+        function roomDrawPerson(cx, feetY, o) {
+          var x = Math.round(cx), y = Math.round(feetY), shirt = o.shirt, skin = o.skin, hair = o.hair;
+          roomR(x - 7, y - 1, 14, 3, "rgba(0,0,0,.16)");   /* sombra no chão */
+          if (!o.seated) {
+            var lOff = 0, rOff = 0;
+            if (o.moving) { if (Math.sin(o.phase) > 0) lOff = 1; else rOff = 1; }
+            roomR(x - 5, y - 8 + lOff, 4, 8 - lOff, "#26395a");
+            roomR(x + 1, y - 8 + rOff, 4, 8 - rOff, "#22314e");
+          } else {
+            roomR(x - 5, y - 6, 10, 5, "#26395a");         /* colo de quem está sentado */
+          }
+          roomR(x - 6, y - 16, 12, 9, shirt);              /* tronco */
+          if (o.seated) {
+            /* braços digitando: sobem e descem alternados */
+            var a1 = Math.sin(roomTime * 7 + o.phase) > 0 ? 1 : 0, a2 = 1 - a1;
+            var ay = o.faceUp ? y - 15 : y - 9;
+            roomR(x - 9, ay + a1, 6, 2, shirt); roomR(x - 4, ay + a1, 2, 2, skin);
+            roomR(x + 3, ay + a2, 6, 2, shirt); roomR(x + 2, ay + a2, 2, 2, skin);
+          } else {
+            roomR(x - 8, y - 15, 2, 7, shirt); roomR(x + 6, y - 15, 2, 7, shirt);
+            roomR(x - 8, y - 8, 2, 2, skin); roomR(x + 6, y - 8, 2, 2, skin);
+          }
+          /* cabeça conforme a direção */
+          roomR(x - 4, y - 23, 8, 7, skin);
+          if (o.dir === "up") { roomR(x - 4, y - 23, 8, 6, hair); }
+          else if (o.dir === "down") {
+            roomR(x - 4, y - 23, 8, 2, hair);
+            roomR(x - 3, y - 19, 1, 1, "#20222a"); roomR(x + 2, y - 19, 1, 1, "#20222a");
+          } else if (o.dir === "left") {
+            roomR(x - 4, y - 23, 8, 2, hair); roomR(x + 1, y - 21, 3, 5, hair);
+            roomR(x - 3, y - 19, 1, 1, "#20222a");
+          } else {
+            roomR(x - 4, y - 23, 8, 2, hair); roomR(x - 4, y - 21, 3, 5, hair);
+            roomR(x + 2, y - 19, 1, 1, "#20222a");
+          }
+          /* item na mão de quem está andando */
+          if (o.prop === "cafe") { var px = o.dir === "left" ? x - 11 : x + 7; roomR(px, y - 12, 4, 5, "#f0ead8"); roomR(px, y - 10, 4, 2, "#b3542e"); }
+          else if (o.prop === "tablet") { var txp = o.dir === "left" ? x - 11 : x + 6; roomR(txp, y - 13, 5, 7, "#39424e"); roomR(txp + 1, y - 12, 3, 5, "#7ec3e8"); }
+          else if (o.prop === "papel") { var pp = o.dir === "left" ? x - 10 : x + 6; roomR(pp, y - 13, 5, 6, "#f4f1e6"); roomR(pp + 1, y - 11, 3, 1, "#b9b09c"); roomR(pp + 1, y - 9, 3, 1, "#b9b09c"); }
+        }
+        function roomDrawChair(cx, feetY, color, side) {
+          var x = Math.round(cx), y = Math.round(feetY);
+          if (side === "top") {
+            roomR(x - 8, y - 27, 16, 6, color); roomR(x - 8, y - 27, 16, 2, "rgba(255,255,255,.18)");
+            roomR(x - 7, y - 21, 3, 3, color); roomR(x + 4, y - 21, 3, 3, color);
+          } else {
+            roomR(x - 8, y - 4, 16, 7, color); roomR(x - 8, y - 4, 16, 2, "rgba(0,0,0,.22)");
+            roomR(x - 6, y + 3, 2, 2, "#20242a"); roomR(x + 4, y + 3, 2, 2, "#20242a");
+          }
+        }
+        /* ---------- desenho: mesas, monitores duplos e estações ---------- */
+        function roomDrawStation(cx, my, coinId, seed) {
+          var meta = ROOM_COIN_META[coinId], q = ROOM_DATA.coins[coinId];
+          var sig = signalFor(q ? q.chg1h : null), sigColor = roomSigColor(sig.cls), c = roomCtx;
+          /* monitor esquerdo: moeda, preço e sinal */
+          var sx = cx - 28;
+          roomR(sx, my, 27, 18, "#14181d"); roomR(sx + 1, my + 1, 25, 16, "#0a1520");
+          roomR(sx + 11, my + 18, 5, 2, "#14181d");
+          c.textAlign = "left"; c.textBaseline = "alphabetic";
+          c.font = '700 5px "JetBrains Mono", monospace'; c.fillStyle = "#f2c879";
+          c.fillText(meta.sym, sx + 3, my + 6);
+          roomR(sx + 20, my + 2, 4, 4, sigColor);
+          c.font = '700 5.5px "JetBrains Mono", monospace'; c.fillStyle = "#eef6f0";
+          c.fillText(roomShortPrice(q, coinId), sx + 3, my + 12);
+          c.font = '700 4.5px "JetBrains Mono", monospace'; c.fillStyle = sigColor;
+          c.fillText(sig.cls === "nodata" ? "SEM DADOS" : sig.label.replace("● ", ""), sx + 3, my + 16);
+          /* monitor direito: linhas de código que mudam de leve + brilho da tela */
+          var rx = cx + 1;
+          roomR(rx, my, 27, 18, "#14181d"); roomR(rx + 1, my + 1, 25, 16, "#0a1210");
+          roomR(rx + 11, my + 18, 5, 2, "#14181d");
+          var lineCols = ["#2fbf71", "#3d7be0", "#c9a227", "#7d8b7f"];
+          for (var r = 0; r < 4; r++) {
+            var flick = Math.floor(roomTime * 1.4 + seed * 3 + r * 1.3) % 3;
+            roomR(rx + 3, my + 3 + r * 4, 5 + ((seed * 11 + r * 7 + flick * 4) % 15), 2, lineCols[(r + seed) % 4]);
+          }
+          roomR(rx + 1, my + 1, 25, 16, "rgba(130,255,190," + (0.03 + 0.025 * (0.5 + 0.5 * Math.sin(roomTime * 2 + seed * 1.7))).toFixed(3) + ")");
+          /* teclado e mouse */
+          roomR(cx - 12, my + 21, 24, 3, "#22262c"); roomR(cx - 12, my + 21, 24, 1, "#31363e");
+          roomR(cx + 16, my + 21, 4, 3, "#22262c");
+        }
+        function roomDrawDesk(isl) {
+          var x = isl.x, y = isl.y, cx = x + 60;
+          roomR(x, y, 120, 34, "#a06a35");
+          roomR(x, y, 120, 2, "#bb8547");
+          roomR(x, y + 11, 120, 1, "rgba(0,0,0,.10)"); roomR(x, y + 22, 120, 1, "rgba(0,0,0,.10)");
+          roomR(x, y + 31, 120, 3, "#7a4a26");
+          roomR(x + 5, y + 34, 6, 5, "#5d3a1e"); roomR(x + 109, y + 34, 6, 5, "#5d3a1e");
+          roomDrawStation(cx, y + 1, isl.coin, isl.x + isl.y);
+          roomDrawStation(cx, y + 15, isl.coin, isl.x + isl.y + 40);
+          /* papéis, caneca e plantinha sobre a mesa */
+          roomR(x + 8, y + 24, 9, 6, "#f4f1e6"); roomR(x + 9, y + 26, 7, 1, "#c9c2ae");
+          roomR(x + 104, y + 6, 4, 4, "#c23b4e");
+          roomR(x + 106, y + 24, 5, 4, "#b3542e"); roomR(x + 105, y + 20, 7, 4, "#3f9e4d"); roomR(x + 107, y + 18, 3, 3, "#57b368");
+        }
+        function roomDrawSeatedNPC(s) {
+          roomDrawPerson(s.cx, s.feetY, { shirt: s.def.shirt, skin: s.skin, hair: s.hair, dir: s.side === "top" ? "down" : "up", seated: true, faceUp: s.side === "bottom", phase: s.phase, moving: false, prop: "" });
+          roomHits.push({ x: s.cx - 10, y: s.feetY - 26, w: 20, h: 28, title: s.def.name + " · " + s.def.job, text: s.def.status });
+        }
+        function roomDrawWalker(w) {
+          roomDrawPerson(w.x, w.y, { shirt: w.def.shirt, skin: w.skin, hair: w.hair, dir: w.dir, seated: false, faceUp: false, phase: w.phase, moving: w.moving, prop: w.def.prop });
+          roomHits.push({ x: w.x - 9, y: w.y - 25, w: 18, h: 27, title: w.def.name + " · " + w.def.job, text: w.status });
+        }
+        function roomNearWalker(w) {
+          for (var i = 0; i < roomWalkers.length; i++) {
+            var o = roomWalkers[i];
+            if (o !== w && o.pause > 0) { var dx = o.x - w.x, dy = o.y - w.y; if (dx * dx + dy * dy < 1296) return true; }
+          }
+          return false;
+        }
+        function roomDrawBubble(w) {
+          var x = Math.round(w.x), y = Math.round(w.y) - 36;
+          roomR(x - 8, y, 16, 9, "#ffffff"); roomR(x - 1, y + 9, 2, 2, "#ffffff");
+          var on = Math.floor(roomTime * 2 + w.phase) % 3;
+          for (var i = 0; i < 3; i++) roomR(x - 5 + i * 4, y + 4 - (i === on ? 1 : 0), 2, 2, "#39424e");
+        }
+        /* ---------- quadro principal da cena ---------- */
+        function roomDraw() {
+          if (!roomCtx) return;
+          roomCtx.imageSmoothingEnabled = false;
+          roomHits = [];
+          roomDrawFloor();
+          roomDrawWall();
+          roomDrawFurniture();
+          var i, s;
+          for (i = 0; i < roomSeated.length; i++) { s = roomSeated[i]; if (s.side === "top") { roomDrawChair(s.cx, s.feetY, s.def.chair, "top"); roomDrawSeatedNPC(s); } }
+          for (i = 0; i < ROOM_ISLANDS.length; i++) roomDrawDesk(ROOM_ISLANDS[i]);
+          for (i = 0; i < roomSeated.length; i++) { s = roomSeated[i]; if (s.side === "bottom") { roomDrawSeatedNPC(s); roomDrawChair(s.cx, s.feetY, s.def.chair, "bottom"); } }
+          var sorted = roomWalkers.slice().sort(function (a, b) { return a.y - b.y; });
+          for (i = 0; i < sorted.length; i++) roomDrawWalker(sorted[i]);
+          for (i = 0; i < roomWalkers.length; i++) if (roomWalkers[i].pause > 0.3 && roomNearWalker(roomWalkers[i])) roomDrawBubble(roomWalkers[i]);
+        }
+        /* ---------- balão de nome/status (mouse e toque) ---------- */
+        function roomEventPos(e) {
+          var r = roomCanvas.getBoundingClientRect();
+          return { vx: (e.clientX - r.left) / r.width * ROOM_VW, vy: (e.clientY - r.top) / r.height * ROOM_VH, w: r.width, h: r.height };
+        }
+        function roomHitAt(vx, vy) {
+          for (var i = roomHits.length - 1; i >= 0; i--) {
+            var h = roomHits[i];
+            if (vx >= h.x && vx <= h.x + h.w && vy >= h.y && vy <= h.y + h.h) return h;
+          }
+          return null;
+        }
+        function roomShowTip(hit, pos) {
+          if (!roomTipEl) return;
+          roomTipHit = hit;
+          roomTipEl.innerHTML = "<b></b><span></span>";
+          roomTipEl.querySelector("b").textContent = hit.title;
+          roomTipEl.querySelector("span").textContent = hit.text;
+          var leftPx = (hit.x + hit.w / 2) / ROOM_VW * pos.w;
+          leftPx = Math.max(76, Math.min(pos.w - 76, leftPx));
+          roomTipEl.style.left = leftPx + "px";
+          if (hit.y < 70) {   /* quadro fica no topo: balão abre para baixo */
+            roomTipEl.style.top = ((hit.y + hit.h) / ROOM_VH * pos.h + 6) + "px";
+            roomTipEl.style.transform = "translate(-50%, 0)";
+          } else {
+            roomTipEl.style.top = (hit.y / ROOM_VH * pos.h - 4) + "px";
+            roomTipEl.style.transform = "translate(-50%, -118%)";
+          }
+          roomTipEl.hidden = false;
+        }
+        function roomHideTip() {
+          if (roomTipEl) roomTipEl.hidden = true;
+          roomTipHit = null;
+          if (roomTipTimer) { clearTimeout(roomTipTimer); roomTipTimer = null; }
+        }
+        function roomOnMove(e) {
+          if (e.pointerType === "touch") return;
+          var pos = roomEventPos(e), hit = roomHitAt(pos.vx, pos.vy);
+          roomCanvas.style.cursor = hit ? "pointer" : "default";
+          if (hit) roomShowTip(hit, pos); else roomHideTip();
+        }
+        function roomOnDown(e) {
+          var pos = roomEventPos(e), hit = roomHitAt(pos.vx, pos.vy);
+          if (hit) {
+            roomShowTip(hit, pos);
+            if (roomTipTimer) clearTimeout(roomTipTimer);
+            roomTipTimer = setTimeout(roomHideTip, 3600);
+          } else roomHideTip();
+        }
+        /* ---------- montagem, tamanho (retina) e laço de animação ---------- */
+        function roomResize() {
+          if (!roomCanvas || !roomCtx) return;
+          var w = roomCanvas.clientWidth;
+          if (!w) return;
+          var dpr = Math.min(2.5, window.devicePixelRatio || 1);
+          roomCanvas.width = Math.round(w * dpr);
+          roomCanvas.height = Math.round(w * (ROOM_VH / ROOM_VW) * dpr);
+          roomCtx.setTransform(roomCanvas.width / ROOM_VW, 0, 0, roomCanvas.height / ROOM_VH, 0, 0);
+          roomCtx.imageSmoothingEnabled = false;
+          if (roomStatic) roomDraw();
         }
         function buildRoom() {
           if (roomBuilt) return; roomBuilt = true;
-          var row1 = document.getElementById("desksRow1"), row2 = document.getElementById("desksRow2");
-          if (!row1 || !row2) return;
-          for (var i = 0; i < 6; i++) {
-            var coin = ROOM_COINS[i % 3];
-            var desk = document.createElement("div");
-            desk.className = "desk"; desk.setAttribute("data-coin", coin.id); desk.setAttribute("data-cur", coin.cur);
-            desk.innerHTML = '<div class="monitor"><div class="mon-head"><span class="mon-coin">' + coin.label + '</span><span class="mon-dot" data-role="dot"></span></div><div class="mon-price" data-role="price">—</div><div class="mon-chg" data-role="chg">1h: — · 24h: —</div><div class="mon-signal nodata" data-role="signal">SEM DADOS</div></div>'
-              + '<div class="desk-surface"></div><div class="desk-legs"><i></i><i></i></div>'
-              + '<div class="seated bob">' + seatedSVG(i) + '<div class="chair"></div></div>';
-            (i < 3 ? row1 : row2).appendChild(desk);
-          }
-          var lane = document.getElementById("walkLane");
-          if (lane) {
-            var defs = [
-              { shirt: "#3d7be0", speed: 42, x: 30, dir: 1, hold: "📄", title: "Funcionário com papel" },
-              { shirt: "#e05252", speed: 34, x: 260, dir: -1, hold: "☕", title: "Funcionária com café" },
-              { shirt: "#2fbf71", speed: 26, x: 150, dir: 1, hold: "", title: "Funcionário andando" }
-            ];
-            window.__roomWalkers = [];
-            defs.forEach(function (d, idx) {
-              var w = document.createElement("div");
-              w.className = "walker"; w.title = d.title;
-              w.innerHTML = walkerSVG(idx, d.shirt) + (d.hold ? '<span class="hold" aria-hidden="true">' + d.hold + '</span>' : "");
-              lane.appendChild(w);
-              window.__roomWalkers.push({ el: w, x: d.x, dir: d.dir, speed: d.speed });
+          roomCanvas = document.getElementById("roomCanvas");
+          roomTipEl = document.getElementById("roomTip");
+          if (!roomCanvas) return;
+          roomCtx = roomCanvas.getContext("2d");
+          roomStatic = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+          roomBuildGrid();
+          roomSeated = [];
+          ROOM_ISLANDS.forEach(function (isl, ii) {
+            ["top", "bottom"].forEach(function (side, si) {
+              var idx = ii * 2 + si;
+              roomSeated.push({
+                island: isl, side: side, cx: isl.x + 60,
+                feetY: side === "top" ? isl.y + 2 : isl.y + 50,
+                def: ROOM_SEATED_DEFS[idx],
+                skin: ROOM_SKINS[idx % ROOM_SKINS.length],
+                hair: ROOM_HAIRS[(idx + 1) % ROOM_HAIRS.length],
+                phase: idx * 1.37
+              });
             });
-          }
+          });
+          roomWalkers = ROOM_WALKER_DEFS.map(function (d, i) {
+            var spot = ROOM_SPOTS[d.spot];
+            return {
+              def: d, x: spot.x, y: spot.y, spot: spot, dir: "down",
+              phase: i * 2.1, path: null, pause: 1 + i * 1.3, moving: false,
+              status: d.status,
+              skin: ROOM_SKINS[(i + 2) % ROOM_SKINS.length],
+              hair: ROOM_HAIRS[(i + 3) % ROOM_HAIRS.length]
+            };
+          });
+          roomCanvas.addEventListener("pointermove", roomOnMove);
+          roomCanvas.addEventListener("pointerdown", roomOnDown);
+          roomCanvas.addEventListener("pointerleave", roomHideTip);
+          window.addEventListener("resize", roomResize);
+          roomResize();
           applyQuotesToRoom();
         }
-        function startRoomAnim() {
-          if (roomRaf) return;
-          var lane = document.getElementById("walkLane");
-          if (!lane || !window.__roomWalkers) return;
-          var last = null;
-          function step(ts) {
-            if (last == null) last = ts;
-            var dt = Math.min(0.05, (ts - last) / 1000); last = ts;
-            var maxX = Math.max(40, lane.clientWidth - 46);
-            window.__roomWalkers.forEach(function (w) {
-              w.x += w.dir * w.speed * dt;
-              if (w.x > maxX) { w.x = maxX; w.dir = -1; }
-              if (w.x < 0) { w.x = 0; w.dir = 1; }
-              w.el.style.transform = "translateX(" + w.x.toFixed(1) + "px) scaleX(" + w.dir + ")";
-            });
-            roomRaf = requestAnimationFrame(step);
-          }
-          roomRaf = requestAnimationFrame(step);
+        function roomFrame(ts) {
+          if (!roomCtx) { roomRaf = null; return; }
+          if (!roomLastTs) roomLastTs = ts;
+          var dt = Math.min(0.05, (ts - roomLastTs) / 1000); roomLastTs = ts;
+          roomTime += dt;
+          for (var i = 0; i < roomWalkers.length; i++) roomUpdateWalker(roomWalkers[i], dt);
+          roomDraw();
+          roomRaf = requestAnimationFrame(roomFrame);
         }
-        function stopRoomAnim() { if (roomRaf) { cancelAnimationFrame(roomRaf); roomRaf = null; } }
+        function startRoomAnim() {
+          if (!roomCanvas) buildRoom();
+          if (!roomCtx || roomRaf) return;
+          roomResize();
+          if (roomStatic) { roomDraw(); return; }
+          roomLastTs = 0;
+          roomRaf = requestAnimationFrame(roomFrame);
+        }
+        function stopRoomAnim() {
+          if (roomRaf) { cancelAnimationFrame(roomRaf); roomRaf = null; }
+          roomHideTip();
+        }
+        /* preços novos entram na cena SEM reiniciar a animação: atualiza o
+           objeto de dados, alimenta a vela atual do gráfico do quadro e
+           dispara o flash de atualização */
         function applyQuotesToRoom() {
-          var desks = document.querySelectorAll("#painelView .desk[data-coin]");
-          for (var i = 0; i < desks.length; i++) {
-            var coinId = desks[i].getAttribute("data-coin"), cur = desks[i].getAttribute("data-cur");
-            var q = latestQuotes[coinId]; if (!q) continue;
-            var price = cur === "BRL" ? q.brl : q.usd;
-            var chg1h = q.chg1h, chg24 = q.chg24;
-            var priceEl = desks[i].querySelector('[data-role="price"]');
-            var chgEl = desks[i].querySelector('[data-role="chg"]');
-            var sigEl = desks[i].querySelector('[data-role="signal"]');
-            var dotEl = desks[i].querySelector('[data-role="dot"]');
-            if (priceEl) priceEl.textContent = fmtCur(price, cur);
-            if (chgEl) chgEl.textContent = "1h: " + fmtPct(chg1h) + " · 24h: " + fmtPct(chg24);
-            var sig = signalFor(chg1h);
-            if (sigEl) { sigEl.textContent = sig.label; sigEl.className = "mon-signal " + sig.cls; }
-            if (dotEl) dotEl.className = "mon-dot " + (sig.cls === "buy" ? "buy" : sig.cls === "wait" ? "wait" : sig.cls === "neutral" ? "neutral" : "");
+          ROOM_DATA.coins = latestQuotes || {};
+          var btc = ROOM_DATA.coins.bitcoin;
+          if (btc && btc.usd != null && !isNaN(btc.usd)) roomFeedCandle(btc.usd);
+          ROOM_DATA.updatedAt = Date.now();
+          roomBoardFlashAt = roomTime;
+          if (roomStatic) roomDraw();
+          if (roomTipHit && roomTipHit.board && roomTipEl && !roomTipEl.hidden) {
+            var sp = roomTipEl.querySelector("span");
+            if (sp) sp.textContent = roomBoardTipText();
           }
         }
         function loadPrices() {
           var status = document.getElementById("panelStatus");
           if (status) status.textContent = "Atualizando cotações…";
-          var marketsUrl = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=bitcoin,ethereum,usd-coin&price_change_percentage=1h,24h";
-          var simpleUrl = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,usd-coin&vs_currencies=usd,brl&include_24hr_change=true";
+          var marketsUrl = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=bitcoin,usd-coin&price_change_percentage=1h,24h";
+          var simpleUrl = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,usd-coin&vs_currencies=usd,brl&include_24hr_change=true";
+          /* velas (OHLC) do Bitcoin para semear o gráfico de velas do quadro
+             da sala de operações; depois da semente, o gráfico segue ao vivo
+             com os preços coletados a cada atualização (ver roomFeedCandle) */
+          var ohlcUrl = "https://api.coingecko.com/api/v3/coins/bitcoin/ohlc?vs_currency=usd&days=1";
           Promise.all([
             fetch(marketsUrl).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); }),
-            fetch(simpleUrl).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); }).catch(function () { return {}; })
+            fetch(simpleUrl).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); }).catch(function () { return {}; }),
+            fetch(ohlcUrl).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); }).catch(function () { return null; })
           ]).then(function (res) {
             var markets = res[0] || [], simple = res[1] || {};
             var byId = {};
@@ -4036,20 +4479,16 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 chg24brl: (s.brl_24h_change != null ? s.brl_24h_change : (m.price_change_percentage_24h_in_currency != null ? m.price_change_percentage_24h_in_currency : null))
               };
             }
-            var btc = build("bitcoin"), eth = build("ethereum"), usdc = build("usd-coin");
-            latestQuotes = { bitcoin: btc, ethereum: eth, "usd-coin": usdc };
+            var btc = build("bitcoin"), usdc = build("usd-coin");
+            latestQuotes = { bitcoin: btc, "usd-coin": usdc };
             document.getElementById("btcUsd").textContent = fmtCur(btc.usd, "USD");
             document.getElementById("btcBrl").textContent = fmtCur(btc.brl, "BRL");
-            document.getElementById("ethUsd").textContent = fmtCur(eth.usd, "USD");
-            document.getElementById("ethBrl").textContent = fmtCur(eth.brl, "BRL");
             document.getElementById("usdcBrl").textContent = fmtCur(usdc.brl, "BRL");
-            document.getElementById("usdcUsd").textContent = fmtCur(usdc.usd, "USD");
             setChg("btcUsdChg", btc.chg24); setChg("btcBrlChg", btc.chg24brl);
-            setChg("ethUsdChg", eth.chg24); setChg("ethBrlChg", eth.chg24brl);
-            setChg("usdcBrlChg", usdc.chg24brl); setChg("usdcUsdChg", usdc.chg24);
+            setChg("usdcBrlChg", usdc.chg24brl);
             setChgL("btcUsdChg1h", btc.chg1h, "1h"); setChgL("btcBrlChg1h", btc.chg1h, "1h");
-            setChgL("ethUsdChg1h", eth.chg1h, "1h"); setChgL("ethBrlChg1h", eth.chg1h, "1h");
-            setChgL("usdcBrlChg1h", usdc.chg1h, "1h"); setChgL("usdcUsdChg1h", usdc.chg1h, "1h");
+            setChgL("usdcBrlChg1h", usdc.chg1h, "1h");
+            roomSeedCandles(res[2]);
             applyQuotesToRoom();
             document.getElementById("panelUpdated").textContent = "Última atualização: " + new Date().toLocaleTimeString("pt-BR") + " · próxima em 30s";
             if (status) status.textContent = "AO VIVO · atualiza a cada 30s";
