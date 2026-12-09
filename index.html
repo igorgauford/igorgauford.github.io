@@ -36,7 +36,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 66;
+      var SITE_VERSION = 67;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -2815,18 +2815,18 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <div class="field">
                   <label>Escolha a aparência</label>
                   <div class="char-skins" id="charSkins">
-                    <label class="skin-opt sel"><input type="radio" name="charSkin" value="afro" checked /><img src="assets/painel/heroi_afro_frente.png?v=66" alt="" /><span>Herói afro</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="chapeu" /><img src="assets/painel/chapeu_preto_frente.png?v=66" alt="" /><span>Chapéu preto</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="ruiva" /><img src="assets/painel/ruiva_frente.png?v=66" alt="" /><span>Ruiva</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="bone" /><img src="assets/painel/bone_verde_frente.png?v=66" alt="" /><span>Boné verde</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="garcom" /><img src="assets/painel/garcom_frente.png?v=66" alt="" /><span>Garçom</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="executiva" /><img src="assets/painel/executiva_frente.png?v=66" alt="" /><span>Executiva</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="moca_vestido" /><img src="assets/painel/moca_vestido_frente.png?v=66" alt="" /><span>Moça de vestido</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="bone_vermelho" /><img src="assets/painel/bone_vermelho_frente.png?v=66" alt="" /><span>Boné vermelho</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="ruivo_moletom" /><img src="assets/painel/ruivo_moletom_frente.png?v=66" alt="" /><span>Ruivo de moletom</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="loira_vestido" /><img src="assets/painel/loira_vestido_frente.png?v=66" alt="" /><span>Loira de vestido</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="barbudo_terno" /><img src="assets/painel/barbudo_terno_frente.png?v=66" alt="" /><span>Barbudo de terno</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="cabelo_roxo" /><img src="assets/painel/cabelo_roxo_frente.png?v=66" alt="" /><span>Cabelo roxo</span></label>
+                    <label class="skin-opt sel"><input type="radio" name="charSkin" value="afro" checked /><img src="assets/painel/heroi_afro_frente.png?v=67" alt="" /><span>Herói afro</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="chapeu" /><img src="assets/painel/chapeu_preto_frente.png?v=67" alt="" /><span>Chapéu preto</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="ruiva" /><img src="assets/painel/ruiva_frente.png?v=67" alt="" /><span>Ruiva</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="bone" /><img src="assets/painel/bone_verde_frente.png?v=67" alt="" /><span>Boné verde</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="garcom" /><img src="assets/painel/garcom_frente.png?v=67" alt="" /><span>Garçom</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="executiva" /><img src="assets/painel/executiva_frente.png?v=67" alt="" /><span>Executiva</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="moca_vestido" /><img src="assets/painel/moca_vestido_frente.png?v=67" alt="" /><span>Moça de vestido</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="bone_vermelho" /><img src="assets/painel/bone_vermelho_frente.png?v=67" alt="" /><span>Boné vermelho</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="ruivo_moletom" /><img src="assets/painel/ruivo_moletom_frente.png?v=67" alt="" /><span>Ruivo de moletom</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="loira_vestido" /><img src="assets/painel/loira_vestido_frente.png?v=67" alt="" /><span>Loira de vestido</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="barbudo_terno" /><img src="assets/painel/barbudo_terno_frente.png?v=67" alt="" /><span>Barbudo de terno</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="cabelo_roxo" /><img src="assets/painel/cabelo_roxo_frente.png?v=67" alt="" /><span>Cabelo roxo</span></label>
                   </div>
                 </div>
                 <p class="char-err" id="charErr" aria-live="polite"></p>
@@ -4129,49 +4129,67 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            as coordenadas de desenho/câmera passam por Math.round():
            pixel art nítido, sem meio-pixel e sem esticar sprite. */
         var ROOM_VW = 960, ROOM_VH = 722;        /* vista da câmera (ROOM_VH é recalculado no resize, pela proporção real do canvas) */
-        /* v65 · O QUARTO DE 450 TILES DO IGOR (30×15), montado
-           EXATAMENTE pelo layout dele (layout_quarto450.json, fiel à
-           imagem que ele desenhou): escritório de madeira no canto
-           superior esquerdo (palco com o troféu na ponta, janelões,
-           mesa executiva com PC), BAR de parede ESCURA no superior
-           direito (booth em U, jukebox, balcões e o QUADRO DO
-           BITCOIN ao vivo na parede), LOUNGE de piso cinza no centro
-           (separado por divisórias de vidro e cordões de veludo) e a
-           ÁREA EXTERNA grande embaixo/à direita (deck, piscina,
-           jacuzzi, quiosque tiki, mesas de piquenique, guarda-sóis,
-           pérgola com rede, lago e cachoeira). Paredes recortadas
-           nas duas bordas do fundo e fundo externo escuro; ordem de
-           desenho: piso → tapetes → móveis → itens de parede.
+        /* v67 · O MAPA DE 3 CENÁRIOS DO IGOR (52×30 = 1560 tiles),
+           montado SÓ com os sprites das folhas dele (loft_* e
+           sala_* do kit-habbo-iso, em assets/painel/): LOFT de
+           dois andares (térreo 12×12 madeira/ardósia + MEZANINO
+           em z=3,5 com escada em (8,8), grade branca, mesa gamer
+           com o avatar sentado da folha e setup duplo), ESCRITÓRIO
+           corporativo (janelões, estações com PC, trono dourado do
+           dono, reunião e o QUADRO DO GRÁFICO com as velas ao vivo
+           do BTC) e BAR + EXTERNA (balcões e neons, piscina e
+           jacuzzi na areia, jardim, beach bar, salão de jogos e a
+           rua com os 3 carros), ligados pelos halls e pela faixa
+           frontal — layout_loft.json, conferido contra a prévia
+           aprovada (zero sobreposição, corredores livres).
+           MOTOR (spec do Igor): projeção screenX=(x−y)×32,
+           screenY=(x+y)×16 − z×24, tile 64×32; pivô de cada sprite
+           no centro do tile frontal da pegada (pivôs do JSON de
+           metadados, ROOM_META); ordenação de desenho a cada frame
+           por (x+y+z×0,1); A* na grade caminhável com os móveis
+           sólidos bloqueando — DUAS grades (térreo e mezanino)
+           ligadas pelos tiles da escada, com o Z interpolado na
+           travessia; itens de teto (lustre, ventilador de teto,
+           pendente) desenhados por cima de tudo, sem bloquear.
+           O PREÇO FLUTUANTE do BTC aparece sobre as estações com
+           PC (mesa gamer e setup duplo do mezanino + setup duplo
+           do escritório). Assentos clicáveis: sofá do loft,
+           cadeira gamer do mezanino e banquetas do bar/beach bar.
            COMPORTAMENTO estilo Habbo (spec LUBBA-COMPORTAMENTO):
-           passo de 1 tile a cada 500 ms com deslize LINEAR contínuo
-           (andar fluido igual ao Harcal, sem tranco de tile em
-           tile), A* em 8 direções, estados de tile (0 bloqueado,
-           1 aberto, 3 assento = só passo final), SENTAR AUTOMÁTICO
-           ao chegar num assento, chat máx. 100 caracteres com trava
-           de flood e histórico das ÚLTIMAS 1 HORA. Moradores: SÓ 5,
-           mudos. Pets: SÓ 3 passeando, pequenos e afastados.
-           Montarias: NENHUMA (removidas na v66 — não estão na
-           referência e amontoadas na externa tapavam a piscina).
-           No celular, o andar é pelo JOYSTICK FLUTUANTE que aparece
-           onde o dedo toca (igual ao Harcal); no PC, WASD/setas ou
-           clique no chão. A engrenagem abre as CONFIGURAÇÕES (zoom,
-           qualidade/DPR, mostrar FPS) salvas no aparelho, e a RÁDIO
-           DE RECIFE toca na tela da sala (Pernambuco Rádio Web, com
-           a Clube FM 99.1 de reserva). ATUALIZAÇÃO (regra do Igor):
-           versão nova detectada = TODO MUNDO CAI da sala (presença
-           removida), a página recarrega com as sprites novas
-           (?v=SITE_VERSION nas URLs) e o personagem — salvo no
-           painelChars, com o login do Google intacto — volta na
-           posição salva ao entrar de novo; posição fora da grade
-           30×15 cai no spawn da porta. */
-        var ROOM_W = 1600, ROOM_H = 960;        /* mundo em px de tela (projeção): extremos do piso 30×15 + altura das paredes do fundo */
-        var ISO_OX = 560, ISO_OY = 170;         /* origem da projeção: canto do fundo do piso */
-        var ROOM_GW = 30, ROOM_GH = 15;          /* v65 · grade isométrica: 30×15 tiles = o QUARTO DE 450 TILES do Igor */
-        var ROOM_SPAWN = { gx: 14, gy: 1, dir: 4 };   /* spawn na porta da parede direita (quem entra aparece na porta, virado para dentro da sala) */
-        function roomIso(x, y) { return { x: ISO_OX + (x - y) * 32, y: ISO_OY + (x + y) * 16 }; }
-        function roomWorldToTile(wx, wy) {
-          var a = (wx - ISO_OX) / 32, b = (wy - ISO_OY) / 16;
+           passo de 1 tile a cada 500 ms com deslize LINEAR
+           contínuo (andar fluido igual ao Harcal), SENTAR
+           AUTOMÁTICO ao chegar num assento, chat máx. 100
+           caracteres com trava de flood e histórico das ÚLTIMAS
+           1 HORA. Moradores: SÓ 5, mudos. Pets: SÓ 3 passeando.
+           No celular, o andar é pelo JOYSTICK FLUTUANTE que
+           aparece onde o dedo toca (igual ao Harcal); no PC,
+           WASD/setas ou clique no chão. A engrenagem abre as
+           CONFIGURAÇÕES (zoom, qualidade/DPR, mostrar FPS) salvas
+           no aparelho, e a RÁDIO DE RECIFE toca na tela da sala.
+           ATUALIZAÇÃO (regra do Igor): a versão é verificada A
+           CADA 30 SEGUNDOS enquanto o painel estiver aberto;
+           versão publicada DIFERENTE da carregada = TODO MUNDO
+           CAI da sala (presença removida), a página recarrega com
+           as sprites novas (?v=SITE_VERSION nas URLs) e o
+           personagem — salvo no painelChars, com o login do
+           Google intacto — volta na posição salva ao entrar de
+           novo; posição fora da grade 52×30 cai no spawn (10,10). */
+                var ROOM_W = 2880, ROOM_H = 1560;       /* v67 · mundo em px de tela (projeção): extremos do piso 52×30 + altura das paredes do fundo */
+        var ISO_OX = 1080, ISO_OY = 210;        /* origem da projeção: canto do fundo do piso */
+        var ROOM_GW = 52, ROOM_GH = 30;          /* v67 · grade isométrica 52×30 do mapa de 3 cenários */
+        var ROOM_MEZZ = { x0: 6, y0: 0, x1: 11, y1: 7, z: 3.5 };   /* mezanino do loft: retângulo e altura (z=3,5 → −84 px) */
+        var ROOM_SPAWN = { gx: 10, gy: 10, dir: 4 };   /* spawn do layout: junto às portas de vidro do loft */
+        function roomIso(x, y, z) { return { x: ISO_OX + (x - y) * 32, y: ISO_OY + (x + y) * 16 - (z || 0) * 24 }; }
+        function roomWorldToTile(wx, wy, z) {
+          var a = (wx - ISO_OX) / 32, b = (wy + (z || 0) * 24 - ISO_OY) / 16;
           return { x: (a + b) / 2, y: (b - a) / 2 };
+        }
+        function roomInMezz(x, y) { return x >= ROOM_MEZZ.x0 && x <= ROOM_MEZZ.x1 && y >= ROOM_MEZZ.y0 && y <= ROOM_MEZZ.y1; }
+        function roomIsStair(x, y) { return (x === 8 || x === 9) && (y === 8 || y === 9); }   /* pegada da escada (8,8) 2×2: liga os dois níveis */
+        function roomEntTargetZ(e) {   /* altura de desenho da entidade: nível do mezanino, rampa da escada ou térreo */
+          if (e.lv) return ROOM_MEZZ.z;
+          if (roomIsStair(e.gx, e.gy)) { var t = (10.2 - e.y) / 2.7; return ROOM_MEZZ.z * Math.max(0, Math.min(1, t)); }
+          return 0;
         }
         var roomCanvas = null, roomCtx = null, roomTipEl = null, roomTipHit = null, roomTipTimer = null;
         var roomTime = 0, roomLastTs = 0, roomBoardFlashAt = -10;
@@ -4205,20 +4223,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            principais são as da Binance (BN_CANDLES, 1 minuto, ao vivo). */
         var ROOM_DATA = { focus: "bitcoin", candles: [], candleStart: 0, seeded: false, coins: {}, fng: null, analysis: null, updatedAt: 0 };
         var ROOM_CANDLE_MS = 120000;
-        /* v65 · o quadro do Bitcoin é o fix_quadro_btc pendurado na
-           parede ESCURA DO BAR (gy=0, no tile 24): a TELA LIVRE
-           dele é o paralelogramo de cantos (26,18) (102,56) (102,94)
-           (26,56) no canvas 128×112 do sprite — o conteúdo (preço +
-           velas da Binance) é renderizado num canvas fora da tela e
-           desenhado DENTRO desse paralelogramo com a transformação
-           afim (shear) dos 4 cantos, então a tela acompanha o plano
-           inclinado da parede em vez de flutuar reta sobre ela */
-        var ROOM_BOARD = { at: 24 };   /* v65 · na parede escura do BAR (gx 20–29), entre a prateleira e o neon BAR */
+        /* v67 · o quadro do Bitcoin é o sala_quadro_grafico do
+           ESCRITÓRIO (tile (18,0) do layout): as velas da Binance
+           (1m, ao vivo) são desenhadas na área do gráfico dele com
+           a transformação afim dos 4 cantos medidos na arte — o
+           conteúdo acompanha o plano inclinado do quadro */
+        var ROOM_BOARD = { gx: 18, gy: 0 };   /* v67 · o quadro do gráfico (sala_quadro_grafico) na parede do fundo do ESCRITÓRIO, tile (18,0) do layout */
         var roomBoardCanvas = null;
         /* monitor da análise do dia: tela pendurada na parede
            esquerda, com o placar −100..+100 e os botões COMPRAR /
            AGUARDAR / VENDER (o desenho é o roomDrawPanel) */
-        var ROOM_PANEL = { x: 216, y: 200, w: 290, h: 168 };   /* v66 · monitor de parede em ESCALA NORMAL: o desenho interno (290×168) é renderizado com escala 0.5 (≈151×90 na parede esquerda, no trecho livre ao lado do lounge — sem cobrir janela, porta nem jardim) */
+        var ROOM_PANEL = { x: 1072, y: 138, w: 290, h: 168 };   /* v67 · monitor da análise em ESCALA NORMAL (0.5 ≈ 151×90) pendurado na parede de tijolinho do LOFT, no trecho livre sobre a estante — sem cobrir as portas de vidro nem o spawn */
         var ROOM_COIN_META = {
           "bitcoin": { label: "BITCOIN", sym: "BTC" },
           "usd-coin": { label: "USDC", sym: "USDC" }
@@ -4234,98 +4249,70 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           ROOM_SPRITES[key] = img;
         }
         function roomSpriteReady(img) { return !!(img && img.complete && img.naturalWidth > 0); }
+        /* v67 · metadados dos sprites do mapa (largura, altura e PIVÔ do JSON do kit): [w, h, pivotX, pivotY] */
+        var ROOM_META = {"loft_avatar_sentado": [69, 117, 33, 117], "loft_bancada_cozinha": [151, 145, 96, 145], "loft_bulldog": [43, 54, 22, 54], "loft_caixa_discos": [50, 52, 23, 52], "loft_cama": [144, 112, 37, 112], "loft_coelho_cinza": [39, 53, 19, 53], "loft_cozinha_l": [293, 142, 146, 142], "loft_elefante": [39, 42, 10, 42], "loft_escada_madeira": [95, 89, 51, 89], "loft_estante_aquario": [156, 216, 123, 216], "loft_gaveteiro": [43, 42, 21, 42], "loft_guarda_corpo_canto": [120, 63, 45, 63], "loft_guarda_corpo_reto_dir": [63, 63, 2, 63], "loft_guarda_corpo_reto_esq": [33, 63, 16, 63], "loft_lareira": [107, 190, 40, 190], "loft_luminaria_coelho": [26, 48, 12, 48], "loft_luminaria_pe": [64, 121, 17, 121], "loft_mesa_bancada": [142, 142, 30, 142], "loft_mesa_centro": [95, 82, 48, 82], "loft_mesa_gamer": [149, 135, 45, 135], "loft_mezanino_borda_dir": [64, 34, 32, 34], "loft_mezanino_borda_esq": [64, 34, 2, 34], "loft_neon_chat": [32, 35, 21, 35], "loft_plantinha": [31, 45, 14, 45], "loft_porta_vidro1": [97, 227, 25, 227], "loft_porta_vidro2": [96, 227, 25, 227], "loft_rack_tv": [139, 142, 91, 142], "loft_sofa_l": [218, 160, 100, 160], "loft_tapete": [177, 91, 73, 91], "loft_tile_escuro_1": [64, 32, 32, 32], "loft_tile_madeira_1": [64, 32, 32, 32], "loft_topiaria": [45, 126, 22, 126], "loft_tubo_neon": [16, 68, 8, 68], "sala_air_hockey_r1": [169, 148, 62, 148], "sala_alvo_dardos": [62, 73, 35, 73], "sala_aparador_r1": [128, 123, 33, 123], "sala_arquivo_marrom": [71, 143, 24, 143], "sala_arquivo_preto": [66, 140, 30, 140], "sala_balanco_pergola": [143, 154, 124, 154], "sala_balcao_caixa_r3": [113, 104, 29, 104], "sala_balcao_chope_r2": [120, 111, 91, 111], "sala_balcao_classico": [190, 166, 71, 166], "sala_balcao_espresso_r2": [118, 106, 87, 106], "sala_balcao_ilha": [175, 127, 87, 127], "sala_balcao_neon": [148, 116, 39, 116], "sala_banqueta_amarela": [39, 65, 19, 65], "sala_banqueta_vermelha": [40, 65, 19, 65], "sala_bebedouro_r1": [46, 122, 22, 122], "sala_booth_canto_vermelho_r1": [162, 118, 81, 118], "sala_booth_preto": [200, 126, 131, 126], "sala_booth_u_preto_r1": [177, 130, 85, 130], "sala_booth_vermelho": [171, 114, 88, 114], "sala_cachoeira": [218, 243, 108, 243], "sala_cachoeira_mini_r1": [145, 127, 75, 127], "sala_caixa_som_alta_r1": [65, 125, 31, 125], "sala_cama_solteiro_r1": [123, 108, 43, 108], "sala_carrinho_servico_r1": [79, 88, 26, 88], "sala_carro_conversivel_r2": [158, 93, 105, 93], "sala_carro_hatch_r2": [147, 108, 93, 108], "sala_carro_seda_r2": [159, 99, 109, 99], "sala_cavalete_bar": [77, 115, 44, 115], "sala_cerca_viva": [97, 81, 48, 81], "sala_criado_mudo_r1": [69, 110, 33, 110], "sala_dardos_parede_r1": [95, 113, 13, 113], "sala_deck_1": [64, 32, 32, 32], "sala_divisoria_vidro_r1": [102, 130, 16, 130], "sala_estante_livros_r2": [103, 141, 77, 141], "sala_estatua": [35, 93, 17, 93], "sala_flipchart_r1": [86, 133, 14, 133], "sala_fliperama_r2": [86, 142, 40, 142], "sala_frigobar_r3": [65, 118, 35, 118], "sala_globo": [40, 82, 19, 82], "sala_guarda_sol_bege": [128, 124, 64, 124], "sala_guarda_sol_vermelho": [141, 118, 70, 118], "sala_impressora": [88, 95, 33, 95], "sala_jacuzzi_r1": [145, 98, 72, 98], "sala_jukebox_r1": [80, 129, 31, 129], "sala_lago": [173, 105, 86, 105], "sala_lustre_r1": [102, 124, 52, 124], "sala_mesa_barril_r1": [71, 92, 34, 92], "sala_mesa_chefe_pc": [149, 159, 46, 159], "sala_mesa_executiva_pc_r1": [140, 129, 101, 129], "sala_mesa_guarda_sol_r1": [101, 131, 49, 131], "sala_mesa_piquenique_r1": [175, 116, 87, 116], "sala_mesa_quadrada_cadeiras_r1": [122, 117, 32, 117], "sala_mesa_redonda4_r1": [144, 120, 72, 120], "sala_mesa_redonda_cadeiras": [177, 97, 88, 97], "sala_mesa_reuniao": [158, 127, 47, 127], "sala_mesa_xadrez_r1": [109, 104, 54, 104], "sala_neon_bar": [61, 33, 2, 33], "sala_neon_caneca1": [56, 62, 23, 62], "sala_neon_taca": [47, 69, 23, 69], "sala_palmeira1": [140, 160, 72, 160], "sala_palmeira2": [149, 151, 75, 151], "sala_palmeira3": [149, 182, 72, 182], "sala_palmeira4": [174, 196, 87, 196], "sala_parede_janela_v2": [129, 161, 100, 161], "sala_parede_painel_v2": [129, 161, 100, 161], "sala_parede_tijolo_v1": [128, 159, 26, 159], "sala_parede_tijolo_v2": [128, 159, 100, 159], "sala_pebolim_r1": [125, 109, 46, 109], "sala_pendente_industrial_r1": [92, 114, 54, 114], "sala_pergola_trepadeira_r1": [212, 178, 103, 178], "sala_pinball_r2": [111, 161, 80, 161], "sala_piscina_r1": [238, 130, 99, 130], "sala_piso_ardosia_1": [64, 32, 32, 32], "sala_piso_areia_1": [64, 32, 32, 32], "sala_piso_grama_1": [64, 32, 32, 32], "sala_piso_marmore_1": [64, 32, 32, 32], "sala_piso_paralelepipedo_1": [64, 32, 32, 32], "sala_piso_parquet_1": [64, 32, 32, 32], "sala_poltrona_preta": [83, 90, 36, 90], "sala_poste": [55, 232, 26, 232], "sala_prateleira_tacas_r2": [98, 121, 77, 121], "sala_quadro_grafico": [75, 107, 15, 107], "sala_quadro_mapa_dir": [71, 86, 60, 86], "sala_quiosque_r1": [180, 153, 89, 153], "sala_rede_postes_r1": [146, 134, 11, 134], "sala_setup_duplo_r1": [141, 134, 36, 134], "sala_setup_duplo_r2": [140, 132, 104, 132], "sala_sinuca_r1": [182, 131, 69, 131], "sala_sofa_bar_creme": [141, 109, 79, 109], "sala_sofa_preto3_r2": [155, 122, 43, 122], "sala_tapete_geometrico": [164, 85, 66, 85], "sala_trono_dourado_r1": [93, 153, 53, 153], "sala_ventilador_pe_r1": [58, 123, 22, 123], "sala_ventilador_teto_r1": [135, 89, 67, 89]};
         [
-          "tile_chao_madeira", "tile_chao_claro", "tile_chao_xadrez", "tile_chao_tapete_vermelho", "tile_chao_azul", "tile_chao_verde",
-          /* (v64: parede_esquerda/direita/canto, porta e janela antigos saíram — ver parede2_* abaixo) */
-          "mesa_dupla_monitores", "mesa_simples", "cadeira", "sofa", "poltrona",
-          "mesinha", "planta", "estante", "quadro", "tapete",
-          "tapete_grande", "mesa_reuniao", "mesa_sinuca", "sofa_canto", "balcao_bar", "estante_livros",
-          "aquario", "tv_parede", "quadro_branco", "luminaria", "maquina_cafe", "rack_servidor",
-          "pufe", "caixa_som", "relogio_parede",
-          "esc_mesa_executiva_pc", "esc_mesa_executiva", "esc_cadeira_executiva", "esc_cadeira_preta", "esc_cadeira_bege",
-          "esc_arquivo_alto", "esc_arquivo_baixo", "esc_impressora", "esc_estante_escritorio", "esc_janelao", "esc_janela_alta",
-          "esc_porta_vidro", "esc_divisoria_vidro", "esc_persiana", "esc_quadro_mapa", "esc_sofa_preto2", "esc_sofa_preto3",
-          "esc_poltrona_branca", "esc_poltrona_marrom", "esc_mesa_centro", "esc_mesa_centro_vidro", "esc_cafeteira_mesa",
-          "esc_bebedouro", "esc_geladeira", "esc_armario_vidro", "esc_gaveteiro_lampada", "esc_planta_grande", "esc_trofeu",
-          "esc_banner_btc", "esc_tapete_escuro", "esc_plataforma_madeira",
-          "ext_tile_grama", "ext_tile_areia", "ext_tile_pedra", "ext_tile_madeira", "ext_tile_agua1", "ext_tile_agua2", "ext_tile_agua3",
-          "ext_deck", "ext_caminho_pedra", "ext_caminho_passos",
-          "ext_balcao_bar", "ext_ilha_bar", "ext_balcao_cafe", "ext_prateleira_bar", "ext_geladeira_vermelha", "ext_geladeira_vidro",
-          "ext_banqueta_vermelha", "ext_banqueta_preta", "ext_banqueta_branca", "ext_banqueta_amarela",
-          "ext_barril", "ext_barris_metal", "ext_caixote_garrafas", "ext_placa_bar",
-          "ext_mesa_redonda", "ext_mesa_quadrada", "ext_mesa_cafe", "ext_mesa_piquenique", "ext_mesa_guarda_sol",
-          "ext_booth_vermelho", "ext_sofa_modular", "ext_sofa_canto_creme",
-          "ext_alvo_dardos", "ext_neon_bar", "ext_neon_caneca1", "ext_neon_caneca2", "ext_jukebox", "ext_torre_som", "ext_microfone",
-          "ext_varal_luzes1", "ext_varal_luzes2",
-          "ext_pedras", "ext_cerca_viva", "ext_arbusto", "ext_arbusto_flores", "ext_toco", "ext_cocos",
-          "ext_planta_vaso", "ext_planta_flor", "ext_palmeira1a", "ext_palmeira1b", "ext_palmeira2a", "ext_palmeira2b",
-          "ext_planta_tropical_a", "ext_planta_tropical_b", "ext_lago1", "ext_lago2",
-          "ext_cachoeira1", "ext_cachoeira2", "ext_cachoeira3",
-          "ext_poste", "ext_tocha", "ext_poste_baixo", "ext_refletor", "ext_holofote", "ext_lanternas",
-          "ext_toldo_amarelo", "ext_pergolado", "ext_guarda_sol_bege", "ext_guarda_sol_vermelho",
-          "ext_piscina1", "ext_piscina2", "ext_jacuzzi", "ext_rede", "ext_balanco", "ext_cerca", "ext_placa_madeira", "ext_corda_veludo",
+          /* v67 · CENÁRIO: SÓ os sprites das folhas do Igor (loft_ e sala_ do mapa de 3 cenários) */
+          "loft_avatar_sentado", "loft_bancada_cozinha", "loft_bulldog", "loft_caixa_discos", "loft_cama", "loft_coelho_cinza",
+          "loft_cozinha_l", "loft_elefante", "loft_escada_madeira", "loft_estante_aquario", "loft_gaveteiro", "loft_guarda_corpo_canto",
+          "loft_guarda_corpo_reto_dir", "loft_guarda_corpo_reto_esq", "loft_lareira", "loft_luminaria_coelho", "loft_luminaria_pe", "loft_mesa_bancada",
+          "loft_mesa_centro", "loft_mesa_gamer", "loft_mezanino_borda_dir", "loft_mezanino_borda_esq", "loft_neon_chat", "loft_plantinha",
+          "loft_porta_vidro1", "loft_porta_vidro2", "loft_rack_tv", "loft_sofa_l", "loft_tapete", "loft_tile_escuro_1",
+          "loft_tile_madeira_1", "loft_topiaria", "loft_tubo_neon", "sala_air_hockey_r1", "sala_alvo_dardos", "sala_aparador_r1",
+          "sala_arquivo_marrom", "sala_arquivo_preto", "sala_balanco_pergola", "sala_balcao_caixa_r3", "sala_balcao_chope_r2", "sala_balcao_classico",
+          "sala_balcao_espresso_r2", "sala_balcao_ilha", "sala_balcao_neon", "sala_banqueta_amarela", "sala_banqueta_vermelha", "sala_bebedouro_r1",
+          "sala_booth_canto_vermelho_r1", "sala_booth_preto", "sala_booth_u_preto_r1", "sala_booth_vermelho", "sala_cachoeira", "sala_cachoeira_mini_r1",
+          "sala_caixa_som_alta_r1", "sala_cama_solteiro_r1", "sala_carrinho_servico_r1", "sala_carro_conversivel_r2", "sala_carro_hatch_r2", "sala_carro_seda_r2",
+          "sala_cavalete_bar", "sala_cerca_viva", "sala_criado_mudo_r1", "sala_dardos_parede_r1", "sala_deck_1", "sala_divisoria_vidro_r1",
+          "sala_estante_livros_r2", "sala_estatua", "sala_flipchart_r1", "sala_fliperama_r2", "sala_frigobar_r3", "sala_globo",
+          "sala_guarda_sol_bege", "sala_guarda_sol_vermelho", "sala_impressora", "sala_jacuzzi_r1", "sala_jukebox_r1", "sala_lago",
+          "sala_lustre_r1", "sala_mesa_barril_r1", "sala_mesa_chefe_pc", "sala_mesa_executiva_pc_r1", "sala_mesa_guarda_sol_r1", "sala_mesa_piquenique_r1",
+          "sala_mesa_quadrada_cadeiras_r1", "sala_mesa_redonda4_r1", "sala_mesa_redonda_cadeiras", "sala_mesa_reuniao", "sala_mesa_xadrez_r1", "sala_neon_bar",
+          "sala_neon_caneca1", "sala_neon_taca", "sala_palmeira1", "sala_palmeira2", "sala_palmeira3", "sala_palmeira4",
+          "sala_parede_janela_v2", "sala_parede_painel_v2", "sala_parede_tijolo_v1", "sala_parede_tijolo_v2", "sala_pebolim_r1", "sala_pendente_industrial_r1",
+          "sala_pergola_trepadeira_r1", "sala_pinball_r2", "sala_piscina_r1", "sala_piso_ardosia_1", "sala_piso_areia_1", "sala_piso_grama_1",
+          "sala_piso_marmore_1", "sala_piso_paralelepipedo_1", "sala_piso_parquet_1", "sala_poltrona_preta", "sala_poste", "sala_prateleira_tacas_r2",
+          "sala_quadro_grafico", "sala_quadro_mapa_dir", "sala_quiosque_r1", "sala_rede_postes_r1", "sala_setup_duplo_r1", "sala_setup_duplo_r2",
+          "sala_sinuca_r1", "sala_sofa_bar_creme", "sala_sofa_preto3_r2", "sala_tapete_geometrico", "sala_trono_dourado_r1", "sala_ventilador_pe_r1",
+          "sala_ventilador_teto_r1",
+          /* personagens, pets e efeitos: os que já existiam (não são cenário) */
           "heroi_afro_frente", "heroi_afro_costas", "heroi_afro_lado", "heroi_afro_andando1", "heroi_afro_andando2", "heroi_afro_sentado",
           "chapeu_preto_frente", "chapeu_preto_costas", "chapeu_preto_lado", "chapeu_preto_andando1", "chapeu_preto_andando2", "chapeu_preto_sentado",
           "ruiva_frente", "ruiva_costas", "ruiva_lado", "ruiva_andando1", "ruiva_andando2", "ruiva_sentado",
           "bone_verde_frente", "bone_verde_costas", "bone_verde_lado", "bone_verde_andando1", "bone_verde_andando2", "bone_verde_sentado",
-          /* v64 · PAREDES CORRIGIDAS (parede2_*): paralelogramos no
-             plano iso, canvas 64×144, âncora (32,128) — substituem as
-             parede_* antigas SEM mudar as funções de desenho.
-             fix_* = quadros/TV/janela avulsos no plano da parede
-             (base = parede direita; _esq = parede esquerda) */
-          "parede2_esquerda", "parede2_direita", "parede2_canto", "parede2_porta_dir", "parede2_porta_esq",
-          "parede2_janela_dir", "parede2_janela_esq", "parede2_meia_dir", "parede2_meia_esq",
-          "fix_quadro", "fix_quadro_esq", "fix_quadro_btc", "fix_quadro_btc_esq", "fix_tv", "fix_tv_esq", "fix_janela", "fix_janela_esq",
-          /* v64 · móveis VIRADOS (_v2): a mesma peça espelhada para o
-             outro lado, para montar os cenários nos dois sentidos */
-          "sofa_v2", "poltrona_v2", "cadeira_v2", "mesa_simples_v2", "mesa_dupla_monitores_v2", "mesinha_v2", "estante_v2",
-          "esc_sofa_preto3_v2", "esc_sofa_preto2_v2", "esc_poltrona_branca_v2", "esc_poltrona_marrom_v2",
-          "esc_cadeira_executiva_v2", "esc_cadeira_preta_v2", "esc_mesa_executiva_v2", "esc_mesa_executiva_pc_v2",
-          "mesa_reuniao_v2", "mesa_sinuca_v2", "balcao_bar_v2", "ext_balcao_bar_v2", "ext_booth_vermelho_v2",
-          /* v64 · ciclos de andar nas 4 direções dos 4 personagens
-             antigos (costas e lado ganham 2 quadros próprios) */
-          "heroi_afro_andando_costas1", "heroi_afro_andando_costas2", "heroi_afro_andando_lado1", "heroi_afro_andando_lado2",
-          "chapeu_preto_andando_costas1", "chapeu_preto_andando_costas2", "chapeu_preto_andando_lado1", "chapeu_preto_andando_lado2",
-          "ruiva_andando_costas1", "ruiva_andando_costas2", "ruiva_andando_lado1", "ruiva_andando_lado2",
-          "bone_verde_andando_costas1", "bone_verde_andando_costas2", "bone_verde_andando_lado1", "bone_verde_andando_lado2",
-          /* v64 · aparências novas (conjunto completo de 10 poses) */
-          "garcom_frente", "garcom_costas", "garcom_lado", "garcom_andando1", "garcom_andando2", "garcom_andando_costas1", "garcom_andando_costas2", "garcom_andando_lado1", "garcom_andando_lado2", "garcom_sentado",
-          "executiva_frente", "executiva_costas", "executiva_lado", "executiva_andando1", "executiva_andando2", "executiva_andando_costas1", "executiva_andando_costas2", "executiva_andando_lado1", "executiva_andando_lado2", "executiva_sentado",
-          "moca_vestido_frente", "moca_vestido_costas", "moca_vestido_lado", "moca_vestido_andando1", "moca_vestido_andando2", "moca_vestido_andando_costas1", "moca_vestido_andando_costas2", "moca_vestido_andando_lado1", "moca_vestido_andando_lado2", "moca_vestido_sentado",
-          "bone_vermelho_frente", "bone_vermelho_costas", "bone_vermelho_lado", "bone_vermelho_andando1", "bone_vermelho_andando2", "bone_vermelho_andando_costas1", "bone_vermelho_andando_costas2", "bone_vermelho_andando_lado1", "bone_vermelho_andando_lado2", "bone_vermelho_sentado",
-          "ruivo_moletom_frente", "ruivo_moletom_costas", "ruivo_moletom_lado", "ruivo_moletom_andando1", "ruivo_moletom_andando2", "ruivo_moletom_andando_costas1", "ruivo_moletom_andando_costas2", "ruivo_moletom_andando_lado1", "ruivo_moletom_andando_lado2", "ruivo_moletom_sentado",
-          "loira_vestido_frente", "loira_vestido_costas", "loira_vestido_lado", "loira_vestido_andando1", "loira_vestido_andando2", "loira_vestido_andando_costas1", "loira_vestido_andando_costas2", "loira_vestido_andando_lado1", "loira_vestido_andando_lado2", "loira_vestido_sentado",
-          "barbudo_terno_frente", "barbudo_terno_costas", "barbudo_terno_lado", "barbudo_terno_andando1", "barbudo_terno_andando2", "barbudo_terno_andando_costas1", "barbudo_terno_andando_costas2", "barbudo_terno_andando_lado1", "barbudo_terno_andando_lado2", "barbudo_terno_sentado",
-          "cabelo_roxo_frente", "cabelo_roxo_costas", "cabelo_roxo_lado", "cabelo_roxo_andando1", "cabelo_roxo_andando2", "cabelo_roxo_andando_costas1", "cabelo_roxo_andando_costas2", "cabelo_roxo_andando_lado1", "cabelo_roxo_andando_lado2", "cabelo_roxo_sentado",
-          /* v64 · aparência DONO (exclusiva da conta do Igor) */
-          "dono_frente", "dono_costas", "dono_lado", "dono_andando1", "dono_andando2", "dono_andando_costas1", "dono_andando_costas2", "dono_andando_lado1", "dono_andando_lado2", "dono_sentado",
-          /* v64 · PETS (14 animais × frente/lado/andando1/andando2) */
-          "pet_cachorro_caramelo_frente", "pet_cachorro_caramelo_lado", "pet_cachorro_caramelo_andando1", "pet_cachorro_caramelo_andando2",
-          "pet_cachorro_preto_frente", "pet_cachorro_preto_lado", "pet_cachorro_preto_andando1", "pet_cachorro_preto_andando2",
-          "pet_gato_cinza_frente", "pet_gato_cinza_lado", "pet_gato_cinza_andando1", "pet_gato_cinza_andando2",
-          "pet_gato_laranja_frente", "pet_gato_laranja_lado", "pet_gato_laranja_andando1", "pet_gato_laranja_andando2",
-          "pet_gato_preto_frente", "pet_gato_preto_lado", "pet_gato_preto_andando1", "pet_gato_preto_andando2",
-          "pet_coelho_branco_frente", "pet_coelho_branco_lado", "pet_coelho_branco_andando1", "pet_coelho_branco_andando2",
-          "pet_coelho_rosa_frente", "pet_coelho_rosa_lado", "pet_coelho_rosa_andando1", "pet_coelho_rosa_andando2",
-          "pet_coruja_frente", "pet_coruja_lado", "pet_coruja_andando1", "pet_coruja_andando2",
-          "pet_dragao_verde_frente", "pet_dragao_verde_lado", "pet_dragao_verde_andando1", "pet_dragao_verde_andando2",
-          "pet_hamster_frente", "pet_hamster_lado", "pet_hamster_andando1", "pet_hamster_andando2",
-          "pet_papagaio_frente", "pet_papagaio_lado", "pet_papagaio_andando1", "pet_papagaio_andando2",
-          "pet_pato_frente", "pet_pato_lado", "pet_pato_andando1", "pet_pato_andando2",
-          "pet_pinguim_frente", "pet_pinguim_lado", "pet_pinguim_andando1", "pet_pinguim_andando2",
-          "pet_tartaruga_frente", "pet_tartaruga_lado", "pet_tartaruga_andando1", "pet_tartaruga_andando2",
-          /* v64 · MONTARIAS (7 × frente/lado/andando1/andando2) e EFEITOS */
-          "mont_camelo_frente", "mont_camelo_lado", "mont_camelo_andando1", "mont_camelo_andando2",
-          "mont_cavalo_branco_frente", "mont_cavalo_branco_lado", "mont_cavalo_branco_andando1", "mont_cavalo_branco_andando2",
-          "mont_cavalo_marrom_frente", "mont_cavalo_marrom_lado", "mont_cavalo_marrom_andando1", "mont_cavalo_marrom_andando2",
-          "mont_dino_frente", "mont_dino_lado", "mont_dino_andando1", "mont_dino_andando2",
-          "mont_elefante_frente", "mont_elefante_lado", "mont_elefante_andando1", "mont_elefante_andando2",
-          "mont_unicornio_frente", "mont_unicornio_lado", "mont_unicornio_andando1", "mont_unicornio_andando2",
-          "mont_urso_polar_frente", "mont_urso_polar_lado", "mont_urso_polar_andando1", "mont_urso_polar_andando2",
-          "fx_portal", "fx_coracoes", "fx_aura_azul", "fx_aura_fogo", "fx_aura_verde", "fx_asas_anjo",
-          /* v65 · sprites NOVOS do quarto de 450 tiles (lote quarto_*) */
-          "quarto_tile_cinza", "quarto_parede_bar_dir", "quarto_palco", "quarto_booth_u", "quarto_quiosque_bar",
-          "quarto_piscina_grande", "quarto_mesa_guarda_sol_vermelho", "quarto_pergola_rede"
+          "heroi_afro_andando_costas1", "heroi_afro_andando_costas2", "heroi_afro_andando_lado1", "heroi_afro_andando_lado2", "chapeu_preto_andando_costas1", "chapeu_preto_andando_costas2",
+          "chapeu_preto_andando_lado1", "chapeu_preto_andando_lado2", "ruiva_andando_costas1", "ruiva_andando_costas2", "ruiva_andando_lado1", "ruiva_andando_lado2",
+          "bone_verde_andando_costas1", "bone_verde_andando_costas2", "bone_verde_andando_lado1", "bone_verde_andando_lado2", "garcom_frente", "garcom_costas",
+          "garcom_lado", "garcom_andando1", "garcom_andando2", "garcom_andando_costas1", "garcom_andando_costas2", "garcom_andando_lado1",
+          "garcom_andando_lado2", "garcom_sentado", "executiva_frente", "executiva_costas", "executiva_lado", "executiva_andando1",
+          "executiva_andando2", "executiva_andando_costas1", "executiva_andando_costas2", "executiva_andando_lado1", "executiva_andando_lado2", "executiva_sentado",
+          "moca_vestido_frente", "moca_vestido_costas", "moca_vestido_lado", "moca_vestido_andando1", "moca_vestido_andando2", "moca_vestido_andando_costas1",
+          "moca_vestido_andando_costas2", "moca_vestido_andando_lado1", "moca_vestido_andando_lado2", "moca_vestido_sentado", "bone_vermelho_frente", "bone_vermelho_costas",
+          "bone_vermelho_lado", "bone_vermelho_andando1", "bone_vermelho_andando2", "bone_vermelho_andando_costas1", "bone_vermelho_andando_costas2", "bone_vermelho_andando_lado1",
+          "bone_vermelho_andando_lado2", "bone_vermelho_sentado", "ruivo_moletom_frente", "ruivo_moletom_costas", "ruivo_moletom_lado", "ruivo_moletom_andando1",
+          "ruivo_moletom_andando2", "ruivo_moletom_andando_costas1", "ruivo_moletom_andando_costas2", "ruivo_moletom_andando_lado1", "ruivo_moletom_andando_lado2", "ruivo_moletom_sentado",
+          "loira_vestido_frente", "loira_vestido_costas", "loira_vestido_lado", "loira_vestido_andando1", "loira_vestido_andando2", "loira_vestido_andando_costas1",
+          "loira_vestido_andando_costas2", "loira_vestido_andando_lado1", "loira_vestido_andando_lado2", "loira_vestido_sentado", "barbudo_terno_frente", "barbudo_terno_costas",
+          "barbudo_terno_lado", "barbudo_terno_andando1", "barbudo_terno_andando2", "barbudo_terno_andando_costas1", "barbudo_terno_andando_costas2", "barbudo_terno_andando_lado1",
+          "barbudo_terno_andando_lado2", "barbudo_terno_sentado", "cabelo_roxo_frente", "cabelo_roxo_costas", "cabelo_roxo_lado", "cabelo_roxo_andando1",
+          "cabelo_roxo_andando2", "cabelo_roxo_andando_costas1", "cabelo_roxo_andando_costas2", "cabelo_roxo_andando_lado1", "cabelo_roxo_andando_lado2", "cabelo_roxo_sentado",
+          "dono_frente", "dono_costas", "dono_lado", "dono_andando1", "dono_andando2", "dono_andando_costas1",
+          "dono_andando_costas2", "dono_andando_lado1", "dono_andando_lado2", "dono_sentado", "pet_cachorro_caramelo_frente", "pet_cachorro_caramelo_lado",
+          "pet_cachorro_caramelo_andando1", "pet_cachorro_caramelo_andando2", "pet_cachorro_preto_frente", "pet_cachorro_preto_lado", "pet_cachorro_preto_andando1", "pet_cachorro_preto_andando2",
+          "pet_gato_cinza_frente", "pet_gato_cinza_lado", "pet_gato_cinza_andando1", "pet_gato_cinza_andando2", "pet_gato_laranja_frente", "pet_gato_laranja_lado",
+          "pet_gato_laranja_andando1", "pet_gato_laranja_andando2", "pet_gato_preto_frente", "pet_gato_preto_lado", "pet_gato_preto_andando1", "pet_gato_preto_andando2",
+          "pet_coelho_branco_frente", "pet_coelho_branco_lado", "pet_coelho_branco_andando1", "pet_coelho_branco_andando2", "pet_coelho_rosa_frente", "pet_coelho_rosa_lado",
+          "pet_coelho_rosa_andando1", "pet_coelho_rosa_andando2", "pet_coruja_frente", "pet_coruja_lado", "pet_coruja_andando1", "pet_coruja_andando2",
+          "pet_dragao_verde_frente", "pet_dragao_verde_lado", "pet_dragao_verde_andando1", "pet_dragao_verde_andando2", "pet_hamster_frente", "pet_hamster_lado",
+          "pet_hamster_andando1", "pet_hamster_andando2", "pet_papagaio_frente", "pet_papagaio_lado", "pet_papagaio_andando1", "pet_papagaio_andando2",
+          "pet_pato_frente", "pet_pato_lado", "pet_pato_andando1", "pet_pato_andando2", "pet_pinguim_frente", "pet_pinguim_lado",
+          "pet_pinguim_andando1", "pet_pinguim_andando2", "pet_tartaruga_frente", "pet_tartaruga_lado", "pet_tartaruga_andando1", "pet_tartaruga_andando2",
+          "mont_camelo_frente", "mont_camelo_lado", "mont_camelo_andando1", "mont_camelo_andando2", "mont_cavalo_branco_frente", "mont_cavalo_branco_lado",
+          "mont_cavalo_branco_andando1", "mont_cavalo_branco_andando2", "mont_cavalo_marrom_frente", "mont_cavalo_marrom_lado", "mont_cavalo_marrom_andando1", "mont_cavalo_marrom_andando2",
+          "mont_dino_frente", "mont_dino_lado", "mont_dino_andando1", "mont_dino_andando2", "mont_elefante_frente", "mont_elefante_lado",
+          "mont_elefante_andando1", "mont_elefante_andando2", "mont_unicornio_frente", "mont_unicornio_lado", "mont_unicornio_andando1", "mont_unicornio_andando2",
+          "mont_urso_polar_frente", "mont_urso_polar_lado", "mont_urso_polar_andando1", "mont_urso_polar_andando2", "fx_portal", "fx_coracoes",
+          "fx_aura_azul", "fx_aura_fogo", "fx_aura_verde", "fx_asas_anjo"
         ].forEach(function (k) { roomLoadSprite(k, "assets/painel/" + k + ".png?v=" + SITE_VERSION); });   /* v65 · ?v=<SITE_VERSION>: depois de uma atualização o navegador NUNCA serve sprite velha do cache */
         /* MÓVEIS NA GRADE (v66 · QUARTO DE 450 TILES, REMONTADO pela
            imagem de referência do Igor): gx, gy = tile do canto do fundo da
@@ -4349,148 +4336,243 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            escritório gx 0–19/gy 0–5, bar gx 19–29/gy 0–5 (parede
            escura), lounge gx 2–18/gy 6–11 (piso cinza) e a externa
            (areia/grama/deck) no resto do mapa. */
+        /* v67 · MÓVEIS DO MAPA DE 3 CENÁRIOS (layout_loft.json do Igor):
+           gerado do layout aprovado — pegadas e bloqueio fiéis ao arquivo. */
         var ROOM_FURNITURE = [
-          /* ---------- ESCRITÓRIO (madeira, canto superior esquerdo) ---------- */
-          { key: "quarto_palco", gx: 0, gy: 4, w: 4, h: 3, name: "Palco de madeira", status: "patamar com escada; o trofeu fica em cima" },
-          { key: "esc_trofeu", gx: 1, gy: 5, w: 1, h: 1, yBoost: 3, name: "Troféu", status: "taça dourada sobre o palco" },
-          { key: "esc_mesa_executiva_pc", gx: 6, gy: 1, w: 3, h: 2, coin: "bitcoin", name: "Mesa executiva com PC", status: "a mesa do chefe, com monitor e teclado" },
-          { key: "esc_cadeira_preta", gx: 7, gy: 0, w: 1, h: 1, seatDir: 4, name: "Cadeira do chefe", status: "atrás da mesa executiva — clique para sentar" },
-          { key: "esc_cadeira_bege", gx: 6, gy: 3, w: 1, h: 1, seatDir: 0, name: "Cadeira de visita", status: "tecido bege — clique para sentar" },
-          { key: "esc_cadeira_bege", gx: 8, gy: 3, w: 1, h: 1, seatDir: 0, name: "Cadeira de visita", status: "tecido bege — clique para sentar" },
-          { key: "esc_mesa_executiva_pc_v2", gx: 2, gy: 1, w: 3, h: 2, coin: "bitcoin", name: "Mesa com PC", status: "a segunda estação de trabalho, junto à parede das janelas" },
-          { key: "esc_cadeira_preta_v2", gx: 3, gy: 3, w: 1, h: 1, seatDir: 0, name: "Cadeira de couro", status: "preta, com rodinhas — clique para sentar" },
-          { key: "esc_armario_vidro", gx: 0, gy: 0, w: 1, h: 1, name: "Armário de vidro", status: "documentos e pastas do escritório" },
-          { key: "esc_arquivo_alto", gx: 0, gy: 1, w: 1, h: 1, name: "Arquivo alto", status: "quatro gavetas de contratos" },
-          { key: "esc_bebedouro", gx: 0, gy: 2, w: 1, h: 1, name: "Bebedouro", status: "água gelada para a equipe" },
-          { key: "esc_planta_grande", gx: 0, gy: 3, w: 1, h: 1, name: "Planta grande", status: "vaso quadrado preto" },
-          { key: "esc_cafeteira_mesa", gx: 10, gy: 0, w: 1, h: 1, name: "Mesinha do café", status: "máquina de espresso no canto" },
-          { key: "esc_impressora", gx: 11, gy: 0, w: 1, h: 1, name: "Impressora", status: "multifuncional com a bandeja aberta" },
-          { key: "esc_gaveteiro_lampada", gx: 12, gy: 0, w: 1, h: 1, name: "Gaveteiro com luminária", status: "a luminária fica acesa o dia todo" },
-          { key: "esc_banner_btc", gx: 13, gy: 1, w: 1, h: 1, name: "Estandarte Bitcoin", status: "o ₿ dourado do escritório" },
-          { key: "esc_geladeira", gx: 15, gy: 0, w: 1, h: 1, name: "Frigobar", status: "latinhas geladas atrás do vidro" },
-          { key: "esc_estante_escritorio", gx: 17, gy: 0, w: 2, h: 1, name: "Estante do escritório", status: "livros e caixas de arquivo" },
-          { key: "ext_torre_som", gx: 19, gy: 0, w: 1, h: 1, name: "Torre de som", status: "na entrada do bar" },
-          { key: "ext_microfone", gx: 17, gy: 4, w: 1, h: 1, name: "Pedestal de microfone", status: "pronto para o karaokê" },
-          { key: "ext_microfone", gx: 19, gy: 4, w: 1, h: 1, name: "Pedestal de microfone", status: "pronto para o karaokê" },
-          { key: "esc_divisoria_vidro", gx: 10, gy: 5, w: 2, h: 1, name: "Divisória de vidro", status: "separa o escritório do lounge" },
-          { key: "esc_divisoria_vidro", gx: 12, gy: 5, w: 2, h: 1, name: "Divisória de vidro", status: "separa o escritório do lounge" },
-          { key: "ext_corda_veludo", gx: 14, gy: 5, w: 2, h: 1, name: "Cordão de veludo", status: "a entrada VIP do lounge" },
-          { key: "ext_corda_veludo", gx: 16, gy: 5, w: 2, h: 1, name: "Cordão de veludo", status: "a entrada VIP do lounge" },
-          /* ---------- BAR (parede escura, canto superior direito) ---------- */
-          { key: "quarto_booth_u", gx: 20, gy: 0, w: 3, h: 3, seatTiles: [[0,0,4],[1,0,4],[2,0,4],[0,1,2],[1,1,4],[2,1,6],[0,2,0],[1,2,0],[2,2,0]], name: "Booth vermelho em U", status: "sofá em U com mesa redonda — clique para sentar" },
-          { key: "ext_jukebox", gx: 19, gy: 1, w: 1, h: 1, name: "Jukebox", status: "as músicas do bar saem daqui" },
-          { key: "ext_balcao_bar", gx: 24, gy: 0, w: 3, h: 2, name: "Balcão do bar", status: "torneiras e garrafas" },
-          { key: "ext_balcao_cafe", gx: 27, gy: 0, w: 3, h: 2, name: "Balcão do café", status: "o trecho da máquina de café do bar" },
-          { key: "ext_banqueta_branca", gx: 24, gy: 2, w: 1, h: 1, seatDir: 0, name: "Banqueta", status: "clique para sentar no balcão" },
-          { key: "ext_banqueta_preta", gx: 25, gy: 2, w: 1, h: 1, seatDir: 0, name: "Banqueta", status: "clique para sentar no balcão" },
-          { key: "ext_banqueta_vermelha", gx: 27, gy: 2, w: 1, h: 1, seatDir: 0, name: "Banqueta", status: "clique para sentar no balcão" },
-          { key: "ext_banqueta_vermelha", gx: 28, gy: 2, w: 1, h: 1, seatDir: 0, name: "Banqueta", status: "clique para sentar no balcão" },
-          { key: "ext_balanco", gx: 20, gy: 4, w: 3, h: 2, name: "Balanço de madeira", status: "na saída do bar, de frente para a externa" },
-          { key: "ext_palmeira1a", gx: 27, gy: 3, w: 2, h: 2, anim: { frames: ["ext_palmeira1a", "ext_palmeira1b"], period: 1200 }, name: "Palmeira", status: "balança com o vento" },
-          /* ---------- LOUNGE (piso cinza, centro) ---------- */
-          { key: "esc_sofa_preto3", gx: 5, gy: 6, w: 3, h: 1, seatDir: 4, name: "Sofá preto de 3 lugares", status: "couro preto, estrutura cromada — clique para sentar" },
-          { key: "esc_mesa_centro", gx: 5, gy: 8, w: 2, h: 1, name: "Mesa de centro", status: "madeira com tampo escuro" },
-          { key: "esc_poltrona_branca", gx: 9, gy: 7, w: 1, h: 1, seatDir: 4, name: "Poltrona creme", status: "clique para sentar" },
-          { key: "esc_poltrona_marrom", gx: 9, gy: 9, w: 1, h: 1, seatDir: 0, name: "Poltrona marrom", status: "clique para sentar" },
-          { key: "ext_sofa_canto_creme", gx: 11, gy: 7, w: 3, h: 2, seatTiles: [[0,0,4],[1,0,4],[2,0,4],[0,1,0],[1,1,0],[2,1,0]], name: "Sofá de canto creme", status: "o canto creme do lounge — clique para sentar" },
-          { key: "esc_mesa_centro_vidro", gx: 11, gy: 10, w: 2, h: 1, name: "Mesa de centro de vidro", status: "no meio do lounge" },
-          { key: "esc_sofa_preto2", gx: 3, gy: 10, w: 2, h: 1, seatDir: 0, name: "Sofá preto de 2 lugares", status: "clique para sentar" },
-          { key: "esc_gaveteiro_lampada", gx: 16, gy: 7, w: 1, h: 1, name: "Gaveteiro com luminária", status: "luz quente no lounge" },
-          { key: "esc_planta_grande", gx: 16, gy: 10, w: 1, h: 1, name: "Planta grande", status: "o verde do lounge" },
-          { key: "ext_corda_veludo", gx: 2, gy: 11, w: 2, h: 1, name: "Cordão de veludo", status: "a borda VIP do lounge" },
-          /* ---------- ÁREA EXTERNA (areia, grama e deck) ---------- */
-          { key: "ext_mesa_piquenique", gx: 18, gy: 6, w: 3, h: 2, name: "Mesa de piquenique", status: "para comer ao ar livre" },
-          { key: "ext_mesa_piquenique", gx: 22, gy: 7, w: 3, h: 2, name: "Mesa de piquenique", status: "para comer ao ar livre" },
-          { key: "quarto_quiosque_bar", gx: 25, gy: 5, w: 4, h: 3, name: "Quiosque-bar tiki", status: "balcão de palha com garrafas — o bar da piscina" },
-          { key: "ext_banqueta_amarela", gx: 25, gy: 8, w: 1, h: 1, seatDir: 0, name: "Banqueta do quiosque", status: "clique para sentar no quiosque" },
-          { key: "ext_banqueta_amarela", gx: 27, gy: 8, w: 1, h: 1, seatDir: 0, name: "Banqueta do quiosque", status: "clique para sentar no quiosque" },
-          { key: "ext_jacuzzi", gx: 15, gy: 8, w: 3, h: 2, name: "Jacuzzi redonda", status: "água borbulhando no deck" },
-          { key: "quarto_piscina_grande", gx: 19, gy: 9, w: 6, h: 4, name: "Piscina", status: "a piscina grande, com escada de inox" },
-          { key: "ext_cachoeira1", gx: 27, gy: 9, w: 3, h: 2, anim: { frames: ["ext_cachoeira1", "ext_cachoeira2", "ext_cachoeira3"], period: 450 }, name: "Cachoeira de pedra", status: "cai no laguinho de pedra" },
-          { key: "ext_palmeira2a", gx: 28, gy: 12, w: 2, h: 2, anim: { frames: ["ext_palmeira2a", "ext_palmeira2b"], period: 1200, off: 600 }, name: "Palmeira", status: "balança com o vento" },
-          { key: "quarto_mesa_guarda_sol_vermelho", gx: 25, gy: 12, w: 3, h: 3, name: "Mesa com guarda-sol vermelho", status: "sombra ao lado da piscina" },
-          { key: "ext_mesa_guarda_sol", gx: 21, gy: 13, w: 3, h: 2, name: "Mesa com guarda-sol branco", status: "mesa redonda com cadeiras de vime" },
-          { key: "ext_lago1", gx: 10, gy: 12, w: 3, h: 2, anim: { frames: ["ext_lago1", "ext_lago2"], period: 800 }, name: "Lago redondo", status: "vitórias-régias e uma flor de lótus" },
-          { key: "quarto_pergola_rede", gx: 3, gy: 12, w: 4, h: 3, name: "Pérgola com rede", status: "rede esticada sob a pérgola de madeira" },
-          { key: "ext_barril", gx: 19, gy: 13, w: 1, h: 1, name: "Barril", status: "decorando a borda do deck" },
-          { key: "ext_barril", gx: 20, gy: 13, w: 1, h: 1, name: "Barril", status: "decorando a borda do deck" },
-          { key: "ext_tocha", gx: 13, gy: 9, w: 1, h: 1, name: "Tocha tiki", status: "acesa o dia todo" },
-          { key: "ext_tocha", gx: 24, gy: 14, w: 1, h: 1, name: "Tocha tiki", status: "acesa o dia todo" },
-          { key: "ext_poste_baixo", gx: 9, gy: 13, w: 1, h: 1, name: "Poste de jardim", status: "ilumina o caminho do lago" },
-          { key: "ext_poste_baixo", gx: 13, gy: 13, w: 1, h: 1, name: "Poste de jardim", status: "ilumina o caminho do lago" },
-          { key: "ext_pedras", gx: 13, gy: 14, w: 2, h: 1, name: "Pedras", status: "na borda da grama" },
-          { key: "ext_arbusto_flores", gx: 0, gy: 12, w: 1, h: 1, name: "Arbusto de flores", status: "na grama da frente" },
-          { key: "ext_planta_tropical_a", gx: 2, gy: 13, w: 1, h: 1, anim: { frames: ["ext_planta_tropical_a", "ext_planta_tropical_b"], period: 1200 }, name: "Planta tropical", status: "folhas balançando" },
-          { key: "ext_cocos", gx: 28, gy: 14, w: 1, h: 1, name: "Cocos", status: "caíram da palmeira" }
+          { key: "sala_parede_tijolo_v2", gx: 38, gy: 21, w: 2, h: 1, name: "Parede de tijolinho", status: "" },
+          { key: "sala_parede_tijolo_v2", gx: 40, gy: 21, w: 2, h: 1, name: "Parede de tijolinho", status: "" },
+          { key: "sala_parede_tijolo_v2", gx: 42, gy: 21, w: 2, h: 1, name: "Parede de tijolinho", status: "" },
+          { key: "sala_parede_tijolo_v2", gx: 44, gy: 21, w: 2, h: 1, name: "Parede de tijolinho", status: "" },
+          { key: "sala_parede_tijolo_v2", gx: 46, gy: 21, w: 2, h: 1, name: "Parede de tijolinho", status: "" },
+          { key: "sala_parede_tijolo_v2", gx: 48, gy: 21, w: 2, h: 1, name: "Parede de tijolinho", status: "" },
+          { key: "sala_parede_tijolo_v2", gx: 50, gy: 21, w: 2, h: 1, name: "Parede de tijolinho", status: "" },
+          { key: "loft_estante_aquario", gx: 1, gy: 1, w: 1, h: 2, name: "Estante com aquário", status: "" },
+          { key: "loft_lareira", gx: 1, gy: 5, w: 1, h: 2, name: "Lareira", status: "" },
+          { key: "loft_cama", gx: 2, gy: 2, w: 2, h: 2, name: "Cama do loft", status: "" },
+          { key: "loft_mesa_bancada", gx: 4, gy: 4, w: 2, h: 1, name: "Mesa-bancada", status: "" },
+          { key: "loft_elefante", gx: 5, gy: 5, w: 1, h: 1, noBlock: true, name: "Elefantinho de pelúcia", status: "" },
+          { key: "loft_tapete", gx: 1, gy: 7, w: 3, h: 2, noBlock: true, flat: true, name: "Tapete do loft", status: "" },
+          { key: "loft_sofa_l", gx: 1, gy: 7, w: 3, h: 2, seatTiles: [[0, 1, 4], [1, 1, 4], [2, 1, 4]], name: "Sofá em L do loft", status: "" },
+          { key: "loft_mesa_centro", gx: 2, gy: 9, w: 1, h: 1, name: "Mesa de centro", status: "" },
+          { key: "loft_rack_tv", gx: 1, gy: 10, w: 3, h: 1, name: "Rack da TV", status: "" },
+          { key: "loft_cozinha_l", gx: 5, gy: 10, w: 3, h: 2, name: "Cozinha em L", status: "" },
+          { key: "loft_bancada_cozinha", gx: 9, gy: 6, w: 3, h: 1, name: "Bancada da cozinha", status: "" },
+          { key: "loft_escada_madeira", gx: 8, gy: 8, w: 2, h: 2, noBlock: true, back: true, name: "Escada do mezanino", status: "" },
+          { key: "loft_bulldog", gx: 3, gy: 9, w: 1, h: 1, noBlock: true, name: "Bulldog", status: "" },
+          { key: "loft_coelho_cinza", gx: 10, gy: 10, w: 1, h: 1, noBlock: true, name: "Coelho cinza", status: "" },
+          { key: "loft_topiaria", gx: 1, gy: 11, w: 1, h: 1, name: "Topiaria", status: "" },
+          { key: "loft_plantinha", gx: 11, gy: 11, w: 1, h: 1, noBlock: true, name: "Plantinha", status: "" },
+          { key: "loft_luminaria_pe", gx: 3, gy: 6, w: 1, h: 1, name: "Luminária de pé", status: "" },
+          { key: "loft_tubo_neon", gx: 11, gy: 5, w: 1, h: 1, noBlock: true, name: "Tubo de neon", status: "" },
+          { key: "loft_mesa_gamer", gx: 6, gy: 1, w: 3, h: 2, z: 3.5, seatTiles: [[1, 1, 0]], coin: "bitcoin", name: "Mesa gamer", status: "" },
+          { key: "loft_avatar_sentado", gx: 7, gy: 1, w: 1, h: 1, z: 3.5, noBlock: true, name: "Morador no computador", status: "" },
+          { key: "sala_setup_duplo_r2", gx: 10, gy: 1, w: 2, h: 2, z: 3.5, coin: "bitcoin", name: "Setup de 2 monitores", status: "" },
+          { key: "loft_caixa_discos", gx: 6, gy: 4, w: 1, h: 1, z: 3.5, name: "Caixa de discos", status: "" },
+          { key: "loft_gaveteiro", gx: 6, gy: 6, w: 1, h: 1, z: 3.5, name: "Gaveteiro", status: "" },
+          { key: "loft_luminaria_coelho", gx: 11, gy: 0, w: 1, h: 1, z: 3.5, noBlock: true, name: "Luminária coelho", status: "" },
+          { key: "loft_mezanino_borda_esq", gx: 6, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
+          { key: "loft_mezanino_borda_esq", gx: 7, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
+          { key: "loft_mezanino_borda_esq", gx: 8, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
+          { key: "loft_mezanino_borda_esq", gx: 9, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
+          { key: "loft_mezanino_borda_esq", gx: 10, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
+          { key: "loft_mezanino_borda_esq", gx: 11, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
+          { key: "loft_mezanino_borda_dir", gx: 6, gy: 0, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
+          { key: "loft_mezanino_borda_dir", gx: 6, gy: 1, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
+          { key: "loft_mezanino_borda_dir", gx: 6, gy: 2, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
+          { key: "loft_mezanino_borda_dir", gx: 6, gy: 3, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
+          { key: "loft_mezanino_borda_dir", gx: 6, gy: 4, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
+          { key: "loft_mezanino_borda_dir", gx: 6, gy: 5, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
+          { key: "loft_mezanino_borda_dir", gx: 6, gy: 6, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
+          { key: "loft_mezanino_borda_dir", gx: 6, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
+          { key: "loft_guarda_corpo_canto", gx: 6, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Guarda-corpo do mezanino", status: "" },
+          { key: "loft_guarda_corpo_reto_dir", gx: 7, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Guarda-corpo do mezanino", status: "" },
+          { key: "loft_guarda_corpo_reto_dir", gx: 10, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Guarda-corpo do mezanino", status: "" },
+          { key: "loft_guarda_corpo_reto_esq", gx: 6, gy: 3, w: 1, h: 1, z: 3.5, noBlock: true, name: "Guarda-corpo do mezanino", status: "" },
+          { key: "loft_guarda_corpo_reto_esq", gx: 6, gy: 5, w: 1, h: 1, z: 3.5, noBlock: true, name: "Guarda-corpo do mezanino", status: "" },
+          { key: "sala_mesa_executiva_pc_r1", gx: 15, gy: 1, w: 3, h: 2, name: "Mesa executiva com PC", status: "" },
+          { key: "sala_setup_duplo_r1", gx: 19, gy: 1, w: 2, h: 2, coin: "bitcoin", name: "Setup de 2 monitores", status: "" },
+          { key: "sala_mesa_chefe_pc", gx: 23, gy: 1, w: 3, h: 2, name: "Mesa do chefe", status: "" },
+          { key: "sala_trono_dourado_r1", gx: 28, gy: 1, w: 1, h: 2, name: "Trono dourado do dono", status: "" },
+          { key: "sala_divisoria_vidro_r1", gx: 20, gy: 3, w: 3, h: 1, name: "Divisória de vidro", status: "" },
+          { key: "sala_estante_livros_r2", gx: 14, gy: 4, w: 2, h: 1, name: "Estante de livros", status: "" },
+          { key: "sala_mesa_reuniao", gx: 16, gy: 5, w: 4, h: 2, name: "Mesa de reunião", status: "" },
+          { key: "sala_flipchart_r1", gx: 21, gy: 5, w: 1, h: 1, name: "Flip-chart", status: "" },
+          { key: "sala_arquivo_preto", gx: 14, gy: 7, w: 1, h: 2, name: "Arquivo", status: "" },
+          { key: "sala_arquivo_marrom", gx: 14, gy: 9, w: 1, h: 2, name: "Arquivo", status: "" },
+          { key: "sala_bebedouro_r1", gx: 29, gy: 4, w: 1, h: 1, name: "Bebedouro", status: "" },
+          { key: "sala_frigobar_r3", gx: 29, gy: 5, w: 1, h: 1, name: "Frigobar", status: "" },
+          { key: "sala_sofa_preto3_r2", gx: 25, gy: 8, w: 3, h: 1, name: "Sofá preto de 3 lugares", status: "" },
+          { key: "sala_poltrona_preta", gx: 29, gy: 8, w: 1, h: 1, name: "Poltrona preta", status: "" },
+          { key: "sala_globo", gx: 20, gy: 9, w: 1, h: 1, noBlock: true, name: "Globo terrestre", status: "" },
+          { key: "sala_impressora", gx: 22, gy: 10, w: 1, h: 1, name: "Impressora", status: "" },
+          { key: "sala_aparador_r1", gx: 24, gy: 10, w: 3, h: 1, name: "Aparador", status: "" },
+          { key: "sala_tapete_geometrico", gx: 16, gy: 5, w: 4, h: 2, noBlock: true, flat: true, name: "Tapete geométrico", status: "" },
+          { key: "sala_balcao_neon", gx: 34, gy: 1, w: 4, h: 1, name: "Balcão neon", status: "" },
+          { key: "sala_balcao_espresso_r2", gx: 39, gy: 1, w: 3, h: 1, name: "Balcão de espresso", status: "" },
+          { key: "sala_balcao_chope_r2", gx: 43, gy: 1, w: 3, h: 1, name: "Balcão de chope", status: "" },
+          { key: "sala_balcao_caixa_r3", gx: 48, gy: 1, w: 3, h: 1, name: "Balcão-caixa", status: "" },
+          { key: "sala_booth_canto_vermelho_r1", gx: 32, gy: 4, w: 2, h: 2, name: "Booth de canto vermelho", status: "" },
+          { key: "sala_balcao_ilha", gx: 36, gy: 4, w: 3, h: 2, name: "Balcão-ilha do bar", status: "" },
+          { key: "sala_banqueta_vermelha", gx: 36, gy: 6, w: 1, h: 1, noBlock: true, seatDir: 0, name: "Banqueta do bar", status: "" },
+          { key: "sala_banqueta_vermelha", gx: 38, gy: 6, w: 1, h: 1, noBlock: true, seatDir: 0, name: "Banqueta do bar", status: "" },
+          { key: "sala_booth_u_preto_r1", gx: 44, gy: 4, w: 3, h: 3, name: "Booth em U preto", status: "" },
+          { key: "sala_booth_vermelho", gx: 48, gy: 4, w: 2, h: 2, name: "Booth vermelho", status: "" },
+          { key: "sala_carrinho_servico_r1", gx: 42, gy: 6, w: 1, h: 1, noBlock: true, name: "Carrinho de serviço", status: "" },
+          { key: "sala_mesa_redonda4_r1", gx: 40, gy: 8, w: 2, h: 2, name: "Mesa redonda", status: "" },
+          { key: "sala_mesa_quadrada_cadeiras_r1", gx: 45, gy: 8, w: 2, h: 2, name: "Mesa quadrada com cadeiras", status: "" },
+          { key: "sala_mesa_barril_r1", gx: 50, gy: 8, w: 1, h: 1, name: "Mesa de barril", status: "" },
+          { key: "sala_sofa_bar_creme", gx: 33, gy: 9, w: 3, h: 1, name: "Sofá creme do bar", status: "" },
+          { key: "sala_jukebox_r1", gx: 32, gy: 9, w: 1, h: 1, name: "Jukebox", status: "" },
+          { key: "sala_piscina_r1", gx: 2, gy: 16, w: 5, h: 3, name: "Piscina", status: "" },
+          { key: "sala_jacuzzi_r1", gx: 9, gy: 16, w: 2, h: 2, name: "Jacuzzi", status: "" },
+          { key: "sala_guarda_sol_bege", gx: 2, gy: 20, w: 2, h: 2, name: "Guarda-sol", status: "" },
+          { key: "sala_mesa_guarda_sol_r1", gx: 6, gy: 21, w: 2, h: 2, name: "Mesa com guarda-sol", status: "" },
+          { key: "sala_cachoeira", gx: 12, gy: 15, w: 3, h: 2, name: "Cachoeira", status: "" },
+          { key: "sala_lago", gx: 16, gy: 16, w: 3, h: 2, name: "Lago", status: "" },
+          { key: "sala_palmeira1", gx: 1, gy: 14, w: 1, h: 1, name: "Palmeira", status: "" },
+          { key: "sala_palmeira2", gx: 14, gy: 20, w: 1, h: 1, name: "Palmeira", status: "" },
+          { key: "sala_palmeira3", gx: 20, gy: 15, w: 1, h: 1, name: "Palmeira", status: "" },
+          { key: "sala_palmeira4", gx: 30, gy: 25, w: 1, h: 1, name: "Palmeira", status: "" },
+          { key: "sala_balanco_pergola", gx: 22, gy: 18, w: 3, h: 2, name: "Balanço de pérgola", status: "" },
+          { key: "sala_rede_postes_r1", gx: 26, gy: 18, w: 3, h: 1, name: "Rede entre postes", status: "" },
+          { key: "sala_pergola_trepadeira_r1", gx: 24, gy: 22, w: 3, h: 3, name: "Pérgola com trepadeira", status: "" },
+          { key: "sala_mesa_piquenique_r1", gx: 29, gy: 22, w: 3, h: 2, name: "Mesa de piquenique", status: "" },
+          { key: "sala_cachoeira_mini_r1", gx: 33, gy: 16, w: 2, h: 2, name: "Mini cachoeira", status: "" },
+          { key: "sala_cerca_viva", gx: 15, gy: 14, w: 2, h: 1, noBlock: true, name: "Cerca viva", status: "" },
+          { key: "sala_cerca_viva", gx: 19, gy: 14, w: 2, h: 1, noBlock: true, name: "Cerca viva", status: "" },
+          { key: "sala_quiosque_r1", gx: 36, gy: 15, w: 4, h: 4, noBlock: true, over: true, name: "Quiosque de palha", status: "" },
+          { key: "sala_balcao_classico", gx: 37, gy: 17, w: 3, h: 1, name: "Balcão do beach bar", status: "" },
+          { key: "sala_banqueta_amarela", gx: 37, gy: 18, w: 1, h: 1, noBlock: true, seatDir: 0, name: "Banqueta do beach bar", status: "" },
+          { key: "sala_banqueta_amarela", gx: 39, gy: 18, w: 1, h: 1, noBlock: true, seatDir: 0, name: "Banqueta do beach bar", status: "" },
+          { key: "sala_neon_caneca1", gx: 36, gy: 14, w: 1, h: 1, noBlock: true, name: "Neon de caneca", status: "" },
+          { key: "sala_mesa_redonda_cadeiras", gx: 43, gy: 16, w: 2, h: 2, name: "Mesa redonda com cadeiras", status: "" },
+          { key: "sala_guarda_sol_vermelho", gx: 47, gy: 15, w: 2, h: 2, name: "Guarda-sol vermelho", status: "" },
+          { key: "sala_booth_preto", gx: 44, gy: 19, w: 3, h: 2, name: "Booth preto", status: "" },
+          { key: "sala_cavalete_bar", gx: 35, gy: 20, w: 1, h: 1, noBlock: true, name: "Cavalete BAR", status: "" },
+          { key: "sala_fliperama_r2", gx: 39, gy: 22, w: 1, h: 1, name: "Fliperama", status: "" },
+          { key: "sala_fliperama_r2", gx: 41, gy: 22, w: 1, h: 1, name: "Fliperama", status: "" },
+          { key: "sala_pinball_r2", gx: 43, gy: 22, w: 1, h: 2, name: "Pinball", status: "" },
+          { key: "sala_dardos_parede_r1", gx: 45, gy: 21, w: 1, h: 1, noBlock: true, name: "Armário de dardos", status: "" },
+          { key: "sala_sinuca_r1", gx: 39, gy: 24, w: 3, h: 2, name: "Mesa de sinuca", status: "" },
+          { key: "sala_pebolim_r1", gx: 44, gy: 24, w: 3, h: 2, name: "Pebolim", status: "" },
+          { key: "sala_air_hockey_r1", gx: 48, gy: 24, w: 3, h: 2, name: "Air hockey", status: "" },
+          { key: "sala_caixa_som_alta_r1", gx: 38, gy: 26, w: 1, h: 1, name: "Caixa de som", status: "" },
+          { key: "sala_mesa_xadrez_r1", gx: 50, gy: 26, w: 1, h: 1, name: "Mesa de xadrez", status: "" },
+          { key: "sala_carro_hatch_r2", gx: 5, gy: 28, w: 5, h: 2, name: "Hatch vermelho", status: "" },
+          { key: "sala_carro_conversivel_r2", gx: 19, gy: 28, w: 5, h: 2, name: "Conversível azul", status: "" },
+          { key: "sala_carro_seda_r2", gx: 38, gy: 28, w: 5, h: 2, name: "Sedã preto", status: "" },
+          { key: "sala_poste", gx: 12, gy: 27, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 26, gy: 27, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 47, gy: 27, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_criado_mudo_r1", gx: 4, gy: 2, w: 1, h: 1, name: "Criado-mudo", status: "" },
+          { key: "sala_ventilador_pe_r1", gx: 5, gy: 2, w: 1, h: 1, name: "Ventilador de pé", status: "" },
+          { key: "sala_cama_solteiro_r1", gx: 9, gy: 5, w: 2, h: 1, z: 3.5, name: "Cama de solteiro", status: "" },
+          { key: "sala_lustre_r1", gx: 2, gy: 8, w: 1, h: 1, noBlock: true, over: true, name: "Lustre de cristal", status: "" },
+          { key: "sala_ventilador_teto_r1", gx: 18, gy: 6, w: 1, h: 1, noBlock: true, over: true, name: "Ventilador de teto", status: "" },
+          { key: "sala_pendente_industrial_r1", gx: 37, gy: 4, w: 1, h: 1, noBlock: true, over: true, name: "Pendente industrial", status: "" }
         ];
-                /* PISOS DO QUARTO 450 (v65): o mapa tile a tile do layout do Igor
+        /* paredes das bordas do fundo (gy=0 e gx=0) + decoração delas:
+           camada estática, atrás de tudo, como nas versões anteriores */
+        var ROOM_STATIC_WALLS = [
+          { key: "sala_parede_tijolo_v2", gx: 0, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_tijolo_v2", gx: 2, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_tijolo_v2", gx: 4, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_tijolo_v2", gx: 6, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_tijolo_v2", gx: 8, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_tijolo_v2", gx: 10, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_tijolo_v1", gx: 0, gy: 2, w: 1, h: 2 },
+          { key: "sala_parede_tijolo_v1", gx: 0, gy: 4, w: 1, h: 2 },
+          { key: "sala_parede_tijolo_v1", gx: 0, gy: 6, w: 1, h: 2 },
+          { key: "sala_parede_tijolo_v1", gx: 0, gy: 8, w: 1, h: 2 },
+          { key: "sala_parede_tijolo_v1", gx: 0, gy: 10, w: 1, h: 2 },
+          { key: "sala_parede_janela_v2", gx: 14, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_janela_v2", gx: 16, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_janela_v2", gx: 18, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_janela_v2", gx: 20, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_janela_v2", gx: 22, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_janela_v2", gx: 24, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_janela_v2", gx: 26, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_janela_v2", gx: 28, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_painel_v2", gx: 32, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_painel_v2", gx: 34, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_painel_v2", gx: 36, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_painel_v2", gx: 38, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_painel_v2", gx: 40, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_painel_v2", gx: 42, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_painel_v2", gx: 44, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_painel_v2", gx: 46, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_painel_v2", gx: 48, gy: 0, w: 2, h: 1 },
+          { key: "sala_parede_painel_v2", gx: 50, gy: 0, w: 2, h: 1 },
+          { key: "loft_porta_vidro1", gx: 9, gy: 0, w: 1, h: 1 },
+          { key: "loft_porta_vidro2", gx: 10, gy: 0, w: 1, h: 1 },
+          { key: "loft_neon_chat", gx: 4, gy: 0, w: 1, h: 1 },
+          { key: "sala_estatua", gx: 26, gy: 0, w: 1, h: 1 },
+          { key: "sala_quadro_mapa_dir", gx: 24, gy: 0, w: 1, h: 1 },
+          { key: "sala_prateleira_tacas_r2", gx: 47, gy: 0, w: 2, h: 1 },
+          { key: "sala_neon_bar", gx: 40, gy: 0, w: 1, h: 1 },
+          { key: "sala_neon_taca", gx: 45, gy: 0, w: 1, h: 1 },
+          { key: "sala_alvo_dardos", gx: 50, gy: 0, w: 1, h: 1 }
+        ];
+        /* PISOS DO QUARTO 450 (v65): o mapa tile a tile do layout do Igor
            (layout_quarto450.json) — uma letra por tile, 30 colunas × 15 linhas:
            M = madeira do escritório · W = madeira externa (bar e deck da
            piscina) · C = azulejo cinza do lounge · A = areia · G = grama */
+        /* v67 · PISOS DO MAPA DE 3 CENÁRIOS: uma letra por tile (52×30), do pisos_terreo do layout_loft.json */
         var ROOM_FLOOR_ROWS = [
-          "MMMMMMMMMMMMMMMMMMMWWWWWWWWWWW",
-          "MMMMMMMMMMMMMMMMMMMWWWWWWWWWWW",
-          "MMMMMMMMMMMMMMMMMMMWWWWWWWWWWW",
-          "MMMMMMMMMMMMMMMMMMMWWWWWWWWWWW",
-          "MMMMMMMMMMMMMMMMMMMWWWWWWWWWWW",
-          "MMMMMMMMMMMMMMMMMMMWWAAAAAAAAA",
-          "MMMMCCCCCCCCCCCCCCCAAAAAAAAAAA",
-          "MMMMCCCCCCCCCCCCCCCAAAAAAAAAAA",
-          "MMMMCCCCCCCCCCCWWWWWWWWWWWWAAA",
-          "MMMMCCCCCCCCCCCWWWWWWWWWWWWGGG",
-          "MMCCCCCCCCCCCCCWWWWWWWWWWWWGGG",
-          "MMGGGGGGGCCCCCCWWWWWWWWWWWWGGG",
-          "GGGGGGGGGGGGAAAWWWWWWWWWWWWGGG",
-          "GGGGGGGGGGGGAAAWWWWWWWWWWWWGGG",
-          "GGGGGGGGGGGGAAAAAAAAAAAAAAAGGG"
+          "BAAAAAAAAAAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
+          "BBAAAAAAAAAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
+          "BBBAAAAAAAAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
+          "BBBBAAAAAAAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
+          "BBBBBAAAAAAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
+          "BBBBBBAAAAAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
+          "BBBBBBBAAAAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
+          "BBBBBBBBAAAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
+          "BBBBBBBBBAAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
+          "BBBBBBBBBBAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
+          "BBBBBBBBBBBAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
+          "BBBBBBBBBBBBHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
+          "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+          "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFCCCCCCCCCCCCCCCCCC",
+          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFCCCCCCCCCCCCCCCCCC",
+          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFCCCCCCCCCCCCCCCCCC",
+          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFCCCCCCCCCCCCCCCCCC",
+          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFCCCCCCCCCCCCCCCCCC",
+          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFCCCCCCCCCCCCCCCCCC",
+          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFCCCCCCCCCCCCCCCCCC",
+          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFFFFFIIIIIIIIIIIIII",
+          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFFFFFIIIIIIIIIIIIII",
+          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFFFFFIIIIIIIIIIIIII",
+          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFFFFFIIIIIIIIIIIIII",
+          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFFFFFIIIIIIIIIIIIII",
+          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFFFFFIIIIIIIIIIIIII",
+          "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
+          "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+          "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
         ];
-        var ROOM_FLOOR_KEYMAP = { M: "tile_chao_madeira", W: "ext_tile_madeira", C: "quarto_tile_cinza", A: "ext_tile_areia", G: "ext_tile_grama" };
+        var ROOM_FLOOR_LEGEND = {"A": "loft_tile_escuro_1", "B": "loft_tile_madeira_1", "C": "sala_deck_1", "D": "sala_piso_ardosia_1", "E": "sala_piso_areia_1", "F": "sala_piso_grama_1", "G": "sala_piso_marmore_1", "H": "sala_piso_paralelepipedo_1", "I": "sala_piso_parquet_1"};
         function roomFloorKey(gx, gy) {
           var row = ROOM_FLOOR_ROWS[gy];
-          if (!row) return "tile_chao_madeira";
-          return ROOM_FLOOR_KEYMAP[row.charAt(gx)] || "tile_chao_madeira";
+          if (!row) return "sala_piso_grama_1";
+          return ROOM_FLOOR_LEGEND[row.charAt(gx)] || "sala_piso_grama_1";
         }
         /* tapetes, plataformas e caminhos desenhados sobre o piso
            (sem colisão): gx, gy = canto do fundo da peça */
-        var ROOM_FLOOR_OVERLAYS = [
-          { key: "esc_tapete_escuro", gx: 5, gy: 2 }
-        ];
+        var ROOM_FLOOR_OVERLAYS = [];   /* v67 · tapetes são itens do layout (tipo tapete), não sobreposições */
         /* tiles de ÁGUA ANIMADA (a lagoa da cachoeira): bloqueados,
            desenhados a cada frame com os 3 quadros do kit */
-        var ROOM_WATER_TILES = [];   /* v65 · a água do quarto é móvel com pegada bloqueada (piscina, jacuzzi, lago e cachoeira) */
+        var ROOM_WATER_TILES = [];   /* v67 · a água é sprite do layout (piscina/jacuzzi/lago são móveis com pegada bloqueada) */
         /* decoração das PAREDES do fundo: wall R = parede direita
            (gy=0, at = gx), wall L = parede esquerda (gx=0, at = gy);
            span = largura em tiles. O quadro do Bitcoin e o monitor
            da análise são desenhados por código sobre trechos livres
            destas listas. */
-        var ROOM_WALL_DECOR = [
-          { wall: "R", at: 1, span: 3, key: "esc_janelao" },
-          { wall: "R", at: 5, span: 2, key: "esc_quadro_mapa" },
-          { wall: "R", at: 8, span: 1, key: "esc_persiana" },
-          { wall: "R", at: 27, span: 2, key: "ext_neon_bar" },
-          { wall: "L", at: 2, span: 3, key: "esc_janelao" }
-        ];
-        /* v64 · segmentos ESPECIAIS da parede2: a porta do spawn e as
-           janelas fazem parte do próprio segmento (desenhadas no
-           plano inclinado), não são mais decoração por cima */
-        var ROOM_WALL_SEG_R = { 14: "parede2_porta_dir", 16: "parede2_janela_dir", 20: "quarto_parede_bar_dir", 21: "quarto_parede_bar_dir", 22: "quarto_parede_bar_dir", 23: "quarto_parede_bar_dir", 24: "quarto_parede_bar_dir", 25: "quarto_parede_bar_dir", 26: "quarto_parede_bar_dir", 27: "quarto_parede_bar_dir", 28: "quarto_parede_bar_dir", 29: "quarto_parede_bar_dir" };
-        var ROOM_WALL_SEG_L = {};   /* v65 · parede esquerda lisa; a escura do bar (gx 20–29) é o quarto_parede_bar_dir */
-        /* v64 · MEIAS-PAREDES divisórias (parede2_meia_*): fileiras
-           baixas com tampo de madeira separando ambientes; cada
-           segmento ocupa/bloqueia o tile dele. plane R = fileira ao
-           longo de gx num gy fixo; plane L = ao longo de gy num gx
-           fixo. Desenho na mesma âncora (32,128) dos segmentos. */
-        var ROOM_DIVIDERS = [];   /* v65 · sem meias-paredes: quem separa o lounge são as divisórias de vidro e os cordões de veludo (móveis) */
-        /* decoração de parede ANIMADA (neon da caneca, com flicker
-           irregular) — desenhada a cada frame sobre a parede */
-        var ROOM_WALL_ANIM = [
-          { wall: "R", at: 19, span: 2, frames: ["ext_neon_caneca1", "ext_neon_caneca2"] }   /* v65 · o neon da caneca fica na ENTRADA do bar: o meio da parede é do quadro do Bitcoin e o fim é do neon BAR (a prateleira do layout saiu — as garrafas já estão nos balcões) */
-        ];
-        /* varais de luzes no ar (pisca-pisca ~1000 ms), sobre o bar,
-           o deck e a área da piscina */
-        var ROOM_AERIAL = [
-          { gx: 21, gy: 1, yOff: -118 }
-        ];
+        var ROOM_WALL_DECOR = [];   /* v67 · a decoração de parede é item do layout (parede_decor nas bordas vai para ROOM_STATIC_WALLS) */
+        var ROOM_WALL_SEG_R = {};
+        var ROOM_WALL_SEG_L = {};
+        var ROOM_DIVIDERS = [];   /* v67 · a divisória do salão de jogos é parede do layout (gy=21), desenhada na ordem de profundidade */
+        var ROOM_WALL_ANIM = [];
+        var ROOM_AERIAL = [];   /* v67 · sem varais: os itens de teto do layout (lustre, ventilador, pendente) são móveis "over" */
         /* quadro de animação atual de uma peça: loop simples na
            cadência do inventário; "flicker" = quadro principal com
            piscadas curtas e irregulares (o neon) */
@@ -4511,12 +4593,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            0..7; sit = sentado no assento daquele tile (a grade
            marca o tile como ocupado) */
         var ROOM_NPCS = [
-          /* v65 · os mesmos 5 moradores mudos, um por zona do quarto novo */
-          { skin: "executiva", sit: true, x: 7.5, y: 0.5, dir: 4, name: "Marina · gerente", status: "sentada na mesa executiva, trabalhando", fx: "fx_aura_verde", fxOff: 0 },
-          { skin: "bone_vermelho", sit: true, x: 25.5, y: 2.5, dir: 0, name: "Lucas · trader", status: "sentado no balcão do bar, de olho no quadro do Bitcoin" },
-          { skin: "garcom", x: 26.5, y: 6.5, dir: 4, name: "Bia · bartender", status: "no quiosque da piscina, servindo as bebidas", fx: "fx_coracoes", fxOff: 3 },
-          { skin: "moca_vestido", sit: true, x: 9.5, y: 7.5, dir: 4, name: "Mel · cliente", status: "sentada no lounge, com o notebook" },
-          { skin: "loira_vestido", x: 17.5, y: 10.5, dir: 0, name: "Luna · visitante", status: "na beira da piscina", fx: "fx_aura_azul", fxOff: 6 }
+          /* v67 · os 5 moradores mudos, um por cenário do mapa novo */
+          { skin: "executiva", x: 21.5, y: 4.5, dir: 4, name: "Marina · gerente", status: "conferindo os relatórios do escritório" },
+          { skin: "bone_vermelho", sit: true, x: 36.5, y: 6.5, dir: 0, name: "Lucas · trader", status: "sentado na banqueta do balcão-ilha do bar, de olho no gráfico" },
+          { skin: "garcom", x: 38.5, y: 19.5, dir: 0, name: "Bia · bartender", status: "no beach bar, servindo as bebidas" },
+          { skin: "moca_vestido", sit: true, x: 2.5, y: 8.5, dir: 4, name: "Mel · cliente", status: "sentada no sofá do loft, vendo TV" },
+          { skin: "loira_vestido", x: 5.5, y: 19.5, dir: 4, name: "Luna · visitante", status: "na beira da piscina" }
         ];
         /* pontos de passeio dos personagens móveis (centro do tile,
            sempre em piso livre): um ou dois por zona, para eles
@@ -4544,35 +4626,33 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                  booth, rede — nunca tile de passagem).
            roomSeatDir guarda a direção (0..7) que o assento impõe a
            quem senta nele. */
-        var roomState = [], roomSeatDir = [];
+        var roomState = [], roomSeatDir = [], roomStateM = [], roomSeatDirM = [];
+        function roomStateArr(lv) { return lv ? roomStateM : roomState; }
+        function roomSeatArr(lv) { return lv ? roomSeatDirM : roomSeatDir; }
         function roomBuildGrid() {
-          roomState = []; roomSeatDir = [];
-          for (var i = 0; i < ROOM_GW * ROOM_GH; i++) { roomState.push(1); roomSeatDir.push(-1); }
-          function setTile(x, y, st, dir) {
-            if (x < 0 || y < 0 || x >= ROOM_GW || y >= ROOM_GH) return;
-            roomState[y * ROOM_GW + x] = st;
-            if (dir != null) roomSeatDir[y * ROOM_GW + x] = dir;
+          roomState = []; roomSeatDir = []; roomStateM = []; roomSeatDirM = [];
+          var i, x, y;
+          for (i = 0; i < ROOM_GW * ROOM_GH; i++) { roomState.push(1); roomSeatDir.push(-1); roomStateM.push(0); roomSeatDirM.push(-1); }
+          /* o mezanino só existe no retângulo dele: fora dele, a grade de cima é toda bloqueada */
+          for (y = ROOM_MEZZ.y0; y <= ROOM_MEZZ.y1; y++) for (x = ROOM_MEZZ.x0; x <= ROOM_MEZZ.x1; x++) roomStateM[y * ROOM_GW + x] = 1;
+          function setTile(arr, sarr, tx, ty, st, dir) {
+            if (tx < 0 || ty < 0 || tx >= ROOM_GW || ty >= ROOM_GH) return;
+            arr[ty * ROOM_GW + tx] = st;
+            if (dir != null) sarr[ty * ROOM_GW + tx] = dir;
           }
           ROOM_FURNITURE.forEach(function (f) {
-            if (f.noBlock) return;   /* coberturas não bloqueiam */
-            var x, y;
+            var lv = (f.z || 0) >= 3.5 ? 1 : 0, arr = roomStateArr(lv), sarr = roomSeatArr(lv), xx, yy;
             if (f.seatTiles) {
-              for (y = f.gy; y < f.gy + f.h; y++) for (x = f.gx; x < f.gx + f.w; x++) setTile(x, y, 0);
-              f.seatTiles.forEach(function (st) { setTile(f.gx + st[0], f.gy + st[1], 3, st[2]); });
+              if (!f.noBlock) for (yy = f.gy; yy < f.gy + f.h; yy++) for (xx = f.gx; xx < f.gx + f.w; xx++) setTile(arr, sarr, xx, yy, 0);
+              f.seatTiles.forEach(function (st) { setTile(arr, sarr, f.gx + st[0], f.gy + st[1], 3, st[2]); });
             } else if (f.seatDir != null) {
-              for (y = f.gy; y < f.gy + f.h; y++) for (x = f.gx; x < f.gx + f.w; x++) setTile(x, y, 3, f.seatDir);
-            } else {
-              for (y = f.gy; y < f.gy + f.h; y++) for (x = f.gx; x < f.gx + f.w; x++) setTile(x, y, 0);
+              for (yy = f.gy; yy < f.gy + f.h; yy++) for (xx = f.gx; xx < f.gx + f.w; xx++) setTile(arr, sarr, xx, yy, 3, f.seatDir);
+            } else if (!f.noBlock) {
+              for (yy = f.gy; yy < f.gy + f.h; yy++) for (xx = f.gx; xx < f.gx + f.w; xx++) setTile(arr, sarr, xx, yy, 0);
             }
           });
-          ROOM_WATER_TILES.forEach(function (t) { setTile(t[0], t[1], 0); });
-          /* meias-paredes divisórias bloqueiam o tile delas */
-          ROOM_DIVIDERS.forEach(function (dv) {
-            if (dv.plane === "R") setTile(dv.at, dv.gy, 0); else setTile(dv.gx, dv.at, 0);
-          });
-          /* moradores ocupam o tile deles (sentados, ocupam o
-             assento: ninguém senta no mesmo lugar) */
-          ROOM_NPCS.forEach(function (n) { setTile(Math.floor(n.x), Math.floor(n.y), 0); });
+          /* moradores ocupam o tile deles, na grade do nível deles */
+          ROOM_NPCS.forEach(function (n) { setTile(roomStateArr(n.lv ? 1 : 0), roomSeatArr(n.lv ? 1 : 0), Math.floor(n.x), Math.floor(n.y), 0); });
           roomGrid = roomState;
         }
         /* ---------- direções 0..7 (grade: x→leste, y→sul) ----------
@@ -4584,9 +4664,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         /* quem está PARADO ocupa o tile (não dá para terminar um
            caminho em cima); quem está ANDANDO pode ser atravessado */
-        function roomTileStopped(tx, ty, except) {
+        function roomTileStopped(tx, ty, except, lv) {
           function occ(e) {
-            return !!(e && e !== except && !e.stepping && (!e.path || !e.path.length) && e.gx === tx && e.gy === ty);
+            return !!(e && e !== except && (e.lv ? 1 : 0) === (lv ? 1 : 0) && !e.stepping && (!e.path || !e.path.length) && e.gx === tx && e.gy === ty);
           }
           if (occ(mp.me)) return true;
           for (var uid in mp.others) if (occ(mp.others[uid])) return true;
@@ -4594,70 +4674,78 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function roomOccSet(except) {
           var set = {};
-          function add(e) { if (e && e !== except && !e.stepping && (!e.path || !e.path.length)) set[e.gy * ROOM_GW + e.gx] = 1; }
+          function add(e) { if (e && e !== except && !e.stepping && (!e.path || !e.path.length)) set[(e.lv ? 100000 : 0) + e.gy * ROOM_GW + e.gx] = 1; }
           add(mp.me);
           for (var uid in mp.others) add(mp.others[uid]);
           return set;
         }
-        /* um passo pode ser dado? final=true quando é o ÚLTIMO passo
-           do caminho (só aí assento/porta valem) */
-        function roomStepOK(e, tx, ty, final) {
+        /* um passo pode ser dado NAQUELE nível? final=true quando é
+           o ÚLTIMO passo do caminho (só aí o assento vale) */
+        function roomStepOKL(e, tx, ty, lv, final) {
           if (tx < 0 || ty < 0 || tx >= ROOM_GW || ty >= ROOM_GH) return false;
-          var st = roomState[ty * ROOM_GW + tx];
+          var st = roomStateArr(lv ? 1 : 0)[ty * ROOM_GW + tx];
           if (st === 0) return false;
           if (st === 3 && !final) return false;
-          if (roomTileStopped(tx, ty, e)) return false;
+          if (roomTileStopped(tx, ty, e, lv)) return false;
           return true;
         }
+        function roomStepOK(e, tx, ty, final) { return roomStepOKL(e, tx, ty, e.lv ? 1 : 0, final); }
         /* ---------- A* estilo Lubba: 8 direções, diagonal custa 2,
            heurística de distância ao quadrado; assento só entra como
            destino final; se o destino não é alcançável, usa o tile
            válido mais perto dele ---------- */
         function roomAStar(sx, sy, tx, ty, ent) {
+          var slv = ent && ent.lv ? 1 : 0;
+          var tlv = ent && typeof ent.tlv === "number" ? ent.tlv : slv;
           var occ = roomOccSet(ent);
-          function finalOK(x, y) {
+          function stAt(lv, x, y) { return roomStateArr(lv)[y * ROOM_GW + x]; }
+          function finalOK(lv, x, y) {
             if (x < 0 || y < 0 || x >= ROOM_GW || y >= ROOM_GH) return false;
-            var idx = y * ROOM_GW + x;
-            return roomState[idx] !== 0 && !occ[idx];
+            return stAt(lv, x, y) !== 0 && !occ[(lv ? 100000 : 0) + y * ROOM_GW + x];
           }
-          if (!finalOK(tx, ty)) {
+          if (!finalOK(tlv, tx, ty)) {
             var found = null;
             for (var r = 1; r <= 6 && !found; r++)
               for (var yy = ty - r; yy <= ty + r && !found; yy++)
                 for (var xx = tx - r; xx <= tx + r; xx++)
-                  if (Math.max(Math.abs(xx - tx), Math.abs(yy - ty)) === r && finalOK(xx, yy)) { found = { x: xx, y: yy }; break; }
+                  if (Math.max(Math.abs(xx - tx), Math.abs(yy - ty)) === r && finalOK(tlv, xx, yy)) { found = { x: xx, y: yy }; break; }
             if (!found) return null;
             tx = found.x; ty = found.y;
           }
-          if (tx === sx && ty === sy) return [];
-          var start = sy * ROOM_GW + sx, goal = ty * ROOM_GW + tx;
+          if (tx === sx && ty === sy && tlv === slv) return [];
+          var W1 = 100000;
+          var start = slv * W1 + sy * ROOM_GW + sx, goal = tlv * W1 + ty * ROOM_GW + tx;
           var came = {}, gs = {}, fs = {}, closed = {}, inOpen = {}, open = [start], guard = 0;
-          function heur(i) { var dx = (i % ROOM_GW) - tx, dy = Math.floor(i / ROOM_GW) - ty; return dx * dx + dy * dy; }
+          function heur(i) { var m = i % W1, dx = (m % ROOM_GW) - tx, dy = Math.floor(m / ROOM_GW) - ty; return dx * dx + dy * dy; }
           gs[start] = 0; fs[start] = heur(start); inOpen[start] = 1;
-          while (open.length && guard++ < 40000) {
+          while (open.length && guard++ < 60000) {
             var bi = 0;
             for (var i = 1; i < open.length; i++) if ((fs[open[i]] || 1e18) < (fs[open[bi]] || 1e18)) bi = i;
             var cur = open.splice(bi, 1)[0];
             inOpen[cur] = 0;
             if (cur === goal) {
               var path = [], n = goal;
-              while (n !== start) { path.push({ x: n % ROOM_GW, y: Math.floor(n / ROOM_GW) }); n = came[n]; }
+              while (n !== start) { var mm = n % W1; path.push({ x: mm % ROOM_GW, y: Math.floor(mm / ROOM_GW), lv: Math.floor(n / W1) }); n = came[n]; }
               path.reverse();
               return path;
             }
             closed[cur] = 1;
-            var cx = cur % ROOM_GW, cy = Math.floor(cur / ROOM_GW);
-            for (var d = 0; d < 8; d++) {
-              var dx = ROOM_DIRS[d][0], dy = ROOM_DIRS[d][1];
-              var nx = cx + dx, ny = cy + dy;
+            var clv = Math.floor(cur / W1), cm = cur % W1, cx = cm % ROOM_GW, cy = Math.floor(cm / ROOM_GW);
+            var cand = [], d;
+            for (d = 0; d < 8; d++) cand.push([cx + ROOM_DIRS[d][0], cy + ROOM_DIRS[d][1], clv, ROOM_DIRS[d][0], ROOM_DIRS[d][1]]);
+            /* a ESCADA liga os níveis: do tile da escada (térreo) sobe para a borda frontal do mezanino (x8–9, y7); de lá, desce de volta */
+            if (clv === 0 && roomIsStair(cx, cy)) cand.push([cx, ROOM_MEZZ.y1, 1, 0, -1]);
+            if (clv === 1 && cy === ROOM_MEZZ.y1 && (cx === 8 || cx === 9)) cand.push([cx, ROOM_MEZZ.y1 + 1, 0, 0, 1]);
+            for (var ci = 0; ci < cand.length; ci++) {
+              var nx = cand[ci][0], ny = cand[ci][1], nlv = cand[ci][2], dx = cand[ci][3], dy = cand[ci][4];
               if (nx < 0 || ny < 0 || nx >= ROOM_GW || ny >= ROOM_GH) continue;
-              var ni = ny * ROOM_GW + nx;
+              var ni = nlv * W1 + ny * ROOM_GW + nx;
               if (closed[ni]) continue;
-              var st = roomState[ni], isGoal = ni === goal;
+              var st = stAt(nlv, nx, ny), isGoal = ni === goal;
               if (st === 0) continue;
               if (st === 3 && !isGoal) continue;         /* assento: só como último passo */
-              if (occ[ni]) continue;                     /* parado não bloqueia o plano, mas não é destino nem passagem no cálculo */
-              if (dx !== 0 && dy !== 0 && roomState[cy * ROOM_GW + nx] === 0 && roomState[ny * ROOM_GW + cx] === 0) continue;   /* não corta o canto entre dois móveis */
+              if (occ[ni]) continue;
+              if (nlv === clv && dx !== 0 && dy !== 0 && stAt(clv, nx, cy) === 0 && stAt(clv, cx, ny) === 0) continue;   /* não corta o canto entre dois móveis */
               var tg = (gs[cur] || 0) + (dx !== 0 && dy !== 0 ? 2 : 1);
               if (gs[ni] == null || tg < gs[ni]) {
                 came[ni] = cur; gs[ni] = tg; fs[ni] = tg + heur(ni);
@@ -4686,15 +4774,20 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function roomEntStartStep(e) {
           var n = e.path[0];
           var final = e.path.length === 1;
-          if (!roomStepOK(e, n.x, n.y, final)) { e.path = null; return; }   /* caminho invalidou no meio: para onde está, sem teleportar */
+          var nlv = typeof n.lv === "number" ? n.lv : (e.lv ? 1 : 0);
+          if (!roomStepOKL(e, n.x, n.y, nlv, final)) { e.path = null; return; }   /* caminho invalidou no meio: para onde está, sem teleportar */
           e.path.shift();
           e.dir = roomDirFromStep(n.x - e.gx, n.y - e.gy);
           e.fromX = e.x; e.fromY = e.y;
-          e.toX = n.x + 0.5; e.toY = n.y + 0.5; e.toGX = n.x; e.toGY = n.y;
+          e.toX = n.x + 0.5; e.toY = n.y + 0.5; e.toGX = n.x; e.toGY = n.y; e.toLv = nlv;
           e.stepP = 0; e.stepping = true;
         }
         function roomEntUpdate(e, dt) {
           e.moving = false;
+          /* v67 · o Z de desenho desliza até o nível atual (a rampa
+             da escada interpola a subida/descida entre os andares) */
+          var tzNow = roomEntTargetZ(e);
+          if (e.zr == null) e.zr = tzNow; else e.zr += (tzNow - e.zr) * Math.min(1, dt * 7);
           if (e.sit >= 0) { e.x = e.gx + 0.5; e.y = e.gy + 0.5; return; }
           /* v65 · ANDAR FLUIDO igual ao Harcal Online: o deslize entre
              tiles é LINEAR (velocidade constante, sem o para-e-arranca
@@ -4711,7 +4804,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             e.stepP += adv / stepDur;
             remain -= adv;
             if (e.stepP >= 1) {
-              e.x = e.toX; e.y = e.toY; e.gx = e.toGX; e.gy = e.toGY; e.stepping = false;
+              e.x = e.toX; e.y = e.toY; e.gx = e.toGX; e.gy = e.toGY; e.stepping = false; e.lv = e.toLv != null ? e.toLv : e.lv; e.toLv = null;
               if ((!e.path || !e.path.length) && e.onArrive) e.onArrive(e);
             } else {
               e.x = e.fromX + (e.toX - e.fromX) * e.stepP;   /* linear: velocidade constante, sem tranco */
@@ -4762,11 +4855,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            EFEITOS: fx_portal fixo no tile da porta/spawn; corações e
            auras aparecem de vez em quando sobre alguns moradores. */
         var ROOM_PET_DEFS = [
-          /* v65 · SÓ 3 pets passeando (pedido do Igor): um no lounge,
-             um na grama do lago e um no deck da piscina */
-          { id: "gato_preto", label: "Gato preto", hx: 13, hy: 11, r: 3 },
-          { id: "coelho_branco", label: "Coelho branco", hx: 9, hy: 12, r: 2 },
-          { id: "cachorro_caramelo", label: "Cachorro caramelo", hx: 18, hy: 14, r: 2 }
+          /* v67 · SÓ 3 pets passeando, um por área da externa */
+          { id: "gato_preto", label: "Gato preto", hx: 20, hy: 16, r: 3 },
+          { id: "coelho_branco", label: "Coelho branco", hx: 33, hy: 24, r: 2 },
+          { id: "cachorro_caramelo", label: "Cachorro caramelo", hx: 8, hy: 22, r: 2 }
         ];
         var roomPets = [];
         function roomPetPick(p) {
@@ -4789,7 +4881,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
         }
         function roomDrawPet(p) {
-          var pt = roomIso(p.x, p.y);
+          var pt = roomIso(p.x, p.y, p.zr || 0);
           roomR(pt.x - 8, pt.y - 2, 16, 4, "rgba(0,0,0,.15)");
           var pre = "pet_" + p.def.id + "_", key, flip = false;
           if (p.moving) { key = pre + (Math.floor(p.phase) % 2 === 0 ? "andando1" : "andando2"); flip = (p.dir === 5 || p.dir === 6 || p.dir === 7); }
@@ -4839,81 +4931,30 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           c.imageSmoothingEnabled = false;
           /* fundo escuro fora do piso */
           roomR(0, 0, ROOM_W, ROOM_H, "#171208");
-          /* CHÃO: um losango 64×32 por tile, com o piso da zona;
-             os tiles de água ganham uma base azul (os quadros
-             animados entram por cima, a cada frame) */
-          var waterSet = {};
-          ROOM_WATER_TILES.forEach(function (t) { waterSet[t[1] * ROOM_GW + t[0]] = 1; });
+          /* CHÃO: o sprite de piso de cada tile do layout (52×30), ancorado pelo pivô */
           for (var gy = 0; gy < ROOM_GH; gy++) for (var gx = 0; gx < ROOM_GW; gx++) {
-            var ctr = roomIso(gx + 0.5, gy + 0.5);
-            if (waterSet[gy * ROOM_GW + gx]) {
-              c.fillStyle = "#1d5f8a";
-              c.beginPath(); c.moveTo(ctr.x, ctr.y - 16); c.lineTo(ctr.x + 32, ctr.y); c.lineTo(ctr.x, ctr.y + 16); c.lineTo(ctr.x - 32, ctr.y); c.closePath(); c.fill();
-              continue;
-            }
-            var key = roomFloorKey(gx, gy), img = ROOM_SPRITES[key];
-            if (roomSpriteReady(img)) c.drawImage(img, Math.round(ctr.x - 32), Math.round(ctr.y - 16));
-            else { c.fillStyle = "#8a5a30"; c.beginPath(); c.moveTo(ctr.x, ctr.y - 16); c.lineTo(ctr.x + 32, ctr.y); c.lineTo(ctr.x, ctr.y + 16); c.lineTo(ctr.x - 32, ctr.y); c.closePath(); c.fill(); }
+            var ctr = roomIso(gx + 0.5, gy + 0.5), key = roomFloorKey(gx, gy), img = ROOM_SPRITES[key], m = ROOM_META[key];
+            if (roomSpriteReady(img) && m) c.drawImage(img, Math.round(ctr.x + 32 - m[2]), Math.round(ctr.y - m[3]));
+            else { c.fillStyle = "#5d7a3a"; c.beginPath(); c.moveTo(ctr.x, ctr.y - 16); c.lineTo(ctr.x + 32, ctr.y); c.lineTo(ctr.x, ctr.y + 16); c.lineTo(ctr.x - 32, ctr.y); c.closePath(); c.fill(); }
           }
-          /* tapetes, plataformas e caminhos sobre o piso */
-          ROOM_FLOOR_OVERLAYS.forEach(function (o) {
-            var oimg = ROOM_SPRITES[o.key];
-            if (!roomSpriteReady(oimg)) return;
-            var p = roomIso(o.gx, o.gy);
-            c.drawImage(oimg, Math.round(p.x), Math.round(p.y));
-          });
-          /* PAREDES DO FUNDO: segmentos de 1 tile nas bordas gy=0
-             (direita) e gx=0 (esquerda), do fundo para a frente,
-             com o canto no vértice; a decoração (janelões, porta,
-             quadros, neon fixo, prateleira…) entra por cima nos
-             seus trechos */
-          function wallDecor(wall, at, span, dkey) {
-            var dimg = ROOM_SPRITES[dkey];
-            if (!roomSpriteReady(dimg)) return;
-            var mid = wall === "R" ? roomIso(at + span / 2, 0) : roomIso(0, at + span / 2);
-            var h = dimg.naturalHeight;
-            var top = h >= 128 ? mid.y - h : mid.y - 128 + (128 - h) / 2;
-            c.drawImage(dimg, Math.round(mid.x - dimg.naturalWidth / 2), Math.round(top));
-          }
-          /* v64 · parede2_*: MESMA função de desenho de antes (âncora
-             (32,128) = meio da aresta de fundo do tile) — o que muda
-             é a arte, agora um paralelogramo no plano iso que encaixa
-             exato no vizinho, sem buraco nem sobra */
-          var corner = ROOM_SPRITES.parede2_canto, cp = roomIso(0, 0);
-          if (roomSpriteReady(corner)) c.drawImage(corner, Math.round(cp.x - 32), Math.round(cp.y - 128));
-          for (var lx = 0; lx < ROOM_GW; lx++) {   /* parede direita (borda gy=0) */
-            var wimg = ROOM_SPRITES[ROOM_WALL_SEG_R[lx] || "parede2_direita"], mid = roomIso(lx + 0.5, 0);
-            if (roomSpriteReady(wimg)) c.drawImage(wimg, Math.round(mid.x - 32), Math.round(mid.y - 128));
-            else roomR(mid.x - 32, mid.y - 128, 64, 128, "#e8dcc0");
-          }
-          for (var ly = 1; ly < ROOM_GH; ly++) {   /* parede esquerda (borda gx=0) */
-            var limg = ROOM_SPRITES[ROOM_WALL_SEG_L[ly] || "parede2_esquerda"], lmid = roomIso(0, ly + 0.5);
-            if (roomSpriteReady(limg)) c.drawImage(limg, Math.round(lmid.x - 32), Math.round(lmid.y - 128));
-            else roomR(lmid.x - 32, lmid.y - 128, 64, 128, "#e8dcc0");
-          }
-          ROOM_WALL_DECOR.forEach(function (wd) { wallDecor(wd.wall, wd.at, wd.span, wd.key); });
-          /* meias-paredes divisórias, na mesma âncora dos segmentos */
-          ROOM_DIVIDERS.forEach(function (dv) {
-            var dimg = ROOM_SPRITES[dv.plane === "R" ? "parede2_meia_dir" : "parede2_meia_esq"];
-            if (!roomSpriteReady(dimg)) return;
-            var dmid = dv.plane === "R" ? roomIso(dv.at + 0.5, dv.gy) : roomIso(dv.gx, dv.at + 0.5);
-            c.drawImage(dimg, Math.round(dmid.x - 32), Math.round(dmid.y - 128));
+          /* PAREDES DAS BORDAS DO FUNDO (gy=0 e gx=0) e a decoração
+             delas (portas de vidro do loft, quadros, neons, estátua):
+             camada de trás, atrás de tudo o mais */
+          ROOM_STATIC_WALLS.forEach(function (f) {
+            var wimg = ROOM_SPRITES[f.key], wm = ROOM_META[f.key];
+            if (!roomSpriteReady(wimg) || !wm) return;
+            var a = roomIso(f.gx + f.w - 0.5, f.gy + f.h - 0.5, 0);
+            c.drawImage(wimg, Math.round(a.x + 32 - wm[2]), Math.round(a.y - wm[3]));
           });
           roomCtx = prevCtx;
           roomStaticDirty = false;
         }
         /* peças de parede/decor ANIMADAS desenhadas a cada frame:
-           tiles de água, neon da caneca (flicker) — os varais de
-           luzes entram na passada das coberturas, no roomDraw */
+           o portal de energia do spawn (a água e os neons do mapa
+           novo são sprites comuns do layout) */
         function roomDrawWallAnim() {
           var c = roomCtx;
-          var wk = roomAnimKey(["ext_tile_agua1", "ext_tile_agua2", "ext_tile_agua3"], 600, "loop", 0);
-          var wimg = ROOM_SPRITES[wk];
-          if (roomSpriteReady(wimg)) ROOM_WATER_TILES.forEach(function (t) {
-            var ctr = roomIso(t[0] + 0.5, t[1] + 0.5);
-            c.drawImage(wimg, Math.round(ctr.x - 32), Math.round(ctr.y - 16));
-          });
-          /* v64 · portal de energia no tile da porta/spawn */
+
           var pimg = ROOM_SPRITES.fx_portal;
           if (roomSpriteReady(pimg)) {
             var pp = roomIso(ROOM_SPAWN.gx + 0.5, ROOM_SPAWN.gy + 0.5);
@@ -5046,28 +5087,29 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         /* posição do fix_quadro_btc na parede: mesma conta do
            wallDecor (âncora = centro do canvas em (mid.x, mid.y-64)) */
         function roomBoardPos() {
-          var mid = roomIso(ROOM_BOARD.at, 0);
-          return { x: Math.round(mid.x - 64), y: Math.round(mid.y - 120), mid: mid };
+          var a = roomIso(ROOM_BOARD.gx + 0.5, ROOM_BOARD.gy + 0.5, 0);
+          var m = ROOM_META.sala_quadro_grafico;
+          return { x: Math.round(a.x + 32 - m[2]), y: Math.round(a.y - m[3]), mid: a };
         }
         function roomDrawBoard() {
-          var bp = roomBoardPos(), c = roomCtx, img = ROOM_SPRITES.fix_quadro_btc;
+          var bp = roomBoardPos(), c = roomCtx, img = ROOM_SPRITES.sala_quadro_grafico;
           var bx = bp.x, by = bp.y;
-          /* sombra do quadro na parede + o sprite no plano iso */
-          roomR(bx - 3, by + 4, 134, 112, "rgba(0,0,0,.28)");
           if (roomSpriteReady(img)) c.drawImage(img, bx, by);
-          else roomR(bx, by, 128, 112, "#8a6a20");
-          /* conteúdo da tela (cabeçalho + velas) num canvas fora da
-             tela de 152×76 (2× o paralelogramo de 76×38 do sprite) */
+          else roomR(bx, by, 75, 107, "#8a6a20");
+          /* conteúdo da tela (cabeçalho + velas) num canvas fora da tela de 152×76 */
           if (!roomBoardCanvas) { roomBoardCanvas = document.createElement("canvas"); roomBoardCanvas.width = 152; roomBoardCanvas.height = 76; }
           var prevCtx = roomCtx;
           roomCtx = roomBoardCanvas.getContext("2d");
           roomCtx.clearRect(0, 0, 152, 76);
           roomBoardContent(0, 0, 152, 76);
           roomCtx = prevCtx;
-          /* shear: (px,py) do canvas → TL + px/152·(76,38) + py/76·(0,38) */
+          /* a área do gráfico do sprite é o paralelogramo de cantos
+             TL(15,23) TR(57,32) BR(57,63) BL(15,53) no canvas 75×107
+             (medido na arte): o conteúdo entra com a transformação
+             afim dos 4 cantos e acompanha o plano do quadro */
           c.save();
-          c.translate(bx + 26, by + 18);
-          c.transform(0.5, 0.25, 0, 0.5, 0, 0);
+          c.translate(bx + 15, by + 23);
+          c.transform(42 / 152, 9 / 152, 0, 30 / 76, 0, 0);
           c.imageSmoothingEnabled = true;
           c.drawImage(roomBoardCanvas, 0, 0);
           c.restore();
@@ -5077,12 +5119,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (fa > 0) {
             c.strokeStyle = "rgba(61,220,132," + (fa * 0.85).toFixed(3) + ")"; c.lineWidth = 2;
             c.beginPath();
-            c.moveTo(bx + 24, by + 16); c.lineTo(bx + 104, by + 54); c.lineTo(bx + 104, by + 96); c.lineTo(bx + 24, by + 58); c.closePath();
+            c.moveTo(bx + 15, by + 23); c.lineTo(bx + 57, by + 32); c.lineTo(bx + 57, by + 63); c.lineTo(bx + 15, by + 53); c.closePath();
             c.stroke();
           }
           roomHits.push({
-            x: bx, y: by, w: 128, h: 112, wide: true, board: true,
-            title: "Quadro da parede · Bitcoin ao vivo (Binance)",
+            x: bx, y: by, w: 75, h: 107, wide: true, board: true,
+            title: "Quadro do gráfico · Bitcoin ao vivo (Binance)",
             text: roomBoardTipText() + " · Velas de 1 minuto do BTC/USDC na Binance, ao vivo" + (bnLive ? "." : " (Binance indisponível agora — mostrando as velas coletadas pelo painel).")
           });
         }
@@ -5521,24 +5563,22 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            da base), e a ordenação por profundidade (gx + gy) é feita
            no roomDraw — quem está atrás aparece atrás. */
         function roomDrawItem(f) {
-          /* peça animada (palmeira, piscina, lago, cachoeira, planta
-             tropical): troca o quadro na cadência do inventário */
-          var key = f.key;
-          if (f.anim && f.anim !== "fish") key = roomAnimKey(f.anim.frames, f.anim.period, "loop", f.anim.off);
-          var img = ROOM_SPRITES[key];
-          var ctr = roomIso(f.gx + f.w / 2, f.gy + f.h / 2);
-          var front = roomIso(f.gx + f.w, f.gy + f.h);
-          if (roomSpriteReady(img)) {
-            var nw = img.naturalWidth, nh = img.naturalHeight;
-            roomCtx.drawImage(img, Math.round(ctr.x - nw / 2), Math.round(front.y - nh + 4));
-            if (f.coin) roomDrawPriceTag(ctr.x, front.y - nh - 22, f.coin);
-            if (f.anim === "fish") roomDrawFish(ctr.x, front.y);
+          /* v67 · desenho pela spec do Igor: o sprite entra no
+             tamanho natural, com o PIVÔ do JSON de metadados sobre
+             o centro do tile FRONTAL da pegada (+32 no X, como na
+             prévia aprovada) e a altura do nível (z) aplicada */
+          var img = ROOM_SPRITES[f.key], m = ROOM_META[f.key];
+          var a = roomIso(f.gx + f.w - 0.5, f.gy + f.h - 0.5, f.z || 0);
+          if (roomSpriteReady(img) && m) {
+            var dx = Math.round(a.x + 32 - m[2]), dy = Math.round(a.y - m[3]);
+            roomCtx.drawImage(img, dx, dy);
+            if (f.coin) roomDrawPriceTag(a.x, dy - 24, f.coin);   /* preço flutuante do BTC sobre a estação com PC */
+            roomHits.push({ x: dx, y: dy, w: m[0], h: m[1], title: f.name, text: f.coin ? roomCoinTipText(f.coin) : (f.status || "") });
           } else {
-            roomR(ctr.x - 28, front.y - 52, 56, 52, "#8a5a30");
-            if (f.coin) roomDrawPriceTag(ctr.x, front.y - 74, f.coin);
+            roomR(a.x - 28, a.y - 52, 56, 52, "#8a5a30");
+            if (f.coin) roomDrawPriceTag(a.x, a.y - 74, f.coin);
+            roomHits.push({ x: a.x - 28, y: a.y - 52, w: 56, h: 52, title: f.name, text: f.status || "" });
           }
-          var hw = roomSpriteReady(img) ? img.naturalWidth : 112, hh = roomSpriteReady(img) ? img.naturalHeight : 112;
-          roomHits.push({ x: ctr.x - hw / 2, y: front.y - hh, w: hw, h: hh + 4, title: f.name, text: f.coin ? roomCoinTipText(f.coin) : f.status });
         }
         /* peixinhos do aquário, desenhados por código dentro do
            vidro: três peixes coloridos indo e voltando sem parar */
@@ -5556,8 +5596,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function roomDrawNpc(n) {
           var skin = mpSkinById(n.skin);
-          var p = roomIso(n.x, n.y);
-          n.tagTop = roomDrawFigure(n.x, n.y, skin, n.dir, false, 0, n.sit ? n.dir : -1);
+          var p = roomIso(n.x, n.y, n.z || 0);
+          n.tagTop = roomDrawFigure(n.x, n.y, skin, n.dir, false, 0, n.sit ? n.dir : -1, 0, n.z || 0);
           n.sx = p.x;
           /* v64 · efeito ocasional sobre o morador (corações/auras):
              aparece por ~3,5 s a cada ~9 s, com fade nas pontas */
@@ -5590,17 +5630,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             f = roomOverEnts[i].item;
             img = ROOM_SPRITES[f.key];
             if (!roomSpriteReady(img)) continue;
-            ctr = roomIso(f.gx + f.w / 2, f.gy + f.h / 2);
-            front = roomIso(f.gx + f.w, f.gy + f.h);
-            roomCtx.drawImage(img, Math.round(ctr.x - img.naturalWidth / 2), Math.round(front.y - img.naturalHeight + 4));
+            var om = ROOM_META[f.key];
+            if (!om) continue;
+            var oa = roomIso(f.gx + f.w - 0.5, f.gy + f.h - 0.5, f.z || 0);
+            roomCtx.drawImage(img, Math.round(oa.x + 32 - om[2]), Math.round(oa.y - om[3]));
           }
-          ROOM_AERIAL.forEach(function (a) {
-            var key = roomAnimKey(["ext_varal_luzes1", "ext_varal_luzes2"], 1000, "loop", a.gx * 137);
-            var vimg = ROOM_SPRITES[key];
-            if (!roomSpriteReady(vimg)) return;
-            var p = roomIso(a.gx + 2, a.gy);
-            roomCtx.drawImage(vimg, Math.round(p.x - 128), Math.round(p.y + a.yOff));
-          });
         }
         /* ---------- v61 · SALA SOCIAL MULTIPLAYER (clima de Habbo) ----------
            A sala virou um quarto social: quem entra com o Google pode
@@ -5720,12 +5754,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         /* clique com o mouse no chão (só PC): A* até o tile clicado
            — se for um assento, o caminho termina nele e o
            personagem senta ao chegar (onArrive cuida disso) */
-        function mpTapWalk(wx, wy) {
+        function mpTapWalk(wx, wy, lv) {
           if (!mp.me) return;
           var tx = Math.floor(wx), ty = Math.floor(wy);
-          if (tx === mp.me.gx && ty === mp.me.gy) return;
+          if (tx === mp.me.gx && ty === mp.me.gy && (lv ? 1 : 0) === (mp.me.lv ? 1 : 0)) return;
           /* montado e clicou num assento: desmonta aqui e vai a pé */
-          if (mp.me.mount && roomState[ty * ROOM_GW + tx] === 3) mpDismount(false);
+          if (mp.me.mount && roomStateArr(lv ? 1 : 0)[ty * ROOM_GW + tx] === 3) mpDismount(false);
+          mp.me.tlv = lv ? 1 : 0;   /* o A* roteia pela escada quando o destino é o outro andar */
           var path = roomAStar(mp.me.gx, mp.me.gy, tx, ty, mp.me);
           if (path && path.length) { mp.me.sit = -1; mp.me.path = path; }
         }
@@ -5775,9 +5810,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               var dgx = Math.max(-1, Math.min(1, svy + svx));
               var dgy = Math.max(-1, Math.min(1, svy - svx));
               var tx = me.gx + dgx, ty = me.gy + dgy;
-              if (roomStepOK(me, tx, ty, true)) { me.sit = -1; me.path = [{ x: tx, y: ty }]; }
-              else if (dgx && roomStepOK(me, me.gx + dgx, me.gy, true)) { me.sit = -1; me.path = [{ x: me.gx + dgx, y: me.gy }]; }
-              else if (dgy && roomStepOK(me, me.gx, me.gy + dgy, true)) { me.sit = -1; me.path = [{ x: me.gx, y: me.gy + dgy }]; }
+              /* v67 · teclado/joystick na escada: do tile da escada o passo para o norte entra no mezanino; da borda dele, o passo para o sul desce */
+              var tlv = me.lv ? 1 : 0;
+              if (!me.lv && roomIsStair(me.gx, me.gy) && tx === me.gx && ty === ROOM_MEZZ.y1) tlv = 1;
+              if (me.lv && me.gy === ROOM_MEZZ.y1 && (me.gx === 8 || me.gx === 9) && tx === me.gx && ty === ROOM_MEZZ.y1 + 1) tlv = 0;
+              if (roomStepOKL(me, tx, ty, tlv, true)) { me.sit = -1; me.path = [{ x: tx, y: ty, lv: tlv }]; }
+              else if (dgx && roomStepOK(me, me.gx + dgx, me.gy, true)) { me.sit = -1; me.path = [{ x: me.gx + dgx, y: me.gy, lv: me.lv ? 1 : 0 }]; }
+              else if (dgy && roomStepOK(me, me.gx, me.gy + dgy, true)) { me.sit = -1; me.path = [{ x: me.gx, y: me.gy + dgy, lv: me.lv ? 1 : 0 }]; }
               else if (me.sit < 0) me.dir = roomDirFromStep(dgx, dgy);   /* encostou: só vira o corpo */
             }
           }
@@ -5785,7 +5824,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           /* v64 · montaria: sair da área externa desmonta (a montaria
              volta para o lugar dela); caminho até a montaria que
              invalidou no meio cancela a intenção de montar */
-          if (me.mount) { var mfk = roomFloorKey(me.gx, me.gy); if (me.gy < 5 || mfk === "tile_chao_madeira" || mfk === "quarto_tile_cinza") mpDismount(true); }   /* v65 · montaria é só da área externa: escritório, bar e lounge desmontam */
+          if (me.mount && me.gy < 5) mpDismount(true);   /* montaria é só da área externa */
           if (me.pendingMount && !me.stepping && (!me.path || !me.path.length)) me.pendingMount = null;
           mpWritePresence(false);
         }
@@ -5806,7 +5845,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             }
             roomEntUpdate(o, dt);
             if (o.sitWanted && !o.stepping && (!o.path || !o.path.length) && o.gx === o.tx && o.gy === o.ty) {
-              var sd = roomSeatDir[o.gy * ROOM_GW + o.gx];
+              var sd = roomSeatArr(o.lv ? 1 : 0)[o.gy * ROOM_GW + o.gx];
               o.sit = sd >= 0 ? sd : o.dir;
               o.dir = o.sit;
             }
@@ -5817,7 +5856,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            o alvo é o ponto do personagem JÁ PROJETADO na tela */
         function mpFollowCam(dt) {
           if (!mp.me) return;
-          var p = roomIso(mp.me.x, mp.me.y);
+          var p = roomIso(mp.me.x, mp.me.y, mp.me.zr || 0);
           var vw = ROOM_VW / roomCam.zoom, vh = ROOM_VH / roomCam.zoom;
           var tx = p.x - vw / 2, ty = p.y - vh / 2 - 30;
           var f = Math.min(1, dt * 4.5);
@@ -5830,7 +5869,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var targetW = ROOM_VH > ROOM_VW ? 470 : 720;   /* retrato (celular) enquadra mais perto; paisagem (PC) mostra mais sala */
           roomCam.zoom = Math.max(0.8, Math.min(2.6, ROOM_VW / targetW));
           if (roomCfg.zoom) roomCam.zoom = roomCfg.zoom;   /* v65 · zoom salvo nas configurações manda na entrada */
-          var p = roomIso(mp.me.x, mp.me.y);
+          var p = roomIso(mp.me.x, mp.me.y, mp.me.zr || 0);
           var vw = ROOM_VW / roomCam.zoom, vh = ROOM_VH / roomCam.zoom;
           roomCam.x = p.x - vw / 2;
           roomCam.y = p.y - vh / 2 - 30;
@@ -5842,8 +5881,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            O kit tem frente/costas/lado + 2 quadros de andar de
            frente: N e NO usam costas, S/SE usam os quadros de andar
            de frente, E/NE usam o lado espelhado, O/SO o lado normal */
-        function roomDrawFigure(x, y, skin, dir, moving, phase, sit, yOff) {
-          var p = roomIso(x, y);
+        function roomDrawFigure(x, y, skin, dir, moving, phase, sit, yOff, z) {
+          var p = roomIso(x, y, z || 0);
           var topY = p.y - 128;
           roomR(p.x - 11, p.y - 2, 22, 5, "rgba(0,0,0,.18)");   /* sombra no chão */
           var c = roomCtx, img, key, flip = false;
@@ -5934,13 +5973,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function roomDrawPerson(e) {
           var p = e.p, skin = mpSkinById(p.skin);
-          var sp = roomIso(p.x, p.y);
+          var sp = roomIso(p.x, p.y, p.zr || 0);
           p.sx = sp.x;
           /* v64 · montado: a montaria entra EMBAIXO e o personagem é
              desenhado sobre a sela (corpo 50 px acima dos pés) */
           var mount = e.me && mp.me ? mp.me.mount : null;
           if (mount) roomDrawMountSprite(p.x, p.y, mount.def.id, p.dir, p.moving, p.phase);
-          var topY = roomDrawFigure(p.x, p.y, skin, p.dir, p.moving, p.phase, mount ? -1 : p.sit, mount ? -50 : 0);
+          var topY = roomDrawFigure(p.x, p.y, skin, p.dir, p.moving, p.phase, mount ? -1 : p.sit, mount ? -50 : 0, p.zr || 0);
           p.tagTop = roomDrawNameTag(sp.x, topY, p.name, !!e.me);
           roomHits.push({ x: sp.x - 30, y: sp.y - 128, w: 60, h: 130, title: p.name, text: e.me ? "é você, andando pelo mapa" : "visitante conversando no mapa" });
         }
@@ -5966,11 +6005,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var mpLastSavedPos = "";
         function mpSavePos() {
           if (!fbDb || !mp.user || !mp.me || !mp.char) return;
-          var key = mp.me.gx + "," + mp.me.gy;
+          var key = mp.me.gx + "," + mp.me.gy + "," + (mp.me.lv ? 1 : 0);
           if (key === mpLastSavedPos) return;
           mpLastSavedPos = key;
-          mp.char.x = mp.me.gx + 0.5; mp.char.y = mp.me.gy + 0.5;
-          try { fbDb.collection("painelChars").doc(mp.user.uid).set({ x: mp.char.x, y: mp.char.y }, { merge: true }).catch(function () {}); } catch (e) {}
+          mp.char.x = mp.me.gx + 0.5; mp.char.y = mp.me.gy + 0.5; mp.char.lv = mp.me.lv ? 1 : 0;
+          try { fbDb.collection("painelChars").doc(mp.user.uid).set({ x: mp.char.x, y: mp.char.y, lv: mp.char.lv }, { merge: true }).catch(function () {}); } catch (e) {}
         }
         /* ---------- presença e chat (Firestore do próprio site) ---------- */
         function mpLeavePresenceFor(uid) {
@@ -5982,7 +6021,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var now = Date.now();
           /* a presença carrega o TILE lógico (gx, gy) e o estado —
              quem recebe anda até lá com o motor de passos local */
-          var key = mp.me.gx + "," + mp.me.gy + "," + mp.me.dir + "," + (mp.me.moving ? 1 : 0) + "," + (mp.me.sit >= 0 ? 1 : 0);
+          var key = mp.me.gx + "," + mp.me.gy + "," + mp.me.dir + "," + (mp.me.moving ? 1 : 0) + "," + (mp.me.sit >= 0 ? 1 : 0) + "," + (mp.me.lv ? 1 : 0);
           if (!force) {
             if (now - mp.lastWrite < 150) return;
             if (key === mp.lastPosKey && now - mp.lastWrite < 4000) return;
@@ -5991,7 +6030,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           try {
             fbDb.collection("painelPresence").doc(mp.user.uid).set({
               name: mp.me.name, skin: mp.me.skin,
-              x: mp.me.gx + 0.5, y: mp.me.gy + 0.5,
+              x: mp.me.gx + 0.5, y: mp.me.gy + 0.5, lv: mp.me.lv ? 1 : 0,
               dir: mp.me.dir, moving: mp.me.moving ? 1 : 0, sit: mp.me.sit >= 0 ? 1 : 0,
               ts: firebase.firestore.FieldValue.serverTimestamp()
             }).catch(function () {});
@@ -6016,12 +6055,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 if (!o) {
                   o = mp.others[uid] = roomMakeEnt({ uid: uid, name: d2.name || "Visitante", skin: d2.skin || "afro", x: d2.x, y: d2.y, dir: dirN, phase: Math.random() * 6 });
                   o.tx = o.gx; o.ty = o.gy; o.repathAt = 0; o.sitWanted = false;
-                  if (d2.sit) { var sd0 = roomSeatDir[o.gy * ROOM_GW + o.gx]; o.sit = sd0 >= 0 ? sd0 : o.dir; o.dir = o.sit; o.sitWanted = true; }
+                  o.tlv = d2.lv === 1 ? 1 : (d2.lv == null && roomInMezz(o.gx, o.gy) ? 1 : 0); o.lv = o.tlv; o.zr = o.tlv ? ROOM_MEZZ.z : 0;
+                  if (d2.sit) { var sd0 = roomSeatArr(o.lv ? 1 : 0)[o.gy * ROOM_GW + o.gx]; o.sit = sd0 >= 0 ? sd0 : o.dir; o.dir = o.sit; o.sitWanted = true; }
                 }
                 o.name = d2.name || o.name;
                 o.skin = d2.skin || o.skin;
                 o.tx = Math.max(0, Math.min(ROOM_GW - 1, Math.floor(d2.x)));
                 o.ty = Math.max(0, Math.min(ROOM_GH - 1, Math.floor(d2.y)));
+                if (d2.lv === 1) o.tlv = 1; else if (d2.lv === 0) o.tlv = 0;
                 if (!o.stepping && (!o.path || !o.path.length)) o.dir = dirN;
                 o.sitWanted = !!d2.sit;
                 o.docTs = d2.ts && typeof d2.ts.toMillis === "function" ? d2.ts.toMillis() : now;
@@ -6150,12 +6191,16 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           /* spawn na PORTA da parede direita; a posição salva só
              vale se o tile existir na grade nova e não for móvel —
              posição antiga (da grade 14×12) ou inválida cai no spawn */
-          var gx = ROOM_SPAWN.gx, gy = ROOM_SPAWN.gy;
+          var gx = ROOM_SPAWN.gx, gy = ROOM_SPAWN.gy, glv = 0;
           if (typeof mp.char.x === "number" && typeof mp.char.y === "number") {
             var cx = Math.floor(mp.char.x), cy = Math.floor(mp.char.y);
-            if (cx >= 0 && cy >= 0 && cx < ROOM_GW && cy < ROOM_GH && roomState[cy * ROOM_GW + cx] !== 0) { gx = cx; gy = cy; }
+            if (cx >= 0 && cy >= 0 && cx < ROOM_GW && cy < ROOM_GH) {
+              if (mp.char.lv === 1 && roomStateM[cy * ROOM_GW + cx] !== 0) { gx = cx; gy = cy; glv = 1; }
+              else if (roomState[cy * ROOM_GW + cx] !== 0) { gx = cx; gy = cy; }
+            }
           }
           mp.me = roomMakeEnt({ uid: mp.user.uid, name: mp.char.name || "Visitante", skin: mpCoerceSkin(mp.char.skin), x: gx + 0.5, y: gy + 0.5, dir: ROOM_SPAWN.dir, phase: 0 });
+          mp.me.lv = glv; mp.me.tlv = glv; mp.me.zr = glv ? ROOM_MEZZ.z : 0;
           mp.me.tagTop = 0;
           /* chegou num assento = senta, com a rotação do móvel;
              chegou na montaria que clicou = monta nela */
@@ -6165,8 +6210,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               e.pendingMount = null;
               if (e.gx === pm.gx && e.gy === pm.gy && !pm.ridden) mpMountUp(pm);
             }
-            var idx = e.gy * ROOM_GW + e.gx;
-            if (!e.mount && roomState[idx] === 3 && roomSeatDir[idx] >= 0) { e.sit = roomSeatDir[idx]; e.dir = e.sit; }
+            var idx = e.gy * ROOM_GW + e.gx, stA = roomStateArr(e.lv ? 1 : 0), sdA = roomSeatArr(e.lv ? 1 : 0);
+            if (!e.mount && stA[idx] === 3 && sdA[idx] >= 0) { e.sit = sdA[idx]; e.dir = e.sit; }
             mpWritePresence(true);
           };
           mp.lastPosKey = ""; mp.lastWrite = 0;
@@ -6406,16 +6451,23 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (mp.pruneTimer) { clearInterval(mp.pruneTimer); mp.pruneTimer = null; }
           /* guarda a posição (tile) para voltar onde parou e sai da presença */
           if (mp.me && mp.user && fbDb && mp.char) {
-            try { fbDb.collection("painelChars").doc(mp.user.uid).set({ x: mp.me.gx + 0.5, y: mp.me.gy + 0.5 }, { merge: true }).catch(function () {}); } catch (e) {}
-            mp.char.x = mp.me.gx + 0.5; mp.char.y = mp.me.gy + 0.5;
+            try { fbDb.collection("painelChars").doc(mp.user.uid).set({ x: mp.me.gx + 0.5, y: mp.me.gy + 0.5, lv: mp.me.lv ? 1 : 0 }, { merge: true }).catch(function () {}); } catch (e) {}
+            mp.char.x = mp.me.gx + 0.5; mp.char.y = mp.me.gy + 0.5; mp.char.lv = mp.me.lv ? 1 : 0;
           }
           if (mp.user) mpLeavePresenceFor(mp.user.uid);
           mp.others = {}; mp.bubbles = {};
         }
         /* ---------- quadro principal da cena (com câmera e ordenação por profundidade) ---------- */
+        function roomDrawMezzFloor(e) {
+          var img = ROOM_SPRITES.loft_tile_madeira_1, m = ROOM_META.loft_tile_madeira_1;
+          if (!roomSpriteReady(img) || !m) return;
+          var a = roomIso(e.gx + 0.5, e.gy + 0.5, ROOM_MEZZ.z);
+          roomCtx.drawImage(img, Math.round(a.x + 32 - m[2]), Math.round(a.y - m[3]));
+        }
         function roomDrawEnt(e) {
           switch (e.kind) {
             case "item": roomDrawItem(e.item); break;
+            case "mfloor": roomDrawMezzFloor(e); break;
             case "npc": roomDrawNpc(e.npc); break;
             case "walker": roomDrawWalker(e.wlk); break;
             case "pet": roomDrawPet(e.pet); break;
@@ -6458,13 +6510,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           for (i = 0; i < roomEnts.length; i++) {
             var e = roomEnts[i];
             if (e.kind === "walker") e.y = e.wlk.x + e.wlk.y;
-            else if (e.kind === "npc") e.y = e.npc.x + e.npc.y + (e.npc.sit ? 0.6 : 0);
+            else if (e.kind === "npc") e.y = e.npc.x + e.npc.y + (e.npc.z || 0) * 0.1 + (e.npc.sit ? 0.6 : 0);
           }
           var list = roomEnts.slice(), uid3, pi2, mi2;
-          for (uid3 in mp.others) list.push({ kind: "remote", p: mp.others[uid3], y: mp.others[uid3].x + mp.others[uid3].y });
-          for (pi2 = 0; pi2 < roomPets.length; pi2++) list.push({ kind: "pet", pet: roomPets[pi2], y: roomPets[pi2].x + roomPets[pi2].y });
+          for (uid3 in mp.others) list.push({ kind: "remote", p: mp.others[uid3], y: mp.others[uid3].x + mp.others[uid3].y + (mp.others[uid3].zr || 0) * 0.1 });
+          for (pi2 = 0; pi2 < roomPets.length; pi2++) list.push({ kind: "pet", pet: roomPets[pi2], y: roomPets[pi2].x + roomPets[pi2].y + (roomPets[pi2].zr || 0) * 0.1 });
           for (mi2 = 0; mi2 < roomMounts.length; mi2++) if (!roomMounts[mi2].ridden) list.push({ kind: "mount", mnt: roomMounts[mi2], y: roomMounts[mi2].x + roomMounts[mi2].y });
-          if (mp.me) list.push({ kind: "me", p: mp.me, me: true, y: mp.me.x + mp.me.y });
+          if (mp.me) list.push({ kind: "me", p: mp.me, me: true, y: mp.me.x + mp.me.y + (mp.me.zr || 0) * 0.1 });
           list.sort(function (a, b) { return a.y - b.y; });
           for (i = 0; i < list.length; i++) roomDrawEnt(list[i]);
           try { roomDrawOvers(); } catch (eb6) {}
@@ -6599,7 +6651,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                   roomShowTip(hit, p);
                   if (roomTipTimer) clearTimeout(roomTipTimer);
                   roomTipTimer = setTimeout(roomHideTip, 3600);
-                } else if (mp.me && e.pointerType === "mouse") { roomHideTip(); mpTapWalk(tp0.x, tp0.y); }   /* andar clicando no chão é SÓ do PC (mouse); no celular o andar é pelo joystick */
+                } else if (mp.me && e.pointerType === "mouse") { roomHideTip(); var tpM = roomWorldToTile(wx, wy, ROOM_MEZZ.z); if (roomInMezz(Math.floor(tpM.x), Math.floor(tpM.y))) mpTapWalk(tpM.x, tpM.y, 1); else mpTapWalk(tp0.x, tp0.y, 0); }   /* andar clicando no chão é SÓ do PC (mouse); clique sobre o mezanino (projeção com z) mira no andar de cima */
                 else roomHideTip();
               }
             }
@@ -6786,7 +6838,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function roomCheckSiteVersion() {
           if (roomUpdDropped || !mp.started) return;
           roomFetchSiteVersion(function (serverVer) {
-            if (serverVer && serverVer > SITE_VERSION) roomDropForUpdate(serverVer);
+            if (serverVer && serverVer !== SITE_VERSION) roomDropForUpdate(serverVer);   /* v67 · DIFERENTE da carregada (maior ou menor): a regra de atualização dispara na hora */
           });
         }
         function roomVersionWire() {
@@ -6833,9 +6885,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomEnts = [];
           roomOverEnts = [];
           ROOM_FURNITURE.forEach(function (f) {
-            var ent = { kind: "item", item: f, y: (f.gx + f.w - 1) + (f.gy + f.h - 1) + 0.4 + (f.yBoost || 0) };   /* yBoost: peça SOBRE outra (o troféu em cima do palco) */
+            /* v67 · profundidade pela spec do Igor: (gridX + gridY + gridZ×0,1), pelo tile FRONTAL da pegada */
+            var ent = { kind: "item", item: f, y: (f.gx + f.w - 1) + (f.gy + f.h - 1) + (f.z || 0) * 0.1 + 0.4 + (f.yBoost || 0) + (f.flat ? -1.0 : 0) + (f.back ? -(f.w + f.h - 2) - 0.9 : 0) };
             if (f.over) roomOverEnts.push(ent); else roomEnts.push(ent);
           });
+          /* v67 · o piso do MEZANINO entra na ordenação por profundidade (cobre o térreo sob a laje, fica sob quem está lá em cima) */
+          for (var mfy = ROOM_MEZZ.y0; mfy <= ROOM_MEZZ.y1; mfy++) for (var mfx = ROOM_MEZZ.x0; mfx <= ROOM_MEZZ.x1; mfx++)
+            roomEnts.push({ kind: "mfloor", gx: mfx, gy: mfy, y: mfx + mfy + ROOM_MEZZ.z * 0.1 - 0.01 });
           ROOM_NPCS.forEach(function (n) { roomEnts.push({ kind: "npc", npc: n, y: n.x + n.y }); });
           roomWalkers = ROOM_WALKER_DEFS.map(function (d, i) {
             var w = roomMakeEnt({
