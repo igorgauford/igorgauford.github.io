@@ -36,7 +36,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 58;
+      var SITE_VERSION = 59;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -592,14 +592,28 @@
       .room-tip b { color:#f2c879; display:block; font-size:12px; }
       .room-tip[hidden] { display:none; }
       .room-foot { margin:0; padding:10px 14px; background:#0d130f; color:#8b978c; font-size:12.5px; font-family:"JetBrains Mono",monospace; }
-      /* v57 · painel proporcional no celular e no PC: o canvas ocupa
-         100% da largura disponível mantendo o aspect 16/9 (nunca
-         estica sprite), e no celular a moldura/balão encolhem junto */
+      /* v57 · painel proporcional no PC: o canvas ocupa 100% da largura
+         disponível mantendo o aspect 16/9 (nunca estica sprite), e no
+         celular a moldura/balão encolhem junto.
+         v59 · CELULAR EM PÉ: igual à tela do Harcal Online — a sala sai
+         do "quadradinho" 16/9 no meio da página e passa a dominar a
+         tela: a seção sangra o padding do .wrap (ponta a ponta) e o
+         canvas ganha altura de quase a tela inteira (100dvh − 96px).
+         A câmera acompanha no script (roomResize/roomFitCamera): a
+         vista lógica é recalculada pela proporção real do canvas e, no
+         retrato, o zoom nasce em COBERTURA — a sala preenche a tela
+         toda, maior; arrastar e pinçar passeiam e aproximam, como num
+         jogo. Sprite nenhum estica: a escala é igual nos dois eixos. */
       @media (max-width: 640px) {
         .trade-room { border-width: 2px; border-radius: 10px; }
         .room-tip { max-width: 180px; font-size: 11px; white-space: normal; }
         .panel { padding: 20px 0 56px; }
         .panel-top { margin-bottom: 24px; }
+      }
+      @media (max-width: 700px) and (orientation: portrait) {
+        .room-section { margin-left: -22px; margin-right: -22px; }
+        .trade-room { border-left: 0; border-right: 0; border-radius: 0; }
+        #roomCanvas { aspect-ratio: auto; height: calc(100vh - 96px); height: calc(100dvh - 96px); min-height: 430px; }
       }
       /* ---------- calculadora de DCA (abaixo da sala de operações) ---------- */
       .dca-section { margin-top: 38px; }
@@ -4007,6 +4021,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var roomStaticCanvas = null, roomStaticCtx = null, roomStaticDirty = true;
         var roomCam = { x: 0, y: -4, zoom: 0.8333 };  /* v57: vista de ENCAIXE (fit) igual à do Harcal — a sala INTEIRA (1152×640) cabe no canvas de uma vez, sem precisar arrastar; pan/zoom ficam como extra para aproximar */
         var roomPointers = {}, roomDrag = null;
+        var roomUserCam = false;   /* v59: true quando o visitante assume a câmera (arrastar/pinçar/rodinha) — a partir daí o resize não rouba a posição dele, só limita */
         /* Dados da cena (objeto JSON configurável): o quadro e os monitores
            leem daqui. candles = velas (OHLC) do Bitcoin alimentadas pelo
            CoinGecko (semente roomSeedCandles + preços ao vivo via
@@ -4636,6 +4651,20 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (visH >= ROOM_H) roomCam.y = (ROOM_H - visH) / 2;
           else roomCam.y = Math.max(0, Math.min(ROOM_H - visH, roomCam.y));
           roomCam.x = Math.round(roomCam.x); roomCam.y = Math.round(roomCam.y);
+        }
+        /* v59 · encaixe da câmera conforme a proporção do canvas:
+           paisagem (PC) = ENCAIXE, a sala inteira cabe de uma vez
+           (o comportamento da v57); retrato (celular em pé, canvas
+           alto) = COBERTURA, a sala preenche a tela inteira cortando
+           as laterais, como a câmera de um jogo — o visitante arrasta
+           e pinça para ver o resto. Nos dois casos nasce centrada. */
+        function roomFitCamera() {
+          var fitW = ROOM_VW / ROOM_W, fitH = ROOM_VH / ROOM_H;
+          var z = ROOM_VH > ROOM_VW ? Math.max(fitW, fitH) : Math.min(fitW, fitH);
+          roomCam.zoom = Math.max(0.5, Math.min(2.6, z));
+          roomCam.x = (ROOM_W - ROOM_VW / roomCam.zoom) / 2;
+          roomCam.y = (ROOM_H - ROOM_VH / roomCam.zoom) / 2;
+          roomClampCam();
         }
         function roomZoomAt(vx, vy, f) {
           var wx = roomCam.x + vx / roomCam.zoom, wy = roomCam.y + vy / roomCam.zoom;
@@ -5586,7 +5615,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var ids = Object.keys(roomPointers);
             if (ids.length === 1) {
               if (roomDrag) {
-                if (Math.abs(p.vx - roomDrag.x) + Math.abs(p.vy - roomDrag.y) > 7) roomDrag.moved = true;
+                if (Math.abs(p.vx - roomDrag.x) + Math.abs(p.vy - roomDrag.y) > 7) { roomDrag.moved = true; roomUserCam = true; }
                 if (roomDrag.moved) {
                   roomCam.x -= dx / roomCam.zoom; roomCam.y -= dy / roomCam.zoom;
                   roomClampCam();
@@ -5604,6 +5633,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 roomClampCam();
                 if (roomStatic) roomDraw();
               }
+              roomUserCam = true;
               roomPinch = { d: nd, mx: nmx, my: nmy };
               if (roomDrag) roomDrag.moved = true;
             }
@@ -5637,24 +5667,29 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function roomWheel(e) {
           e.preventDefault();
+          roomUserCam = true;
           var p = roomViewPos(e);
           roomZoomAt(p.vx, p.vy, e.deltaY < 0 ? 1.12 : 0.89);
         }
         /* ---------- montagem, tamanho (retina) e laço de animação ---------- */
         function roomResize() {
           if (!roomCanvas) return;
-          var w = roomCanvas.clientWidth;
-          if (!w) return;
+          var w = roomCanvas.clientWidth, h = roomCanvas.clientHeight;
+          if (!w || !h) return;
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
           roomCanvas.width = Math.round(w * dpr);
-          roomCanvas.height = Math.round(w * (ROOM_VH / ROOM_VW) * dpr);
-          /* v57 · responsivo proporcional: a vista lógica é fixa
-             (960×540) e o mundo inteiro (1152×640) é encaixado nela
-             pela câmera de fit — o canvas só muda a resolução interna
-             (DPR) conforme a largura real da tela, então a MESMA
-             porção da sala aparece no celular e no PC, sem distorcer
-             sprite nenhum (aspect ratio sempre preservado) */
-          roomClampCam();
+          roomCanvas.height = Math.round(h * dpr);
+          /* v59 · a vista lógica acompanha a proporção REAL do canvas:
+             ROOM_VH é recalculado a partir da altura exibida — no PC o
+             CSS mantém 16/9 e ele continua 540 (nada muda); no celular
+             em pé o canvas é alto (quase a tela toda) e a vista lógica
+             fica alta junto, com zoom de cobertura (roomFitCamera).
+             A resolução interna segue o DPR (limitado a 2) e o desenho
+             usa a mesma escala nos dois eixos: sprite nunca distorce.
+             Enquanto o visitante não assume a câmera, o resize
+             reencaixa a sala; depois disso, só limita a câmera. */
+          ROOM_VH = Math.max(240, Math.round(ROOM_VW * h / w));
+          if (roomUserCam) roomClampCam(); else roomFitCamera();
           if (roomStatic) roomDraw();
         }
         function buildRoom() {
