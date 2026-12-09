@@ -31,7 +31,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 42;
+      var SITE_VERSION = 43;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -1073,6 +1073,12 @@
       .chatwin form { display: flex; gap: 6px; }
       .chatwin input { flex: 1; min-width: 0; font: inherit; font-size: 14px; color: #f3e9d7; background: #0d0906; border: 1px solid #3a2c1c; border-radius: 9px; padding: 10px 11px; min-height: 42px; }
       .act-col { position: absolute; left: 12px; bottom: 14px; z-index: 24; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+      /* v43 · joystick virtual flutuante: base + manete em DOM leve,
+         semi-transparentes, sem interceptar toque nenhum — nascem onde
+         o polegar encosta e somem ao soltar (ver joyTouchStart) */
+      .joy-base { position: absolute; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; background: rgba(18, 12, 6, .26); border: 2px solid rgba(255, 217, 122, .38); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .18); z-index: 26; pointer-events: none; }
+      .joy-base[hidden] { display: none; }
+      .joy-knob { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(255, 179, 64, .42); border: 2px solid rgba(255, 233, 189, .65); box-shadow: 0 4px 10px rgba(0, 0, 0, .35); }
       .act-btn { position: relative; border-radius: 50%; border: 3px solid rgba(255, 233, 189, .75); background: radial-gradient(circle at 50% 35%, rgba(90, 66, 34, .92), rgba(36, 26, 16, .94)); color: #ffe9bd; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font: inherit; box-shadow: 0 8px 20px rgba(0,0,0,.45); -webkit-tap-highlight-color: transparent; }
       .act-btn:active { transform: scale(.95); }
       .act-auto { width: 62px; height: 62px; font-family: "JetBrains Mono", monospace; font-size: 9.5px; font-weight: 700; line-height: 1.15; }
@@ -2042,6 +2048,21 @@
         /* dica de estação: faixa fina no topo, longe do centro do mundo */
         .mina-world .mina-station-tip { top: 6px; font-size: 11px; padding: 4px 10px; max-width: 62%; }
       }
+      /* ---------- v43 · TELA DE JOGO MAIOR NO CELULAR ----------
+         O canvas deixa de ser uma faixa panorâmica espremida: ganha a
+         altura útil da tela (100dvh menos o cabeçalho da fase, o painel
+         superior e a barrinha do chat), respeitando a área segura de
+         baixo. A janela do mundo acompanha essa proporção em
+         sizeCanvas (viewWDyn/viewHDyn), então nada distorce — o mundo
+         simplesmente aparece maior e mais alto. O chat recolhido (o
+         estado inicial no celular, ver o script do chat) vira uma
+         barrinha fina de uma linha: a última mensagem e o botão de
+         abrir — o campo de digitar só aparece quando ele é aberto. */
+      @media (max-width: 700px) {
+        #sCanvas { height: calc(100dvh - 208px); min-height: 340px; }
+        .mina-world .chatbar.collapsed { height: 40px; padding: 3px 7px; }
+        .mina-world .chatbar.collapsed .chatbar-msgs { font-size: 11.5px; }
+      }
     </style>
   </head>
   <body>
@@ -2989,6 +3010,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <button type="button" class="act-btn act-mine" id="sActMine" aria-label="Minerar com a pedra principal"><canvas id="sActStoneCv" width="16" height="16"></canvas><small data-i18n="mine">Minerar</small></button>
                 <button type="button" class="act-btn act-pot" id="sActPot" aria-label="Usar poção de cura"><img class="act-pot-img" data-uirpg="04_controls/btn_action_potion.png" alt="" width="48" height="48" /><small>×<b id="sActPotN">0</b></small></button>
               </div>
+              <div class="joy-base" id="sJoyBase" hidden aria-hidden="true"><div class="joy-knob" id="sJoyKnob"></div></div>
               <div class="mina-travel" id="sTravel" hidden role="dialog" aria-label="Portal de viagem entre as zonas da mina">
                 <div class="mina-travel-head"><b>Portal de Viagem<span>Cidade ⇄ zonas da mina · cada zona nova desbloqueia a cada 5 rochas quebradas</span></b><button type="button" class="mina-travel-close" id="sTravelClose" aria-label="Fechar o portal de viagem">&times;</button></div>
                 <div class="sys-tabs travel-tabs" id="sTravelTabs" role="tablist" aria-label="Abas do Travel">
@@ -3903,7 +3925,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            quem já está dentro do jogo também cair na atualização. Por isso
            o version.json precisa trazer {"version": SITE_VERSION,
            "gameVersion": GAME_VERSION} nas duas cópias (raiz e assets/). */
-        var GAME_VERSION = 34;
+        var GAME_VERSION = 35;
         /* ---------- v26: NENHUMA imagem dos pacotes ui-rpg/pack2 entra
            embutida no HTML ----------
            A exportação para o GitHub embute (base64) todo caminho de
@@ -8159,6 +8181,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            são coletados em textJobs e desenhados nítidos por cima. */
         var REDUCED_MOTION = false;
         try { REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+        /* v43 · aparelho de toque (celular/tablet): liga os cortes de
+           custo de desenho (teto menor de partículas, nada de shadowBlur
+           no caminho quente, placas de nome simples) e o joystick */
+        var IS_TOUCH = false;
+        try { IS_TOUCH = window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window; } catch (e) {}
+        var PART_CAP = IS_TOUCH ? 45 : 90;
         /* tamanhos de mundo: a MINA segue 900×540. A CIDADE cresceu na
            v25 (1248×768 = grade 26×16 de 48) para os prédios caberem na
            escala da seção 4 do guia SEM sobrepor prédio, fonte ou árvore:
@@ -8193,8 +8221,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var CW = 4800, CH = 4800;
         var WW = CW, WH = CH;
         var VIEW_W = 1248, VIEW_H = 768;
-        function viewW() { return Math.min(WW, VIEW_W); }
-        function viewH() { return Math.min(WH, VIEW_H); }
+        /* v43 · no celular (retrato) a janela do mundo é recalculada em
+           sizeCanvas a partir do tamanho REAL do canvas na tela
+           (viewWDyn/viewHDyn): menos unidades de mundo por vez, sprites
+           maiores e o canvas ocupando a altura útil — no desktop os dois
+           ficam 0 e vale a janela clássica de 1248×768 */
+        var viewWDyn = 0, viewHDyn = 0;
+        function viewW() { return Math.min(WW, viewWDyn || VIEW_W); }
+        function viewH() { return Math.min(WH, viewHDyn || VIEW_H); }
         /* v21: buffer do mundo em resolução CHEIA (PIX = 1, buffer 900×540).
            Antes, com PIX = 3, prédios, fonte, tiles e props da folha eram
            desenhados num buffer de 300×180 e ampliados ×3 — perdiam quase
@@ -8444,6 +8478,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var sheetQueue = [];
         var walkTarget = null, targetRock = null, targetMineAcc = 0, trailAcc = 0, uiAcc = 0, stuckAcc = 0;
         var keysDown = {};
+        /* v43 · joystick virtual flutuante (só toque): joyOn/joyVec são
+           lidos pelo updateWorld como mais uma fonte de movimento —
+           valem enquanto o polegar arrasta; tocar no chão continua
+           sendo o tap-to-walk de sempre e o ÚLTIMO comando usado é o
+           que manda (arrastar cancela o alvo do toque e vice-versa) */
+        var joyVec = { x: 0, y: 0 }, joyOn = false;
         var rocks = [];
         var floatsArr = [];
         var partsArr = [];
@@ -8663,7 +8703,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function showBossPathFree(b, tx, ty) {
           var d = Math.hypot(tx - b.x, ty - b.y), steps = Math.max(1, Math.ceil(d / 24));
           for (var i = 1; i <= steps; i++) {
-            if (!showBossFree(b.x + (tx - b.x) * i / steps, b.y + (ty - b.y) * i / steps)) return false;
+            var sx = b.x + (tx - b.x) * i / steps, sy = b.y + (ty - b.y) * i / steps;
+            /* v43: o caminho também desvia do jogador — destino do
+               outro lado dele não vale, o boss escolhe outro rumo */
+            if (!showBossFree(sx, sy) || showBossHitsPlayer(sx, sy)) return false;
           }
           return true;
         }
@@ -8675,13 +8718,18 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           for (var t = 0; t < 10; t++) {
             var a = Math.random() * Math.PI * 2, r = 30 + Math.random() * 80;
             var tx = b.hx + Math.cos(a) * r, ty = b.hy + Math.sin(a) * r;
-            if (showBossFree(tx, ty) && showBossPathFree(b, tx, ty)) { b.tx = tx; b.ty = ty; return true; }
+            if (showBossFree(tx, ty) && !showBossHitsPlayer(tx, ty) && showBossPathFree(b, tx, ty)) { b.tx = tx; b.ty = ty; return true; }
           }
           return false;
         }
         function updateShowBosses(dt) {
           for (var i = 0; i < CITY_BOSSES.length; i++) {
             var b = CITY_BOSSES[i];
+            /* v43 · separação ativa: se o boss terminou sobreposto ao
+               jogador (o jogador foi parar dentro dele por teleporte/
+               nascimento, ou um passo herdado), o BOSS volta para a
+               última posição livre dele — o jogador nunca é empurrado */
+            if (showBossHitsPlayer(b.x, b.y) && typeof b.px === "number" && !showBossHitsPlayer(b.px, b.py)) { b.x = b.px; b.y = b.py; b.moving = false; b.wait = Math.max(b.wait, 0.4); }
             if (b.wait > 0) {
               b.wait -= dt; b.moving = false;
               if (b.wait <= 0 && !pickShowBossTarget(b)) b.wait = 0.8;
@@ -8693,8 +8741,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var sp = 30, nx = b.x + dx / d * sp * dt, ny = b.y + dy / d * sp * dt;
             /* v42: o passo testa a caixa dos pés INTEIRA — se qualquer
                ponto colidir, o boss PARA (nunca desliza por dentro das
-               coisas) e, ao fim da espera, escolhe outro rumo */
-            if (showBossFree(nx, ny)) { b.x = nx; b.y = ny; b.moving = true; }
+               coisas) e, ao fim da espera, escolhe outro rumo.
+               v43: a caixa do JOGADOR entra no mesmo teste — o boss
+               para diante dele como diante de um banco ou da fonte */
+            if (showBossFree(nx, ny) && !showBossHitsPlayer(nx, ny)) { b.px = b.x; b.py = b.y; b.x = nx; b.y = ny; b.moving = true; }
             else { b.moving = false; b.wait = 0.5; }
           }
         }
@@ -8737,6 +8787,44 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            e continuam funcionando — a caixa para o jogador bem antes
            dessas distâncias. Pet e parceiro(a) ficam de fora de
            propósito: eles SEGUEM o jogador e encostam nele por desenho. */
+        /* ---------- v43 · COLISÃO NOS DOIS SENTIDOS ----------
+           A v42 barrava só o JOGADOR: as criaturas ainda andavam por
+           dentro dele e, quando encostavam, a cláusula de escape o
+           deixava atravessá-las. Agora a caixa dos pés do jogador é um
+           obstáculo sólido PARA AS CRIATURAS também: destino, caminho e
+           cada passo são testados contra ela, e se uma criatura terminar
+           um passo sobreposta, quem volta é a CRIATURA (para a posição
+           anterior do passo) — nunca o jogador. As caixas seguem as
+           MESMAS medidas que creatureBlockedAt usa no sentido inverso,
+           para os dois lados concordarem sobre onde está cada corpo. */
+        function playerFeetEdges() { return [player.x - 15, player.y + 6, player.x + 15, player.y + 36]; }
+        function edgesOverlap(a, b) { return a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]; }
+        /* caixa dos pés do boss da vitrine (64×28) na posição (x, y) */
+        function showBossHitsPlayer(x, y) {
+          return edgesOverlap([x - 32, y - 28, x + 32, y], playerFeetEdges());
+        }
+        /* caixa dos pés do monstro/boss de bioma na posição (x, y):
+           as mesmas meia-largura e altura de creatureBlockedAt */
+        function biomeMonsterHitsPlayer(m, x, y) {
+          var hw = m.boss ? 48 : 22, top = m.boss ? 30 : 20;
+          return edgesOverlap([x - hw, y - top, x + hw, y + 4], playerFeetEdges());
+        }
+        /* distância do ponto (fx, fy) ao centro da criatura mais
+           próxima — usada pela cláusula de escape do jogador: sair de
+           uma sobreposição só vale AFASTANDO-SE da criatura */
+        function nearestCreatureDist(fx, fy) {
+          var best = 1e12, i, d;
+          if (inCity()) {
+            for (i = 0; i < CITY_BOSSES.length; i++) { d = Math.hypot(CITY_BOSSES[i].x - fx, CITY_BOSSES[i].y - fy); if (d < best) best = d; }
+            for (i = 0; i < CITY_NPCS.length; i++) { d = Math.hypot(CITY_NPCS[i].x - fx, CITY_NPCS[i].y + 32 - fy); if (d < best) best = d; }
+            for (var rk in remotePlayers) { d = Math.hypot(remotePlayers[rk].x - fx, remotePlayers[rk].y + 32 - fy); if (d < best) best = d; }
+          } else if (inBiome()) {
+            var st = biomeState(); if (!st) return best;
+            var all = st.boss && !st.boss.dead ? st.monsters.concat([st.boss]) : st.monsters;
+            for (i = 0; i < all.length; i++) { if (all[i].dead) continue; d = Math.hypot(all[i].x - fx, all[i].y - fy); if (d < best) best = d; }
+          }
+          return best;
+        }
         function creatureBlockedAt(fx, fy) {
           var i, cx, cy;
           if (inCity()) {
@@ -8771,9 +8859,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function resolveCreatureCollision(prevX, prevY) {
           if (!creatureBlockedAt(player.x, player.y + 32)) return;
-          /* já estava sobreposto (a criatura andou até o jogador parado,
-             ou ele nasceu encostado): não trava — deixa sair andando */
-          if (creatureBlockedAt(prevX, prevY + 32)) return;
+          /* já estava sobreposto (nasceu/teleportou encostado): pode
+             sair andando, mas SÓ se afastando da criatura — v43: a
+             cláusula de escape não vira mais brecha para ATRAVESSAR a
+             criatura; passo que aproxima do centro dela é desfeito.
+             (A sobreposição em si se resolve movendo a CRIATURA de
+             volta, nos updates dela — ver updateShowBosses/biomeWander.) */
+          if (creatureBlockedAt(prevX, prevY + 32)) {
+            if (nearestCreatureDist(player.x, player.y + 32) + 0.01 >= nearestCreatureDist(prevX, prevY + 32)) return;
+            player.x = prevX; player.y = prevY;
+            return;
+          }
           var keepX = player.x, keepY = player.y;
           player.x = prevX;
           if (creatureBlockedAt(player.x, player.y + 32)) {
@@ -8864,7 +8960,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var j = textJobs[i];
             c.font = (j.bold ? "700 " : "500 ") + j.size + "px 'JetBrains Mono', monospace";
             c.textAlign = j.align;
-            if (j.shadow) { c.fillStyle = "rgba(8,4,1,.85)"; c.fillText(j.text, j.x + 1.5, j.y + 1.5); }
+            /* v43: no toque as placas de nome vão simples, sem a cópia
+               de sombra (metade dos fillText por nome a cada quadro) */
+            if (j.shadow && !IS_TOUCH) { c.fillStyle = "rgba(8,4,1,.85)"; c.fillText(j.text, j.x + 1.5, j.y + 1.5); }
             c.fillStyle = j.color;
             c.fillText(j.text, j.x, j.y);
           }
@@ -9601,7 +9699,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function spawnBiomeBurst(x, y, color) {
           for (var j = 0; j < 14; j++) {
             partsArr.push({ x: x + (Math.random() * 30 - 15), y: y + (Math.random() * 20 - 10), vx: Math.random() * 90 - 45, vy: -40 - Math.random() * 70, t: 0, life: 0.8, color: color, sz: 3 + Math.random() * 4 });
-            if (partsArr.length > 90) partsArr.shift();
+            if (partsArr.length > PART_CAP) partsArr.shift(); /* v43: teto menor no toque */
           }
         }
         /* ---------- desenho dos biomas (culling: só a janela da câmera) ---------- */
@@ -9614,7 +9712,88 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           bgCanvas.width = 48; bgCanvas.height = 48;
           bgKey = "bioma" + biomeId;
         }
+        /* v43 · CACHE DO CHÃO ESTÁTICO DOS BIOMAS: antes o chão era
+           repintado tile a tile A CADA QUADRO (centenas de drawImage por
+           frame — o maior custo do jogo no celular). Agora os tiles
+           PARADOS (piso, parede, caminho, decor, brilho) são pintados
+           UMA vez num canvas fora da tela que cobre a janela da câmera
+           + 1 tile de margem; a cada quadro sai um único drawImage do
+           recorte visível e só a parte ANIMADA (o brilho que desliza na
+           água/lava e as cachoeiras das Ilhas) é desenhada por cima.
+           Enquanto algum sprite do chão ainda carrega, o cache fica
+           "não pronto" e quem desenha é o caminho direto de sempre —
+           quando tudo carregou, o cache assume e não rebakeia mais
+           (só rebakeia se a câmera sair da área coberta). Janela grande
+           demais (zoom muito aberto, área > ~5,6M px) também cai no
+           caminho direto, que já tem o modo simples para esse caso. */
+        var biomeGroundCache = null;
+        function biomeGroundBake(st, gx0, gy0, gx1, gy1) {
+          var def = st.def, tw = def.tw;
+          var cv = document.createElement("canvas");
+          cv.width = (gx1 - gx0 + 1) * 48; cv.height = (gy1 - gy0 + 1) * 48;
+          var b = cv.getContext("2d");
+          b.imageSmoothingEnabled = false;
+          b.fillStyle = def.base; b.fillRect(0, 0, cv.width, cv.height);
+          var allReady = true;
+          for (var ty = gy0; ty <= gy1; ty++) for (var tx = gx0; tx <= gx1; tx++) {
+            var code = st.tiles[ty * tw + tx];
+            var dx = (tx - gx0) * 48, dy = (ty - gy0) * 48, name = null;
+            if (code === 3) name = def.wall;
+            else if (code === 2) name = def.hazard[(tx + ty) % def.hazard.length];
+            else if (code === 4) name = def.path;
+            else if (code === 5) name = def.decor[(tx * 7 + ty * 13) % def.decor.length];
+            else if (code === 6 && def.glow) name = def.glow[(tx + ty) % def.glow.length];
+            else name = def.floor[(tx * 3 + ty * 5) % def.floor.length];
+            var img = libImg(libTilePath(def, name));
+            if (img && img.complete && img.naturalWidth) b.drawImage(img, dx, dy, 48, 48);
+            else {
+              if (img) allReady = false;
+              if (code === 3) { b.fillStyle = "rgba(0,0,0,.35)"; b.fillRect(dx, dy, 48, 48); }
+              else if (code === 2) { b.fillStyle = def.hazardCol; b.fillRect(dx, dy, 48, 48); }
+              else if (code === 6) { b.fillStyle = "rgba(150,110,255,.20)"; b.fillRect(dx, dy, 48, 48); }
+            }
+          }
+          biomeGroundCache = { st: st, cv: cv, ox: gx0 * 48, oy: gy0 * 48, w: cv.width, h: cv.height, ready: allReady };
+        }
         function drawBiomeGround(ox, oy, w, h) {
+          var st = biomeState(); if (!st || !sCtx) return;
+          var def = st.def, tw = def.tw, c = sCtx;
+          var gx0 = Math.max(0, Math.floor(ox / 48) - 1), gy0 = Math.max(0, Math.floor(oy / 48) - 1);
+          var gx1 = Math.min(def.tw - 1, Math.floor((ox + w) / 48) + 1), gy1 = Math.min(def.th - 1, Math.floor((oy + h) / 48) + 1);
+          var cache = biomeGroundCache;
+          var covered = cache && cache.st === st && ox >= cache.ox && oy >= cache.oy && ox + w <= cache.ox + cache.w && oy + h <= cache.oy + cache.h;
+          if ((gx1 - gx0 + 1) * (gy1 - gy0 + 1) * 2304 > 5600000) { drawBiomeGroundDirect(ox, oy, w, h); return; }
+          if (!covered || !cache.ready) biomeGroundBake(st, gx0, gy0, gx1, gy1);
+          cache = biomeGroundCache;
+          if (!cache.ready) { drawBiomeGroundDirect(ox, oy, w, h); return; }
+          c.fillStyle = def.base; c.fillRect(ox, oy, w, h);
+          c.drawImage(cache.cv, ox - cache.ox, oy - cache.oy, w, h, ox, oy, w, h);
+          /* parte animada por cima do cache: brilho da água/lava e as
+             cachoeiras — só os tiles de perigo da janela visível */
+          var fx = fxOn(), t = worldT;
+          if (fx) {
+            var tx0 = Math.max(0, Math.floor(ox / 48)), ty0 = Math.max(0, Math.floor(oy / 48));
+            var tx1 = Math.min(def.tw - 1, Math.floor((ox + w) / 48)), ty1 = Math.min(def.th - 1, Math.floor((oy + h) / 48));
+            for (var ay = ty0; ay <= ty1; ay++) for (var ax = tx0; ax <= tx1; ax++) {
+              if (st.tiles[ay * tw + ax] !== 2) continue;
+              var ph = Math.sin(t * 0.003 + ax * 1.7 + ay * 2.3);
+              c.fillStyle = def.hazardKind === "lava" ? "rgba(255,140,40," + (0.10 + 0.09 * ph).toFixed(3) + ")" : "rgba(170,225,255," + (0.08 + 0.06 * ph).toFixed(3) + ")";
+              c.fillRect(ax * 48, ay * 48 + 20 + Math.round(ph * 3), 48, 5);
+            }
+            if (def.id === "ilhas") {
+              var wy = (def.th - 2) * 48;
+              if (wy >= oy - 48 && wy <= oy + h + 48) {
+                c.save(); c.globalAlpha = 0.55; c.fillStyle = "#cfeaff";
+                for (var wx2 = tx0; wx2 <= tx1; wx2++) {
+                  var off = (t * 0.055 + wx2 * 29) % 44;
+                  c.fillRect(wx2 * 48 + 8 + (wx2 % 3) * 9, wy + off, 5, 22);
+                }
+                c.restore();
+              }
+            }
+          }
+        }
+        function drawBiomeGroundDirect(ox, oy, w, h) {
           var st = biomeState(); if (!st || !sCtx) return;
           var def = st.def, tw = def.tw, c = sCtx, t = worldT;
           c.fillStyle = def.base; c.fillRect(ox, oy, w, h);
@@ -9789,7 +9968,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function ambCap() {
           if (!S.settings || S.settings.effects === false) return 0;
           if (S.settings.quality === "baixa") return 0;
-          if (S.settings.quality === "media") return 40;
+          /* v43: no toque o teto de partículas do clima cai (menos
+             preenchimento por quadro no celular) */
+          if (S.settings.quality === "media") return IS_TOUCH ? 26 : 40;
+          if (IS_TOUCH) return 40;
           return REDUCED_MOTION ? 36 : 90;
         }
         function spawnAmbParticle(climate, x, y) {
@@ -9867,21 +10049,31 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var m = list[i];
             if (m.dead) {
               m.deadT -= dt;
-              if (m.deadT <= 0) { m.dead = false; m.x = m.hx; m.y = m.hy; m.tx = m.hx; m.ty = m.hy; spawnBiomeBurst(m.x, m.y - 20, "#c89bff"); }
+              if (m.deadT <= 0) { m.dead = false; m.x = m.hx; m.y = m.hy; m.tx = m.hx; m.ty = m.hy; m.px = m.hx; m.py = m.hy; spawnBiomeBurst(m.x, m.y - 20, "#c89bff"); }
               continue;
             }
+            /* v43 · separação ativa: monstro/boss que terminou um passo
+               sobreposto ao jogador volta à posição anterior do passo
+               (quem se move é a criatura, nunca o jogador) */
+            if (biomeMonsterHitsPlayer(m, m.x, m.y) && typeof m.px === "number" && !biomeMonsterHitsPlayer(m, m.px, m.py)) { m.x = m.px; m.y = m.py; m.wT = 0; }
             m.wT -= dt;
             if (m.wT <= 0) {
               m.wT = 1.6 + Math.random() * 2.6;
               var rad = m.boss ? 56 : 130;
               m.tx = m.hx + (Math.random() - 0.5) * 2 * rad;
               m.ty = m.hy + (Math.random() - 0.5) * 2 * rad;
+              /* v43: destino em cima do jogador não vale — fica no lugar
+                 e tenta outro rumo no próximo ciclo */
+              if (biomeMonsterHitsPlayer(m, m.tx, m.ty)) { m.tx = m.x; m.ty = m.y; }
             }
             var dx = m.tx - m.x, dy = m.ty - m.y, d = Math.hypot(dx, dy);
             if (d > 6) {
               var sp = m.boss ? 14 : 26;
               var nx = m.x + dx / d * sp * dt, ny = m.y + dy / d * sp * dt;
-              if (!biomeBlockedAt(nx, ny + 28)) { m.x = nx; m.y = ny; } else m.wT = 0;
+              /* v43: o jogador é obstáculo sólido para a criatura,
+                 igual ao cenário — passo que sobrepõe a caixa dos pés
+                 dele é recusado e a criatura escolhe outro rumo */
+              if (!biomeBlockedAt(nx, ny + 28) && !biomeMonsterHitsPlayer(m, nx, ny)) { m.px = m.x; m.py = m.y; m.x = nx; m.y = ny; } else m.wT = 0;
             }
           }
         }
@@ -11369,7 +11561,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var color = f.cls === "gold" ? "#ffb340" : f.cls === "drop" ? "#7dd8ff" : isDmg ? st.color : "#ffd97a";
             c.font = "800 " + size + "px 'JetBrains Mono', monospace";
             c.globalAlpha = p < 0.15 ? p / 0.15 : 1 - Math.max(0, (p - 0.6) / 0.4);
-            if (isDmg && st.glow) { c.shadowColor = st.glow; c.shadowBlur = 12; } else { c.shadowColor = "rgba(0,0,0,.7)"; c.shadowBlur = 5; }
+            /* v43: shadowBlur é dos custos mais caros do canvas no
+               celular — no toque os números de dano sobem SEM blur
+               (o contorno escuro continua, pelo strokeText/placa) */
+            if (!IS_TOUCH) { if (isDmg && st.glow) { c.shadowColor = st.glow; c.shadowBlur = 12; } else { c.shadowColor = "rgba(0,0,0,.7)"; c.shadowBlur = 5; } } else { c.shadowBlur = 0; }
             if (isDmg && st.stroke) { c.lineWidth = 3; c.strokeStyle = "rgba(36,23,8,.85)"; c.strokeText(f.text, f.x, f.y - 52 * p); }
             c.fillStyle = color;
             c.fillText(f.text, f.x, f.y - 52 * p);
@@ -11558,6 +11753,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (keysDown["KeyW"] || keysDown["ArrowUp"]) vy -= 1;
             if (keysDown["KeyS"] || keysDown["ArrowDown"]) vy += 1;
           }
+          /* v43: o joystick segurado manda no movimento como o teclado
+             (mesma velocidade e regras; a direção de 4 lados sai da
+             componente dominante mais abaixo, igual à das teclas) */
+          if (!panelOpen && joyOn) { vx = joyVec.x; vy = joyVec.y; }
           var manual = vx !== 0 || vy !== 0;
           if (manual) { walkTarget = null; targetRock = null; }
           if (!manual && walkTarget && !panelOpen) {
@@ -11710,6 +11909,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               if (npc2.wander) {
                 var off = Math.sin(worldT * 0.001 * npc2.speed * 10 + ni * 2.1) * npc2.wander;
                 var nx = npc2.bx + off;
+                /* v43: o NPC que patrulha também trata o jogador como
+                   obstáculo — se o próximo ponto da patrulha cair na
+                   caixa dos pés dele, o NPC espera no lugar neste quadro */
+                if (edgesOverlap([nx - 16, npc2.y + 8, nx + 16, npc2.y + 38], playerFeetEdges())) nx = npc2.x;
                 npc2.moving = Math.abs(nx - npc2.x) > 0.4;
                 npc2.dir = nx >= npc2.x ? 1 : -1;
                 npc2.x = nx;
@@ -11743,7 +11946,28 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function sizeCanvas() {
           if (!sCanvas) return;
+          /* v43 · janela dinâmica do celular: com a tela ≤700px, a
+             janela do mundo passa a acompanhar a PROPORÇÃO REAL do
+             canvas na tela (que o CSS da v43 estica na vertical) —
+             largura-alvo ~650 unidades (≈0,6 px de mundo por px de
+             tela: sprites bem maiores que os 1248 espremidos de antes)
+             e a altura sai da proporção, sem distorcer nada. Se a
+             altura calculada passar do mundo (a mina tem só 540), a
+             largura encolhe junto para manter a proporção exata. */
+          var cw = sCanvas.clientWidth, chh = sCanvas.clientHeight;
+          if (window.innerWidth <= 700 && cw > 40 && chh > 40) {
+            var ratio = chh / cw;
+            viewWDyn = Math.max(430, Math.min(900, Math.round(cw / 0.6)));
+            viewHDyn = Math.round(viewWDyn * ratio);
+            if (viewHDyn > WH) { viewHDyn = WH; viewWDyn = Math.round(WH / ratio); }
+            if (viewWDyn > WW) { viewWDyn = WW; viewHDyn = Math.round(WW * ratio); }
+            viewHDyn = Math.max(280, Math.min(1500, viewHDyn));
+          } else if (window.innerWidth > 700) { viewWDyn = 0; viewHDyn = 0; }
+          /* v43 · DPR do canvas do jogo: no máximo 2 — e 1,5 quando a
+             área em pixels físicos passa de ~3,4M (telas grandes em
+             pixels pagavam preenchimento demais por quadro) */
           var dpr = Math.min(2, window.devicePixelRatio || 1);
+          if (viewW() * viewH() * dpr * dpr > 3400000) dpr = Math.min(dpr, 1.5);
           viewDpr = dpr;
           /* v27: o canvas visível é a JANELA (viewW × viewH), não o mundo
              inteiro — na cidade maior que a tela, quem recorta o mundo é
@@ -11777,12 +12001,18 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         });
         document.addEventListener("keyup", function (e) { keysDown[e.code || ""] = false; });
         window.addEventListener("resize", function () { if (document.body.classList.contains("mina-open")) sizeCanvas(); });
-        if (sCanvas) sCanvas.addEventListener("pointerdown", function (e) {
+        /* v43 · o toque/clique no mundo virou função própria
+           (canvasTapAt): o mouse chama na hora do pointerdown, como
+           sempre; o TOQUE passa antes pelo crivo do joystick — toque
+           curto sem arrastar cai aqui do mesmo jeito (tap-to-walk,
+           prédios, NPCs, pesca, rochas), arrastar na metade esquerda
+           vira joystick e NÃO dispara o toque */
+        function canvasTapAt(clientX, clientY) {
           /* converte o toque pela câmera atual (v28 · WorldMap): o que
              está na tela é o retângulo camX/camY/camVW/camVH do mundo —
              screenToWorld acerta o tile certo em QUALQUER posição da
              câmera, inclusive com ela deslocada para longe da praça */
-          var wp = screenToWorld(e.clientX, e.clientY);
+          var wp = screenToWorld(clientX, clientY);
           var x = wp.x;
           var y = wp.y;
           var st = null;
@@ -11827,7 +12057,72 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
           targetRock = null;
           walkTarget = { x: Math.max(34, Math.min(WW - 34, x)), y: Math.max(168, Math.min(WH - 14, y)) };
-        });
+        }
+        /* ---------- v43 · JOYSTICK VIRTUAL FLUTUANTE (só toque) ----------
+           O polegar que encosta na metade esquerda do canvas (60% da
+           largura) ganha um joystick que NASCE naquele ponto: base e
+           manete em DOM leve, semi-transparentes, por cima do mundo sem
+           interceptar toques (pointer-events: none). Arrastar além de
+           ~14px liga o movimento (joyVec analógico, com a mesma
+           velocidade do teclado); soltar apaga tudo. Toque curto sem
+           arrastar — em qualquer ponto do canvas — continua sendo o
+           tap-to-walk de sempre (canvasTapAt, disparado ao soltar).
+           Os botões de ação são elementos DOM acima do canvas: o toque
+           neles nem chega aqui, então não há conflito com a área do
+           joystick. Um segundo dedo no canvas é ignorado enquanto o
+           primeiro segura o joystick. */
+        var joyId = null, joyOX = 0, joyOY = 0, joyT0 = 0, joyDrag = false, joyZone = false;
+        var sJoyBase = document.getElementById("sJoyBase"), sJoyKnob = document.getElementById("sJoyKnob"), sWorldEl = document.getElementById("sWorld");
+        function joyShow(show) { if (sJoyBase) sJoyBase.hidden = !show; }
+        function joyTouchStart(e) {
+          if (joyId !== null) return;
+          joyId = e.pointerId; joyOX = e.clientX; joyOY = e.clientY; joyT0 = performance.now();
+          joyDrag = false; joyOn = false; joyVec.x = 0; joyVec.y = 0;
+          var rect = sCanvas.getBoundingClientRect();
+          joyZone = (e.clientX - rect.left) < rect.width * 0.6;
+          if (joyZone && sJoyBase && sWorldEl) {
+            var wr = sWorldEl.getBoundingClientRect();
+            sJoyBase.style.left = (e.clientX - wr.left) + "px";
+            sJoyBase.style.top = (e.clientY - wr.top) + "px";
+            if (sJoyKnob) sJoyKnob.style.transform = "translate(0px, 0px)";
+            joyShow(true);
+          }
+        }
+        function joyTouchMove(e) {
+          if (e.pointerId !== joyId) return;
+          var dx = e.clientX - joyOX, dy = e.clientY - joyOY;
+          var mag = Math.hypot(dx, dy);
+          if (!joyDrag && joyZone && mag > 14) {
+            joyDrag = true;
+            /* o arrasto é o último comando: cancela o alvo do toque */
+            walkTarget = null; targetRock = null;
+          }
+          if (!joyDrag) return;
+          if (e.cancelable) e.preventDefault();
+          var cl = Math.min(mag, 44), a = Math.atan2(dy, dx);
+          if (sJoyKnob) sJoyKnob.style.transform = "translate(" + Math.round(Math.cos(a) * cl) + "px, " + Math.round(Math.sin(a) * cl) + "px)";
+          if (mag > 10) {
+            var s = Math.min(1, mag / 52);
+            joyVec.x = dx / mag * s; joyVec.y = dy / mag * s; joyOn = true;
+          } else { joyVec.x = 0; joyVec.y = 0; joyOn = false; }
+        }
+        function joyTouchEnd(e) {
+          if (e.pointerId !== joyId) return;
+          var wasDrag = joyDrag;
+          joyId = null; joyDrag = false; joyOn = false; joyVec.x = 0; joyVec.y = 0;
+          joyShow(false);
+          /* toque curto sem arrastar = tap-to-walk / interação de sempre */
+          if (!wasDrag && performance.now() - joyT0 < 600) canvasTapAt(joyOX, joyOY);
+        }
+        if (sCanvas) {
+          sCanvas.addEventListener("pointerdown", function (e) {
+            if (e.pointerType === "touch") { joyTouchStart(e); return; }
+            canvasTapAt(e.clientX, e.clientY);
+          });
+          window.addEventListener("pointermove", joyTouchMove, { passive: false });
+          window.addEventListener("pointerup", joyTouchEnd);
+          window.addEventListener("pointercancel", joyTouchEnd);
+        }
         var sTravelClose = document.getElementById("sTravelClose");
         if (sTravelClose) sTravelClose.addEventListener("click", function () { if (sTravelEl) sTravelEl.hidden = true; });
 
@@ -11899,7 +12194,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var n = REDUCED_MOTION ? 3 : 7;
           for (var j = 0; j < n; j++) {
             partsArr.push({ x: (typeof x === "number" ? x : player.x) + (Math.random() * 36 - 18), y: (typeof y === "number" ? y : player.y - 6) + (Math.random() * 16 - 8), vx: Math.random() * 60 - 30, vy: -30 - Math.random() * 50, t: 0, life: 0.8, color: def.color, sz: 3 + Math.random() * 4 });
-            if (partsArr.length > 90) partsArr.shift();
+            if (partsArr.length > PART_CAP) partsArr.shift(); /* v43: teto menor no toque */
           }
         }
         function minaSnapshot() {
@@ -13463,7 +13758,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var rar = PET_RAR[d.rar] || PET_RAR.comum;
             for (var j = 0; j < 22; j++) {
               partsArr.push({ x: petPos.x + (Math.random() * 44 - 22), y: petPos.y - 20 + (Math.random() * 26 - 13), vx: Math.random() * 110 - 55, vy: -50 - Math.random() * 90, t: 0, life: 1.1, color: rar.color, sz: 3 + Math.random() * 4 });
-              if (partsArr.length > 90) partsArr.shift();
+              if (partsArr.length > PART_CAP) partsArr.shift(); /* v43: teto menor no toque */
             }
           }
           spawnFloat("EVOLUIU! " + d.name, "drop", petPos.x, petPos.y - 74);
@@ -17265,6 +17560,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (minaTimer) { clearInterval(minaTimer); minaTimer = null; }
           if (minaRaf) { cancelAnimationFrame(minaRaf); minaRaf = null; }
           keysDown = {};
+          /* v43: sair do jogo com o polegar no joystick não deixa o
+             personagem andando sozinho na próxima entrada */
+          joyOn = false; joyVec.x = 0; joyVec.y = 0;
+          var jb = document.getElementById("sJoyBase"); if (jb) jb.hidden = true;
         }
         function openMina() {
           if (!minaView) return;
@@ -17503,6 +17802,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var collapsed = bar.classList.toggle("collapsed");
           chatToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
         });
+        /* v43 · no celular o chat COMEÇA recolhido (só a barrinha com a
+           última mensagem e o botão de abrir): a tela de jogo fica com
+           a altura toda e o campo de digitar só aparece ao abrir */
+        if (window.innerWidth <= 700) {
+          var chatBar0 = document.getElementById("sChatBar");
+          if (chatBar0 && chatToggle) { chatBar0.classList.add("collapsed"); chatToggle.setAttribute("aria-expanded", "false"); }
+        }
         document.addEventListener("keydown", function (e) {
           if (e.code === "Escape") closeHost();
         });
