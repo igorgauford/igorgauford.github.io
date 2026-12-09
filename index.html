@@ -587,10 +587,16 @@
       .room-section > p { color: var(--ink-soft); margin:0 0 16px; font-size:15.5px; max-width:44em; }
       .trade-room { border:3px solid #1c2a20; border-radius:14px; overflow:hidden; background:#141a13; box-shadow: var(--shadow); }
       .room-canvas-wrap { position:relative; line-height:0; }
-      #roomCanvas { display:block; width:100%; height:auto; aspect-ratio: 832 / 600; image-rendering:pixelated; image-rendering:crisp-edges; background:#20241e; touch-action: none; }
+      #roomCanvas { display:block; width:100%; height:auto; aspect-ratio: 2816 / 1560; image-rendering:pixelated; image-rendering:crisp-edges; background:#20241e; touch-action: none; }
       .room-tip { position:absolute; z-index:5; max-width:240px; background:#0d1f14; color:#e9f5ec; border:2px solid #3ddc84; border-radius:8px; padding:7px 10px; font-family:"JetBrains Mono",monospace; font-size:12px; line-height:1.45; pointer-events:none; transform:translate(-50%,-118%); box-shadow:0 8px 20px rgba(0,0,0,.45); white-space:nowrap; }
       .room-tip b { color:#f2c879; display:block; font-size:12px; }
       .room-tip[hidden] { display:none; }
+      /* joystick virtual do celular (andar no mapa sem tocar no
+         chão): base fixa no canto inferior esquerdo da cena e o
+         botão que segue o dedo; só aparece em aparelho de toque */
+      .room-joy { position:absolute; left:16px; bottom:18px; width:118px; height:118px; border-radius:50%; background:rgba(10,18,12,.42); border:2px solid rgba(255,255,255,.28); z-index:6; touch-action:none; }
+      .room-joy[hidden] { display:none; }
+      .room-joy-knob { position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; border-radius:50%; background:rgba(255,255,255,.30); border:2px solid rgba(255,255,255,.55); pointer-events:none; }
       .room-foot { margin:0; padding:10px 14px; background:#0d130f; color:#8b978c; font-size:12.5px; font-family:"JetBrains Mono",monospace; }
       /* ---------- v61 · sala social (estilo Habbo): barra do personagem,
          formulário de criação e chat embaixo da cena ---------- */
@@ -2802,18 +2808,19 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <p>Você está na sala como <b id="rbCharName"></b>.</p>
                 <span class="rb-online"><i></i><span id="rbOnline">1 pessoa na sala</span></span>
               </div>
-              <p class="rb-hint">No PC, ande com WASD ou as setas; no celular, toque no chão para andar até lá. Digite no chat embaixo da sala para falar — sua fala aparece num balão sobre o seu personagem por 10 segundos.</p>
+              <p class="rb-hint">No PC, ande com WASD, as setas ou clicando no chão; no celular, ande pelo joystick no canto da sala. Digite no chat embaixo da sala para falar — sua fala aparece num balão sobre o seu personagem por 10 segundos.</p>
             </div>
           </div>
           <div class="trade-room">
             <div class="room-canvas-wrap">
               <canvas id="roomCanvas" width="1024" height="800" aria-label="Sala social em pixel art: escritório grande com mesas, sofás, personagens e pets, um quadro na parede com o gráfico do Bitcoin ao vivo, um monitor com a análise do dia e visitantes andando e conversando em tempo real"></canvas>
               <div class="room-tip" id="roomTip" hidden></div>
+              <div class="room-joy" id="roomJoy" hidden aria-hidden="true"><div class="room-joy-knob" id="roomJoyKnob"></div></div>
             </div>
             <div class="room-chat">
               <div class="room-chat-log" id="roomChatLog"></div>
               <form class="room-chat-form" id="roomChatForm">
-                <input id="roomChatInput" type="text" maxlength="200" autocomplete="off" placeholder="Entre com um personagem para conversar na sala" disabled />
+                <input id="roomChatInput" type="text" maxlength="100" autocomplete="off" placeholder="Entre com um personagem para conversar na sala" disabled />
                 <button type="submit" id="roomChatSend" disabled>Enviar</button>
               </form>
             </div>
@@ -4079,29 +4086,49 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            as coordenadas de desenho/câmera passam por Math.round():
            pixel art nítido, sem meio-pixel e sem esticar sprite. */
         var ROOM_VW = 960, ROOM_VH = 722;        /* vista da câmera (ROOM_VH é recalculado no resize, pela proporção real do canvas) */
-        /* v62 · QUARTO ISOMÉTRICO ESTILO HABBO: a sala foi reconstruída
-           do zero com o kit isométrico original do Igor
-           (assets/painel/, tile de losango 64×32, personagens em
-           canvas 64×128 com os pés ancorados no centro da base).
-           O mundo agora é uma GRADE ISOMÉTRICA de 14×12 tiles:
-           posição de personagem/móvel é em TILE (x, y contínuos) e a
-           projeção para a tela é iso(x, y) = (OX + (x − y)·32,
-           OY + (x + y)·16). Paredes nas duas bordas do fundo (gx=0 à
-           esquerda, gy=0 à direita, canto no fundo), piso de losangos
-           e ordenação por profundidade (gx + gy): quem está atrás
-           aparece atrás. Colisão por TILE (não atravessa móvel nem
-           parede), andar por clique/toque (A* na grade) e por
-           WASD/setas, câmera acompanhando o personagem, presença e
-           chat nas MESMAS coleções (painelChars/painelNames/
-           painelPresence/painelChat) — agora com posições na grade
-           isométrica. O quadro.png da parede direita traz as velas
-           ao vivo da Binance e o preço do Bitcoin desenhados DENTRO
-           da tela dele; o monitor da análise do dia fica pendurado
-           na parede esquerda; o preço do Bitcoin flutua sobre as
-           mesas com monitores. */
-        var ROOM_W = 832, ROOM_H = 600;          /* mundo em px de tela (projeção): (14+12)·32 = 832 de largura */
-        var ISO_OX = 384, ISO_OY = 150;          /* origem da projeção: canto do fundo do piso */
-        var ROOM_GW = 14, ROOM_GH = 12;          /* grade isométrica: 14×12 tiles */
+        /* v63 · MAPA GRANDE ISOMÉTRICO (50×36 tiles) COM VÁRIOS
+           CENÁRIOS: a sala virou um mapa de 50 tiles de largura por
+           36 de profundidade, montado com TODO o kit isométrico
+           original do Igor (kit base + expansão + lote esc_ de
+           escritório + lote ext_ de bar/externo/lazer, em
+           assets/painel/ com os nomes do kit). SEIS ZONAS ligadas por
+           corredores largos: (1) escritório executivo a noroeste,
+           (2) sala de trade ao norte, (3) bar a nordeste, (4) sala
+           de reunião a sudoeste, (5) lounge no centro-sul, (6) café
+           no sul, deck/solário e ÁREA EXTERNA (grama, areia, piscina,
+           lago e cachoeira animados) a sudeste. Paredes só nas duas
+           bordas do fundo (gx=0 à esquerda, gy=0 à direita), com
+           janelões, porta (o SPAWN fica na porta da parede direita),
+           quadro do Bitcoin com as velas da Binance ao vivo DENTRO
+           da tela, monitor da análise do dia na parede esquerda e o
+           preço flutuando sobre as estações de trade.
+           COMPORTAMENTO estilo Habbo (spec LUBBA-COMPORTAMENTO):
+           passo de 1 tile a cada 500 ms com deslize interpolado,
+           A* em 8 direções com diagonal custando 2 e heurística de
+           distância ao quadrado, estados de tile (0 bloqueado,
+           1 aberto, 3 assento/porta = só passo final), SENTAR
+           AUTOMÁTICO ao chegar num assento (com a rotação do móvel
+           e a pose sentada), atravessar quem está ANDANDO mas nunca
+           terminar sobre quem está PARADO, chat com máx. 100
+           caracteres e trava de flood (6 msgs em ~4 s = mudo 20 s).
+           ANIMAÇÕES nas cadências do inventário externo: água
+           3 quadros ~600 ms, cachoeira 3 quadros ~450 ms, lago e
+           piscina 2 quadros ~800 ms, palmeiras/planta tropical
+           ping-pong ~1200 ms, neon com flicker irregular, varal de
+           luzes ~1000 ms; o aquário tem peixes desenhados por
+           código. Moradores (NPCs) ocupam TODAS as zonas —
+           sentados nos móveis ou em pé nos seus cantos — mas NÃO
+           falam: balão de fala é só do chat dos jogadores reais; e
+           3 personagens passeiam pelo mapa inteiro entre as zonas.
+           A parte social é a mesma: login Google, personagem 18+
+           com as 4 aparências, presença e chat em tempo real nas
+           coleções painelChars/painelNames/painelPresence/
+           painelChat — posições antigas que não cabem na grade
+           nova caem no spawn da porta. */
+        var ROOM_W = 2816, ROOM_H = 1560;        /* mundo em px de tela (projeção): extremos do piso 50×36 + altura das paredes do fundo */
+        var ISO_OX = 1184, ISO_OY = 150;         /* origem da projeção: canto do fundo do piso */
+        var ROOM_GW = 50, ROOM_GH = 36;          /* grade isométrica: 50×36 tiles */
+        var ROOM_SPAWN = { gx: 36, gy: 1, dir: 4 };   /* spawn na porta da parede direita (quem entra aparece na porta, virado para dentro da sala) */
         function roomIso(x, y) { return { x: ISO_OX + (x - y) * 32, y: ISO_OY + (x + y) * 16 }; }
         function roomWorldToTile(wx, wy) {
           var a = (wx - ISO_OX) / 32, b = (wy - ISO_OY) / 16;
@@ -4110,7 +4137,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var roomCanvas = null, roomCtx = null, roomTipEl = null, roomTipHit = null, roomTipTimer = null;
         var roomTime = 0, roomLastTs = 0, roomBoardFlashAt = -10;
         var roomStatic = false;                  /* prefers-reduced-motion: cena parada */
-        var roomGrid = [], roomWalkers = [], roomHits = [], roomEnts = [];
+        var roomGrid = [], roomWalkers = [], roomHits = [], roomEnts = [], roomOverEnts = [];
         var roomStaticCanvas = null, roomStaticCtx = null, roomStaticDirty = true;
         var roomCam = { x: 0, y: 0, zoom: 1 };   /* a câmera abre enquadrando o quarto inteiro (roomFitCamera) e passa a acompanhar o personagem de quem entrou */
         var roomPointers = {}, roomDrag = null, roomPinch = null;
@@ -4127,11 +4154,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            2× (256×160) com centro sobre o tile 6 da parede: dentro da
            tela dele (retângulo relativo ao sprite) vão o PREÇO ATUAL
            do Bitcoin e as velas de 1 minuto da Binance, ao vivo */
-        var ROOM_BOARD = { x: 448, y: 80, w: 256, h: 160, sx: 60, sy: 44, sw: 152, sh: 80 };
+        var ROOM_BOARD = { x: 1968, y: 486, w: 256, h: 160, sx: 60, sy: 44, sw: 152, sh: 80 };
         /* monitor da análise do dia: tela pendurada na parede
            esquerda, com o placar −100..+100 e os botões COMPRAR /
            AGUARDAR / VENDER (o desenho é o roomDrawPanel) */
-        var ROOM_PANEL = { x: 150, y: 40, w: 290, h: 168 };
+        var ROOM_PANEL = { x: 479, y: 322, w: 290, h: 168 };
         var ROOM_COIN_META = {
           "bitcoin": { label: "BITCOIN", sym: "BTC" },
           "usd-coin": { label: "USDC", sym: "USDC" }
@@ -4148,66 +4175,371 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function roomSpriteReady(img) { return !!(img && img.complete && img.naturalWidth > 0); }
         [
-          "tile_chao_madeira", "tile_chao_claro", "tile_chao_xadrez", "tile_chao_tapete_vermelho",
+          "tile_chao_madeira", "tile_chao_claro", "tile_chao_xadrez", "tile_chao_tapete_vermelho", "tile_chao_azul", "tile_chao_verde",
           "parede_esquerda", "parede_direita", "parede_canto", "porta", "janela",
           "mesa_dupla_monitores", "mesa_simples", "cadeira", "sofa", "poltrona",
           "mesinha", "planta", "estante", "quadro", "tapete",
+          "tapete_grande", "mesa_reuniao", "mesa_sinuca", "sofa_canto", "balcao_bar", "estante_livros",
+          "aquario", "tv_parede", "quadro_branco", "luminaria", "maquina_cafe", "rack_servidor",
+          "pufe", "caixa_som", "relogio_parede",
+          "esc_mesa_executiva_pc", "esc_mesa_executiva", "esc_cadeira_executiva", "esc_cadeira_preta", "esc_cadeira_bege",
+          "esc_arquivo_alto", "esc_arquivo_baixo", "esc_impressora", "esc_estante_escritorio", "esc_janelao", "esc_janela_alta",
+          "esc_porta_vidro", "esc_divisoria_vidro", "esc_persiana", "esc_quadro_mapa", "esc_sofa_preto2", "esc_sofa_preto3",
+          "esc_poltrona_branca", "esc_poltrona_marrom", "esc_mesa_centro", "esc_mesa_centro_vidro", "esc_cafeteira_mesa",
+          "esc_bebedouro", "esc_geladeira", "esc_armario_vidro", "esc_gaveteiro_lampada", "esc_planta_grande", "esc_trofeu",
+          "esc_banner_btc", "esc_tapete_escuro", "esc_plataforma_madeira",
+          "ext_tile_grama", "ext_tile_areia", "ext_tile_pedra", "ext_tile_madeira", "ext_tile_agua1", "ext_tile_agua2", "ext_tile_agua3",
+          "ext_deck", "ext_caminho_pedra", "ext_caminho_passos",
+          "ext_balcao_bar", "ext_ilha_bar", "ext_balcao_cafe", "ext_prateleira_bar", "ext_geladeira_vermelha", "ext_geladeira_vidro",
+          "ext_banqueta_vermelha", "ext_banqueta_preta", "ext_banqueta_branca", "ext_banqueta_amarela",
+          "ext_barril", "ext_barris_metal", "ext_caixote_garrafas", "ext_placa_bar",
+          "ext_mesa_redonda", "ext_mesa_quadrada", "ext_mesa_cafe", "ext_mesa_piquenique", "ext_mesa_guarda_sol",
+          "ext_booth_vermelho", "ext_sofa_modular", "ext_sofa_canto_creme",
+          "ext_alvo_dardos", "ext_neon_bar", "ext_neon_caneca1", "ext_neon_caneca2", "ext_jukebox", "ext_torre_som", "ext_microfone",
+          "ext_varal_luzes1", "ext_varal_luzes2",
+          "ext_pedras", "ext_cerca_viva", "ext_arbusto", "ext_arbusto_flores", "ext_toco", "ext_cocos",
+          "ext_planta_vaso", "ext_planta_flor", "ext_palmeira1a", "ext_palmeira1b", "ext_palmeira2a", "ext_palmeira2b",
+          "ext_planta_tropical_a", "ext_planta_tropical_b", "ext_lago1", "ext_lago2",
+          "ext_cachoeira1", "ext_cachoeira2", "ext_cachoeira3",
+          "ext_poste", "ext_tocha", "ext_poste_baixo", "ext_refletor", "ext_holofote", "ext_lanternas",
+          "ext_toldo_amarelo", "ext_pergolado", "ext_guarda_sol_bege", "ext_guarda_sol_vermelho",
+          "ext_piscina1", "ext_piscina2", "ext_jacuzzi", "ext_rede", "ext_balanco", "ext_cerca", "ext_placa_madeira", "ext_corda_veludo",
           "heroi_afro_frente", "heroi_afro_costas", "heroi_afro_lado", "heroi_afro_andando1", "heroi_afro_andando2", "heroi_afro_sentado",
           "chapeu_preto_frente", "chapeu_preto_costas", "chapeu_preto_lado", "chapeu_preto_andando1", "chapeu_preto_andando2", "chapeu_preto_sentado",
           "ruiva_frente", "ruiva_costas", "ruiva_lado", "ruiva_andando1", "ruiva_andando2", "ruiva_sentado",
           "bone_verde_frente", "bone_verde_costas", "bone_verde_lado", "bone_verde_andando1", "bone_verde_andando2", "bone_verde_sentado"
         ].forEach(function (k) { roomLoadSprite(k, "assets/painel/" + k + ".png"); });
-        /* MÓVEIS NA GRADE: gx, gy = tile do canto do fundo da pegada;
-           w, h = pegada em tiles (a do inventário do kit). O sprite é
-           desenhado no tamanho natural, com a base (canto da frente
-           da pegada) ancorada no losango. coin = estação com o preço
-           ao vivo flutuando sobre os monitores. */
+        /* MÓVEIS NA GRADE (mapa 50×36): gx, gy = tile do canto do
+           fundo da pegada; w, h = pegada em tiles (a dos inventários
+           do kit). O sprite é desenhado no tamanho natural, com a
+           base (canto da frente da pegada) ancorada no losango.
+           coin = estação de trade com o preço ao vivo flutuando.
+           seatDir = assento: TODOS os tiles da pegada viram estado 3
+           (só passo final) e quem chega senta virado para essa
+           direção (0..7). seatTiles = assentos parciais [dx, dy,
+           dir] (booth, sofá modular, mesa de piquenique) — o resto
+           da pegada bloqueia. anim = quadros animados na cadência
+           do inventário. over/noBlock = cobertura (pergolado,
+           toldo): não bloqueia e desenha POR CIMA de quem passa
+           embaixo. As zonas: escritório gx 0–13/gy 0–11, trade
+           gx 14–33/gy 0–11, bar gx 34–49/gy 0–15, reunião
+           gx 0–13/gy 12–23, lounge gx 14–33/gy 12–23, café
+           gx 0–16/gy 24–35, deck gx 17–33/gy 24–35, externa
+           gx 34–49/gy 16–35. */
         var ROOM_FURNITURE = [
-          { key: "mesa_dupla_monitores", gx: 2, gy: 1, w: 2, h: 1, name: "Mesa de operações", status: "dois monitores acompanhando o Bitcoin", coin: "bitcoin" },
-          { key: "mesa_dupla_monitores", gx: 6, gy: 1, w: 2, h: 1, name: "Mesa sob o quadro", status: "logo embaixo do quadro do Bitcoin", coin: "bitcoin" },
-          { key: "mesa_dupla_monitores", gx: 10, gy: 1, w: 2, h: 1, name: "Mesa do canto", status: "o USDC na tela, no canto da sala", coin: "usd-coin" },
-          { key: "sofa", gx: 2, gy: 5, w: 2, h: 1, name: "Sofá", status: "o canto de conversa da sala" },
-          { key: "mesinha", gx: 4, gy: 6, w: 1, h: 1, name: "Mesinha", status: "no meio do lounge" },
-          { key: "poltrona", gx: 5, gy: 6, w: 1, h: 1, name: "Poltrona", status: "para sentar e bater papo" },
-          { key: "mesa_dupla_monitores", gx: 8, gy: 8, w: 2, h: 1, name: "Mesa da frente", status: "mais uma estação no Bitcoin", coin: "bitcoin" },
-          { key: "mesa_simples", gx: 11, gy: 8, w: 1, h: 1, name: "Mesa simples", status: "anotações e café" },
-          { key: "cadeira", gx: 8, gy: 9, w: 1, h: 1, name: "Cadeira", status: "em frente à mesa da frente" },
-          { key: "cadeira", gx: 7, gy: 2, w: 1, h: 1, name: "Cadeira", status: "em frente à mesa sob o quadro" },
-          { key: "planta", gx: 1, gy: 10, w: 1, h: 1, name: "Planta", status: "o verde do canto da sala" },
-          { key: "planta", gx: 1, gy: 3, w: 1, h: 1, name: "Planta", status: "ao lado da estante" },
-          { key: "planta", gx: 13, gy: 11, w: 1, h: 1, name: "Planta", status: "na entrada da sala" },
-          { key: "estante", gx: 0, gy: 8, w: 1, h: 2, name: "Estante de servidores", status: "os servidores da sala piscando" }
+          /* ---------- (1) ESCRITÓRIO EXECUTIVO ---------- */
+          { key: "esc_armario_vidro", gx: 0, gy: 2, w: 1, h: 1, name: "Armário de vidro", status: "documentos e pastas do escritório" },
+          { key: "esc_estante_escritorio", gx: 0, gy: 5, w: 2, h: 1, name: "Estante do escritório", status: "livros e caixas de arquivo" },
+          { key: "esc_arquivo_alto", gx: 0, gy: 8, w: 1, h: 1, name: "Arquivo alto", status: "quatro gavetas de contratos" },
+          { key: "esc_bebedouro", gx: 0, gy: 10, w: 1, h: 1, name: "Bebedouro", status: "água gelada para a equipe" },
+          { key: "esc_mesa_executiva_pc", gx: 2, gy: 1, w: 3, h: 2, name: "Mesa executiva com PC", status: "a mesa do chefe, com monitor e teclado" },
+          { key: "esc_cadeira_executiva", gx: 3, gy: 3, w: 1, h: 1, seatDir: 0, name: "Cadeira executiva", status: "couro marrom, encosto alto — clique para sentar" },
+          { key: "esc_geladeira", gx: 6, gy: 1, w: 1, h: 1, name: "Frigobar", status: "latinhas geladas atrás do vidro" },
+          { key: "esc_mesa_executiva", gx: 8, gy: 1, w: 3, h: 2, name: "Mesa executiva", status: "livro e papéis sobre a mesa" },
+          { key: "esc_cadeira_preta", gx: 9, gy: 3, w: 1, h: 1, seatDir: 0, name: "Cadeira de couro", status: "preta, com rodinhas — clique para sentar" },
+          { key: "esc_impressora", gx: 12, gy: 1, w: 1, h: 1, name: "Impressora", status: "multifuncional com a bandeja aberta" },
+          { key: "esc_arquivo_baixo", gx: 12, gy: 3, w: 1, h: 1, name: "Arquivo baixo", status: "três gavetas largas" },
+          { key: "esc_gaveteiro_lampada", gx: 6, gy: 4, w: 1, h: 1, name: "Gaveteiro com luminária", status: "a luminária fica acesa o dia todo" },
+          { key: "esc_planta_grande", gx: 1, gy: 7, w: 1, h: 1, name: "Planta grande", status: "vaso quadrado preto" },
+          { key: "esc_trofeu", gx: 11, gy: 8, w: 1, h: 1, name: "Troféu", status: "taça dourada de melhor DCA do ano" },
+          { key: "esc_banner_btc", gx: 12, gy: 6, w: 1, h: 1, name: "Estandarte Bitcoin", status: "o ₿ dourado do escritório" },
+          /* ---------- (2) SALA DE TRADE ---------- */
+          { key: "mesa_dupla_monitores", gx: 16, gy: 1, w: 2, h: 1, name: "Estação de trade", status: "dois monitores no Bitcoin", coin: "bitcoin" },
+          { key: "mesa_dupla_monitores", gx: 20, gy: 1, w: 2, h: 1, name: "Estação de trade", status: "dois monitores no Bitcoin", coin: "bitcoin" },
+          { key: "mesa_dupla_monitores", gx: 24, gy: 1, w: 2, h: 1, name: "Estação sob o quadro", status: "logo embaixo do quadro do Bitcoin", coin: "bitcoin" },
+          { key: "mesa_dupla_monitores", gx: 28, gy: 1, w: 2, h: 1, name: "Estação do canto", status: "o USDC na tela", coin: "usd-coin" },
+          { key: "cadeira", gx: 17, gy: 2, w: 1, h: 1, seatDir: 0, name: "Cadeira da estação", status: "clique para sentar e operar" },
+          { key: "cadeira", gx: 21, gy: 2, w: 1, h: 1, seatDir: 0, name: "Cadeira da estação", status: "clique para sentar e operar" },
+          { key: "cadeira", gx: 25, gy: 2, w: 1, h: 1, seatDir: 0, name: "Cadeira da estação", status: "clique para sentar e operar" },
+          { key: "cadeira", gx: 29, gy: 2, w: 1, h: 1, seatDir: 0, name: "Cadeira da estação", status: "clique para sentar e operar" },
+          { key: "mesa_dupla_monitores", gx: 18, gy: 6, w: 2, h: 1, name: "Estação de trade", status: "mais uma bancada no Bitcoin", coin: "bitcoin" },
+          { key: "mesa_dupla_monitores", gx: 22, gy: 6, w: 2, h: 1, name: "Estação de trade", status: "mais uma bancada no Bitcoin", coin: "bitcoin" },
+          { key: "mesa_dupla_monitores", gx: 26, gy: 6, w: 2, h: 1, name: "Estação do USDC", status: "o USDC na tela desta bancada", coin: "usd-coin" },
+          { key: "cadeira", gx: 19, gy: 5, w: 1, h: 1, seatDir: 4, name: "Cadeira da estação", status: "clique para sentar e operar" },
+          { key: "cadeira", gx: 23, gy: 5, w: 1, h: 1, seatDir: 4, name: "Cadeira da estação", status: "clique para sentar e operar" },
+          { key: "cadeira", gx: 27, gy: 5, w: 1, h: 1, seatDir: 4, name: "Cadeira da estação", status: "clique para sentar e operar" },
+          { key: "rack_servidor", gx: 32, gy: 1, w: 1, h: 1, name: "Rack de servidor", status: "as luzinhas dos servidores piscando" },
+          { key: "rack_servidor", gx: 32, gy: 3, w: 1, h: 1, name: "Rack de servidor", status: "backup da sala de trade" },
+          { key: "estante_livros", gx: 31, gy: 10, w: 2, h: 1, name: "Estante de livros", status: "livros de análise técnica" },
+          { key: "planta", gx: 14, gy: 10, w: 1, h: 1, name: "Planta", status: "o verde da sala de trade" },
+          { key: "planta", gx: 33, gy: 8, w: 1, h: 1, name: "Planta", status: "no corredor do trade" },
+          /* ---------- (3) SALA DE REUNIÃO ---------- */
+          { key: "mesa_reuniao", gx: 5, gy: 16, w: 3, h: 2, name: "Mesa de reunião", status: "onde o aporte do mês é decidido" },
+          { key: "cadeira", gx: 5, gy: 15, w: 1, h: 1, seatDir: 4, name: "Cadeira de reunião", status: "clique para sentar na reunião" },
+          { key: "cadeira", gx: 6, gy: 15, w: 1, h: 1, seatDir: 4, name: "Cadeira de reunião", status: "clique para sentar na reunião" },
+          { key: "cadeira", gx: 7, gy: 15, w: 1, h: 1, seatDir: 4, name: "Cadeira de reunião", status: "clique para sentar na reunião" },
+          { key: "cadeira", gx: 5, gy: 19, w: 1, h: 1, seatDir: 0, name: "Cadeira de reunião", status: "clique para sentar na reunião" },
+          { key: "cadeira", gx: 6, gy: 19, w: 1, h: 1, seatDir: 0, name: "Cadeira de reunião", status: "clique para sentar na reunião" },
+          { key: "cadeira", gx: 7, gy: 19, w: 1, h: 1, seatDir: 0, name: "Cadeira de reunião", status: "clique para sentar na reunião" },
+          { key: "esc_cadeira_bege", gx: 4, gy: 17, w: 1, h: 1, seatDir: 2, name: "Cadeira de visita", status: "tecido bege — clique para sentar" },
+          { key: "esc_cadeira_bege", gx: 8, gy: 17, w: 1, h: 1, seatDir: 6, name: "Cadeira de visita", status: "tecido bege — clique para sentar" },
+          { key: "luminaria", gx: 12, gy: 13, w: 1, h: 1, name: "Luminária", status: "luz quente no canto da reunião" },
+          { key: "caixa_som", gx: 1, gy: 13, w: 1, h: 1, name: "Caixa de som", status: "para as calls da equipe" },
+          { key: "planta", gx: 1, gy: 22, w: 1, h: 1, name: "Planta", status: "no canto da reunião" },
+          { key: "planta", gx: 12, gy: 22, w: 1, h: 1, name: "Planta", status: "no canto da reunião" },
+          /* ---------- (4) LOUNGE ---------- */
+          { key: "sofa_canto", gx: 19, gy: 14, w: 3, h: 1, seatDir: 4, name: "Sofá de canto", status: "o canto de conversa do lounge — clique para sentar" },
+          { key: "esc_sofa_preto3", gx: 25, gy: 14, w: 3, h: 1, seatDir: 4, name: "Sofá preto de 3 lugares", status: "couro preto, estrutura cromada — clique para sentar" },
+          { key: "esc_mesa_centro_vidro", gx: 21, gy: 16, w: 2, h: 1, name: "Mesa de centro de vidro", status: "no meio do lounge" },
+          { key: "esc_mesa_centro", gx: 26, gy: 16, w: 2, h: 1, name: "Mesa de centro", status: "madeira com tampo escuro" },
+          { key: "aquario", gx: 30, gy: 13, w: 2, h: 1, anim: "fish", name: "Aquário", status: "os peixinhos não param de nadar" },
+          { key: "maquina_cafe", gx: 15, gy: 13, w: 1, h: 1, name: "Máquina de café", status: "café passado a qualquer hora" },
+          { key: "mesa_sinuca", gx: 15, gy: 19, w: 3, h: 2, name: "Mesa de sinuca", status: "feltro verde, bolas coloridas" },
+          { key: "esc_sofa_preto2", gx: 20, gy: 22, w: 2, h: 1, seatDir: 0, name: "Sofá preto de 2 lugares", status: "de frente para a sinuca — clique para sentar" },
+          { key: "sofa", gx: 27, gy: 22, w: 2, h: 1, seatDir: 0, name: "Sofá", status: "de frente para a sinuca — clique para sentar" },
+          { key: "poltrona", gx: 18, gy: 16, w: 1, h: 1, seatDir: 2, name: "Poltrona", status: "para sentar e bater papo" },
+          { key: "esc_poltrona_branca", gx: 30, gy: 18, w: 1, h: 1, seatDir: 6, name: "Poltrona creme", status: "para sentar e bater papo" },
+          { key: "pufe", gx: 24, gy: 22, w: 1, h: 1, seatDir: 0, name: "Pufe", status: "baixinho e confortável — clique para sentar" },
+          { key: "esc_cafeteira_mesa", gx: 32, gy: 20, w: 1, h: 1, name: "Mesinha do espresso", status: "máquina de espresso e uma plantinha" },
+          { key: "luminaria", gx: 33, gy: 21, w: 1, h: 1, name: "Luminária", status: "no canto do lounge" },
+          { key: "planta", gx: 14, gy: 22, w: 1, h: 1, name: "Planta", status: "ao lado da sinuca" },
+          /* ---------- (5) BAR ---------- */
+          { key: "ext_torre_som", gx: 34, gy: 2, w: 1, h: 1, name: "Torre de som", status: "o som do bar" },
+          { key: "ext_geladeira_vermelha", gx: 41, gy: 1, w: 1, h: 1, name: "Geladeira vermelha", status: "bebidas geladas do bar" },
+          { key: "ext_geladeira_vidro", gx: 46, gy: 1, w: 1, h: 1, name: "Geladeira de vidro", status: "dá para ver as garrafas" },
+          { key: "ext_balcao_bar", gx: 38, gy: 2, w: 3, h: 2, name: "Balcão do bar", status: "peça sua bebida com a Bia" },
+          { key: "ext_banqueta_vermelha", gx: 38, gy: 4, w: 1, h: 1, seatDir: 0, name: "Banqueta vermelha", status: "de frente para o balcão — clique para sentar" },
+          { key: "ext_banqueta_amarela", gx: 39, gy: 4, w: 1, h: 1, seatDir: 0, name: "Banqueta amarela", status: "de frente para o balcão — clique para sentar" },
+          { key: "ext_banqueta_preta", gx: 40, gy: 4, w: 1, h: 1, seatDir: 0, name: "Banqueta preta", status: "de frente para o balcão — clique para sentar" },
+          { key: "ext_ilha_bar", gx: 43, gy: 6, w: 3, h: 2, name: "Ilha do bar", status: "a ilha de neon roxo com bolhas" },
+          { key: "ext_banqueta_branca", gx: 43, gy: 5, w: 1, h: 1, seatDir: 4, name: "Banqueta branca", status: "na ilha do bar — clique para sentar" },
+          { key: "ext_banqueta_vermelha", gx: 44, gy: 5, w: 1, h: 1, seatDir: 4, name: "Banqueta vermelha", status: "na ilha do bar — clique para sentar" },
+          { key: "ext_banqueta_preta", gx: 45, gy: 5, w: 1, h: 1, seatDir: 4, name: "Banqueta preta", status: "na ilha do bar — clique para sentar" },
+          { key: "ext_banqueta_amarela", gx: 43, gy: 9, w: 1, h: 1, seatDir: 0, name: "Banqueta amarela", status: "na ilha do bar — clique para sentar" },
+          { key: "ext_banqueta_branca", gx: 45, gy: 9, w: 1, h: 1, seatDir: 0, name: "Banqueta branca", status: "na ilha do bar — clique para sentar" },
+          { key: "ext_jukebox", gx: 48, gy: 2, w: 1, h: 1, name: "Jukebox", status: "escolha uma música" },
+          { key: "ext_barris_metal", gx: 48, gy: 5, w: 1, h: 1, name: "Barris de metal", status: "estoque do bar" },
+          { key: "ext_barril", gx: 47, gy: 5, w: 1, h: 1, name: "Barril", status: "barril de madeira do bar" },
+          { key: "ext_microfone", gx: 48, gy: 9, w: 1, h: 1, name: "Microfone", status: "noite de karaokê às sextas" },
+          { key: "ext_booth_vermelho", gx: 35, gy: 10, w: 3, h: 2, seatTiles: [[0, 0, 4], [1, 0, 4], [2, 0, 4], [0, 1, 0], [1, 1, 0], [2, 1, 0]], name: "Booth vermelho", status: "os bancos em volta da mesa — clique para sentar" },
+          { key: "ext_mesa_redonda", gx: 44, gy: 11, w: 2, h: 2, name: "Mesa redonda do bar", status: "para a resenha da noite" },
+          { key: "cadeira", gx: 44, gy: 10, w: 1, h: 1, seatDir: 4, name: "Cadeira do bar", status: "clique para sentar na mesa redonda" },
+          { key: "cadeira", gx: 45, gy: 13, w: 1, h: 1, seatDir: 0, name: "Cadeira do bar", status: "clique para sentar na mesa redonda" },
+          { key: "cadeira", gx: 43, gy: 11, w: 1, h: 1, seatDir: 2, name: "Cadeira do bar", status: "clique para sentar na mesa redonda" },
+          { key: "cadeira", gx: 46, gy: 12, w: 1, h: 1, seatDir: 6, name: "Cadeira do bar", status: "clique para sentar na mesa redonda" },
+          { key: "ext_mesa_cafe", gx: 35, gy: 6, w: 2, h: 1, name: "Mesinha do bar", status: "um cantinho mais quieto" },
+          { key: "cadeira", gx: 35, gy: 7, w: 1, h: 1, seatDir: 0, name: "Cadeira do bar", status: "clique para sentar na mesinha" },
+          { key: "ext_placa_bar", gx: 42, gy: 10, w: 1, h: 1, name: "Placa do bar", status: "o cavalete da porta do bar" },
+          { key: "ext_balcao_cafe", gx: 35, gy: 13, w: 3, h: 2, name: "Balcão de café", status: "o segundo balcão, do café" },
+          { key: "ext_caixote_garrafas", gx: 46, gy: 13, w: 2, h: 1, name: "Caixote de garrafas", status: "reposição do bar" },
+          { key: "ext_corda_veludo", gx: 34, gy: 14, w: 2, h: 1, name: "Corda de veludo", status: "a entrada VIP do bar" },
+          /* ---------- CAFÉ (sul, gx 0–16 / gy 24–35) ---------- */
+          { key: "balcao_bar", gx: 2, gy: 25, w: 2, h: 1, name: "Balcão do café", status: "o balcão do café da tarde" },
+          { key: "maquina_cafe", gx: 5, gy: 25, w: 1, h: 1, name: "Máquina de café", status: "o cheiro de café toma o canto" },
+          { key: "esc_cafeteira_mesa", gx: 8, gy: 25, w: 1, h: 1, name: "Mesinha do espresso", status: "espresso e plantinha" },
+          { key: "ext_mesa_redonda", gx: 3, gy: 29, w: 2, h: 2, name: "Mesa redonda do café", status: "café e conversa sobre o aporte" },
+          { key: "cadeira", gx: 3, gy: 28, w: 1, h: 1, seatDir: 4, name: "Cadeira do café", status: "clique para sentar no café" },
+          { key: "cadeira", gx: 4, gy: 28, w: 1, h: 1, seatDir: 4, name: "Cadeira do café", status: "clique para sentar no café" },
+          { key: "cadeira", gx: 3, gy: 31, w: 1, h: 1, seatDir: 0, name: "Cadeira do café", status: "clique para sentar no café" },
+          { key: "cadeira", gx: 4, gy: 31, w: 1, h: 1, seatDir: 0, name: "Cadeira do café", status: "clique para sentar no café" },
+          { key: "ext_mesa_quadrada", gx: 10, gy: 29, w: 2, h: 2, name: "Mesa quadrada do café", status: "outra mesa do café" },
+          { key: "cadeira", gx: 10, gy: 28, w: 1, h: 1, seatDir: 4, name: "Cadeira do café", status: "clique para sentar no café" },
+          { key: "cadeira", gx: 11, gy: 28, w: 1, h: 1, seatDir: 4, name: "Cadeira do café", status: "clique para sentar no café" },
+          { key: "cadeira", gx: 10, gy: 31, w: 1, h: 1, seatDir: 0, name: "Cadeira do café", status: "clique para sentar no café" },
+          { key: "cadeira", gx: 11, gy: 31, w: 1, h: 1, seatDir: 0, name: "Cadeira do café", status: "clique para sentar no café" },
+          { key: "ext_sofa_canto_creme", gx: 1, gy: 33, w: 3, h: 2, seatTiles: [[0, 0, 4], [1, 0, 4], [2, 0, 4], [0, 1, 0], [1, 1, 0], [2, 1, 0]], name: "Sofá de canto creme", status: "o canto macio do café — clique para sentar" },
+          { key: "ext_sofa_modular", gx: 12, gy: 33, w: 3, h: 2, seatTiles: [[0, 0, 4], [1, 0, 4], [2, 0, 4], [0, 1, 0], [1, 1, 0], [2, 1, 0]], name: "Sofá modular", status: "módulos cinza do café — clique para sentar" },
+          { key: "ext_planta_vaso", gx: 7, gy: 33, w: 1, h: 1, name: "Planta no vaso", status: "no meio do café" },
+          { key: "ext_arbusto", gx: 15, gy: 25, w: 1, h: 1, name: "Arbusto", status: "um toque de verde no café" },
+          { key: "esc_planta_grande", gx: 0, gy: 30, w: 1, h: 1, name: "Planta grande", status: "junto à parede do café" },
+          { key: "luminaria", gx: 16, gy: 35, w: 1, h: 1, name: "Luminária", status: "no canto do café" },
+          { key: "ext_placa_madeira", gx: 16, gy: 26, w: 1, h: 1, name: "Placa de madeira", status: "a placa do café" },
+          /* ---------- DECK / SOLÁRIO (gx 17–33 / gy 24–35) ---------- */
+          { key: "ext_pergolado", gx: 21, gy: 30, w: 3, h: 2, over: true, noBlock: true, name: "Pergolado", status: "sombra boa para conversar embaixo" },
+          { key: "ext_balanco", gx: 27, gy: 31, w: 3, h: 2, name: "Balanço do deck", status: "balanço sob o pergolado" },
+          { key: "ext_mesa_guarda_sol", gx: 28, gy: 25, w: 3, h: 2, name: "Mesa com guarda-sol", status: "almoço no deck" },
+          { key: "cadeira", gx: 28, gy: 24, w: 1, h: 1, seatDir: 4, name: "Cadeira do deck", status: "clique para sentar no deck" },
+          { key: "cadeira", gx: 30, gy: 24, w: 1, h: 1, seatDir: 4, name: "Cadeira do deck", status: "clique para sentar no deck" },
+          { key: "ext_rede", gx: 18, gy: 33, w: 3, h: 1, seatDir: 4, name: "Rede do deck", status: "clique para deitar na rede e relaxar" },
+          { key: "ext_guarda_sol_vermelho", gx: 24, gy: 25, w: 2, h: 2, name: "Guarda-sol vermelho", status: "sombra no deck" },
+          { key: "ext_planta_tropical_a", gx: 17, gy: 25, w: 1, h: 1, anim: { frames: ["ext_planta_tropical_a", "ext_planta_tropical_b"], period: 1200 }, name: "Planta tropical", status: "as folhas balançam no vento" },
+          { key: "ext_planta_tropical_a", gx: 33, gy: 30, w: 1, h: 1, anim: { frames: ["ext_planta_tropical_a", "ext_planta_tropical_b"], period: 1200, off: 500 }, name: "Planta tropical", status: "as folhas balançam no vento" },
+          { key: "ext_planta_tropical_a", gx: 20, gy: 35, w: 1, h: 1, anim: { frames: ["ext_planta_tropical_a", "ext_planta_tropical_b"], period: 1200, off: 900 }, name: "Planta tropical", status: "as folhas balançam no vento" },
+          { key: "ext_poste_baixo", gx: 33, gy: 25, w: 1, h: 1, name: "Balizador aceso", status: "marcando o caminho do deck" },
+          { key: "ext_poste_baixo", gx: 17, gy: 35, w: 1, h: 1, name: "Balizador aceso", status: "marcando o canto do deck" },
+          { key: "ext_guarda_sol_bege", gx: 31, gy: 33, w: 2, h: 2, name: "Guarda-sol bege", status: "sombra no canto do deck" },
+          /* ---------- (6) ÁREA EXTERNA (gx 34–49 / gy 16–35) ---------- */
+          { key: "ext_poste", gx: 34, gy: 16, w: 1, h: 1, name: "Poste aceso", status: "ilumina a entrada da área externa" },
+          { key: "ext_planta_vaso", gx: 35, gy: 16, w: 1, h: 1, name: "Planta no vaso", status: "na entrada do jardim" },
+          { key: "ext_cachoeira1", gx: 46, gy: 16, w: 3, h: 2, anim: { frames: ["ext_cachoeira1", "ext_cachoeira2", "ext_cachoeira3"], period: 450 }, name: "Cachoeira", status: "a água cai sem parar" },
+          { key: "ext_pergolado", gx: 40, gy: 17, w: 3, h: 2, over: true, noBlock: true, name: "Pergolado do jardim", status: "passe por baixo dele" },
+          { key: "ext_holofote", gx: 44, gy: 18, w: 2, h: 1, name: "Holofote", status: "o canhão de luz roxo do jardim" },
+          { key: "ext_cocos", gx: 37, gy: 19, w: 1, h: 1, name: "Cocos", status: "caíram da palmeira" },
+          { key: "ext_arbusto_flores", gx: 39, gy: 19, w: 1, h: 1, name: "Arbusto de flores", status: "flores rosas no jardim" },
+          { key: "ext_palmeira1a", gx: 35, gy: 18, w: 2, h: 2, anim: { frames: ["ext_palmeira1a", "ext_palmeira1b"], period: 1200 }, name: "Palmeira", status: "balançando no vento, com cocos" },
+          { key: "ext_lago1", gx: 44, gy: 20, w: 3, h: 2, anim: { frames: ["ext_lago1", "ext_lago2"], period: 800 }, name: "Lago", status: "a água do lago brilha e se mexe" },
+          { key: "ext_mesa_piquenique", gx: 36, gy: 21, w: 3, h: 2, seatTiles: [[0, 0, 4], [1, 0, 4], [2, 0, 4], [0, 1, 0], [1, 1, 0], [2, 1, 0]], name: "Mesa de piquenique", status: "bancos dos dois lados — clique para sentar" },
+          { key: "ext_cerca_viva", gx: 34, gy: 22, w: 1, h: 1, name: "Cerca viva", status: "o arbusto aparado do jardim" },
+          { key: "ext_tocha", gx: 40, gy: 23, w: 1, h: 1, name: "Tocha tiki", status: "acesa, espantando os mosquitos" },
+          { key: "ext_toldo_amarelo", gx: 43, gy: 23, w: 2, h: 2, over: true, noBlock: true, name: "Toldo amarelo", status: "sombra sobre a rede" },
+          { key: "ext_rede", gx: 43, gy: 24, w: 3, h: 1, seatDir: 4, name: "Rede do jardim", status: "clique para deitar na rede" },
+          { key: "ext_palmeira2a", gx: 41, gy: 24, w: 2, h: 2, anim: { frames: ["ext_palmeira2a", "ext_palmeira2b"], period: 1200, off: 600 }, name: "Palmeira", status: "balançando no vento" },
+          { key: "ext_cerca", gx: 35, gy: 24, w: 2, h: 1, name: "Cerca de madeira", status: "cerca do jardim" },
+          { key: "ext_cerca", gx: 39, gy: 24, w: 2, h: 1, name: "Cerca de madeira", status: "cerca do jardim" },
+          { key: "ext_pedras", gx: 48, gy: 25, w: 2, h: 1, name: "Pedras", status: "pedras do jardim" },
+          { key: "ext_poste_baixo", gx: 49, gy: 26, w: 1, h: 1, name: "Balizador aceso", status: "na beira da piscina" },
+          { key: "ext_piscina1", gx: 42, gy: 27, w: 4, h: 3, anim: { frames: ["ext_piscina1", "ext_piscina2"], period: 800 }, name: "Piscina", status: "a água brilha e se mexe o tempo todo" },
+          { key: "ext_arbusto", gx: 35, gy: 29, w: 1, h: 1, name: "Arbusto", status: "verde do jardim" },
+          { key: "ext_jacuzzi", gx: 36, gy: 30, w: 3, h: 2, name: "Jacuzzi", status: "água quente e borbulhando" },
+          { key: "ext_toco", gx: 34, gy: 31, w: 1, h: 1, name: "Toco de árvore", status: "resto da árvore antiga" },
+          { key: "ext_planta_flor", gx: 49, gy: 31, w: 1, h: 1, name: "Planta de flor", status: "flor vermelha no vaso" },
+          { key: "ext_palmeira1a", gx: 48, gy: 33, w: 2, h: 2, anim: { frames: ["ext_palmeira1a", "ext_palmeira1b"], period: 1200, off: 300 }, name: "Palmeira", status: "balançando no vento, com cocos" },
+          { key: "ext_palmeira2a", gx: 36, gy: 34, w: 2, h: 2, anim: { frames: ["ext_palmeira2a", "ext_palmeira2b"], period: 1200, off: 800 }, name: "Palmeira", status: "balançando no vento" },
+          { key: "ext_refletor", gx: 34, gy: 35, w: 1, h: 1, name: "Refletor", status: "o tripé de luz do jardim" }
         ];
-        /* MORADORES (NPCs): personagens do kit parados ou sentados em
-           grupinhos de conversa — x, y = tile onde os pés (ou a
-           cadeira) se apoiam; talk = falas que rodam em balão sobre
-           a cabeça, um de cada vez, como num quarto do Habbo */
-        var ROOM_STATIC_NPCS = [
-          { skin: "ruiva", sit: true, x: 2.6, y: 5.5, name: "Yasmin · ruiva", status: "sentada no sofá, de olho no gráfico", talk: ["Viram a vela verde agora?", "Eu só compro no DCA, sem pressa.", "O quadro ali é ao vivo, sabia?"] },
-          { skin: "bone", sit: true, x: 3.6, y: 5.5, name: "Caio · boné verde", status: "sentado no sofá, conversando", talk: ["Esse mês meu aporte já foi.", "Guardar e esperar, esse é o plano.", "Alguém viu o preço do USDC hoje?"] },
-          { skin: "chapeu", sit: true, x: 2.5, y: 2.6, name: "Diego · dev", status: "sentado na mesa de operações, programando" },
-          { skin: "bone", sit: true, x: 9.5, y: 2.6, name: "Lucas · trader", status: "sentado na mesa sob o quadro, de olho nas velas" },
-          { skin: "ruiva", x: 6.5, y: 2.7, dir: "up", name: "Lia · analista", status: "em pé, olhando o quadro do Bitcoin", talk: ["O placar do dia saiu no monitor ali.", "RSI esfriando, olho no DCA…", "As velas são da Binance, ao vivo."] },
-          { skin: "chapeu", x: 5.4, y: 5.3, dir: "right", name: "Rafa · trader", status: "conversando no lounge", talk: ["Bora guardar mais um pouco esse mês?", "Nada de vender no desespero.", "O sofá aqui é o melhor lugar da sala."] },
-          { skin: "afro", x: 6.3, y: 6.2, dir: "left", name: "Tom · visitante", status: "conversando no lounge", talk: ["Entrei só pra ver a sala.", "Dá pra criar personagem e andar aqui!", "O chat sai em balão na cabeça, viu?"] }
+        /* PISOS POR ZONA: retângulos de tiles aplicados em ordem
+           sobre a base de madeira — cada zona com a sua cara */
+        var ROOM_FLOOR_ZONES = [
+          { x0: 0, y0: 0, x1: 13, y1: 11, key: "tile_chao_claro" },
+          { x0: 21, y0: 3, x1: 26, y1: 6, key: "tile_chao_tapete_vermelho" },
+          { x0: 34, y0: 0, x1: 49, y1: 15, key: "tile_chao_xadrez" },
+          { x0: 0, y0: 12, x1: 13, y1: 23, key: "tile_chao_azul" },
+          { x0: 14, y0: 12, x1: 33, y1: 23, key: "tile_chao_verde" },
+          { x0: 19, y0: 15, x1: 28, y1: 20, key: "tile_chao_tapete_vermelho" },
+          { x0: 17, y0: 24, x1: 33, y1: 35, key: "ext_tile_madeira" },
+          { x0: 34, y0: 16, x1: 49, y1: 35, key: "ext_tile_grama" },
+          { x0: 38, y0: 26, x1: 49, y1: 35, key: "ext_tile_areia" }
         ];
-        /* tiles bloqueados além dos móveis: onde os moradores
-           sentados/em pé ficam (ninguém atravessa pessoa) */
-        var ROOM_NPC_BLOCKS = [[2, 2], [9, 2], [6, 2], [5, 5], [6, 6]];
+        function roomFloorKey(gx, gy) {
+          var key = "tile_chao_madeira";
+          for (var i = 0; i < ROOM_FLOOR_ZONES.length; i++) {
+            var z = ROOM_FLOOR_ZONES[i];
+            if (gx >= z.x0 && gx <= z.x1 && gy >= z.y0 && gy <= z.y1) key = z.key;
+          }
+          return key;
+        }
+        /* tapetes, plataformas e caminhos desenhados sobre o piso
+           (sem colisão): gx, gy = canto do fundo da peça */
+        var ROOM_FLOOR_OVERLAYS = [
+          { key: "esc_tapete_escuro", gx: 3, gy: 4 },
+          { key: "tapete_grande", gx: 20, gy: 15 },
+          { key: "tapete_grande", gx: 24, gy: 19 },
+          { key: "tapete", gx: 5, gy: 26 },
+          { key: "esc_plataforma_madeira", gx: 9, gy: 33 },
+          { key: "ext_deck", gx: 20, gy: 27 },
+          { key: "ext_deck", gx: 26, gy: 27 },
+          { key: "ext_caminho_pedra", gx: 34, gy: 20 },
+          { key: "ext_caminho_passos", gx: 30, gy: 30 },
+          { key: "ext_caminho_pedra", gx: 37, gy: 32 }
+        ];
+        /* tiles de ÁGUA ANIMADA (a lagoa da cachoeira): bloqueados,
+           desenhados a cada frame com os 3 quadros do kit */
+        var ROOM_WATER_TILES = [[46, 18], [47, 18], [48, 18]];
+        /* decoração das PAREDES do fundo: wall R = parede direita
+           (gy=0, at = gx), wall L = parede esquerda (gx=0, at = gy);
+           span = largura em tiles. O quadro do Bitcoin e o monitor
+           da análise são desenhados por código sobre trechos livres
+           destas listas. */
+        var ROOM_WALL_DECOR = [
+          { wall: "R", at: 2, span: 1, key: "janela" },
+          { wall: "R", at: 4, span: 3, key: "esc_janelao" },
+          { wall: "R", at: 9, span: 1, key: "esc_persiana" },
+          { wall: "R", at: 11, span: 2, key: "esc_quadro_mapa" },
+          { wall: "R", at: 16, span: 1, key: "janela" },
+          { wall: "R", at: 20, span: 1, key: "janela" },
+          { wall: "R", at: 32, span: 1, key: "relogio_parede" },
+          { wall: "R", at: 34, span: 1, key: "esc_janela_alta" },
+          { wall: "R", at: 36, span: 1, key: "porta" },
+          { wall: "R", at: 38, span: 2, key: "ext_prateleira_bar" },
+          { wall: "R", at: 42, span: 2, key: "ext_neon_bar" },
+          { wall: "R", at: 48, span: 1, key: "ext_alvo_dardos" },
+          { wall: "L", at: 3, span: 1, key: "esc_janela_alta" },
+          { wall: "L", at: 5, span: 3, key: "esc_janelao" },
+          { wall: "L", at: 10, span: 1, key: "esc_persiana" },
+          { wall: "L", at: 13, span: 2, key: "quadro_branco" },
+          { wall: "L", at: 23, span: 2, key: "tv_parede" },
+          { wall: "L", at: 26, span: 2, key: "esc_divisoria_vidro" },
+          { wall: "L", at: 29, span: 1, key: "esc_porta_vidro" },
+          { wall: "L", at: 31, span: 1, key: "janela" },
+          { wall: "L", at: 33, span: 2, key: "esc_quadro_mapa" }
+        ];
+        /* decoração de parede ANIMADA (neon da caneca, com flicker
+           irregular) — desenhada a cada frame sobre a parede */
+        var ROOM_WALL_ANIM = [
+          { wall: "R", at: 45, span: 2, frames: ["ext_neon_caneca1", "ext_neon_caneca2"] }
+        ];
+        /* varais de luzes no ar (pisca-pisca ~1000 ms), sobre o bar,
+           o deck e a área da piscina */
+        var ROOM_AERIAL = [
+          { gx: 43, gy: 12, yOff: -120 },
+          { gx: 22, gy: 28, yOff: -120 },
+          { gx: 38, gy: 25, yOff: -110 }
+        ];
+        /* quadro de animação atual de uma peça: loop simples na
+           cadência do inventário; "flicker" = quadro principal com
+           piscadas curtas e irregulares (o neon) */
+        function roomAnimKey(frames, periodMs, mode, off) {
+          var t = roomTime * 1000 + (off || 0);
+          if (mode === "flicker") {
+            var c1 = t % 2700, c2 = t % 4300;
+            return (c1 > 2540 || c2 > 4210) ? frames[1] : frames[0];
+          }
+          var idx = Math.floor(t / (periodMs / frames.length)) % frames.length;
+          return frames[idx];
+        }
+        /* MORADORES (NPCs): personagens do kit espalhados por
+           TODAS as zonas — sentados nos assentos ou em pé nos seus
+           cantos. Eles NÃO falam: nenhum balão sai deles (balão de
+           fala é só do chat dos jogadores reais). x, y = CENTRO do
+           tile onde os pés (ou o assento) se apoiam; dir = direção
+           0..7; sit = sentado no assento daquele tile (a grade
+           marca o tile como ocupado) */
+        var ROOM_NPCS = [
+          /* escritório executivo */
+          { skin: "ruiva", sit: true, x: 3.5, y: 3.5, dir: 0, name: "Marina · gerente", status: "sentada na mesa executiva, trabalhando" },
+          { skin: "chapeu", x: 5.5, y: 6.5, dir: 2, name: "Pedro · contador", status: "conversando no escritório" },
+          { skin: "ruiva", x: 6.5, y: 7.5, dir: 6, name: "Júlia · financeiro", status: "conversando no escritório" },
+          /* sala de trade */
+          { skin: "bone", sit: true, x: 21.5, y: 2.5, dir: 0, name: "Lucas · trader", status: "sentado na estação, de olho nas velas" },
+          { skin: "ruiva", x: 24.5, y: 3.5, dir: 0, name: "Lia · analista", status: "em pé, olhando o quadro do Bitcoin" },
+          { skin: "chapeu", x: 25.5, y: 4.5, dir: 6, name: "Rafa · trader", status: "conversando na sala de trade" },
+          { skin: "afro", x: 19.5, y: 8.5, dir: 1, name: "Tom · visitante", status: "passeando pela sala de trade" },
+          /* sala de reunião */
+          { skin: "ruiva", x: 3.5, y: 17.5, dir: 2, name: "Ana · líder", status: "apresentando na reunião" },
+          { skin: "chapeu", sit: true, x: 6.5, y: 15.5, dir: 4, name: "Diego · dev", status: "sentado na reunião, anotando" },
+          { skin: "bone", sit: true, x: 6.5, y: 19.5, dir: 0, name: "Caio · suporte", status: "sentado na reunião, ouvindo" },
+          /* lounge */
+          { skin: "ruiva", sit: true, x: 20.5, y: 14.5, dir: 4, name: "Yasmin · ruiva", status: "sentada no sofá de canto, relaxando" },
+          { skin: "bone", sit: true, x: 26.5, y: 14.5, dir: 4, name: "Beto · boné verde", status: "sentado no sofá preto, conversando" },
+          { skin: "ruiva", x: 23.5, y: 19.5, dir: 5, name: "Sara · visitante", status: "conversando perto da sinuca" },
+          { skin: "afro", x: 24.5, y: 20.5, dir: 1, name: "Nando · jogador", status: "esperando a vez na sinuca" },
+          { skin: "chapeu", sit: true, x: 24.5, y: 22.5, dir: 0, name: "Guto · dev", status: "sentado no pufe, vendo a sinuca" },
+          /* bar */
+          { skin: "ruiva", x: 39.5, y: 1.5, dir: 4, name: "Bia · bartender", status: "atrás do balcão, servindo o pessoal" },
+          { skin: "afro", sit: true, x: 38.5, y: 4.5, dir: 0, name: "Otávio · cliente", status: "sentado na banqueta do balcão" },
+          { skin: "bone", sit: true, x: 40.5, y: 4.5, dir: 0, name: "Léo · cliente", status: "sentado na banqueta do balcão" },
+          { skin: "chapeu", x: 44.5, y: 9.5, dir: 6, name: "Fred · cantor", status: "conversando perto da ilha do bar" },
+          { skin: "ruiva", x: 46.5, y: 8.5, dir: 5, name: "Nina · visitante", status: "conversando perto da ilha do bar" },
+          /* café */
+          { skin: "ruiva", sit: true, x: 3.5, y: 28.5, dir: 4, name: "Mel · cliente", status: "sentada no café, com o notebook" },
+          { skin: "chapeu", sit: true, x: 4.5, y: 31.5, dir: 0, name: "Rui · cliente", status: "sentado no café, lendo as notícias" },
+          { skin: "bone", x: 6.5, y: 30.5, dir: 6, name: "Ivo · barista", status: "em pé no café, entre as mesas" },
+          /* deck / solário */
+          { skin: "ruiva", sit: true, x: 19.5, y: 33.5, dir: 4, name: "Sol · visitante", status: "deitada na rede do deck, relaxando" },
+          { skin: "afro", x: 23.5, y: 32.5, dir: 2, name: "Kaique · visitante", status: "conversando no deck" },
+          { skin: "ruiva", x: 24.5, y: 33.5, dir: 6, name: "Duda · visitante", status: "conversando no deck" },
+          /* área externa */
+          { skin: "ruiva", x: 43.5, y: 30.5, dir: 0, name: "Luna · visitante", status: "na beira da piscina" },
+          { skin: "bone", x: 44.5, y: 31.5, dir: 7, name: "Theo · visitante", status: "na beira da piscina, conversando" },
+          { skin: "ruiva", sit: true, x: 37.5, y: 21.5, dir: 4, name: "Maya · visitante", status: "sentada na mesa de piquenique" },
+          { skin: "chapeu", x: 43.5, y: 19.5, dir: 2, name: "Enzo · visitante", status: "olhando o lago e a cachoeira" }
+        ];
         /* pontos de passeio dos personagens móveis (centro do tile,
-           sempre em piso livre) */
+           sempre em piso livre): um ou dois por zona, para eles
+           circularem pelo mapa inteiro */
         var ROOM_SPOTS = [
-          { x: 6.5, y: 3.4, board: true }, { x: 5.5, y: 3.4, board: true },
-          { x: 4.5, y: 3.5 }, { x: 8.5, y: 4.5 }, { x: 11.5, y: 3.5 },
-          { x: 4.5, y: 8.5 }, { x: 7.5, y: 6.5 }, { x: 10.5, y: 6.5 },
-          { x: 3.5, y: 9.5 }, { x: 6.5, y: 10.5 }, { x: 10.5, y: 10.5 }, { x: 12.5, y: 5.5 }
+          { x: 6.5, y: 8.5 }, { x: 24.5, y: 3.5 }, { x: 19.5, y: 9.5 }, { x: 30.5, y: 10.5 },
+          { x: 10.5, y: 20.5 }, { x: 23.5, y: 12.5 }, { x: 29.5, y: 19.5 }, { x: 16.5, y: 22.5 },
+          { x: 47.5, y: 12.5 }, { x: 36.5, y: 8.5 }, { x: 6.5, y: 27.5 }, { x: 25.5, y: 29.5 },
+          { x: 40.5, y: 30.5 }, { x: 43.5, y: 23.5 }, { x: 36.5, y: 27.5 }, { x: 47.5, y: 21.5 }
         ];
         var ROOM_SPOTS_BOARD = [];
-        /* os dois personagens móveis: passeiam pela sala com
-           pathfinding A* na grade isométrica */
+        /* os três personagens móveis: passeiam pelo mapa inteiro
+           com o mesmo passo de 500 ms e o A* de todo mundo */
         var ROOM_WALKER_DEFS = [
-          { name: "Igor", job: "Trader", status: "circulando pela sala", speed: 0.85, spot: 0, skin: "afro", sx: 7.5, sy: 5.5 },
-          { name: "Marcos", job: "Dev", status: "circulando pela sala", speed: 0.7, spot: 5, skin: "chapeu", sx: 4.5, sy: 7.5 }
+          { name: "Igor", job: "Trader", status: "circulando pelo mapa", spot: 0, skin: "afro", sx: 7.5, sy: 5.5 },
+          { name: "Marcos", job: "Dev", status: "circulando pelo mapa", spot: 5, skin: "chapeu", sx: 4.5, sy: 27.5 },
+          { name: "Bia", job: "Analista", status: "circulando pelo mapa", spot: 9, skin: "ruiva", sx: 44.5, sy: 14.5 }
         ];
         function roomR(x, y, w, h, c) { roomCtx.fillStyle = c; roomCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
         function roomSigColor(cls) { return cls === "buy" ? "#22e06c" : cls === "wait" ? "#ff5252" : cls === "neutral" ? "#ffd83d" : "#5a6b5e"; }
@@ -4216,95 +4548,206 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (coinId === "bitcoin") return q.usd == null ? "—" : "$" + Math.round(q.usd).toLocaleString("en-US");
           return q.brl == null ? "—" : "R$ " + Number(q.brl).toFixed(2).replace(".", ",");
         }
-        /* ---------- grid de colisão (grade isométrica 14×12) ---------- */
-        function roomBlockTiles(gx, gy, w, h) {
-          for (var y = gy; y < gy + h; y++) for (var x = gx; x < gx + w; x++)
-            if (x >= 0 && y >= 0 && x < ROOM_GW && y < ROOM_GH) roomGrid[y * ROOM_GW + x] = 1;
-        }
+        /* ---------- estados de tile e grade de colisão (50×36) ----------
+           Cada tile tem um ESTADO (spec de comportamento, seção 5):
+             0 = bloqueado (móvel sólido, água, morador, fora do piso);
+             1 = aberto (chão livre, tapete, cobertura);
+             3 = só destino final (assento: cadeira, sofá, banqueta,
+                 booth, rede — nunca tile de passagem).
+           roomSeatDir guarda a direção (0..7) que o assento impõe a
+           quem senta nele. */
+        var roomState = [], roomSeatDir = [];
         function roomBuildGrid() {
-          roomGrid = [];
-          for (var i = 0; i < ROOM_GW * ROOM_GH; i++) roomGrid.push(0);
-          for (var j = 0; j < ROOM_FURNITURE.length; j++) {
-            var f = ROOM_FURNITURE[j];
-            roomBlockTiles(f.gx, f.gy, f.w, f.h);
+          roomState = []; roomSeatDir = [];
+          for (var i = 0; i < ROOM_GW * ROOM_GH; i++) { roomState.push(1); roomSeatDir.push(-1); }
+          function setTile(x, y, st, dir) {
+            if (x < 0 || y < 0 || x >= ROOM_GW || y >= ROOM_GH) return;
+            roomState[y * ROOM_GW + x] = st;
+            if (dir != null) roomSeatDir[y * ROOM_GW + x] = dir;
           }
-          for (var k = 0; k < ROOM_NPC_BLOCKS.length; k++) roomBlockTiles(ROOM_NPC_BLOCKS[k][0], ROOM_NPC_BLOCKS[k][1], 1, 1);
+          ROOM_FURNITURE.forEach(function (f) {
+            if (f.noBlock) return;   /* coberturas não bloqueiam */
+            var x, y;
+            if (f.seatTiles) {
+              for (y = f.gy; y < f.gy + f.h; y++) for (x = f.gx; x < f.gx + f.w; x++) setTile(x, y, 0);
+              f.seatTiles.forEach(function (st) { setTile(f.gx + st[0], f.gy + st[1], 3, st[2]); });
+            } else if (f.seatDir != null) {
+              for (y = f.gy; y < f.gy + f.h; y++) for (x = f.gx; x < f.gx + f.w; x++) setTile(x, y, 3, f.seatDir);
+            } else {
+              for (y = f.gy; y < f.gy + f.h; y++) for (x = f.gx; x < f.gx + f.w; x++) setTile(x, y, 0);
+            }
+          });
+          ROOM_WATER_TILES.forEach(function (t) { setTile(t[0], t[1], 0); });
+          /* moradores ocupam o tile deles (sentados, ocupam o
+             assento: ninguém senta no mesmo lugar) */
+          ROOM_NPCS.forEach(function (n) { setTile(Math.floor(n.x), Math.floor(n.y), 0); });
+          roomGrid = roomState;
         }
-        /* ---------- pathfinding A* (4 direções) na grade isométrica ----------
-           posições em TILE (contínuas); o caminho sai em centros de tile */
-        function roomHeur(a, b) {
-          return Math.abs((a % ROOM_GW) - (b % ROOM_GW)) + Math.abs(Math.floor(a / ROOM_GW) - Math.floor(b / ROOM_GW));
+        /* ---------- direções 0..7 (grade: x→leste, y→sul) ----------
+           0=N, 1=NE, 2=E, 3=SE, 4=S, 5=SO, 6=O, 7=NO */
+        var ROOM_DIRS = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+        function roomDirFromStep(dx, dy) {
+          for (var d = 0; d < 8; d++) if (ROOM_DIRS[d][0] === dx && ROOM_DIRS[d][1] === dy) return d;
+          return 4;
         }
-        function roomFindPath(sx, sy, tx, ty) {
-          var s = Math.floor(sy) * ROOM_GW + Math.floor(sx);
-          var g = Math.floor(ty) * ROOM_GW + Math.floor(tx);
-          if (g < 0 || g >= ROOM_GW * ROOM_GH || roomGrid[g]) return null;
-          if (s === g) return [{ x: tx, y: ty }];
-          var came = {}, gScore = {}, fScore = {}, closed = {}, inOpen = {}, open = [s], guard = 0;
-          gScore[s] = 0; fScore[s] = roomHeur(s, g); inOpen[s] = 1;
-          while (open.length && guard++ < 20000) {
+        /* quem está PARADO ocupa o tile (não dá para terminar um
+           caminho em cima); quem está ANDANDO pode ser atravessado */
+        function roomTileStopped(tx, ty, except) {
+          function occ(e) {
+            return !!(e && e !== except && !e.stepping && (!e.path || !e.path.length) && e.gx === tx && e.gy === ty);
+          }
+          if (occ(mp.me)) return true;
+          for (var uid in mp.others) if (occ(mp.others[uid])) return true;
+          return false;
+        }
+        function roomOccSet(except) {
+          var set = {};
+          function add(e) { if (e && e !== except && !e.stepping && (!e.path || !e.path.length)) set[e.gy * ROOM_GW + e.gx] = 1; }
+          add(mp.me);
+          for (var uid in mp.others) add(mp.others[uid]);
+          return set;
+        }
+        /* um passo pode ser dado? final=true quando é o ÚLTIMO passo
+           do caminho (só aí assento/porta valem) */
+        function roomStepOK(e, tx, ty, final) {
+          if (tx < 0 || ty < 0 || tx >= ROOM_GW || ty >= ROOM_GH) return false;
+          var st = roomState[ty * ROOM_GW + tx];
+          if (st === 0) return false;
+          if (st === 3 && !final) return false;
+          if (roomTileStopped(tx, ty, e)) return false;
+          return true;
+        }
+        /* ---------- A* estilo Lubba: 8 direções, diagonal custa 2,
+           heurística de distância ao quadrado; assento só entra como
+           destino final; se o destino não é alcançável, usa o tile
+           válido mais perto dele ---------- */
+        function roomAStar(sx, sy, tx, ty, ent) {
+          var occ = roomOccSet(ent);
+          function finalOK(x, y) {
+            if (x < 0 || y < 0 || x >= ROOM_GW || y >= ROOM_GH) return false;
+            var idx = y * ROOM_GW + x;
+            return roomState[idx] !== 0 && !occ[idx];
+          }
+          if (!finalOK(tx, ty)) {
+            var found = null;
+            for (var r = 1; r <= 6 && !found; r++)
+              for (var yy = ty - r; yy <= ty + r && !found; yy++)
+                for (var xx = tx - r; xx <= tx + r; xx++)
+                  if (Math.max(Math.abs(xx - tx), Math.abs(yy - ty)) === r && finalOK(xx, yy)) { found = { x: xx, y: yy }; break; }
+            if (!found) return null;
+            tx = found.x; ty = found.y;
+          }
+          if (tx === sx && ty === sy) return [];
+          var start = sy * ROOM_GW + sx, goal = ty * ROOM_GW + tx;
+          var came = {}, gs = {}, fs = {}, closed = {}, inOpen = {}, open = [start], guard = 0;
+          function heur(i) { var dx = (i % ROOM_GW) - tx, dy = Math.floor(i / ROOM_GW) - ty; return dx * dx + dy * dy; }
+          gs[start] = 0; fs[start] = heur(start); inOpen[start] = 1;
+          while (open.length && guard++ < 40000) {
             var bi = 0;
-            for (var i = 1; i < open.length; i++) if ((fScore[open[i]] || 1e9) < (fScore[open[bi]] || 1e9)) bi = i;
+            for (var i = 1; i < open.length; i++) if ((fs[open[i]] || 1e18) < (fs[open[bi]] || 1e18)) bi = i;
             var cur = open.splice(bi, 1)[0];
             inOpen[cur] = 0;
-            if (cur === g) {
-              var path = [], n = g;
-              while (n !== s) { path.push({ x: (n % ROOM_GW) + 0.5, y: Math.floor(n / ROOM_GW) + 0.5 }); n = came[n]; }
-              path.reverse(); path.push({ x: tx, y: ty });
+            if (cur === goal) {
+              var path = [], n = goal;
+              while (n !== start) { path.push({ x: n % ROOM_GW, y: Math.floor(n / ROOM_GW) }); n = came[n]; }
+              path.reverse();
               return path;
             }
             closed[cur] = 1;
-            var cx = cur % ROOM_GW, cy = Math.floor(cur / ROOM_GW), dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-            for (var d = 0; d < 4; d++) {
-              var nx = cx + dirs[d][0], ny = cy + dirs[d][1];
+            var cx = cur % ROOM_GW, cy = Math.floor(cur / ROOM_GW);
+            for (var d = 0; d < 8; d++) {
+              var dx = ROOM_DIRS[d][0], dy = ROOM_DIRS[d][1];
+              var nx = cx + dx, ny = cy + dy;
               if (nx < 0 || ny < 0 || nx >= ROOM_GW || ny >= ROOM_GH) continue;
               var ni = ny * ROOM_GW + nx;
-              if (roomGrid[ni] || closed[ni]) continue;
-              var tg = (gScore[cur] || 0) + 1;
-              if (gScore[ni] == null || tg < gScore[ni]) {
-                came[ni] = cur; gScore[ni] = tg; fScore[ni] = tg + roomHeur(ni, g);
+              if (closed[ni]) continue;
+              var st = roomState[ni], isGoal = ni === goal;
+              if (st === 0) continue;
+              if (st === 3 && !isGoal) continue;         /* assento: só como último passo */
+              if (occ[ni]) continue;                     /* parado não bloqueia o plano, mas não é destino nem passagem no cálculo */
+              if (dx !== 0 && dy !== 0 && roomState[cy * ROOM_GW + nx] === 0 && roomState[ny * ROOM_GW + cx] === 0) continue;   /* não corta o canto entre dois móveis */
+              var tg = (gs[cur] || 0) + (dx !== 0 && dy !== 0 ? 2 : 1);
+              if (gs[ni] == null || tg < gs[ni]) {
+                came[ni] = cur; gs[ni] = tg; fs[ni] = tg + heur(ni);
                 if (!inOpen[ni]) { open.push(ni); inOpen[ni] = 1; }
               }
             }
           }
           return null;
         }
-        /* ---------- personagens que andam: destino, pausa e conversa ---------- */
+        /* ---------- motor de passos (o "relógio" de 500 ms) ----------
+           Toda entidade que anda (jogador, visitantes, personagens
+           móveis) guarda a posição LÓGICA em tiles inteiros (gx, gy)
+           e a posição DESENHADA (x, y, em tiles contínuos) desliza
+           com interpolação suave ao longo de 500 ms por tile. O
+           corpo vira para a direção do passo já no início dele. */
+        var ROOM_STEP_MS = 500;
+        function roomMakeEnt(o) {
+          o.gx = Math.floor(o.x); o.gy = Math.floor(o.y);
+          o.stepping = false; o.stepP = 0;
+          o.fromX = o.x; o.fromY = o.y; o.toX = o.x; o.toY = o.y; o.toGX = o.gx; o.toGY = o.gy;
+          o.path = null; o.sit = -1; o.moving = false;
+          o.phase = o.phase || 0;
+          if (typeof o.dir !== "number") o.dir = 4;
+          return o;
+        }
+        function roomEntStartStep(e) {
+          var n = e.path[0];
+          var final = e.path.length === 1;
+          if (!roomStepOK(e, n.x, n.y, final)) { e.path = null; return; }   /* caminho invalidou no meio: para onde está, sem teleportar */
+          e.path.shift();
+          e.dir = roomDirFromStep(n.x - e.gx, n.y - e.gy);
+          e.fromX = e.x; e.fromY = e.y;
+          e.toX = n.x + 0.5; e.toY = n.y + 0.5; e.toGX = n.x; e.toGY = n.y;
+          e.stepP = 0; e.stepping = true;
+        }
+        function roomEntUpdate(e, dt) {
+          e.moving = false;
+          if (e.sit >= 0) { e.x = e.gx + 0.5; e.y = e.gy + 0.5; return; }
+          if (!e.stepping && e.path && e.path.length) roomEntStartStep(e);
+          if (e.stepping) {
+            e.stepP += dt * 1000 / ROOM_STEP_MS;
+            if (e.stepP >= 1) {
+              e.x = e.toX; e.y = e.toY; e.gx = e.toGX; e.gy = e.toGY; e.stepping = false;
+              if ((!e.path || !e.path.length) && e.onArrive) e.onArrive(e);
+            } else {
+              var t = e.stepP, s = t * t * (3 - 2 * t);   /* deslize suave (smoothstep) dentro do passo de 500 ms */
+              e.x = e.fromX + (e.toX - e.fromX) * s;
+              e.y = e.fromY + (e.toY - e.fromY) * s;
+            }
+            e.moving = true;
+            e.phase += dt * 7;
+          }
+        }
+        /* ---------- personagens que andam: destino, pausa e conversa ----------
+           Usam o MESMO motor de passos de 500 ms e o mesmo A* de
+           quem joga: escolhem um ponto de outra zona, andam até lá
+           tile a tile, descansam um pouco e seguem pelo mapa. */
         function roomWalkerArrive(w) {
-          w.pause = 1.4 + Math.random() * 3.2;
-          if (w.spot && w.spot.board) { w.dir = "up"; w.status = "observando a análise do dia"; }
-          else w.status = w.def.status;
+          w.pause = 1.6 + Math.random() * 3.6;
+          w.status = w.def.status;
         }
         function roomWalkerPick(w) {
-          var r = Math.random(), spot;
-          if (r < 0.36 && ROOM_SPOTS_BOARD.length) spot = ROOM_SPOTS_BOARD[Math.floor(Math.random() * ROOM_SPOTS_BOARD.length)];   /* ir ver o painel */
-          else spot = ROOM_SPOTS[Math.floor(Math.random() * ROOM_SPOTS.length)];
+          var spot = ROOM_SPOTS[Math.floor(Math.random() * ROOM_SPOTS.length)];
           if (spot === w.spot) { w.pause = 0.6 + Math.random() * 1.5; return; }
-          var path = roomFindPath(w.x, w.y, spot.x, spot.y);
+          var path = roomAStar(w.gx, w.gy, Math.floor(spot.x), Math.floor(spot.y), w);
           if (!path || !path.length) { w.pause = 0.8 + Math.random() * 2; return; }
           w.path = path; w.spot = spot; w.status = w.def.status;
         }
         function roomUpdateWalker(w, dt) {
-          w.moving = false;
-          if (w.pause > 0) { w.pause -= dt; if (w.pause <= 0) roomWalkerPick(w); return; }
-          if (!w.path || !w.path.length) { w.pause = 0.5; return; }
-          var t = w.path[0], dx = t.x - w.x, dy = t.y - w.y;
-          var d = Math.sqrt(dx * dx + dy * dy), step = w.def.speed * dt;
-          if (d <= step) {
-            w.x = t.x; w.y = t.y; w.path.shift();
-            if (!w.path.length) { roomWalkerArrive(w); return; }
-          } else {
-            w.x += dx / d * step; w.y += dy / d * step;
+          roomEntUpdate(w, dt);
+          if (!w.stepping && (!w.path || !w.path.length) && w.sit < 0) {
+            w.pause -= dt;
+            if (w.pause <= 0) roomWalkerPick(w);
           }
-          w.moving = true;
-          w.dir = roomDirFromDelta(dx, dy, w.dir);
-          w.phase += dt * 8;
         }
-        /* ---------- camada estática pré-renderizada (832×600) ----------
-           Chão de losangos, paredes do fundo e o tapete são desenhados
-           UMA vez num canvas fora da tela e copiados a cada frame (a
-           câmera recorta a vista); a camada é refeita só quando um
-           sprite novo termina de carregar (roomStaticDirty). */
+        /* ---------- camada estática pré-renderizada (2816×1560) ----------
+           Chão de losangos por zona, tapetes/plataformas/caminhos e
+           as paredes do fundo são desenhados UMA vez num canvas fora
+           da tela e copiados a cada frame (a câmera recorta a vista);
+           a camada é refeita só quando um sprite novo termina de
+           carregar (roomStaticDirty). O que ANIMA (água, neon,
+           palmeiras, piscina…) é desenhado a cada frame por cima. */
         function roomRenderStatic() {
           if (!roomStaticCanvas) {
             roomStaticCanvas = document.createElement("canvas");
@@ -4314,34 +4757,48 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var prevCtx = roomCtx, c = roomStaticCtx;
           roomCtx = c;
           c.imageSmoothingEnabled = false;
-          /* fundo escuro do quarto (fora do piso) */
+          /* fundo escuro fora do piso */
           roomR(0, 0, ROOM_W, ROOM_H, "#171208");
-          /* CHÃO: um losango 64×32 por tile — madeira na maior parte,
-             tacos claros no canto do fundo, xadrez na entrada e o
-             canto do lounge em claro */
+          /* CHÃO: um losango 64×32 por tile, com o piso da zona;
+             os tiles de água ganham uma base azul (os quadros
+             animados entram por cima, a cada frame) */
+          var waterSet = {};
+          ROOM_WATER_TILES.forEach(function (t) { waterSet[t[1] * ROOM_GW + t[0]] = 1; });
           for (var gy = 0; gy < ROOM_GH; gy++) for (var gx = 0; gx < ROOM_GW; gx++) {
-            var key = "tile_chao_madeira";
-            if (gx >= 11 && gy >= 9) key = "tile_chao_xadrez";
-            else if (gy <= 2 && gx <= 5) key = "tile_chao_claro";
-            else if (gx >= 2 && gx <= 6 && gy >= 4 && gy <= 7) key = "tile_chao_claro";
-            var img = ROOM_SPRITES[key], ctr = roomIso(gx + 0.5, gy + 0.5);
+            var ctr = roomIso(gx + 0.5, gy + 0.5);
+            if (waterSet[gy * ROOM_GW + gx]) {
+              c.fillStyle = "#1d5f8a";
+              c.beginPath(); c.moveTo(ctr.x, ctr.y - 16); c.lineTo(ctr.x + 32, ctr.y); c.lineTo(ctr.x, ctr.y + 16); c.lineTo(ctr.x - 32, ctr.y); c.closePath(); c.fill();
+              continue;
+            }
+            var key = roomFloorKey(gx, gy), img = ROOM_SPRITES[key];
             if (roomSpriteReady(img)) c.drawImage(img, Math.round(ctr.x - 32), Math.round(ctr.y - 16));
             else { c.fillStyle = "#8a5a30"; c.beginPath(); c.moveTo(ctr.x, ctr.y - 16); c.lineTo(ctr.x + 32, ctr.y); c.lineTo(ctr.x, ctr.y + 16); c.lineTo(ctr.x - 32, ctr.y); c.closePath(); c.fill(); }
           }
-          /* TAPETE (2×2 tiles) sobre o piso do lounge, sem colisão */
-          var rug = ROOM_SPRITES.tapete, rt = roomIso(3, 5);
-          if (roomSpriteReady(rug)) c.drawImage(rug, Math.round(rt.x), Math.round(rt.y));
-          /* PAREDES DO FUNDO: segmentos de 1 tile nas bordas gx=0
-             (esquerda) e gy=0 (direita), desenhados do fundo para a
-             frente; canto, janela, porta e os quadros entram nos
-             seus tiles */
+          /* tapetes, plataformas e caminhos sobre o piso */
+          ROOM_FLOOR_OVERLAYS.forEach(function (o) {
+            var oimg = ROOM_SPRITES[o.key];
+            if (!roomSpriteReady(oimg)) return;
+            var p = roomIso(o.gx, o.gy);
+            c.drawImage(oimg, Math.round(p.x), Math.round(p.y));
+          });
+          /* PAREDES DO FUNDO: segmentos de 1 tile nas bordas gy=0
+             (direita) e gx=0 (esquerda), do fundo para a frente,
+             com o canto no vértice; a decoração (janelões, porta,
+             quadros, neon fixo, prateleira…) entra por cima nos
+             seus trechos */
+          function wallDecor(wall, at, span, dkey) {
+            var dimg = ROOM_SPRITES[dkey];
+            if (!roomSpriteReady(dimg)) return;
+            var mid = wall === "R" ? roomIso(at + span / 2, 0) : roomIso(0, at + span / 2);
+            var h = dimg.naturalHeight;
+            var top = h >= 128 ? mid.y - h : mid.y - 128 + (128 - h) / 2;
+            c.drawImage(dimg, Math.round(mid.x - dimg.naturalWidth / 2), Math.round(top));
+          }
           var corner = ROOM_SPRITES.parede_canto, cp = roomIso(0, 0);
           if (roomSpriteReady(corner)) c.drawImage(corner, Math.round(cp.x - 32), Math.round(cp.y - 128));
           for (var lx = 0; lx < ROOM_GW; lx++) {   /* parede direita (borda gy=0) */
-            var wimg = ROOM_SPRITES.parede_direita;
-            if (lx === 10) wimg = ROOM_SPRITES.janela;
-            if (lx === 11) wimg = ROOM_SPRITES.porta;
-            var mid = roomIso(lx + 0.5, 0);
+            var wimg = ROOM_SPRITES.parede_direita, mid = roomIso(lx + 0.5, 0);
             if (roomSpriteReady(wimg)) c.drawImage(wimg, Math.round(mid.x - 32), Math.round(mid.y - 128));
             else roomR(mid.x - 32, mid.y - 128, 64, 128, "#e8dcc0");
           }
@@ -4350,8 +4807,30 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (roomSpriteReady(limg)) c.drawImage(limg, Math.round(lmid.x - 32), Math.round(lmid.y - 128));
             else roomR(lmid.x - 32, lmid.y - 128, 64, 128, "#e8dcc0");
           }
+          ROOM_WALL_DECOR.forEach(function (wd) { wallDecor(wd.wall, wd.at, wd.span, wd.key); });
           roomCtx = prevCtx;
           roomStaticDirty = false;
+        }
+        /* peças de parede/decor ANIMADAS desenhadas a cada frame:
+           tiles de água, neon da caneca (flicker) — os varais de
+           luzes entram na passada das coberturas, no roomDraw */
+        function roomDrawWallAnim() {
+          var c = roomCtx;
+          var wk = roomAnimKey(["ext_tile_agua1", "ext_tile_agua2", "ext_tile_agua3"], 600, "loop", 0);
+          var wimg = ROOM_SPRITES[wk];
+          if (roomSpriteReady(wimg)) ROOM_WATER_TILES.forEach(function (t) {
+            var ctr = roomIso(t[0] + 0.5, t[1] + 0.5);
+            c.drawImage(wimg, Math.round(ctr.x - 32), Math.round(ctr.y - 16));
+          });
+          ROOM_WALL_ANIM.forEach(function (wd) {
+            var key = roomAnimKey(wd.frames, 1000, "flicker", 0);
+            var img = ROOM_SPRITES[key];
+            if (!roomSpriteReady(img)) return;
+            var mid = wd.wall === "R" ? roomIso(wd.at + wd.span / 2, 0) : roomIso(0, wd.at + wd.span / 2);
+            var h = img.naturalHeight;
+            var top = h >= 128 ? mid.y - h : mid.y - 128 + (128 - h) / 2;
+            c.drawImage(img, Math.round(mid.x - img.naturalWidth / 2), Math.round(top));
+          });
         }
         /* ---------- câmera: limites e zoom ancorado ---------- */
         function roomClampCam() {
@@ -4371,14 +4850,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function roomFitCamera() {
           var fitW = ROOM_VW / ROOM_W, fitH = ROOM_VH / ROOM_H;
           var z = ROOM_VH > ROOM_VW ? Math.max(fitW, fitH) : Math.min(fitW, fitH);
-          roomCam.zoom = Math.max(0.5, Math.min(2.6, z));
+          roomCam.zoom = Math.max(0.3, Math.min(2.6, z));
           roomCam.x = (ROOM_W - ROOM_VW / roomCam.zoom) / 2;
           roomCam.y = (ROOM_H - ROOM_VH / roomCam.zoom) / 2;
           roomClampCam();
         }
         function roomZoomAt(vx, vy, f) {
           var wx = roomCam.x + vx / roomCam.zoom, wy = roomCam.y + vy / roomCam.zoom;
-          roomCam.zoom = Math.max(0.8, Math.min(2.6, roomCam.zoom * f));
+          roomCam.zoom = Math.max(0.32, Math.min(2.6, roomCam.zoom * f));
           roomCam.x = wx - vx / roomCam.zoom;
           roomCam.y = wy - vy / roomCam.zoom;
           roomClampCam();
@@ -4899,76 +5378,82 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            da base), e a ordenação por profundidade (gx + gy) é feita
            no roomDraw — quem está atrás aparece atrás. */
         function roomDrawItem(f) {
-          var img = ROOM_SPRITES[f.key];
+          /* peça animada (palmeira, piscina, lago, cachoeira, planta
+             tropical): troca o quadro na cadência do inventário */
+          var key = f.key;
+          if (f.anim && f.anim !== "fish") key = roomAnimKey(f.anim.frames, f.anim.period, "loop", f.anim.off);
+          var img = ROOM_SPRITES[key];
           var ctr = roomIso(f.gx + f.w / 2, f.gy + f.h / 2);
           var front = roomIso(f.gx + f.w, f.gy + f.h);
           if (roomSpriteReady(img)) {
             var nw = img.naturalWidth, nh = img.naturalHeight;
             roomCtx.drawImage(img, Math.round(ctr.x - nw / 2), Math.round(front.y - nh + 4));
             if (f.coin) roomDrawPriceTag(ctr.x, front.y - nh - 22, f.coin);
+            if (f.anim === "fish") roomDrawFish(ctr.x, front.y);
           } else {
             roomR(ctr.x - 28, front.y - 52, 56, 52, "#8a5a30");
             if (f.coin) roomDrawPriceTag(ctr.x, front.y - 74, f.coin);
           }
-          roomHits.push({ x: ctr.x - 56, y: front.y - 110, w: 112, h: 112, title: f.name, text: f.coin ? roomCoinTipText(f.coin) : f.status });
+          var hw = roomSpriteReady(img) ? img.naturalWidth : 112, hh = roomSpriteReady(img) ? img.naturalHeight : 112;
+          roomHits.push({ x: ctr.x - hw / 2, y: front.y - hh, w: hw, h: hh + 4, title: f.name, text: f.coin ? roomCoinTipText(f.coin) : f.status });
         }
-        function roomDrawStaticNpc(n) {
+        /* peixinhos do aquário, desenhados por código dentro do
+           vidro: três peixes coloridos indo e voltando sem parar */
+        function roomDrawFish(cx, baseY) {
+          var cols = ["#ffb03a", "#4db2ff", "#ff6b81"];
+          for (var i = 0; i < 3; i++) {
+            var ph = roomTime * 0.55 + i * 2.1;
+            var fx = Math.round(cx + Math.sin(ph) * 36);
+            var fy = Math.round(baseY - 76 + Math.sin(roomTime * 1.3 + i * 1.9) * 8 + i * 13);
+            var dir = Math.cos(ph) >= 0 ? 1 : -1;
+            roomR(fx - 4, fy - 2, 8, 4, cols[i]);
+            roomR(fx - dir * 6 - (dir < 0 ? 1 : 0), fy - 1, 3, 2, cols[i]);
+            roomR(fx + dir * 2, fy - 1, 1, 1, "#10222e");
+          }
+        }
+        function roomDrawNpc(n) {
           var skin = mpSkinById(n.skin);
           var p = roomIso(n.x, n.y);
-          if (n.sit) {
-            var simg = ROOM_SPRITES[skin.sprites.sit];
-            roomR(p.x - 12, p.y - 2, 24, 5, "rgba(0,0,0,.16)");
-            if (roomSpriteReady(simg)) roomCtx.drawImage(simg, Math.round(p.x - 32), Math.round(p.y - 128 + 6));
-            else roomR(p.x - 12, p.y - 46, 24, 46, "#5a6b7a");
-            n.tagTop = p.y - 122; n.sx = p.x;
-          } else {
-            n.tagTop = roomDrawFigure(n.x, n.y, skin, n.dir || "down", false, 0);
-            n.sx = p.x;
-          }
+          n.tagTop = roomDrawFigure(n.x, n.y, skin, n.dir, false, 0, n.sit ? n.dir : -1);
+          n.sx = p.x;
           roomHits.push({ x: p.x - 30, y: p.y - 128, w: 60, h: 130, title: n.name, text: n.status });
         }
         function roomDrawWalker(w) {
           var skin = mpSkinById(w.skinId);
-          roomDrawFigure(w.x, w.y, skin, w.dir, w.moving, w.phase);
+          roomDrawFigure(w.x, w.y, skin, w.dir, w.moving, w.phase, -1);
           var p = roomIso(w.x, w.y);
           roomHits.push({ x: p.x - 30, y: p.y - 128, w: 60, h: 130, title: w.def.name + " · " + w.def.job, text: w.status });
         }
-        function roomNearWalker(w) {
-          for (var i = 0; i < roomWalkers.length; i++) {
-            var o = roomWalkers[i];
-            if (o !== w && o.pause > 0) { var dx = o.x - w.x, dy = o.y - w.y; if (dx * dx + dy * dy < 5) return true; }
+        /* coberturas e varais: desenhados DEPOIS das pessoas, para
+           quem passa embaixo do pergolado/toldo ficar "sob" ele */
+        function roomDrawOvers() {
+          var i, f, img, ctr, front;
+          for (i = 0; i < roomOverEnts.length; i++) {
+            f = roomOverEnts[i].item;
+            img = ROOM_SPRITES[f.key];
+            if (!roomSpriteReady(img)) continue;
+            ctr = roomIso(f.gx + f.w / 2, f.gy + f.h / 2);
+            front = roomIso(f.gx + f.w, f.gy + f.h);
+            roomCtx.drawImage(img, Math.round(ctr.x - img.naturalWidth / 2), Math.round(front.y - img.naturalHeight + 4));
           }
-          return false;
-        }
-        function roomDrawBubble(w) {
-          var p = roomIso(w.x, w.y);
-          var x = Math.round(p.x), y = Math.round(p.y) - 140;
-          roomR(x - 13, y, 26, 14, "#ffffff"); roomR(x - 2, y + 14, 4, 3, "#ffffff");
-          var on = Math.floor(roomTime * 2 + w.phase) % 3;
-          for (var i = 0; i < 3; i++) roomR(x - 8 + i * 6, y + 6 - (i === on ? 2 : 0), 3, 3, "#39424e");
-        }
-        /* grupinhos de conversa: as falas dos moradores rodam em
-           balão sobre a cabeça, um morador de cada vez em cada grupo,
-           como num quarto do Habbo */
-        function roomDrawNpcTalks() {
-          for (var i = 0; i < ROOM_STATIC_NPCS.length; i++) {
-            var n = ROOM_STATIC_NPCS[i];
-            if (!n.talk || !n.talk.length || n.sx == null) continue;
-            var cyc = (roomTime + i * 3.7) % 13;
-            if (cyc > 3.6) continue;
-            var line = n.talk[Math.floor((roomTime + i * 3.7) / 13 + i) % n.talk.length];
-            roomDrawSpeech(n.sx, (n.tagTop || 0) - 22, line);
-          }
+          ROOM_AERIAL.forEach(function (a) {
+            var key = roomAnimKey(["ext_varal_luzes1", "ext_varal_luzes2"], 1000, "loop", a.gx * 137);
+            var vimg = ROOM_SPRITES[key];
+            if (!roomSpriteReady(vimg)) return;
+            var p = roomIso(a.gx + 2, a.gy);
+            roomCtx.drawImage(vimg, Math.round(p.x - 128), Math.round(p.y + a.yOff));
+          });
         }
         /* ---------- v61 · SALA SOCIAL MULTIPLAYER (clima de Habbo) ----------
            A sala virou um quarto social: quem entra com o Google pode
            CRIAR UM PERSONAGEM (nome único, data de nascimento com
            dia/mês/ano — só entra quem tiver 18 anos ou mais — e a
            aparência entre os personagens do kit que têm sprites de
-           direção) e passa a ANDAR pela sala: no PC com WASD/setas,
-           no celular tocando no chão (point-and-click, como no
-           Habbo), sempre com colisão só na base dos pés (16×12),
-           igual ao Harcal. A câmera ACOMPANHA o personagem nas duas
+           direção) e passa a ANDAR pelo mapa: no PC com WASD/setas
+           ou clicando no chão; no celular, pelo JOYSTICK virtual no
+           canto da cena (nada de tocar no chão para andar), igual
+           ao Harcal. O andar é o motor de passos de 500 ms/tile com
+           A* (ver a spec de comportamento). A câmera ACOMPANHA o personagem nas duas
            plataformas, proporcional à tela como no Harcal Online.
            Sem login, a sala continua aberta como ESPECTADOR.
            Multiplayer pelo MESMO Firebase do site (projeto
@@ -4999,98 +5484,118 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           user: null, char: null, me: null, others: {}, bubbles: {},
           unsubP: null, unsubC: null, seenMsg: {}, firstChatSnap: true,
           lastWrite: 0, lastPosKey: "", hbTimer: null, pruneTimer: null,
-          keys: {}, started: false, authHooked: false, wired: false
+          keys: {}, started: false, authHooked: false, wired: false,
+          floodTimes: [], mutedUntil: 0,
+          joy: { id: null, svx: 0, svy: 0 }
         };
-        /* colisão por TILE na grade isométrica: a caixa dos pés
-           (0,44 tile em volta do ponto) não pode encostar em tile
-           bloqueado (móvel, morador, parede) nem sair do piso */
-        function roomFeetBlocked(x, y) {
-          if (x < 0.35 || y < 0.35 || x > ROOM_GW - 0.35 || y > ROOM_GH - 0.35) return true;
-          var x0 = Math.floor(x - 0.22), x1 = Math.floor(x + 0.22);
-          var y0 = Math.floor(y - 0.22), y1 = Math.floor(y + 0.22);
-          for (var gy = y0; gy <= y1; gy++) for (var gx = x0; gx <= x1; gx++) {
-            if (gx < 0 || gy < 0 || gx >= ROOM_GW || gy >= ROOM_GH) return true;
-            if (roomGrid[gy * ROOM_GW + gx]) return true;
-          }
-          return false;
+        /* ---------- joystick virtual (celular) ----------
+           No celular NÃO se anda tocando no chão: quem entrou na
+           sala ganha um joystick no canto inferior esquerdo da cena
+           (como no Harcal). Ele devolve a direção em coordenadas de
+           TELA, quantizada em 8 sentidos, e o mpUpdateMe a trata
+           igual às teclas. Clique para andar é só do PC (mouse). */
+        function mpJoyKnob(dx, dy) {
+          var k = document.getElementById("roomJoyKnob");
+          if (k) k.style.transform = "translate(" + Math.round(dx * 30) + "px," + Math.round(dy * 30) + "px)";
         }
-        /* caminho até um ponto: A* da grade; se o destino caiu dentro
-           de um móvel, anda até a célula livre mais perto dele */
-        function mpFindPath(x1, y1, x2, y2) {
-          var path = roomFindPath(x1, y1, x2, y2);
-          if (path && path.length) return path;
-          var best = null, bd = Infinity, gx, gy, cx, cy, d;
-          for (gy = 1; gy < ROOM_GH - 1; gy++) for (gx = 1; gx < ROOM_GW - 1; gx++) {
-            if (roomGrid[gy * ROOM_GW + gx]) continue;
-            cx = gx + 0.5; cy = gy + 0.5;
-            d = (cx - x2) * (cx - x2) + (cy - y2) * (cy - y2);
-            if (d < bd) { bd = d; best = { x: cx, y: cy }; }
-          }
-          if (best) { path = roomFindPath(x1, y1, best.x, best.y); if (path && path.length) return path; }
-          return null;
+        function mpSyncJoy() {
+          var el = document.getElementById("roomJoy");
+          if (!el) return;
+          var coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+          el.hidden = !(mp.me && coarse);
+          if (el.hidden) { mp.joy.svx = 0; mp.joy.svy = 0; mp.joy.id = null; mpJoyKnob(0, 0); }
         }
+        function mpJoySet(e) {
+          var el = document.getElementById("roomJoy");
+          if (!el) return;
+          var r = el.getBoundingClientRect();
+          var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+          var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+          var m = Math.sqrt(dx * dx + dy * dy);
+          if (m > 1) { dx /= m; dy /= m; m = 1; }
+          mpJoyKnob(dx, dy);
+          if (m < 0.32) { mp.joy.svx = 0; mp.joy.svy = 0; return; }   /* zona morta no centro */
+          var sec = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
+          var dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+          var d = dirs[((sec % 8) + 8) % 8];
+          mp.joy.svx = d[0]; mp.joy.svy = d[1];
+        }
+        function mpJoyWire() {
+          var el = document.getElementById("roomJoy");
+          if (!el || el._wired) return;
+          el._wired = true;
+          el.addEventListener("pointerdown", function (e) {
+            e.preventDefault();
+            mp.joy.id = e.pointerId;
+            if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch (err) {} }
+            mpJoySet(e);
+          });
+          el.addEventListener("pointermove", function (e) { if (mp.joy.id === e.pointerId) mpJoySet(e); });
+          function end(e) {
+            if (mp.joy.id !== e.pointerId) return;
+            mp.joy.id = null; mp.joy.svx = 0; mp.joy.svy = 0; mpJoyKnob(0, 0);
+          }
+          el.addEventListener("pointerup", end);
+          el.addEventListener("pointercancel", end);
+        }
+        /* clique com o mouse no chão (só PC): A* até o tile clicado
+           — se for um assento, o caminho termina nele e o
+           personagem senta ao chegar (onArrive cuida disso) */
         function mpTapWalk(wx, wy) {
           if (!mp.me) return;
-          var path = mpFindPath(mp.me.x, mp.me.y, wx, wy);
-          if (path && path.length) mp.me.path = path;
+          var tx = Math.floor(wx), ty = Math.floor(wy);
+          if (tx === mp.me.gx && ty === mp.me.gy) return;
+          var path = roomAStar(mp.me.gx, mp.me.gy, tx, ty, mp.me);
+          if (path && path.length) { mp.me.sit = -1; mp.me.path = path; }
         }
-        function mpMoveStep(ent, dx, dy, dt, speed) {
-          var moved = false;
-          if (dx) { var nx = ent.x + dx * speed * dt; if (!roomFeetBlocked(nx, ent.y)) { ent.x = nx; moved = true; } }
-          if (dy) { var ny = ent.y + dy * speed * dt; if (!roomFeetBlocked(ent.x, ny)) { ent.y = ny; moved = true; } }
-          return moved;
-        }
-        /* direção do sprite a partir do movimento NA TELA: a projeção
-           isométrica mistura os eixos — tela: dx = dgx − dgy,
-           dy = (dgx + dgy) / 2 */
-        function roomDirFromDelta(ddx, ddy, cur) {
-          var sdx = ddx - ddy, sdy = ddx + ddy;
-          if (!sdx && !sdy) return cur;
-          if (Math.abs(sdy) >= Math.abs(sdx)) return sdy > 0 ? "down" : "up";
-          return sdx > 0 ? "right" : "left";
-        }
+        /* o jogador: teclado dá UM passo por ciclo (a tecla segurada
+           repete o passo a cada 500 ms, como no original); o clique
+           segue o caminho do A*; tudo passa pelo motor de passos */
         function mpUpdateMe(dt) {
           var me = mp.me;
           if (!me) return;
-          var k = mp.keys, svx = 0, svy = 0;
-          if (k.left) svx -= 1;
-          if (k.right) svx += 1;
-          if (k.up) svy -= 1;
-          if (k.down) svy += 1;
-          me.moving = false;
-          if (svx || svy) {
-            me.path = null;
-            /* teclado anda na direção DA TELA: converte o vetor da
-               tela para a grade isométrica (cima = gx−1, gy−1;
-               direita = gx+1, gy−1; e assim por diante) */
-            var dgx = svy + svx, dgy = svy - svx;
-            var len = Math.sqrt(dgx * dgx + dgy * dgy);
-            me.moving = mpMoveStep(me, dgx / len, dgy / len, dt, 2.4);
-            me.dir = Math.abs(svy) >= Math.abs(svx) ? (svy > 0 ? "down" : "up") : (svx > 0 ? "right" : "left");
-          } else if (me.path && me.path.length) {
-            var t = me.path[0], ddx = t.x - me.x, ddy = t.y - me.y;
-            var d = Math.sqrt(ddx * ddx + ddy * ddy), step = 2.4 * dt;
-            if (d <= step) {
-              if (!roomFeetBlocked(t.x, t.y)) { me.x = t.x; me.y = t.y; }
-              me.path.shift();
-              if (!me.path.length) me.path = null;
-              me.moving = true;
-            } else if (mpMoveStep(me, ddx / d, ddy / d, dt, 2.4)) {
-              me.dir = roomDirFromDelta(ddx, ddy, me.dir);
-              me.moving = true;
-            } else me.path = null;   /* esbarrou de frente: para, não atravessa */
+          if (!me.stepping && (!me.path || !me.path.length)) {
+            var k = mp.keys;
+            var svx = (k.right ? 1 : 0) - (k.left ? 1 : 0);
+            var svy = (k.down ? 1 : 0) - (k.up ? 1 : 0);
+            if (!svx && !svy && (mp.joy.svx || mp.joy.svy)) { svx = mp.joy.svx; svy = mp.joy.svy; }   /* joystick do celular entra como as teclas */
+            if (svx || svy) {
+              /* converte a direção DA TELA para a grade iso:
+                 cima = (−1,−1), direita = (+1,−1), e as diagonais
+                 da tela viram os pontos cardeais da grade */
+              var dgx = Math.max(-1, Math.min(1, svy + svx));
+              var dgy = Math.max(-1, Math.min(1, svy - svx));
+              var tx = me.gx + dgx, ty = me.gy + dgy;
+              if (roomStepOK(me, tx, ty, true)) { me.sit = -1; me.path = [{ x: tx, y: ty }]; }
+              else if (dgx && roomStepOK(me, me.gx + dgx, me.gy, true)) { me.sit = -1; me.path = [{ x: me.gx + dgx, y: me.gy }]; }
+              else if (dgy && roomStepOK(me, me.gx, me.gy + dgy, true)) { me.sit = -1; me.path = [{ x: me.gx, y: me.gy + dgy }]; }
+              else if (me.sit < 0) me.dir = roomDirFromStep(dgx, dgy);   /* encostou: só vira o corpo */
+            }
           }
-          if (me.moving) me.phase += dt * 8;
+          roomEntUpdate(me, dt);
           mpWritePresence(false);
         }
+        /* os outros visitantes: a presença traz o TILE onde cada um
+           está (e se está sentado); o cliente anda até lá com o
+           mesmo A* e o mesmo passo de 500 ms — todo mundo se move
+           no mesmo compasso */
         function mpUpdateOthers(dt) {
+          var now = Date.now();
           for (var uid in mp.others) {
             var o = mp.others[uid];
-            var dx = o.tx - o.x, dy = o.ty - o.y;
-            var d = Math.sqrt(dx * dx + dy * dy);
-            if (d > 4) { o.x = o.tx; o.y = o.ty; }
-            else if (d > 1) { var f = Math.min(1, dt * 7); o.x += dx * f; o.y += dy * f; }
-            if (o.moving) o.phase += dt * 8;
+            if (!o.sitWanted && o.sit >= 0 && (o.tx !== o.gx || o.ty !== o.gy)) o.sit = -1;   /* levantou: libera para andar */
+            if (!o.stepping && (!o.path || !o.path.length) && o.sit < 0 && (o.tx !== o.gx || o.ty !== o.gy) && now > (o.repathAt || 0)) {
+              o.repathAt = now + 350;
+              var p = roomAStar(o.gx, o.gy, o.tx, o.ty, o);
+              if (p && p.length && p.length <= 30) o.path = p;
+              else if (p && p.length) { o.gx = o.tx; o.gy = o.ty; o.x = o.tx + 0.5; o.y = o.ty + 0.5; }   /* longe demais: aparece lá */
+            }
+            roomEntUpdate(o, dt);
+            if (o.sitWanted && !o.stepping && (!o.path || !o.path.length) && o.gx === o.tx && o.gy === o.ty) {
+              var sd = roomSeatDir[o.gy * ROOM_GW + o.gx];
+              o.sit = sd >= 0 ? sd : o.dir;
+              o.dir = o.sit;
+            }
           }
         }
         /* câmera que acompanha o personagem (estilo Harcal): nasce
@@ -5117,26 +5622,35 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomClampCam();
         }
         /* ---------- desenho: personagem jogável/remoto, nome e balão ---------- */
-        function roomDrawFigure(x, y, skin, dir, moving, phase) {
-          /* x, y em TILE: projeta para a tela e ancora o sprite
-             64×128 pelos pés (centro da base do canvas) */
+        /* personagem em TILE (x, y contínuos): dir é 0..7; sit >= 0
+           desenha a pose sentada (o valor é a direção do assento).
+           O kit tem frente/costas/lado + 2 quadros de andar de
+           frente: N e NO usam costas, S/SE usam os quadros de andar
+           de frente, E/NE usam o lado espelhado, O/SO o lado normal */
+        function roomDrawFigure(x, y, skin, dir, moving, phase, sit) {
           var p = roomIso(x, y);
-          var key, flip = false;
-          if (moving && dir !== "up") key = (Math.floor(phase) % 2 === 0) ? skin.sprites.walk1 : skin.sprites.walk2;
-          else key = skin.sprites[dir] || skin.sprites.down;
-          if (dir === "right") flip = true;   /* o sprite *_lado olha para a esquerda; o outro lado é espelhado */
-          var img = ROOM_SPRITES[key];
-          roomR(p.x - 11, p.y - 2, 22, 5, "rgba(0,0,0,.18)");   /* sombra no chão */
-          var bob = moving ? Math.round(Math.sin(phase * 2) * 1) : 0;
           var topY = p.y - 128;
+          roomR(p.x - 11, p.y - 2, 22, 5, "rgba(0,0,0,.18)");   /* sombra no chão */
+          var c = roomCtx, img, key, flip = false;
+          if (sit >= 0) {
+            img = ROOM_SPRITES[skin.sprites.sit];
+            if (roomSpriteReady(img)) c.drawImage(img, Math.round(p.x - 32), Math.round(p.y - 128 + 6));
+            else roomR(p.x - 12, p.y - 46, 24, 46, "#5a6b7a");
+            return topY;
+          }
+          if (moving && (dir === 3 || dir === 4 || dir === 5)) key = (Math.floor(phase) % 2 === 0) ? skin.sprites.walk1 : skin.sprites.walk2;
+          else if (dir === 0 || dir === 7) key = skin.sprites.up;
+          else if (dir === 3 || dir === 4) key = skin.sprites.down;
+          else { key = skin.sprites.left; flip = (dir === 1 || dir === 2); }
+          img = ROOM_SPRITES[key];
+          var bob = moving ? Math.round(Math.sin(phase * 2) * 1.5) : 0;
           if (roomSpriteReady(img)) {
             var dy = Math.round(p.y - 128 + bob);
             if (flip) {
-              var c = roomCtx;
               c.save(); c.translate(Math.round(p.x), 0); c.scale(-1, 1);
               c.drawImage(img, -32, dy, 64, 128);
               c.restore();
-            } else roomCtx.drawImage(img, Math.round(p.x - 32), dy, 64, 128);
+            } else c.drawImage(img, Math.round(p.x - 32), dy, 64, 128);
           } else roomR(p.x - 12, p.y - 46 + bob, 24, 46, "#3d7be0");
           return topY;
         }
@@ -5202,9 +5716,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var p = e.p, skin = mpSkinById(p.skin);
           var sp = roomIso(p.x, p.y);
           p.sx = sp.x;
-          var topY = roomDrawFigure(p.x, p.y, skin, p.dir, p.moving, p.phase);
+          var topY = roomDrawFigure(p.x, p.y, skin, p.dir, p.moving, p.phase, p.sit);
           p.tagTop = roomDrawNameTag(sp.x, topY, p.name, !!e.me);
-          roomHits.push({ x: sp.x - 30, y: sp.y - 128, w: 60, h: 130, title: p.name, text: e.me ? "é você, andando pela sala" : "visitante conversando na sala" });
+          roomHits.push({ x: sp.x - 30, y: sp.y - 128, w: 60, h: 130, title: p.name, text: e.me ? "é você, andando pelo mapa" : "visitante conversando no mapa" });
         }
         function mpDrawBubbles() {
           var now = Date.now(), uid, b;
@@ -5226,7 +5740,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function mpWritePresence(force) {
           if (!fbDb || !mp.user || !mp.me || typeof firebase === "undefined") return;
           var now = Date.now();
-          var key = (Math.round(mp.me.x * 10) / 10) + "," + (Math.round(mp.me.y * 10) / 10) + "," + mp.me.dir + "," + (mp.me.moving ? 1 : 0);
+          /* a presença carrega o TILE lógico (gx, gy) e o estado —
+             quem recebe anda até lá com o motor de passos local */
+          var key = mp.me.gx + "," + mp.me.gy + "," + mp.me.dir + "," + (mp.me.moving ? 1 : 0) + "," + (mp.me.sit >= 0 ? 1 : 0);
           if (!force) {
             if (now - mp.lastWrite < 150) return;
             if (key === mp.lastPosKey && now - mp.lastWrite < 4000) return;
@@ -5235,8 +5751,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           try {
             fbDb.collection("painelPresence").doc(mp.user.uid).set({
               name: mp.me.name, skin: mp.me.skin,
-              x: Math.round(mp.me.x * 10) / 10, y: Math.round(mp.me.y * 10) / 10,
-              dir: mp.me.dir, moving: mp.me.moving ? 1 : 0,
+              x: mp.me.gx + 0.5, y: mp.me.gy + 0.5,
+              dir: mp.me.dir, moving: mp.me.moving ? 1 : 0, sit: mp.me.sit >= 0 ? 1 : 0,
               ts: firebase.firestore.FieldValue.serverTimestamp()
             }).catch(function () {});
           } catch (e) {}
@@ -5256,14 +5772,18 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               for (uid in mp.others) if (!fresh[uid]) delete mp.others[uid];
               for (uid in fresh) {
                 var d2 = fresh[uid], o = mp.others[uid];
+                var dirN = typeof d2.dir === "number" ? d2.dir : ({ down: 4, up: 0, left: 6, right: 2 })[d2.dir] || 4;
                 if (!o) {
-                  o = mp.others[uid] = { uid: uid, name: d2.name || "Visitante", skin: d2.skin || "afro", x: d2.x, y: d2.y, tx: d2.x, ty: d2.y, dir: d2.dir || "down", moving: false, phase: Math.random() * 6, docTs: now };
+                  o = mp.others[uid] = roomMakeEnt({ uid: uid, name: d2.name || "Visitante", skin: d2.skin || "afro", x: d2.x, y: d2.y, dir: dirN, phase: Math.random() * 6 });
+                  o.tx = o.gx; o.ty = o.gy; o.repathAt = 0; o.sitWanted = false;
+                  if (d2.sit) { var sd0 = roomSeatDir[o.gy * ROOM_GW + o.gx]; o.sit = sd0 >= 0 ? sd0 : o.dir; o.dir = o.sit; o.sitWanted = true; }
                 }
                 o.name = d2.name || o.name;
                 o.skin = d2.skin || o.skin;
-                o.tx = d2.x; o.ty = d2.y;
-                o.dir = d2.dir || o.dir;
-                o.moving = !!d2.moving;
+                o.tx = Math.max(0, Math.min(ROOM_GW - 1, Math.floor(d2.x)));
+                o.ty = Math.max(0, Math.min(ROOM_GH - 1, Math.floor(d2.y)));
+                if (!o.stepping && (!o.path || !o.path.length)) o.dir = dirN;
+                o.sitWanted = !!d2.sit;
                 o.docTs = d2.ts && typeof d2.ts.toMillis === "function" ? d2.ts.toMillis() : now;
               }
               mpRenderOnline();
@@ -5289,15 +5809,46 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             }, function () {});
           } catch (e) {}
         }
+        /* aviso da própria sala no histórico do chat (ex.: o aviso
+           de mudo do flood) — só quem está nesta tela vê */
+        function mpChatNotice(text) {
+          var log = document.getElementById("roomChatLog");
+          if (!log) return;
+          var line = document.createElement("div");
+          line.className = "room-chat-line";
+          var b = document.createElement("b");
+          b.textContent = "Sala:";
+          var tx = document.createElement("span");
+          tx.textContent = " " + text;
+          line.appendChild(b); line.appendChild(tx);
+          log.appendChild(line);
+          log.scrollTop = log.scrollHeight;
+        }
         function mpSendChat(text) {
-          text = String(text || "").trim().slice(0, 200);
-          if (!text || !fbDb || !mp.user || !mp.me || typeof firebase === "undefined") return;
+          text = String(text || "").trim().slice(0, 100);   /* limite do quarto: 100 caracteres */
+          if (!text || !fbDb || !mp.user || !mp.me || typeof firebase === "undefined") return false;
+          /* trava de flood (spec, seção 11): 6 mensagens em ~4 s =
+             mudo automático de 20 s, contado localmente */
+          var now = Date.now();
+          if (mp.mutedUntil && now < mp.mutedUntil) {
+            mpChatNotice("Você está mudo por flood — aguarde " + Math.ceil((mp.mutedUntil - now) / 1000) + "s para falar de novo.");
+            return false;
+          }
+          mp.floodTimes = mp.floodTimes.filter(function (t) { return now - t < 4000; });
+          mp.floodTimes.push(now);
+          if (mp.floodTimes.length >= 6) {
+            mp.mutedUntil = now + 20000;
+            mp.floodTimes = [];
+            mpChatNotice("Flood detectado: você ficou mudo por 20 segundos.");
+            return false;
+          }
           try {
             fbDb.collection("painelChat").add({ uid: mp.user.uid, name: mp.me.name, text: text, ts: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
           } catch (e) {}
           /* o balão aparece na hora no próprio personagem; o
              snapshot do chat confirma para todo mundo em seguida */
           mp.bubbles[mp.user.uid] = { text: text, until: Date.now() + 10000 };
+          return true;
         }
         /* ---------- conta, personagem e entrada na sala ---------- */
         function mpHookAuth() {
@@ -5339,9 +5890,22 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function mpEnterRoom() {
           if (!mp.user || !mp.char) return;
-          var sx = 7.5, sy = 9.5;
-          if (typeof mp.char.x === "number" && typeof mp.char.y === "number" && !roomFeetBlocked(mp.char.x, mp.char.y)) { sx = mp.char.x; sy = mp.char.y; }
-          mp.me = { uid: mp.user.uid, name: mp.char.name || "Visitante", skin: mp.char.skin || "afro", x: sx, y: sy, dir: "down", moving: false, phase: 0, path: null, tagTop: 0 };
+          /* spawn na PORTA da parede direita; a posição salva só
+             vale se o tile existir na grade nova e não for móvel —
+             posição antiga (da grade 14×12) ou inválida cai no spawn */
+          var gx = ROOM_SPAWN.gx, gy = ROOM_SPAWN.gy;
+          if (typeof mp.char.x === "number" && typeof mp.char.y === "number") {
+            var cx = Math.floor(mp.char.x), cy = Math.floor(mp.char.y);
+            if (cx >= 0 && cy >= 0 && cx < ROOM_GW && cy < ROOM_GH && roomState[cy * ROOM_GW + cx] !== 0) { gx = cx; gy = cy; }
+          }
+          mp.me = roomMakeEnt({ uid: mp.user.uid, name: mp.char.name || "Visitante", skin: mp.char.skin || "afro", x: gx + 0.5, y: gy + 0.5, dir: ROOM_SPAWN.dir, phase: 0 });
+          mp.me.tagTop = 0;
+          /* chegou num assento = senta, com a rotação do móvel */
+          mp.me.onArrive = function (e) {
+            var idx = e.gy * ROOM_GW + e.gx;
+            if (roomState[idx] === 3 && roomSeatDir[idx] >= 0) { e.sit = roomSeatDir[idx]; e.dir = e.sit; }
+            mpWritePresence(true);
+          };
           mp.lastPosKey = ""; mp.lastWrite = 0;
           if (mp.started && fbDb && !mp.unsubP) mpStartListeners();
           mpWritePresence(true);
@@ -5422,6 +5986,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             inp.placeholder = on ? "Digite sua mensagem para a sala…" : (mp.user ? "Crie seu personagem para conversar na sala" : "Entre com um personagem para conversar na sala");
           }
           if (btn) btn.disabled = !on;
+          mpSyncJoy();
         }
         function mpRenderChatLog(msgs) {
           var log = document.getElementById("roomChatLog");
@@ -5463,6 +6028,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (mp.wired) return;
           mp.wired = true;
           mpFillDob();
+          mpJoyWire();
           var rbLogin = document.getElementById("rbLogin");
           if (rbLogin) rbLogin.addEventListener("click", function () { doGoogleLogin(); });
           var form = document.getElementById("charForm");
@@ -5480,8 +6046,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             ev.preventDefault();
             var inp = document.getElementById("roomChatInput");
             if (!inp) return;
-            mpSendChat(inp.value);
-            inp.value = "";
+            if (mpSendChat(inp.value)) inp.value = "";   /* se o flood barrou, o texto fica para tentar de novo */
             inp.focus();
           });
           window.addEventListener("beforeunload", function () { if (mp.user) mpLeavePresenceFor(mp.user.uid); });
@@ -5528,10 +6093,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (mp.unsubC) { try { mp.unsubC(); } catch (e) {} mp.unsubC = null; }
           if (mp.hbTimer) { clearInterval(mp.hbTimer); mp.hbTimer = null; }
           if (mp.pruneTimer) { clearInterval(mp.pruneTimer); mp.pruneTimer = null; }
-          /* guarda a posição para voltar onde parou e sai da presença */
+          /* guarda a posição (tile) para voltar onde parou e sai da presença */
           if (mp.me && mp.user && fbDb && mp.char) {
-            try { fbDb.collection("painelChars").doc(mp.user.uid).set({ x: Math.round(mp.me.x * 10) / 10, y: Math.round(mp.me.y * 10) / 10 }, { merge: true }).catch(function () {}); } catch (e) {}
-            mp.char.x = Math.round(mp.me.x * 10) / 10; mp.char.y = Math.round(mp.me.y * 10) / 10;
+            try { fbDb.collection("painelChars").doc(mp.user.uid).set({ x: mp.me.gx + 0.5, y: mp.me.gy + 0.5 }, { merge: true }).catch(function () {}); } catch (e) {}
+            mp.char.x = mp.me.gx + 0.5; mp.char.y = mp.me.gy + 0.5;
           }
           if (mp.user) mpLeavePresenceFor(mp.user.uid);
           mp.others = {}; mp.bubbles = {};
@@ -5540,7 +6105,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function roomDrawEnt(e) {
           switch (e.kind) {
             case "item": roomDrawItem(e.item); break;
-            case "npc": roomDrawStaticNpc(e.npc); break;
+            case "npc": roomDrawNpc(e.npc); break;
             case "walker": roomDrawWalker(e.wlk); break;
             case "me": roomDrawPerson(e); break;
             case "remote": roomDrawPerson(e); break;
@@ -5571,6 +6136,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
              pendurados nas paredes do fundo — atrás de tudo o mais */
           try { roomDrawBoard(); } catch (eb1) {}
           try { roomDrawPanel(); } catch (eb2) {}
+          try { roomDrawWallAnim(); } catch (eb5) {}
           /* ORDENAÇÃO POR PROFUNDIDADE isométrica: tudo (móveis,
              moradores, quem anda, eu e os outros visitantes) entra
              numa lista só, ordenada por gx + gy — quem está atrás
@@ -5586,8 +6152,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (mp.me) list.push({ kind: "me", p: mp.me, me: true, y: mp.me.x + mp.me.y });
           list.sort(function (a, b) { return a.y - b.y; });
           for (i = 0; i < list.length; i++) roomDrawEnt(list[i]);
-          for (i = 0; i < roomWalkers.length; i++) if (roomWalkers[i].pause > 0.3 && roomNearWalker(roomWalkers[i])) roomDrawBubble(roomWalkers[i]);
-          try { roomDrawNpcTalks(); } catch (eb3) {}
+          try { roomDrawOvers(); } catch (eb6) {}
+          /* balões de fala: SÓ os do chat dos jogadores reais
+             (mpDrawBubbles) — os moradores do mapa não falam */
           try { mpDrawBubbles(); } catch (eb4) {}
         }
         /* ---------- balão de nome/status (mouse e toque) ---------- */
@@ -5697,7 +6264,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 roomShowTip(hit, p);
                 if (roomTipTimer) clearTimeout(roomTipTimer);
                 roomTipTimer = setTimeout(roomHideTip, 3600);
-              } else if (mp.me) { roomHideTip(); var tp = roomWorldToTile(wx, wy); mpTapWalk(tp.x, tp.y); }   /* v61 · toque/clique no chão livre = andar até lá (point-and-click estilo Habbo) */
+              } else if (mp.me && e.pointerType === "mouse") { roomHideTip(); var tp = roomWorldToTile(wx, wy); mpTapWalk(tp.x, tp.y); }   /* andar clicando no chão é SÓ do PC (mouse); no celular o andar é pelo joystick */
               else roomHideTip();
             }
             roomDrag = null;
@@ -5739,22 +6306,24 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomStatic = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
           roomBuildGrid();
           roomClampCam();
-          ROOM_SPOTS_BOARD = ROOM_SPOTS.filter(function (sp) { return !!sp.board; });
-          /* entidades Y-ordenadas: mobiliário, sentados, pets, o
-             quadro da parede, o monitor da análise e os dois
-             personagens que andam. A moça
-             do laço entra logo DEPOIS do sofá (ela senta NELE: o
-             sprite dela já traz o pedaço do encosto atrás). */
+          /* entidades Y-ordenadas: mobiliário (as coberturas vão
+             para a lista "over", desenhada depois das pessoas),
+             moradores dos grupinhos e os personagens que passeiam
+             pelo mapa */
           roomEnts = [];
-          ROOM_FURNITURE.forEach(function (f) { roomEnts.push({ kind: "item", item: f, y: (f.gx + f.w - 1) + (f.gy + f.h - 1) + 0.4 }); });
-          ROOM_STATIC_NPCS.forEach(function (n) { roomEnts.push({ kind: "npc", npc: n, y: n.x + n.y }); });
+          roomOverEnts = [];
+          ROOM_FURNITURE.forEach(function (f) {
+            var ent = { kind: "item", item: f, y: (f.gx + f.w - 1) + (f.gy + f.h - 1) + 0.4 };
+            if (f.over) roomOverEnts.push(ent); else roomEnts.push(ent);
+          });
+          ROOM_NPCS.forEach(function (n) { roomEnts.push({ kind: "npc", npc: n, y: n.x + n.y }); });
           roomWalkers = ROOM_WALKER_DEFS.map(function (d, i) {
-            var spot = ROOM_SPOTS[d.spot];
-            return {
-              def: d, skinId: d.skin, x: d.sx, y: d.sy, spot: spot, dir: "down",
-              phase: i * 2.1, path: null, pause: 1 + i * 1.3, moving: false,
-              status: d.status
-            };
+            var w = roomMakeEnt({
+              def: d, skinId: d.skin, x: d.sx, y: d.sy, spot: ROOM_SPOTS[d.spot], dir: 4,
+              phase: i * 2.1, pause: 1 + i * 1.3, status: d.status
+            });
+            w.onArrive = function (e) { roomWalkerArrive(e); };
+            return w;
           });
           roomWalkers.forEach(function (w) { roomEnts.push({ kind: "walker", wlk: w, y: w.x + w.y }); });
           roomCanvas.addEventListener("pointerdown", roomPointerDown);
