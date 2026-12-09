@@ -36,7 +36,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 48;
+      var SITE_VERSION = 49;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -579,6 +579,52 @@
       .p-chg.up { color: var(--accent-strong); }
       .p-chg.down { color: #e05252; }
       .panel-meta { color: var(--muted); font-size: 14px; margin: 22px 0 0; }
+      .live-badge { display:inline-flex; align-items:center; gap:7px; font-family:"JetBrains Mono",monospace; font-size:11px; font-weight:700; letter-spacing:.08em; color:#0a3d22; background:#3ddc84; border-radius:999px; padding:4px 10px; vertical-align:middle; margin-left:10px; }
+      .live-badge i { width:8px; height:8px; border-radius:50%; background:#0a7c44; animation:pulse 1.6s infinite; display:block; }
+      /* ---------- sala de operações (cena animada, só visual) ---------- */
+      .room-section { margin-top: 38px; }
+      .room-section h3 { font-size: clamp(22px,3.4vw,30px); font-weight:800; letter-spacing:-.02em; margin:0 0 6px; }
+      .room-section > p { color: var(--ink-soft); margin:0 0 16px; font-size:15.5px; max-width:44em; }
+      .trade-room { border:3px solid #1c2a20; border-radius:14px; overflow:hidden; background:#16211a; box-shadow: var(--shadow); image-rendering:pixelated; }
+      .room-wall { background: linear-gradient(180deg,#24382a 0%,#2b4632 78%,#3a2e22 78%,#3a2e22 100%); padding:14px 14px 10px; display:flex; gap:12px; align-items:stretch; flex-wrap:wrap; }
+      .room-board { flex:1 1 300px; min-width:220px; background:#0d1f14; border:4px solid #6b4a26; box-shadow:inset 0 0 0 2px #0a0f0b; padding:10px 12px; color:#c9f5d6; font-family:"JetBrains Mono",monospace; }
+      .room-board b { display:block; font-size:12px; letter-spacing:.1em; color:#f2c879; margin-bottom:6px; }
+      .room-board svg { width:100%; height:44px; }
+      .room-board span { display:block; font-size:11px; color:#8fd9a8; margin-top:4px; }
+      .room-sign { flex:0 0 132px; background:#101c13; border:3px solid #3ddc84; color:#3ddc84; font-family:"JetBrains Mono",monospace; font-weight:700; font-size:12px; letter-spacing:.08em; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:10px 6px; text-align:center; }
+      .room-sign small { color:#c9f5d6; font-size:10px; letter-spacing:.04em; }
+      .room-floor { position:relative; background: repeating-linear-gradient(0deg,#4a3826 0 26px,#54402c 26px 52px), #4a3826; background-blend-mode:normal; padding:16px 12px 8px; overflow:hidden; }
+      .room-floor::before { content:""; position:absolute; inset:0; background: repeating-linear-gradient(90deg, rgba(0,0,0,.14) 0 2px, transparent 2px 104px); pointer-events:none; }
+      .desks-row { position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:6px; z-index:2; }
+      @media (max-width:700px){ .desks-row{ grid-template-columns:1fr; } .room-sign{ flex:1 1 100%; } }
+      .desk { display:flex; flex-direction:column; align-items:center; }
+      .monitor { width:100%; max-width:230px; background:#050807; border:4px solid #222; border-bottom-width:8px; box-shadow:0 0 0 2px #3a3a3a, inset 0 0 18px rgba(61,220,132,.12); padding:8px 9px 7px; font-family:"JetBrains Mono",monospace; color:#e9eee9; min-height:104px; }
+      .mon-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+      .mon-coin { font-size:11px; font-weight:700; letter-spacing:.09em; color:#f2c879; }
+      .mon-dot { width:13px; height:13px; flex:none; border-radius:50%; background:#666; border:2px solid #000; box-shadow:0 0 8px rgba(255,255,255,.15); }
+      .mon-dot.buy { background:#22e06c; box-shadow:0 0 10px #22e06c; }
+      .mon-dot.wait { background:#ff5252; box-shadow:0 0 10px #ff5252; }
+      .mon-dot.neutral { background:#ffd83d; box-shadow:0 0 10px #ffd83d; }
+      .mon-price { font-size:clamp(15px,2vw,19px); font-weight:700; line-height:1.25; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .mon-chg { font-size:11px; color:#9fb6ad; margin-top:2px; }
+      .mon-signal { margin-top:6px; font-size:12px; font-weight:700; letter-spacing:.07em; }
+      .mon-signal.buy{ color:#22e06c; } .mon-signal.wait{ color:#ff7b7b; } .mon-signal.neutral{ color:#ffd83d; } .mon-signal.nodata{ color:#8b978c; }
+      .desk-surface { width:92%; height:12px; background:#7a4a26; border:2px solid #4a2c12; border-top:none; margin-top:0; position:relative; z-index:1; }
+      .desk-legs { width:84%; display:flex; justify-content:space-between; } .desk-legs i{ width:8px; height:14px; background:#4a2c12; display:block; }
+      .seated { margin-top:-2px; display:flex; flex-direction:column; align-items:center; }
+      .seated svg, .walker svg { image-rendering:pixelated; }
+      .arm-l { transform-origin: 6px 22px; animation: typing .38s steps(2) infinite alternate; }
+      .arm-r { transform-origin: 26px 22px; animation: typing .34s steps(2) infinite alternate-reverse; }
+      @keyframes typing { from{ transform:translateY(0);} to{ transform:translateY(2px);} }
+      .bob { animation: bob 1.6s steps(2) infinite alternate; } @keyframes bob{ from{transform:translateY(0);} to{transform:translateY(1px);} }
+      .chair { width:44px; height:10px; background:#26395a; border:2px solid #101c2e; margin-top:-4px; }
+      .walk-lane { position:relative; height:86px; margin:2px 0 4px; z-index:3; }
+      .walk-lane::before { content:""; position:absolute; left:0; right:0; bottom:8px; height:3px; background:rgba(0,0,0,.22); }
+      .walker { position:absolute; bottom:8px; left:0; width:36px; will-change:transform; }
+      .walker .hold { position:absolute; right:-7px; top:20px; font-size:13px; line-height:1; }
+      .plant { position:absolute; bottom:10px; width:30px; z-index:4; text-align:center; } .plant .pot{ width:22px; height:14px; background:#b3542e; border:2px solid #6b2d14; margin:0 auto; } .plant .leaf{ font-size:22px; line-height:1; }
+      .room-foot { margin:0; padding:10px 14px; background:#0d130f; color:#8b978c; font-size:12.5px; font-family:"JetBrains Mono",monospace; }
+      @media (prefers-reduced-motion: reduce){ .arm-l,.arm-r,.bob{ animation:none; } }
       .project-cta { border-style: dashed; }
       .project-cta .pv-body { align-items: flex-start; justify-content: center; background: var(--surface-2); font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--muted); gap: 6px; }
       .pv-game { background: #0a0f0b; }
@@ -2632,27 +2678,67 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           </div>
         </div>
         <p class="sec-label">painel · cripto</p>
-        <h2>Bitcoin &amp; USDC ao vivo</h2>
-        <p class="panel-lead">Painel de cotações criado por mim: acompanha o Bitcoin em dólares e em reais e o USDC em reais. Os valores são buscados ao abrir o painel e atualizados automaticamente a cada minuto.</p>
+        <h2>Bitcoin, Ethereum &amp; USDC ao vivo <span class="live-badge"><i></i>AO VIVO</span></h2>
+        <p class="panel-lead">Painel de cotações criado por mim: acompanha o Bitcoin e o Ethereum em dólares e em reais e o USDC em reais. Com esta página aberta, os valores são buscados ao abrir o painel e atualizados automaticamente ao vivo, a cada 30 segundos, sem precisar recarregar — inclusive nos monitores da sala de operações abaixo.</p>
         <div class="panel-grid">
           <div class="p-card">
             <span class="p-sym">BITCOIN · DÓLAR</span>
             <span class="p-val" id="btcUsd">—</span>
             <span class="p-chg" id="btcUsdChg">24h: —</span>
+            <span class="p-chg" id="btcUsdChg1h">1h: —</span>
           </div>
           <div class="p-card">
             <span class="p-sym">BITCOIN · REAL</span>
             <span class="p-val" id="btcBrl">—</span>
             <span class="p-chg" id="btcBrlChg">24h: —</span>
+            <span class="p-chg" id="btcBrlChg1h">1h: —</span>
+          </div>
+          <div class="p-card">
+            <span class="p-sym">ETHEREUM · DÓLAR</span>
+            <span class="p-val" id="ethUsd">—</span>
+            <span class="p-chg" id="ethUsdChg">24h: —</span>
+            <span class="p-chg" id="ethUsdChg1h">1h: —</span>
+          </div>
+          <div class="p-card">
+            <span class="p-sym">ETHEREUM · REAL</span>
+            <span class="p-val" id="ethBrl">—</span>
+            <span class="p-chg" id="ethBrlChg">24h: —</span>
+            <span class="p-chg" id="ethBrlChg1h">1h: —</span>
           </div>
           <div class="p-card">
             <span class="p-sym">USDC · REAL</span>
             <span class="p-val" id="usdcBrl">—</span>
             <span class="p-chg" id="usdcBrlChg">24h: —</span>
+            <span class="p-chg" id="usdcBrlChg1h">1h: —</span>
+          </div>
+          <div class="p-card">
+            <span class="p-sym">USDC · DÓLAR</span>
+            <span class="p-val" id="usdcUsd">—</span>
+            <span class="p-chg" id="usdcUsdChg">24h: —</span>
+            <span class="p-chg" id="usdcUsdChg1h">1h: —</span>
           </div>
         </div>
         <p class="panel-meta" id="panelUpdated">Última atualização: —</p>
-        <p class="panel-meta">Fonte: CoinGecko · valores de mercado — a cotação da sua corretora ou banco pode ser diferente.</p>
+        <p class="panel-meta">Fonte: CoinGecko · valores de mercado — a cotação da sua corretora ou banco pode ser diferente. O valor em reais do Ethereum é calculado a partir do preço em dólares pela cotação do USDC, como no Bitcoin.</p>
+
+        <div class="room-section" id="salaOperacoes">
+          <h3>Sala de operações</h3>
+          <p>Cena animada da sala de cotações: cada mesa acompanha uma moeda e o monitor mostra o preço, a variação e o sinal calculado pela última hora. É só uma cena visual — não é um jogo e não tem controles.</p>
+          <div class="trade-room" aria-label="Sala de operações animada com mesas de Bitcoin, Ethereum e USDC">
+            <div class="room-wall">
+              <div class="room-board"><b>QUADRO · MERCADO</b><svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,34 35,28 70,31 105,18 140,22 175,10 210,16 245,8 280,13 300,6" fill="none" stroke="#3ddc84" stroke-width="3"/><polyline points="0,38 40,36 80,30 120,33 160,26 200,29 240,22 300,25" fill="none" stroke="#f2c879" stroke-width="2"/></svg><span data-room-board-line>BTC · ETH · USDC — acompanhando o mercado</span></div>
+              <div class="room-sign">SALA DE<br>OPERAÇÕES<small>preços ao vivo · 30s</small></div>
+            </div>
+            <div class="room-floor" id="roomFloor">
+              <div class="plant" style="left:6px"><div class="leaf" aria-hidden="true">🌿</div><div class="pot"></div></div>
+              <div class="plant" style="right:6px"><div class="leaf" aria-hidden="true">🌿</div><div class="pot"></div></div>
+              <div class="desks-row" id="desksRow1"></div>
+              <div class="walk-lane" id="walkLane"></div>
+              <div class="desks-row" id="desksRow2"></div>
+            </div>
+            <p class="room-foot">Sinal visual calculado pela variação da última hora — não é recomendação de investimento.</p>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -3801,55 +3887,192 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           });
         }
 
-        /* ---------- painel bitcoin ---------- */
+        /* ---------- painel bitcoin, ethereum & usdc ---------- */
         var panel = document.getElementById("painelView");
         var panelTimer = null;
+        var roomRaf = null;
+        var roomBuilt = false;
+        var latestQuotes = {};
 
         function fmtCur(v, cur) {
           if (v == null || isNaN(v)) return "—";
           return new Intl.NumberFormat(cur === "USD" ? "en-US" : "pt-BR", { style: "currency", currency: cur }).format(v);
         }
-        function setChg(id, v) {
+        function fmtPct(v) { if (v == null || isNaN(v)) return "—"; return (v >= 0 ? "+" : "") + Number(v).toFixed(2).replace(".", ",") + "%"; }
+        function setChg(id, v) { setChgL(id, v, "24h"); }
+        function setChgL(id, v, label) {
           var el = document.getElementById(id);
           if (!el) return;
-          if (v == null || isNaN(v)) { el.textContent = "24h: —"; el.className = "p-chg"; return; }
-          el.textContent = "24h: " + (v >= 0 ? "+" : "") + v.toFixed(2).replace(".", ",") + "%";
+          if (v == null || isNaN(v)) { el.textContent = label + ": —"; el.className = "p-chg"; return; }
+          el.textContent = label + ": " + fmtPct(v);
           el.className = "p-chg " + (v >= 0 ? "up" : "down");
+        }
+        function signalFor(chg1h) {
+          if (chg1h == null || isNaN(chg1h)) return { cls: "nodata", label: "SEM DADOS" };
+          if (chg1h <= -1.5) return { cls: "buy", label: "● COMPRAR" };
+          if (chg1h >= 1.5) return { cls: "wait", label: "● AGUARDAR" };
+          return { cls: "neutral", label: "● NEUTRO" };
+        }
+        /* --- sala de operações: mesas e bonequinhos (cena visual, sem controles) --- */
+        var ROOM_COINS = [
+          { id: "bitcoin", label: "BITCOIN", cur: "USD" },
+          { id: "ethereum", label: "ETHEREUM", cur: "USD" },
+          { id: "usd-coin", label: "USDC", cur: "BRL" }
+        ];
+        var SHIRTS = ["#e05252", "#3d7be0", "#f2a541", "#7c5cd6", "#2fbf71", "#e06ab0"];
+        var SKINS = ["#f2c09a", "#c68642", "#8d5524", "#ffdbac"];
+        var HAIRS = ["#201612", "#5a3a1a", "#111111", "#8a8a8a", "#b3542e"];
+        function seatedSVG(i) {
+          var s = SHIRTS[i % SHIRTS.length], sk = SKINS[i % SKINS.length], h = HAIRS[i % HAIRS.length];
+          return '<svg width="54" height="52" viewBox="0 0 32 32" aria-hidden="true">'
+            + '<rect x="10" y="1" width="12" height="4" fill="' + h + '"/><rect x="11" y="5" width="10" height="8" fill="' + sk + '"/>'
+            + '<rect x="8" y="13" width="16" height="10" fill="' + s + '"/>'
+            + '<g class="arm-l"><rect x="3" y="15" width="6" height="3" fill="' + s + '"/><rect x="7" y="17" width="4" height="3" fill="' + sk + '"/></g>'
+            + '<g class="arm-r"><rect x="23" y="15" width="6" height="3" fill="' + s + '"/><rect x="21" y="17" width="4" height="3" fill="' + sk + '"/></g>'
+            + '<rect x="9" y="23" width="14" height="4" fill="#26395a"/><rect x="10" y="27" width="4" height="3" fill="#111"/><rect x="18" y="27" width="4" height="3" fill="#111"/></svg>';
+        }
+        function walkerSVG(i, shirt) {
+          var sk = SKINS[(i + 1) % SKINS.length], h = HAIRS[(i + 2) % HAIRS.length];
+          return '<svg width="36" height="52" viewBox="0 0 24 38" aria-hidden="true">'
+            + '<rect x="7" y="1" width="10" height="4" fill="' + h + '"/><rect x="8" y="5" width="8" height="7" fill="' + sk + '"/>'
+            + '<rect x="6" y="12" width="12" height="11" fill="' + shirt + '"/>'
+            + '<rect x="2" y="13" width="4" height="9" fill="' + shirt + '"/><rect x="18" y="13" width="4" height="9" fill="' + shirt + '"/>'
+            + '<rect x="7" y="23" width="4" height="11" fill="#26395a"/><rect x="13" y="23" width="4" height="11" fill="#1b2942"/>'
+            + '<rect x="6" y="34" width="6" height="3" fill="#111"/><rect x="12" y="34" width="6" height="3" fill="#111"/></svg>';
+        }
+        function buildRoom() {
+          if (roomBuilt) return; roomBuilt = true;
+          var row1 = document.getElementById("desksRow1"), row2 = document.getElementById("desksRow2");
+          if (!row1 || !row2) return;
+          for (var i = 0; i < 6; i++) {
+            var coin = ROOM_COINS[i % 3];
+            var desk = document.createElement("div");
+            desk.className = "desk"; desk.setAttribute("data-coin", coin.id); desk.setAttribute("data-cur", coin.cur);
+            desk.innerHTML = '<div class="monitor"><div class="mon-head"><span class="mon-coin">' + coin.label + '</span><span class="mon-dot" data-role="dot"></span></div><div class="mon-price" data-role="price">—</div><div class="mon-chg" data-role="chg">1h: — · 24h: —</div><div class="mon-signal nodata" data-role="signal">SEM DADOS</div></div>'
+              + '<div class="desk-surface"></div><div class="desk-legs"><i></i><i></i></div>'
+              + '<div class="seated bob">' + seatedSVG(i) + '<div class="chair"></div></div>';
+            (i < 3 ? row1 : row2).appendChild(desk);
+          }
+          var lane = document.getElementById("walkLane");
+          if (lane) {
+            var defs = [
+              { shirt: "#3d7be0", speed: 42, x: 30, dir: 1, hold: "📄", title: "Funcionário com papel" },
+              { shirt: "#e05252", speed: 34, x: 260, dir: -1, hold: "☕", title: "Funcionária com café" },
+              { shirt: "#2fbf71", speed: 26, x: 150, dir: 1, hold: "", title: "Funcionário andando" }
+            ];
+            window.__roomWalkers = [];
+            defs.forEach(function (d, idx) {
+              var w = document.createElement("div");
+              w.className = "walker"; w.title = d.title;
+              w.innerHTML = walkerSVG(idx, d.shirt) + (d.hold ? '<span class="hold" aria-hidden="true">' + d.hold + '</span>' : "");
+              lane.appendChild(w);
+              window.__roomWalkers.push({ el: w, x: d.x, dir: d.dir, speed: d.speed });
+            });
+          }
+          applyQuotesToRoom();
+        }
+        function startRoomAnim() {
+          if (roomRaf) return;
+          var lane = document.getElementById("walkLane");
+          if (!lane || !window.__roomWalkers) return;
+          var last = null;
+          function step(ts) {
+            if (last == null) last = ts;
+            var dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+            var maxX = Math.max(40, lane.clientWidth - 46);
+            window.__roomWalkers.forEach(function (w) {
+              w.x += w.dir * w.speed * dt;
+              if (w.x > maxX) { w.x = maxX; w.dir = -1; }
+              if (w.x < 0) { w.x = 0; w.dir = 1; }
+              w.el.style.transform = "translateX(" + w.x.toFixed(1) + "px) scaleX(" + w.dir + ")";
+            });
+            roomRaf = requestAnimationFrame(step);
+          }
+          roomRaf = requestAnimationFrame(step);
+        }
+        function stopRoomAnim() { if (roomRaf) { cancelAnimationFrame(roomRaf); roomRaf = null; } }
+        function applyQuotesToRoom() {
+          var desks = document.querySelectorAll("#painelView .desk[data-coin]");
+          for (var i = 0; i < desks.length; i++) {
+            var coinId = desks[i].getAttribute("data-coin"), cur = desks[i].getAttribute("data-cur");
+            var q = latestQuotes[coinId]; if (!q) continue;
+            var price = cur === "BRL" ? q.brl : q.usd;
+            var chg1h = q.chg1h, chg24 = q.chg24;
+            var priceEl = desks[i].querySelector('[data-role="price"]');
+            var chgEl = desks[i].querySelector('[data-role="chg"]');
+            var sigEl = desks[i].querySelector('[data-role="signal"]');
+            var dotEl = desks[i].querySelector('[data-role="dot"]');
+            if (priceEl) priceEl.textContent = fmtCur(price, cur);
+            if (chgEl) chgEl.textContent = "1h: " + fmtPct(chg1h) + " · 24h: " + fmtPct(chg24);
+            var sig = signalFor(chg1h);
+            if (sigEl) { sigEl.textContent = sig.label; sigEl.className = "mon-signal " + sig.cls; }
+            if (dotEl) dotEl.className = "mon-dot " + (sig.cls === "buy" ? "buy" : sig.cls === "wait" ? "wait" : sig.cls === "neutral" ? "neutral" : "");
+          }
         }
         function loadPrices() {
           var status = document.getElementById("panelStatus");
           if (status) status.textContent = "Atualizando cotações…";
-          fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,usd-coin&vs_currencies=usd,brl&include_24hr_change=true")
-            .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
-            .then(function (d) {
-              var btc = d.bitcoin || {};
-              var usdc = d["usd-coin"] || {};
-              document.getElementById("btcUsd").textContent = fmtCur(btc.usd, "USD");
-              document.getElementById("btcBrl").textContent = fmtCur(btc.brl, "BRL");
-              document.getElementById("usdcBrl").textContent = fmtCur(usdc.brl, "BRL");
-              setChg("btcUsdChg", btc.usd_24h_change);
-              setChg("btcBrlChg", btc.brl_24h_change);
-              setChg("usdcBrlChg", usdc.brl_24h_change);
-              document.getElementById("panelUpdated").textContent = "Última atualização: " + new Date().toLocaleTimeString("pt-BR");
-              if (status) status.textContent = "Cotações ao vivo";
-            })
-            .catch(function () {
-              if (status) status.textContent = "Não foi possível carregar agora — toque em “Atualizar agora”.";
-            });
+          var marketsUrl = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=bitcoin,ethereum,usd-coin&price_change_percentage=1h,24h";
+          var simpleUrl = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,usd-coin&vs_currencies=usd,brl&include_24hr_change=true";
+          Promise.all([
+            fetch(marketsUrl).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); }),
+            fetch(simpleUrl).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); }).catch(function () { return {}; })
+          ]).then(function (res) {
+            var markets = res[0] || [], simple = res[1] || {};
+            var byId = {};
+            markets.forEach(function (m) { byId[m.id] = m; });
+            var usdcBrlSimple = (simple["usd-coin"] || {}).brl;
+            function build(id) {
+              var m = byId[id] || {}, s = simple[id] || {};
+              var usd = (m.current_price != null ? m.current_price : s.usd);
+              var brl = s.brl;
+              /* reais calculados pela cotação do USDC (US$ × USDC em R$), com recuo para o R$ direto da fonte */
+              if (usd != null && usdcBrlSimple != null) brl = usd * usdcBrlSimple;
+              if (brl == null) brl = s.brl;
+              return {
+                usd: usd, brl: brl,
+                chg1h: (m.price_change_percentage_1h_in_currency != null ? m.price_change_percentage_1h_in_currency : null),
+                chg24: (m.price_change_percentage_24h_in_currency != null ? m.price_change_percentage_24h_in_currency : s.usd_24h_change),
+                chg24brl: (s.brl_24h_change != null ? s.brl_24h_change : (m.price_change_percentage_24h_in_currency != null ? m.price_change_percentage_24h_in_currency : null))
+              };
+            }
+            var btc = build("bitcoin"), eth = build("ethereum"), usdc = build("usd-coin");
+            latestQuotes = { bitcoin: btc, ethereum: eth, "usd-coin": usdc };
+            document.getElementById("btcUsd").textContent = fmtCur(btc.usd, "USD");
+            document.getElementById("btcBrl").textContent = fmtCur(btc.brl, "BRL");
+            document.getElementById("ethUsd").textContent = fmtCur(eth.usd, "USD");
+            document.getElementById("ethBrl").textContent = fmtCur(eth.brl, "BRL");
+            document.getElementById("usdcBrl").textContent = fmtCur(usdc.brl, "BRL");
+            document.getElementById("usdcUsd").textContent = fmtCur(usdc.usd, "USD");
+            setChg("btcUsdChg", btc.chg24); setChg("btcBrlChg", btc.chg24brl);
+            setChg("ethUsdChg", eth.chg24); setChg("ethBrlChg", eth.chg24brl);
+            setChg("usdcBrlChg", usdc.chg24brl); setChg("usdcUsdChg", usdc.chg24);
+            setChgL("btcUsdChg1h", btc.chg1h, "1h"); setChgL("btcBrlChg1h", btc.chg1h, "1h");
+            setChgL("ethUsdChg1h", eth.chg1h, "1h"); setChgL("ethBrlChg1h", eth.chg1h, "1h");
+            setChgL("usdcBrlChg1h", usdc.chg1h, "1h"); setChgL("usdcUsdChg1h", usdc.chg1h, "1h");
+            applyQuotesToRoom();
+            document.getElementById("panelUpdated").textContent = "Última atualização: " + new Date().toLocaleTimeString("pt-BR") + " · próxima em 30s";
+            if (status) status.textContent = "AO VIVO · atualiza a cada 30s";
+          }).catch(function () {
+            if (status) status.textContent = "Não foi possível carregar agora — toque em “Atualizar agora”.";
+          });
         }
         function openPanel() {
           if (!panel) return;
           panel.hidden = false;
           document.body.classList.add("panel-open");
           manualScrollToY(0);
+          buildRoom();
+          startRoomAnim();
           loadPrices();
           if (panelTimer) clearInterval(panelTimer);
-          panelTimer = setInterval(loadPrices, 60000);
+          panelTimer = setInterval(loadPrices, 30000);
         }
         function closePanel() {
           if (!panel) return;
           panel.hidden = true;
           document.body.classList.remove("panel-open");
+          stopRoomAnim();
           if (panelTimer) { clearInterval(panelTimer); panelTimer = null; }
           var target = document.getElementById("projetos");
           if (target) smoothScrollToEl(target);
