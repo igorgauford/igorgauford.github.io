@@ -36,7 +36,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 60;
+      var SITE_VERSION = 61;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -592,6 +592,44 @@
       .room-tip b { color:#f2c879; display:block; font-size:12px; }
       .room-tip[hidden] { display:none; }
       .room-foot { margin:0; padding:10px 14px; background:#0d130f; color:#8b978c; font-size:12.5px; font-family:"JetBrains Mono",monospace; }
+      /* ---------- v61 · sala social (estilo Habbo): barra do personagem,
+         formulário de criação e chat embaixo da cena ---------- */
+      .room-bar { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+      .room-bar p { margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.5; }
+      .room-bar .rb-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .room-bar .rb-hint { font-size: 13px; color: var(--muted); margin-top: 8px; }
+      .rb-online { display: inline-flex; align-items: center; gap: 7px; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; color: var(--accent-strong); }
+      .rb-online i { width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; display: block; animation: pulse 1.6s infinite; }
+      .char-form { display: grid; gap: 14px; margin-top: 12px; }
+      .char-form .field { margin: 0; max-width: 360px; }
+      .dob-row { display: flex; gap: 8px; }
+      .dob-row select { flex: 1; min-width: 0; }
+      .char-skins { display: flex; gap: 10px; flex-wrap: wrap; }
+      .skin-opt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 12px 8px; border: 2px solid var(--line); border-radius: 12px; cursor: pointer; background: var(--surface-2); font-size: 12.5px; font-weight: 700; color: var(--ink-soft); min-width: 92px; }
+      .skin-opt img { height: 64px; width: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
+      .skin-opt input { position: absolute; opacity: 0; pointer-events: none; }
+      .skin-opt.sel { border-color: var(--accent); color: var(--ink); }
+      .char-err { color: #e05252; font-size: 14px; font-weight: 600; margin: 0; }
+      .char-err:empty { display: none; }
+      /* chat da sala: histórico fino + barra de digitar fixa embaixo da
+         cena, como num quarto do Habbo — proporcional no PC e no celular */
+      .room-chat { background: #0d130f; border-top: 2px solid #1c2a20; padding: 10px 12px; }
+      .room-chat-log { max-height: 110px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+      .room-chat-log:empty { display: none; }
+      .room-chat-line { font-size: 13px; line-height: 1.4; color: #cfe3d4; font-family: "JetBrains Mono", monospace; overflow-wrap: break-word; }
+      .room-chat-line b { color: #f2c879; }
+      .room-chat-line .ct { color: #5f7263; font-size: 11px; margin-left: 6px; }
+      .room-chat-form { display: flex; gap: 8px; }
+      .room-chat-form input { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: #ffffff; background: #1a241c; border: 1px solid #2c3a2f; border-radius: 999px; padding: 11px 16px; min-height: 46px; }
+      .room-chat-form input:focus { outline: 2px solid #3ddc84; outline-offset: 1px; }
+      .room-chat-form input:disabled { opacity: .55; }
+      .room-chat-form button { flex: none; border: 0; border-radius: 999px; background: #3ddc84; color: #06280f; font: inherit; font-weight: 800; font-size: 15px; padding: 0 22px; min-height: 46px; cursor: pointer; }
+      .room-chat-form button:disabled { opacity: .45; cursor: default; }
+      @media (max-width: 640px) {
+        .room-chat-log { max-height: 84px; }
+        .skin-opt img { height: 56px; }
+        .room-bar { padding: 14px; }
+      }
       /* v57 · painel proporcional no PC: o canvas ocupa 100% da largura
          disponível mantendo o aspect da sala (nunca estica sprite), e
          no celular a moldura/balão encolhem junto.
@@ -2724,10 +2762,60 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         <p class="panel-meta" id="panelUpdated">Última atualização: —</p>
 
         <div class="room-section" id="salaOperacoes">
+          <div class="room-bar" id="roomBar">
+            <div id="rbLoggedOut">
+              <div class="rb-row">
+                <p><b>Sala social ao vivo:</b> entre com um personagem para andar pelo escritório e conversar com quem estiver aqui dentro. Sem entrar, você assiste à sala como espectador.</p>
+                <button class="btn btn-accent btn-sm" id="rbLogin" type="button">Entrar com Google</button>
+              </div>
+            </div>
+            <div id="rbCreate" hidden>
+              <p><b>Crie seu personagem</b> — é com ele que você entra na sala, igual no jogo. O nome é único na sala e precisa ter 18 anos ou mais para entrar.</p>
+              <form class="char-form" id="charForm">
+                <div class="field">
+                  <label for="charName">Nome do personagem</label>
+                  <input id="charName" type="text" maxlength="16" autocomplete="off" placeholder="Ex.: TraderFeliz" />
+                </div>
+                <div class="field">
+                  <label>Data de nascimento</label>
+                  <div class="dob-row">
+                    <select id="dobDay" aria-label="Dia de nascimento"></select>
+                    <select id="dobMonth" aria-label="Mês de nascimento"></select>
+                    <select id="dobYear" aria-label="Ano de nascimento"></select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Escolha a aparência</label>
+                  <div class="char-skins" id="charSkins">
+                    <label class="skin-opt sel"><input type="radio" name="charSkin" value="afro" checked /><img src="assets/painel/hero_afro_frente.png" alt="" /><span>Herói afro</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="chapeu" /><img src="assets/painel/chapeu_preto_frente.png" alt="" /><span>Chapéu preto</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="ruiva" /><img src="assets/painel/ruiva_frente.png" alt="" /><span>Ruiva</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="bone" /><img src="assets/painel/bone_verde_frente.png" alt="" /><span>Boné verde</span></label>
+                  </div>
+                </div>
+                <p class="char-err" id="charErr" aria-live="polite"></p>
+                <div><button class="btn btn-accent" id="charCreate" type="submit">Criar personagem e entrar na sala</button></div>
+              </form>
+            </div>
+            <div id="rbInRoom" hidden>
+              <div class="rb-row">
+                <p>Você está na sala como <b id="rbCharName"></b>.</p>
+                <span class="rb-online"><i></i><span id="rbOnline">1 pessoa na sala</span></span>
+              </div>
+              <p class="rb-hint">No PC, ande com WASD ou as setas; no celular, toque no chão para andar até lá. Digite no chat embaixo da sala para falar — sua fala aparece num balão sobre o seu personagem por 10 segundos.</p>
+            </div>
+          </div>
           <div class="trade-room">
             <div class="room-canvas-wrap">
-              <canvas id="roomCanvas" width="1024" height="800" aria-label="Escritório animado em pixel art com as sprites novas: mesas, sofá em L, personagens e pets, um quadro na parede com o gráfico do Bitcoin ao vivo e um monitor com a análise do dia"></canvas>
+              <canvas id="roomCanvas" width="1024" height="800" aria-label="Sala social em pixel art: escritório grande com mesas, sofás, personagens e pets, um quadro na parede com o gráfico do Bitcoin ao vivo, um monitor com a análise do dia e visitantes andando e conversando em tempo real"></canvas>
               <div class="room-tip" id="roomTip" hidden></div>
+            </div>
+            <div class="room-chat">
+              <div class="room-chat-log" id="roomChatLog"></div>
+              <form class="room-chat-form" id="roomChatForm">
+                <input id="roomChatInput" type="text" maxlength="200" autocomplete="off" placeholder="Entre com um personagem para conversar na sala" disabled />
+                <button type="submit" id="roomChatSend" disabled>Enviar</button>
+              </form>
             </div>
           </div>
         </div>
@@ -3991,7 +4079,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            as coordenadas de desenho/câmera passam por Math.round():
            pixel art nítido, sem meio-pixel e sem esticar sprite. */
         var ROOM_VW = 960, ROOM_VH = 750;        /* vista da câmera (ROOM_VH é recalculado no resize, pela proporção real do canvas) */
-        var ROOM_W = 1024, ROOM_H = 800;         /* mundo do kit: 32×25 tiles de 32px (1024×800) */
+        var ROOM_W = 1664, ROOM_H = 800;         /* v61 · SALA MAIOR: 52×25 tiles de 32px (1664×800) — o escritório do kit (1024×800) continua montado à esquerda e ganha a ALA NOVA à direita, com mais estações do mesmo kit; a câmera acompanha o personagem de quem entrou */
         var ROOM_TILE = 32;                      /* célula do grid de colisão */
         var ROOM_GW = ROOM_W / ROOM_TILE, ROOM_GH = ROOM_H / ROOM_TILE;   /* grade 32×25 */
         var roomCanvas = null, roomCtx = null, roomTipEl = null, roomTipHit = null, roomTipTimer = null;
@@ -4044,7 +4132,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           "gamer_verde_sentado_costas",
           "hero_afro_frente", "hero_afro_costas", "hero_afro_esquerda", "hero_afro_direita",
           "chapeu_preto_frente", "chapeu_preto_costas", "chapeu_preto_esquerda",
-          "cachorro_caminha", "gato_preto_sentado"
+          "cachorro_caminha", "gato_preto_sentado",
+          /* v61 · direções dos personagens jogáveis (ruiva e boné verde)
+             e peças da ala nova da sala maior */
+          "ruiva_frente", "ruiva_costas", "ruiva_esquerda",
+          "bone_verde_frente", "bone_verde_costas", "bone_verde_esquerda",
+          "puff_azul", "npc_cadeira_rodas_frente", "cachorro_caramelo", "gato_preto_andando"
         ].forEach(function (k) { roomLoadSprite(k, "assets/painel/" + k + ".png"); });
         /* CAMADA 2 · mobiliário da configuração: x, y = canto superior
            esquerdo e w, h = tamanho NATURAL do sprite do kit (medido
@@ -4062,7 +4155,21 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           { key: "mesa_madeira_2_monitores", x: 378, y: 515, w: 202, h: 102, name: "Mesa de madeira", status: "dois monitores acompanhando o Bitcoin", coin: "bitcoin" },
           { key: "mesa_branca_barco_garrafa", x: 642, y: 455, w: 202, h: 99, name: "Mesa branca", status: "o barquinho na garrafa e o USDC na tela", coin: "usd-coin" },
           { key: "estacao_gamer_3_monitores", x: 638, y: 518, w: 252, h: 112, name: "Estação gamer", status: "três monitores no gráfico do Bitcoin", coin: "bitcoin" },
-          { key: "planta_flores_rosas", x: 885, y: 538, w: 62, h: 63, name: "Flores rosas", status: "a planta do canto direito" }
+          { key: "planta_flores_rosas", x: 885, y: 538, w: 62, h: 63, name: "Flores rosas", status: "a planta do canto direito" },
+          /* v61 · ALA NOVA (sala maior): mais estações e um segundo
+             lounge à direita, com as mesmas sprites do kit — cada
+             estação com monitor ganha o letreiro de preço ao vivo */
+          { key: "mesa_branca_barco_garrafa", x: 1100, y: 120, w: 202, h: 99, name: "Mesa branca · ala nova", status: "outra mesa branca acompanhando o USDC", coin: "usd-coin" },
+          { key: "mesa_topo_esq_van_notebook", x: 1360, y: 55, w: 252, h: 98, name: "Mesa da van · ala nova", status: "notebook e USDC na tela", coin: "usd-coin" },
+          { key: "sofa_L_completo", x: 1120, y: 250, w: 232, h: 219, name: "Sofá em L · ala nova", status: "o segundo canto de conversa da sala" },
+          { key: "mesinha_centro_laranja", x: 1203, y: 330, w: 81, h: 54, name: "Mesinha de centro · ala nova", status: "no meio do sofá da ala nova" },
+          { key: "puff_azul", x: 1420, y: 300, w: 72, h: 65, name: "Puff azul", status: "para sentar e conversar" },
+          { key: "balcao_vitrine_passaro_azul", x: 1400, y: 380, w: 195, h: 69, name: "Balcão vitrine · ala nova", status: "o passarinho azul também vigia a ala nova" },
+          { key: "mesa_madeira_2_monitores", x: 1080, y: 515, w: 202, h: 102, name: "Mesa de madeira · ala nova", status: "dois monitores no Bitcoin, na ala nova", coin: "bitcoin" },
+          { key: "estacao_gamer_3_monitores", x: 1330, y: 518, w: 252, h: 112, name: "Estação gamer · ala nova", status: "três monitores no gráfico, na ala nova", coin: "bitcoin" },
+          { key: "caixas_papelao", x: 1340, y: 200, w: 76, h: 69, name: "Caixas de papelão · ala nova", status: "mais entregas da semana" },
+          { key: "planta_costela_adao", x: 1006, y: 512, w: 60, h: 74, name: "Costela-de-adão · ala nova", status: "a planta da entrada da ala nova" },
+          { key: "planta_flores_rosas", x: 1016, y: 128, w: 62, h: 63, name: "Flores rosas · ala nova", status: "a planta da entrada da ala nova" }
         ];
         /* CAMADA 3 · sentados e pets da configuração (ficam parados
            nos lugares indicados; w, h = tamanho natural do sprite) */
@@ -4074,7 +4181,16 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           { key: "gamer_verde_sentado_costas", x: 755, y: 574, w: 50, h: 84, name: "Lucas · dev", status: "de costas, na estação gamer de três monitores" },
           { key: "cachorro_caminha", x: 445, y: 162, w: 75, h: 84, name: "Totó — mascote do escritório", status: "descansando na caminha" },
           { key: "gato_preto_sentado", x: 780, y: 36, w: 60, h: 52, name: "Mel — mascote do escritório", status: "sentada sobre a mesa de livros", yKey: 145 },
-          { key: "gato_preto_sentado", x: 538, y: 505, w: 60, h: 52, name: "Nina — mascote do escritório", status: "sentada sobre a mesa de madeira", yKey: 618 }
+          { key: "gato_preto_sentado", x: 538, y: 505, w: 60, h: 52, name: "Nina — mascote do escritório", status: "sentada sobre a mesa de madeira", yKey: 618 },
+          /* v61 · moradores da ala nova: dois devs de costas nas
+             estações novas, um visitante de cadeira de rodas no
+             lounge, o cachorro caramelo no tapete e um gato sobre a
+             mesa da van da ala nova */
+          { key: "gamer_verde_sentado_costas", x: 1174, y: 568, w: 50, h: 84, name: "Rafa · dev", status: "de costas, programando na mesa de madeira da ala nova" },
+          { key: "gamer_verde_sentado_costas", x: 1447, y: 574, w: 50, h: 84, name: "Tiago · trader", status: "de costas, na estação gamer da ala nova" },
+          { key: "npc_cadeira_rodas_frente", x: 1520, y: 290, w: 57, h: 93, name: "Alex", status: "conversando no lounge da ala nova" },
+          { key: "cachorro_caramelo", x: 1420, y: 200, w: 68, h: 49, name: "Bidu — mascote do escritório", status: "passeando pela ala nova" },
+          { key: "gato_preto_andando", x: 1450, y: 60, w: 60, h: 53, name: "Felix — mascote do escritório", status: "andando sobre a mesa da van da ala nova", yKey: 160 }
         ];
         /* colisões sólidas da cena (retângulos x, y, w, h): as paredes
            do kit, o mobiliário da camada 2, o monitor da análise, os
@@ -4082,14 +4198,22 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            o miolo fica livre, que é onde o rapaz de chapéu preto
            começa a cena (posição da configuração). */
         var ROOM_SOLIDS = [
-          [956, 0, 68, 704], [0, 704, 1024, 96],
+          [1596, 0, 68, 704], [0, 704, 1664, 96],
           [125, 55, 252, 98], [392, 0, 202, 157], [626, 46, 202, 98],
           [215, 248, 81, 54],
           [125, 490, 195, 69], [268, 552, 76, 69], [322, 512, 60, 74],
           [378, 515, 202, 102], [642, 455, 202, 99], [638, 518, 252, 112], [885, 538, 62, 63],
           [576, 148, 360, 228],
           [445, 162, 75, 84], [515, 302, 58, 84], [158, 535, 75, 96], [472, 568, 50, 84], [755, 574, 50, 84],
-          [132, 168, 232, 36], [132, 168, 40, 219], [132, 351, 150, 36]
+          [132, 168, 232, 36], [132, 168, 40, 219], [132, 351, 150, 36],
+          /* v61 · ala nova: mobiliário, sentados e pets novos; o
+             segundo sofá em L bloqueia só os braços, como o primeiro */
+          [1100, 120, 202, 99], [1360, 55, 252, 98],
+          [1203, 330, 81, 54], [1420, 300, 72, 65], [1400, 380, 195, 69],
+          [1080, 515, 202, 102], [1330, 518, 252, 112], [1340, 200, 76, 69],
+          [1006, 512, 60, 74], [1016, 128, 62, 63],
+          [1174, 568, 50, 84], [1447, 574, 50, 84], [1520, 290, 57, 93], [1420, 200, 68, 49],
+          [1120, 250, 232, 36], [1120, 250, 40, 219], [1120, 433, 150, 36]
         ];
         /* pontos de passeio dos personagens móveis (centro dos pés,
            sempre em piso livre do grid) */
@@ -4097,7 +4221,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           { x: 700, y: 424, board: true }, { x: 850, y: 424, board: true },
           { x: 500, y: 430 }, { x: 420, y: 330 }, { x: 545, y: 262 },
           { x: 640, y: 660 }, { x: 880, y: 668 }, { x: 480, y: 672 },
-          { x: 180, y: 668 }, { x: 84, y: 392 }, { x: 330, y: 452 }, { x: 920, y: 420 }
+          { x: 180, y: 668 }, { x: 84, y: 392 }, { x: 330, y: 452 }, { x: 920, y: 420 },
+          /* v61 · pontos de passeio na ala nova da sala maior */
+          { x: 1210, y: 408 }, { x: 1560, y: 280 }, { x: 1560, y: 250 },
+          { x: 1250, y: 680 }, { x: 1500, y: 680 }, { x: 1080, y: 300 }, { x: 1560, y: 490 }
         ];
         var ROOM_SPOTS_BOARD = [];
         /* os dois personagens móveis do kit: sprites de direção
@@ -4233,16 +4360,19 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var prevCtx = roomCtx, c = roomStaticCtx;
           roomCtx = c;
           c.imageSmoothingEnabled = false;
-          /* CAMADA 0 · chão de madeira na área caminhável (0..956 × 0..704) */
-          roomTileInto(ROOM_SPRITES.tile_chao_madeira_horizontal, 0, 0, 956, 704, "#b0824f");
+          /* CAMADA 0 · chão de madeira na área caminhável (0..1596 × 0..704) */
+          roomTileInto(ROOM_SPRITES.tile_chao_madeira_horizontal, 0, 0, 1596, 704, "#b0824f");
           /* CAMADA 1 · tapetes do kit, no tamanho natural, sem colisão */
           var rug1 = ROOM_SPRITES.tapete_grande_sala, rug2 = ROOM_SPRITES.tapete_verde_canto;
           if (roomSpriteReady(rug1)) c.drawImage(rug1, 140, 190);
           if (roomSpriteReady(rug2)) c.drawImage(rug2, 112, 470);
-          /* CAMADA 0 · parede direita (956..1024) e rodapé inferior
+          /* v61 · tapetes da ala nova (sala maior), também sem colisão */
+          if (roomSpriteReady(rug1)) c.drawImage(rug1, 1150, 270);
+          if (roomSpriteReady(rug2)) c.drawImage(rug2, 1480, 460);
+          /* CAMADA 0 · parede direita (1596..1664) e rodapé inferior
              (704..800), os dois com colisão sólida */
-          roomTileInto(ROOM_SPRITES.tile_parede_direita, 956, 0, 68, 704, "#a8bfd4");
-          roomTileInto(ROOM_SPRITES.tile_parede_rodape_inferior, 0, 704, 1024, 96, "#d8cfc0");
+          roomTileInto(ROOM_SPRITES.tile_parede_direita, 1596, 0, 68, 704, "#a8bfd4");
+          roomTileInto(ROOM_SPRITES.tile_parede_rodape_inferior, 0, 704, 1664, 96, "#d8cfc0");
           roomCtx = prevCtx;
           roomStaticDirty = false;
         }
@@ -4831,6 +4961,560 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var on = Math.floor(roomTime * 2 + w.phase) % 3;
           for (var i = 0; i < 3; i++) roomR(x - 8 + i * 6, y + 6 - (i === on ? 2 : 0), 3, 3, "#39424e");
         }
+        /* ---------- v61 · SALA SOCIAL MULTIPLAYER (clima de Habbo) ----------
+           A sala virou um quarto social: quem entra com o Google pode
+           CRIAR UM PERSONAGEM (nome único, data de nascimento com
+           dia/mês/ano — só entra quem tiver 18 anos ou mais — e a
+           aparência entre os personagens do kit que têm sprites de
+           direção) e passa a ANDAR pela sala: no PC com WASD/setas,
+           no celular tocando no chão (point-and-click, como no
+           Habbo), sempre com colisão só na base dos pés (16×12),
+           igual ao Harcal. A câmera ACOMPANHA o personagem nas duas
+           plataformas, proporcional à tela como no Harcal Online.
+           Sem login, a sala continua aberta como ESPECTADOR.
+           Multiplayer pelo MESMO Firebase do site (projeto
+           igor-gauford-portfolio), em coleções próprias do painel:
+             · painelChars/{uid}    — o personagem (nome, aparência,
+               nascimento, última posição);
+             · painelNames/{nome}   — reserva do nome único;
+             · painelPresence/{uid} — presença ao vivo (posição,
+               direção, andando), com heartbeat; some ao sair e
+               expira em 45s para quem fechar a aba sem sair;
+             · painelChat           — mensagens da sala; cada fala
+               aparece num BALÃO branco arredondado com rabinho sobre
+               a cabeça de quem falou e some depois de 10 segundos,
+               além de ficar no histórico embaixo da cena.
+           Tudo degrada em silêncio: se o Firebase não responder, a
+           sala continua visível como espectador. */
+        var ROOM_SKINS = [
+          { id: "afro", label: "Herói afro", sprites: { down: "hero_afro_frente", up: "hero_afro_costas", left: "hero_afro_esquerda", right: "hero_afro_direita" } },
+          { id: "chapeu", label: "Chapéu preto", flipRight: true, sprites: { down: "chapeu_preto_frente", up: "chapeu_preto_costas", left: "chapeu_preto_esquerda", right: "chapeu_preto_esquerda" } },
+          { id: "ruiva", label: "Ruiva", flipRight: true, sprites: { down: "ruiva_frente", up: "ruiva_costas", left: "ruiva_esquerda", right: "ruiva_esquerda" } },
+          { id: "bone", label: "Boné verde", flipRight: true, sprites: { down: "bone_verde_frente", up: "bone_verde_costas", left: "bone_verde_esquerda", right: "bone_verde_esquerda" } }
+        ];
+        function mpSkinById(id) {
+          for (var i = 0; i < ROOM_SKINS.length; i++) if (ROOM_SKINS[i].id === id) return ROOM_SKINS[i];
+          return ROOM_SKINS[0];
+        }
+        var mp = {
+          user: null, char: null, me: null, others: {}, bubbles: {},
+          unsubP: null, unsubC: null, seenMsg: {}, firstChatSnap: true,
+          lastWrite: 0, lastPosKey: "", hbTimer: null, pruneTimer: null,
+          keys: {}, started: false, authHooked: false, wired: false
+        };
+        /* colisão SÓ nos pés (caixa de 16×12 na base do personagem),
+           contra o mobiliário/paredes de ROOM_SOLIDS e os limites do
+           piso — o corpo pode encostar visualmente, os pés não passam */
+        function roomFeetBlocked(x, y) {
+          var bx = x - 8, by = y - 12;
+          if (bx < 30 || by < 40 || bx + 16 > 1596 || by + 12 > 704) return true;
+          for (var i = 0; i < ROOM_SOLIDS.length; i++) {
+            var s = ROOM_SOLIDS[i];
+            if (bx < s[0] + s[2] && bx + 16 > s[0] && by < s[1] + s[3] && by + 12 > s[1]) return true;
+          }
+          return false;
+        }
+        /* caminho até um ponto: A* do grid; se o destino caiu dentro
+           de um móvel, anda até a célula livre mais perto dele */
+        function mpFindPath(x1, y1, x2, y2) {
+          var path = roomFindPath(x1, y1, x2, y2);
+          if (path && path.length) return path;
+          var best = null, bd = Infinity, gx, gy, cx, cy, d;
+          for (gy = 1; gy < ROOM_GH - 1; gy++) for (gx = 1; gx < ROOM_GW - 1; gx++) {
+            if (roomGrid[gy * ROOM_GW + gx]) continue;
+            cx = gx * ROOM_TILE + 16; cy = gy * ROOM_TILE + 16;
+            d = (cx - x2) * (cx - x2) + (cy - y2) * (cy - y2);
+            if (d < bd) { bd = d; best = { x: cx, y: cy }; }
+          }
+          if (best) { path = roomFindPath(x1, y1, best.x, best.y); if (path && path.length) return path; }
+          return null;
+        }
+        function mpTapWalk(wx, wy) {
+          if (!mp.me) return;
+          var path = mpFindPath(mp.me.x, mp.me.y, wx, wy);
+          if (path && path.length) mp.me.path = path;
+        }
+        function mpMoveStep(ent, dx, dy, dt, speed) {
+          var moved = false;
+          if (dx) { var nx = ent.x + dx * speed * dt; if (!roomFeetBlocked(nx, ent.y)) { ent.x = nx; moved = true; } }
+          if (dy) { var ny = ent.y + dy * speed * dt; if (!roomFeetBlocked(ent.x, ny)) { ent.y = ny; moved = true; } }
+          return moved;
+        }
+        function mpUpdateMe(dt) {
+          var me = mp.me;
+          if (!me) return;
+          var k = mp.keys, dx = 0, dy = 0;
+          if (k.left) dx -= 1;
+          if (k.right) dx += 1;
+          if (k.up) dy -= 1;
+          if (k.down) dy += 1;
+          me.moving = false;
+          if (dx || dy) {
+            me.path = null;
+            var len = Math.sqrt(dx * dx + dy * dy);
+            me.moving = mpMoveStep(me, dx / len, dy / len, dt, 118);
+            me.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+          } else if (me.path && me.path.length) {
+            var t = me.path[0], ddx = t.x - me.x, ddy = t.y - me.y;
+            var d = Math.sqrt(ddx * ddx + ddy * ddy), step = 118 * dt;
+            if (d <= step) {
+              if (!roomFeetBlocked(t.x, t.y)) { me.x = t.x; me.y = t.y; }
+              me.path.shift();
+              if (!me.path.length) me.path = null;
+              me.moving = true;
+            } else if (mpMoveStep(me, ddx / d, ddy / d, dt, 118)) {
+              me.dir = Math.abs(ddx) > Math.abs(ddy) ? (ddx > 0 ? "right" : "left") : (ddy > 0 ? "down" : "up");
+              me.moving = true;
+            } else me.path = null;   /* esbarrou de frente: para, não atravessa */
+          }
+          if (me.moving) me.phase += dt * 8;
+          mpWritePresence(false);
+        }
+        function mpUpdateOthers(dt) {
+          for (var uid in mp.others) {
+            var o = mp.others[uid];
+            var dx = o.tx - o.x, dy = o.ty - o.y;
+            var d = Math.sqrt(dx * dx + dy * dy);
+            if (d > 260) { o.x = o.tx; o.y = o.ty; }
+            else if (d > 1) { var f = Math.min(1, dt * 7); o.x += dx * f; o.y += dy * f; }
+            if (o.moving) o.phase += dt * 8;
+          }
+        }
+        /* câmera que acompanha o personagem (estilo Harcal): nasce
+           enquadrada nele ao entrar e segue suave a cada frame */
+        function mpFollowCam(dt) {
+          if (!mp.me) return;
+          var vw = ROOM_VW / roomCam.zoom, vh = ROOM_VH / roomCam.zoom;
+          var tx = mp.me.x - vw / 2, ty = mp.me.y - vh / 2 - 10;
+          var f = Math.min(1, dt * 4.5);
+          roomCam.x += (tx - roomCam.x) * f;
+          roomCam.y += (ty - roomCam.y) * f;
+          roomClampCam();
+        }
+        function mpSnapCam() {
+          if (!mp.me) return;
+          var targetW = ROOM_VH > ROOM_VW ? 520 : 860;   /* retrato (celular) enquadra mais perto; paisagem (PC) mostra mais sala */
+          roomCam.zoom = Math.max(0.8, Math.min(2.6, ROOM_VW / targetW));
+          var vw = ROOM_VW / roomCam.zoom, vh = ROOM_VH / roomCam.zoom;
+          roomCam.x = mp.me.x - vw / 2;
+          roomCam.y = mp.me.y - vh / 2 - 10;
+          roomClampCam();
+        }
+        /* ---------- desenho: personagem jogável/remoto, nome e balão ---------- */
+        function roomDrawFigure(x, y, skin, dir, moving, phase) {
+          var key = skin.sprites[dir] || skin.sprites.down;
+          var img = ROOM_SPRITES[key];
+          var flip = dir === "right" && !!skin.flipRight;
+          roomR(x - 10, y - 2, 20, 4, "rgba(0,0,0,.16)");   /* sombra no chão */
+          var bob = moving ? Math.round(Math.sin(phase * 2) * 1) : 0;
+          var topY = y - 96;
+          if (roomSpriteReady(img)) {
+            var nw = img.naturalWidth, nh = img.naturalHeight;
+            topY = y - nh;
+            var dy = Math.round(y - nh + bob);
+            if (flip) {
+              var c = roomCtx;
+              c.save(); c.translate(Math.round(x), 0); c.scale(-1, 1);
+              c.drawImage(img, -Math.round(nw / 2), dy, nw, nh);
+              c.restore();
+            } else roomCtx.drawImage(img, Math.round(x - nw / 2), dy);
+          } else roomR(x - 12, y - 46 + bob, 24, 46, "#3d7be0");
+          return topY;
+        }
+        function roomDrawNameTag(x, topY, name, isMe) {
+          var c = roomCtx;
+          c.font = '700 11px "JetBrains Mono", monospace';
+          var w = Math.ceil(c.measureText(name).width) + 14;
+          var nx = Math.round(x - w / 2), ny = Math.round(topY - 20);
+          roomR(nx, ny, w, 16, isMe ? "rgba(10,60,30,.85)" : "rgba(8,12,10,.72)");
+          c.fillStyle = "#ffffff"; c.textAlign = "center"; c.textBaseline = "alphabetic";
+          c.fillText(name, Math.round(x), ny + 12);
+          c.textAlign = "left";
+          return ny;
+        }
+        function roomBubblePath(x, y, w, h, r) {
+          var c = roomCtx;
+          c.beginPath();
+          c.moveTo(x + r, y);
+          c.lineTo(x + w - r, y); c.arcTo(x + w, y, x + w, y + r, r);
+          c.lineTo(x + w, y + h - r); c.arcTo(x + w, y + h, x + w - r, y + h, r);
+          c.lineTo(x + r, y + h); c.arcTo(x, y + h, x, y + h - r, r);
+          c.lineTo(x, y + r); c.arcTo(x, y, x + r, y, r);
+          c.closePath();
+        }
+        function roomWrapText(text, maxW) {
+          var c = roomCtx;
+          c.font = '600 12px "Inter", system-ui, sans-serif';
+          var words = String(text).split(/\s+/), lines = [], cur = "", used = 0, i, t;
+          for (i = 0; i < words.length; i++) {
+            t = cur ? cur + " " + words[i] : words[i];
+            if (c.measureText(t).width > maxW && cur) {
+              lines.push(cur); cur = words[i]; used = i;
+              if (lines.length >= 3) break;
+            } else { cur = t; used = i + 1; }
+          }
+          if (cur && lines.length < 3) { lines.push(cur); used = words.length; }
+          if (used < words.length && lines.length) lines[lines.length - 1] = lines[lines.length - 1].replace(/\s+$/, "") + "…";
+          return lines;
+        }
+        /* balão de fala estilo Habbo: branco, arredondado, com
+           rabinho, sobre a cabeça de quem falou */
+        function roomDrawSpeech(x, anchorTopY, text) {
+          var c = roomCtx;
+          var lines = roomWrapText(text, 132);
+          if (!lines.length) return;
+          c.font = '600 12px "Inter", system-ui, sans-serif';
+          var tw = 0, i;
+          for (i = 0; i < lines.length; i++) tw = Math.max(tw, c.measureText(lines[i]).width);
+          var w = Math.ceil(tw) + 18, h = lines.length * 15 + 12;
+          var bx = Math.round(x - w / 2), by = Math.round(anchorTopY - h - 8);
+          c.fillStyle = "rgba(255,255,255,.97)";
+          roomBubblePath(bx, by, w, h, 8); c.fill();
+          c.beginPath();
+          c.moveTo(Math.round(x) - 5, by + h - 1);
+          c.lineTo(Math.round(x) + 5, by + h - 1);
+          c.lineTo(Math.round(x), by + h + 7);
+          c.closePath(); c.fill();
+          c.fillStyle = "#14231a"; c.textAlign = "center"; c.textBaseline = "alphabetic";
+          for (i = 0; i < lines.length; i++) c.fillText(lines[i], Math.round(x), by + 16 + i * 15);
+          c.textAlign = "left";
+        }
+        function roomDrawPerson(e) {
+          var p = e.p, skin = mpSkinById(p.skin);
+          var topY = roomDrawFigure(p.x, p.y, skin, p.dir, p.moving, p.phase);
+          p.tagTop = roomDrawNameTag(p.x, topY, p.name, !!e.me);
+          roomHits.push({ x: p.x - 30, y: p.y - 118, w: 60, h: 120, title: p.name, text: e.me ? "é você, andando pela sala" : "visitante conversando na sala" });
+        }
+        function mpDrawBubbles() {
+          var now = Date.now(), uid, b;
+          if (mp.me && mp.user) {
+            b = mp.bubbles[mp.user.uid];
+            if (b && now < b.until) roomDrawSpeech(mp.me.x, (mp.me.tagTop || mp.me.y - 116) - 4, b.text);
+          }
+          for (uid in mp.others) {
+            var o = mp.others[uid];
+            b = mp.bubbles[uid];
+            if (b && now < b.until) roomDrawSpeech(o.x, (o.tagTop || o.y - 116) - 4, b.text);
+          }
+        }
+        /* ---------- presença e chat (Firestore do próprio site) ---------- */
+        function mpLeavePresenceFor(uid) {
+          if (!fbDb || !uid) return;
+          try { fbDb.collection("painelPresence").doc(uid).delete().catch(function () {}); } catch (e) {}
+        }
+        function mpWritePresence(force) {
+          if (!fbDb || !mp.user || !mp.me || typeof firebase === "undefined") return;
+          var now = Date.now();
+          var key = Math.round(mp.me.x) + "," + Math.round(mp.me.y) + "," + mp.me.dir + "," + (mp.me.moving ? 1 : 0);
+          if (!force) {
+            if (now - mp.lastWrite < 150) return;
+            if (key === mp.lastPosKey && now - mp.lastWrite < 4000) return;
+          }
+          mp.lastPosKey = key; mp.lastWrite = now;
+          try {
+            fbDb.collection("painelPresence").doc(mp.user.uid).set({
+              name: mp.me.name, skin: mp.me.skin,
+              x: Math.round(mp.me.x), y: Math.round(mp.me.y),
+              dir: mp.me.dir, moving: mp.me.moving ? 1 : 0,
+              ts: firebase.firestore.FieldValue.serverTimestamp()
+            }).catch(function () {});
+          } catch (e) {}
+        }
+        function mpStartListeners() {
+          if (!fbDb || mp.unsubP) return;
+          try {
+            mp.unsubP = fbDb.collection("painelPresence").onSnapshot(function (snap) {
+              var now = Date.now(), fresh = {}, uid;
+              snap.forEach(function (doc) {
+                if (mp.user && doc.id === mp.user.uid) return;
+                var d = doc.data() || {};
+                var ts = d.ts && typeof d.ts.toMillis === "function" ? d.ts.toMillis() : 0;
+                if (!ts || now - ts > 45000 || d.x == null || d.y == null) return;
+                fresh[doc.id] = d;
+              });
+              for (uid in mp.others) if (!fresh[uid]) delete mp.others[uid];
+              for (uid in fresh) {
+                var d2 = fresh[uid], o = mp.others[uid];
+                if (!o) {
+                  o = mp.others[uid] = { uid: uid, name: d2.name || "Visitante", skin: d2.skin || "afro", x: d2.x, y: d2.y, tx: d2.x, ty: d2.y, dir: d2.dir || "down", moving: false, phase: Math.random() * 6, docTs: now };
+                }
+                o.name = d2.name || o.name;
+                o.skin = d2.skin || o.skin;
+                o.tx = d2.x; o.ty = d2.y;
+                o.dir = d2.dir || o.dir;
+                o.moving = !!d2.moving;
+                o.docTs = d2.ts && typeof d2.ts.toMillis === "function" ? d2.ts.toMillis() : now;
+              }
+              mpRenderOnline();
+            }, function () {});
+          } catch (e) {}
+          try {
+            mp.unsubC = fbDb.collection("painelChat").orderBy("ts", "desc").limit(30).onSnapshot(function (snap) {
+              var msgs = [];
+              snap.forEach(function (doc) {
+                var d = doc.data() || {};
+                msgs.push({ id: doc.id, uid: d.uid, name: d.name || "Visitante", text: d.text || "", ts: d.ts && typeof d.ts.toMillis === "function" ? d.ts.toMillis() : Date.now() });
+              });
+              msgs.reverse();
+              mpRenderChatLog(msgs);
+              var now2 = Date.now(), i, m;
+              for (i = 0; i < msgs.length; i++) {
+                m = msgs[i];
+                if (mp.seenMsg[m.id]) continue;
+                mp.seenMsg[m.id] = 1;
+                if (!mp.firstChatSnap && now2 - m.ts < 30000) mp.bubbles[m.uid] = { text: m.text, until: now2 + 10000 };
+              }
+              mp.firstChatSnap = false;
+            }, function () {});
+          } catch (e) {}
+        }
+        function mpSendChat(text) {
+          text = String(text || "").trim().slice(0, 200);
+          if (!text || !fbDb || !mp.user || !mp.me || typeof firebase === "undefined") return;
+          try {
+            fbDb.collection("painelChat").add({ uid: mp.user.uid, name: mp.me.name, text: text, ts: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
+          } catch (e) {}
+          /* o balão aparece na hora no próprio personagem; o
+             snapshot do chat confirma para todo mundo em seguida */
+          mp.bubbles[mp.user.uid] = { text: text, until: Date.now() + 10000 };
+        }
+        /* ---------- conta, personagem e entrada na sala ---------- */
+        function mpHookAuth() {
+          if (mp.authHooked) return;
+          var tries = 0;
+          var iv = setInterval(function () {
+            tries++;
+            if (typeof fbAuth !== "undefined" && fbAuth) {
+              clearInterval(iv);
+              if (mp.authHooked) return;
+              mp.authHooked = true;
+              if (mp.started && fbDb && !mp.unsubP) mpStartListeners();
+              fbAuth.onAuthStateChanged(function (user) { mpOnUser(user || null); });
+            } else if (tries > 40) clearInterval(iv);
+          }, 400);
+        }
+        function mpOnUser(user) {
+          var oldUser = mp.user;
+          mp.user = user;
+          if (!user) {
+            if (oldUser) mpLeavePresenceFor(oldUser.uid);
+            mp.me = null; mp.char = null; mp.keys = {};
+            mpRenderBar(); mpSyncChatUI();
+            return;
+          }
+          if (oldUser && oldUser.uid === user.uid && mp.char) { mpRenderBar(); return; }
+          if (!fbDb) { mpRenderBar(); return; }
+          fbDb.collection("painelChars").doc(user.uid).get().then(function (snap) {
+            if (!mp.user || mp.user.uid !== user.uid) return;
+            if (snap.exists) {
+              mp.char = snap.data() || null;
+              if (mp.started) mpEnterRoom();
+              else { mpRenderBar(); mpSyncChatUI(); }
+            } else {
+              mp.char = null;
+              mpRenderBar(); mpSyncChatUI();
+            }
+          }).catch(function () { mpRenderBar(); });
+        }
+        function mpEnterRoom() {
+          if (!mp.user || !mp.char) return;
+          var sx = 512, sy = 430;
+          if (typeof mp.char.x === "number" && typeof mp.char.y === "number" && !roomFeetBlocked(mp.char.x, mp.char.y)) { sx = mp.char.x; sy = mp.char.y; }
+          mp.me = { uid: mp.user.uid, name: mp.char.name || "Visitante", skin: mp.char.skin || "afro", x: sx, y: sy, dir: "down", moving: false, phase: 0, path: null, tagTop: 0 };
+          mp.lastPosKey = ""; mp.lastWrite = 0;
+          if (mp.started && fbDb && !mp.unsubP) mpStartListeners();
+          mpWritePresence(true);
+          mpRenderBar(); mpSyncChatUI(); mpRenderOnline();
+          mpSnapCam();
+        }
+        function mpCreateChar(ev) {
+          if (ev) ev.preventDefault();
+          var errEl = document.getElementById("charErr");
+          function fail(msg) { if (errEl) errEl.textContent = msg; }
+          if (errEl) errEl.textContent = "";
+          if (!fbDb || !mp.user || typeof firebase === "undefined") { fail("Entre com o Google primeiro para criar seu personagem."); return; }
+          var nameEl = document.getElementById("charName");
+          var name = (nameEl ? nameEl.value : "").trim().replace(/\s+/g, " ");
+          if (name.length < 3 || name.length > 16) { fail("O nome do personagem precisa ter de 3 a 16 caracteres."); return; }
+          if (/[<>&"']/.test(name)) { fail("O nome não pode ter os símbolos < > & \" '."); return; }
+          var dEl = document.getElementById("dobDay"), mEl = document.getElementById("dobMonth"), yEl = document.getElementById("dobYear");
+          var d = parseInt(dEl ? dEl.value : "", 10), m = parseInt(mEl ? mEl.value : "", 10), y = parseInt(yEl ? yEl.value : "", 10);
+          if (!d || !m || !y) { fail("Escolha o dia, o mês e o ano do seu nascimento."); return; }
+          var dob = new Date(y, m - 1, d);
+          if (dob.getFullYear() !== y || dob.getMonth() !== m - 1 || dob.getDate() !== d) { fail("Essa data de nascimento não existe — confira o dia e o mês."); return; }
+          var now = new Date();
+          if (dob.getTime() > now.getTime()) { fail("A data de nascimento não pode ser no futuro."); return; }
+          var age = now.getFullYear() - y;
+          if (now < new Date(now.getFullYear(), m - 1, d)) age--;
+          if (age < 18) { fail("Para entrar na sala com um personagem, você precisa ter 18 anos ou mais."); return; }
+          var skinEl = document.querySelector('input[name="charSkin"]:checked');
+          var skin = skinEl ? skinEl.value : "afro";
+          var btn = document.getElementById("charCreate");
+          if (btn) { btn.disabled = true; btn.textContent = "Criando…"; }
+          function doneBtn() { if (btn) { btn.disabled = false; btn.textContent = "Criar personagem e entrar na sala"; } }
+          var lower = name.toLowerCase();
+          var nameRef = fbDb.collection("painelNames").doc(lower);
+          nameRef.get().then(function (snap) {
+            if (snap.exists && snap.data() && snap.data().uid !== mp.user.uid) throw new Error("taken");
+            var data = { name: name, skin: skin, dob: y + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d, ts: firebase.firestore.FieldValue.serverTimestamp() };
+            var batch = fbDb.batch();
+            batch.set(fbDb.collection("painelChars").doc(mp.user.uid), data);
+            batch.set(nameRef, { uid: mp.user.uid });
+            return batch.commit().then(function () { return data; });
+          }).then(function (data) {
+            doneBtn();
+            mp.char = data;
+            mpEnterRoom();
+          }).catch(function (err) {
+            doneBtn();
+            if (err && err.message === "taken") fail("Esse nome já está em uso na sala. Escolha outro nome para o seu personagem.");
+            else fail("Não foi possível criar o personagem agora. Verifique sua conexão e tente de novo.");
+          });
+        }
+        /* ---------- interface da barra do personagem e do chat ---------- */
+        function mpRenderBar() {
+          var out = document.getElementById("rbLoggedOut");
+          var cre = document.getElementById("rbCreate");
+          var inR = document.getElementById("rbInRoom");
+          if (!out || !cre || !inR) return;
+          out.hidden = !!mp.user;
+          cre.hidden = !mp.user || !!mp.char;
+          inR.hidden = !mp.char;
+          if (mp.char) {
+            var nm = document.getElementById("rbCharName");
+            if (nm) nm.textContent = mp.char.name || "";
+          }
+          mpRenderOnline();
+        }
+        function mpRenderOnline() {
+          var el = document.getElementById("rbOnline");
+          if (!el) return;
+          var n = Object.keys(mp.others).length + (mp.me ? 1 : 0);
+          el.textContent = n <= 1 ? "1 pessoa na sala" : n + " pessoas na sala";
+        }
+        function mpSyncChatUI() {
+          var inp = document.getElementById("roomChatInput");
+          var btn = document.getElementById("roomChatSend");
+          var on = !!mp.me;
+          if (inp) {
+            inp.disabled = !on;
+            inp.placeholder = on ? "Digite sua mensagem para a sala…" : (mp.user ? "Crie seu personagem para conversar na sala" : "Entre com um personagem para conversar na sala");
+          }
+          if (btn) btn.disabled = !on;
+        }
+        function mpRenderChatLog(msgs) {
+          var log = document.getElementById("roomChatLog");
+          if (!log) return;
+          var nearBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 30;
+          log.innerHTML = "";
+          for (var i = 0; i < msgs.length; i++) {
+            var m = msgs[i];
+            var line = document.createElement("div");
+            line.className = "room-chat-line";
+            var b = document.createElement("b");
+            b.textContent = m.name + ":";
+            var tx = document.createElement("span");
+            tx.textContent = " " + m.text;
+            var ct = document.createElement("span");
+            ct.className = "ct";
+            ct.textContent = new Date(m.ts).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+            line.appendChild(b); line.appendChild(tx); line.appendChild(ct);
+            log.appendChild(line);
+          }
+          if (nearBottom) log.scrollTop = log.scrollHeight;
+        }
+        function mpFillDob() {
+          var dd = document.getElementById("dobDay"), mm = document.getElementById("dobMonth"), yy = document.getElementById("dobYear");
+          if (!dd || !mm || !yy || dd.options.length) return;
+          var months = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+          var html = '<option value="">Dia</option>', i;
+          for (i = 1; i <= 31; i++) html += '<option value="' + i + '">' + i + "</option>";
+          dd.innerHTML = html;
+          html = '<option value="">Mês</option>';
+          for (i = 0; i < 12; i++) html += '<option value="' + (i + 1) + '">' + months[i] + "</option>";
+          mm.innerHTML = html;
+          var curY = new Date().getFullYear();
+          html = '<option value="">Ano</option>';
+          for (i = curY; i >= curY - 110; i--) html += '<option value="' + i + '">' + i + "</option>";
+          yy.innerHTML = html;
+        }
+        function mpWireUI() {
+          if (mp.wired) return;
+          mp.wired = true;
+          mpFillDob();
+          var rbLogin = document.getElementById("rbLogin");
+          if (rbLogin) rbLogin.addEventListener("click", function () { doGoogleLogin(); });
+          var form = document.getElementById("charForm");
+          if (form) form.addEventListener("submit", mpCreateChar);
+          var skins = document.getElementById("charSkins");
+          if (skins) skins.addEventListener("change", function () {
+            var opts = skins.querySelectorAll(".skin-opt");
+            for (var i = 0; i < opts.length; i++) {
+              var inp = opts[i].querySelector("input");
+              opts[i].classList.toggle("sel", !!(inp && inp.checked));
+            }
+          });
+          var chatForm = document.getElementById("roomChatForm");
+          if (chatForm) chatForm.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            var inp = document.getElementById("roomChatInput");
+            if (!inp) return;
+            mpSendChat(inp.value);
+            inp.value = "";
+            inp.focus();
+          });
+          window.addEventListener("beforeunload", function () { if (mp.user) mpLeavePresenceFor(mp.user.uid); });
+          mpRenderBar(); mpSyncChatUI();
+        }
+        /* ---------- teclado: WASD e setas (só com o painel aberto e
+           sem digitar num campo) ---------- */
+        function mpKeyTargetOk(e) {
+          var t = e.target;
+          if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return false;
+          return true;
+        }
+        function mpKeySet(e, on) {
+          if (!mp.me || !panel || panel.hidden || !mpKeyTargetOk(e)) return;
+          var c = e.code, used = true;
+          if (c === "KeyW" || c === "ArrowUp") mp.keys.up = on;
+          else if (c === "KeyS" || c === "ArrowDown") mp.keys.down = on;
+          else if (c === "KeyA" || c === "ArrowLeft") mp.keys.left = on;
+          else if (c === "KeyD" || c === "ArrowRight") mp.keys.right = on;
+          else used = false;
+          if (used && on) e.preventDefault();
+        }
+        function mpKeyDown(e) { mpKeySet(e, true); }
+        function mpKeyUp(e) { mpKeySet(e, false); }
+        /* ---------- ciclo de vida junto com o painel ---------- */
+        function mpStart() {
+          mpHookAuth();
+          if (mp.started) return;
+          mp.started = true;
+          if (fbDb && !mp.unsubP) mpStartListeners();
+          if (mp.user && mp.char && !mp.me) mpEnterRoom();
+          else if (mp.me) { mpWritePresence(true); mpSnapCam(); }
+          if (!mp.hbTimer) mp.hbTimer = setInterval(function () { mpWritePresence(true); }, 4000);
+          if (!mp.pruneTimer) mp.pruneTimer = setInterval(function () {
+            var now = Date.now(), uid;
+            for (uid in mp.others) if (now - (mp.others[uid].docTs || 0) > 45000) delete mp.others[uid];
+            mpRenderOnline();
+          }, 5000);
+        }
+        function mpStop() {
+          mp.started = false;
+          mp.keys = {};
+          if (mp.unsubP) { try { mp.unsubP(); } catch (e) {} mp.unsubP = null; }
+          if (mp.unsubC) { try { mp.unsubC(); } catch (e) {} mp.unsubC = null; }
+          if (mp.hbTimer) { clearInterval(mp.hbTimer); mp.hbTimer = null; }
+          if (mp.pruneTimer) { clearInterval(mp.pruneTimer); mp.pruneTimer = null; }
+          /* guarda a posição para voltar onde parou e sai da presença */
+          if (mp.me && mp.user && fbDb && mp.char) {
+            try { fbDb.collection("painelChars").doc(mp.user.uid).set({ x: Math.round(mp.me.x), y: Math.round(mp.me.y) }, { merge: true }).catch(function () {}); } catch (e) {}
+            mp.char.x = Math.round(mp.me.x); mp.char.y = Math.round(mp.me.y);
+          }
+          if (mp.user) mpLeavePresenceFor(mp.user.uid);
+          mp.others = {}; mp.bubbles = {};
+        }
         /* ---------- quadro principal da cena (com câmera e Y-sorting) ---------- */
         function roomDrawEnt(e) {
           switch (e.kind) {
@@ -4839,6 +5523,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             case "board": roomDrawBoard(); break;
             case "panel": roomDrawPanel(); break;
             case "walker": roomDrawWalker(e.wlk); break;
+            case "me": roomDrawPerson(e); break;
+            case "remote": roomDrawPerson(e); break;
           }
         }
         function roomDraw() {
@@ -4870,8 +5556,16 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (e.kind === "walker") e.y = e.wlk.y;
           }
           roomEnts.sort(function (a, b) { return a.y - b.y; });
-          for (i = 0; i < roomEnts.length; i++) roomDrawEnt(roomEnts[i]);
+          /* v61 · os personagens dos visitantes (o meu e os dos
+             outros usuários na sala) entram na MESMA ordenação por Y
+             da cena, com nome sobre a cabeça */
+          var list = roomEnts.slice(), uid3;
+          for (uid3 in mp.others) list.push({ kind: "remote", p: mp.others[uid3], y: mp.others[uid3].y });
+          if (mp.me) list.push({ kind: "me", p: mp.me, me: true, y: mp.me.y });
+          list.sort(function (a, b) { return a.y - b.y; });
+          for (i = 0; i < list.length; i++) roomDrawEnt(list[i]);
           for (i = 0; i < roomWalkers.length; i++) if (roomWalkers[i].pause > 0.3 && roomNearWalker(roomWalkers[i])) roomDrawBubble(roomWalkers[i]);
+          try { mpDrawBubbles(); } catch (eb) {}
         }
         /* ---------- balão de nome/status (mouse e toque) ---------- */
         function roomViewPos(e) {
@@ -4935,8 +5629,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var ids = Object.keys(roomPointers);
             if (ids.length === 1) {
               if (roomDrag) {
-                if (Math.abs(p.vx - roomDrag.x) + Math.abs(p.vy - roomDrag.y) > 7) { roomDrag.moved = true; roomUserCam = true; }
-                if (roomDrag.moved) {
+                if (Math.abs(p.vx - roomDrag.x) + Math.abs(p.vy - roomDrag.y) > 7) { roomDrag.moved = true; if (!mp.me) roomUserCam = true; }
+                if (roomDrag.moved && !mp.me) {   /* v61 · com personagem na sala, arrastar NÃO rouba a câmera (ela acompanha o personagem); o toque simples é que manda andar */
                   roomCam.x -= dx / roomCam.zoom; roomCam.y -= dy / roomCam.zoom;
                   roomClampCam();
                   if (roomStatic) roomDraw();
@@ -4980,7 +5674,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 roomShowTip(hit, p);
                 if (roomTipTimer) clearTimeout(roomTipTimer);
                 roomTipTimer = setTimeout(roomHideTip, 3600);
-              } else roomHideTip();
+              } else if (mp.me) { roomHideTip(); mpTapWalk(wx, wy); }   /* v61 · toque/clique no chão livre = andar até lá (point-and-click estilo Habbo) */
+              else roomHideTip();
             }
             roomDrag = null;
           }
@@ -5009,7 +5704,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
              Enquanto o visitante não assume a câmera, o resize
              reencaixa a sala; depois disso, só limita a câmera. */
           ROOM_VH = Math.max(240, Math.round(ROOM_VW * h / w));
-          if (roomUserCam) roomClampCam(); else roomFitCamera();
+          if (roomUserCam || mp.me) roomClampCam(); else roomFitCamera();   /* v61 · com personagem na sala, o resize não reencaixa: a câmera segue o personagem */
           if (roomStatic) roomDraw();
         }
         function buildRoom() {
@@ -5050,6 +5745,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomCanvas.addEventListener("pointercancel", roomPointerUp);
           roomCanvas.addEventListener("pointerleave", roomHideTip);
           roomCanvas.addEventListener("wheel", roomWheel, { passive: false });
+          window.addEventListener("keydown", mpKeyDown);
+          window.addEventListener("keyup", mpKeyUp);
+          mpWireUI();
           roomCanvas.style.cursor = "grab";
           window.addEventListener("resize", roomResize);
           window.addEventListener("orientationchange", roomResize);   /* girar o celular recalcula a resolução proporcional */
@@ -5070,6 +5768,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var dt = Math.min(0.05, (ts - roomLastTs) / 1000); roomLastTs = ts;
             roomTime += dt;
             for (var i = 0; i < roomWalkers.length; i++) { try { roomUpdateWalker(roomWalkers[i], dt); } catch (e1) {} }
+            try { mpUpdateMe(dt); } catch (e4) {}
+            try { mpUpdateOthers(dt); } catch (e5) {}
+            try { mpFollowCam(dt); } catch (e6) {}
             try { roomDraw(); } catch (e3) {}
           } catch (e) {
             /* falha inesperada no frame: ignora ESTE frame, o loop segue */
@@ -5087,10 +5788,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
              sempre; roomStatic agora só evita redesenhos fora do loop. */
           roomLastTs = 0;
           roomRaf = requestAnimationFrame(roomFrame);
+          try { mpStart(); } catch (e) {}
         }
         function stopRoomAnim() {
           if (roomRaf) { cancelAnimationFrame(roomRaf); roomRaf = null; }
           roomHideTip();
+          try { mpStop(); } catch (e) {}
         }
         function applyQuotesToRoom() {
           ROOM_DATA.coins = latestQuotes || {};
