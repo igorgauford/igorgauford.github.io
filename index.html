@@ -36,7 +36,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 51;
+      var SITE_VERSION = 52;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -2672,7 +2672,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
 
         <div class="room-section" id="salaOperacoes">
           <h3>Sala de operações</h3>
-          <p>Cena animada em pixel art da sala de cotações: cada mesa acompanha uma moeda — Bitcoin ou USDC — e os monitores mostram o preço e o sinal calculado pela última hora; o quadro grande na parede exibe o gráfico de velas ao vivo do Bitcoin com o sinal em destaque. Passe o mouse ou toque em um bonequinho ou no quadro para ver o nome e o status de cada um. É só uma cena visual — não é um jogo e não tem controles.</p>
+          <p>Cena animada em pixel art da sala de cotações: cada mesa acompanha uma moeda — Bitcoin ou USDC — e os monitores mostram o preço e o sinal calculado pela última hora; acima de cada computador, um letreiro mostra o preço atual colorido pela variação do dia (verde se subiu, vermelho se caiu). O quadro grande na parede exibe o gráfico de velas ao vivo do Bitcoin com o sinal em destaque. No canto direito, um monitor faz a análise do dia — gráfico do Bitcoin, índice de Medo e Ganância, notícias do mercado e dos EUA e o posicionamento dos grandes traders — e acende um dos botões COMPRAR, AGUARDAR ou VENDER conforme o placar do dia, pensado para quem compra para guardar fazendo DCA. Passe o mouse ou toque em um bonequinho, no quadro, nos bichinhos ou nesse monitor para ver os detalhes de cada um. É só uma cena visual — não é um jogo e não tem controles.</p>
           <div class="trade-room">
             <div class="room-canvas-wrap">
               <canvas id="roomCanvas" width="480" height="300" aria-label="Sala de operações animada em pixel art, com mesas de Bitcoin e USDC e um quadro grande com o gráfico do Bitcoin"></canvas>
@@ -3835,6 +3835,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var roomRaf = null;
         var roomBuilt = false;
         var latestQuotes = {};
+        var latestFng = null;   /* Fear & Greed Index (alternative.me): { value: 0..100 } */
+        var latestBtcAnalysis = null;   /* placar do dia (gráfico + sentimento + notícias + grandes traders) */
+        var latestNews = null;          /* fator notícias do dia (RSS): { score, tone, headline } */
+        var lastNewsFetch = 0;          /* notícias atualizam a cada ~15 min */
+        var latestTraders = null;       /* fator grandes traders (Binance Futuros) */
 
         function fmtCur(v, cur) {
           if (v == null || isNaN(v)) return "—";
@@ -3870,14 +3875,23 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            Os preços entram pelo applyQuotesToRoom() a cada atualização do
            painel (30s) SEM reiniciar a animação. imageSmoothingEnabled fica
            sempre false para os pixels ficarem nítidos, inclusive em retina.
-           Desde a v51, o AMBIENTE da sala usa os sprites do próprio jogo
-           (Harcal Stone Online), servidos dos assets/ deste mesmo site:
-           piso e parede com os tiles de pedra da cidade, tapete vermelho
-           do tileset em frente ao quadro e arbustos de objects/trees/
-           como plantas nos vasos. O que o jogo não tem (mesas com
-           monitores duplos, cadeiras, quadro de velas, café) continua
-           desenhado por código no mesmo estilo. Se um sprite falhar ao
-           carregar, a cena cai de volta no desenho por código. */
+           Desde a v52, o AMBIENTE da sala usa as folhas de sprites que o
+           Igor enviou (assets/painel/): piso de madeira clara em grade,
+           parede lisa com janelas de persiana, pilares e canto, mesas
+           (incl. em L e a estação completa "setup"), monitores simples/
+           duplo/ultrawide, teclado, mouse, gabinete, cabos, cadeiras de
+           escritório (frente, costas e lado), o quadro.png como moldura
+           do gráfico de velas, tapetes, moedas de BTC/USDC de decoração
+           e os bichinhos do escritório (gato dormindo com "Zzz", gato e
+           cachorro sentados, fixos e com tooltip). As plantas continuam
+           sendo os arbustos do Harcal (objects/trees/). Sobre cada
+           monitor vai o texto ao vivo (preço + sinal de 1h) e ACIMA de
+           cada computador flutua um letreiro com o preço atual do ativo,
+           VERDE se o dia (24h) está positivo e VERMELHO se está negativo
+           (a cor é pela variação de 24h; o sinal COMPRAR/AGUARDAR/NEUTRO
+           continua sendo pela de 1h — regras separadas). Se um sprite
+           falhar ao carregar, a cena cai de volta no desenho por código
+           daquela peça — nunca fica buraco nem imagem quebrada. */
         var ROOM_VW = 480, ROOM_VH = 300;        /* resolução virtual da cena */
         var ROOM_TILE = 10;                      /* célula do grid de colisão */
         var ROOM_GW = ROOM_VW / ROOM_TILE, ROOM_GH = ROOM_VH / ROOM_TILE;
@@ -3891,7 +3905,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            AO VIVO com os preços coletados a cada atualização — cada vela
            cobre 2 minutos (ROOM_CANDLE_MS); a vela atual muda a cada preço
            novo e, virado o período, uma vela nova nasce à direita. */
-        var ROOM_DATA = { focus: "bitcoin", candles: [], candleStart: 0, seeded: false, coins: {}, updatedAt: 0 };
+        var ROOM_DATA = { focus: "bitcoin", candles: [], candleStart: 0, seeded: false, coins: {}, fng: null, analysis: null, updatedAt: 0 };
         var ROOM_CANDLE_MS = 120000;
         var ROOM_BOARD = { x: 190, y: 4, w: 280, h: 57 };
         var ROOM_ISLANDS = [
@@ -3925,16 +3939,19 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         /* pontos de interesse dos NPCs que andam (piso livre do grid) */
         var ROOM_SPOTS = [
           { x: 250, y: 78, board: true }, { x: 352, y: 78, board: true }, { x: 415, y: 78, board: true },
-          { x: 388, y: 172, cafe: true }, { x: 388, y: 224, cafe: true },
+          { x: 388, y: 172, cafe: true }, { x: 344, y: 224, cafe: true },
           { x: 52, y: 178 }, { x: 160, y: 178 }, { x: 336, y: 178 },
-          { x: 96, y: 286 }, { x: 250, y: 286 }, { x: 404, y: 286 },
+          { x: 96, y: 286 }, { x: 250, y: 286 }, { x: 338, y: 286 },
           { x: 60, y: 78 }, { x: 150, y: 78 }
         ];
-        /* ---------- sprites do Harcal Stone Online (assets do próprio site) ----------
-           Tiles de pedra da cidade (piso/parede), tapete vermelho do tileset
-           e arbustos de objects/trees/ usados como plantas da sala. Cada
-           sprite é desenhado no seu tamanho nativo de grade (tiles 32×32),
-           com imageSmoothingEnabled = false para o pixel ficar nítido. */
+        /* ---------- sprites da sala (assets/painel/ = folhas enviadas pelo Igor) ----------
+           Piso, parede, janelas, mesas, monitores, cadeiras, quadro,
+           tapetes, moedas e bichinhos vêm das folhas dele, cortadas em
+           PNGs com transparência real. As plantas continuam sendo os
+           arbustos do Harcal (objects/trees/) e os tiles de pedra da
+           cidade ficam só como reserva, caso um sprite do painel falhe.
+           Tudo é desenhado com imageSmoothingEnabled = false para o
+           pixel ficar nítido. */
         var ROOM_SPRITES = {};
         function roomLoadSprite(key, src) {
           var img = new Image();
@@ -3943,15 +3960,48 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           ROOM_SPRITES[key] = img;
         }
         function roomSpriteReady(img) { return !!(img && img.complete && img.naturalWidth > 0); }
+        roomLoadSprite("floorWood", "assets/painel/piso-madeira-clara.png");
+        roomLoadSprite("wallPlain", "assets/painel/parede-lisa.png");
+        roomLoadSprite("winDouble", "assets/painel/parede-janela-dupla.png");
+        roomLoadSprite("winSingle", "assets/painel/parede-janela.png");
+        roomLoadSprite("wallPilar", "assets/painel/parede-pilar.png");
+        roomLoadSprite("wallColuna", "assets/painel/parede-coluna.png");
+        roomLoadSprite("wallCorner", "assets/painel/parede-canto-janela.png");
+        roomLoadSprite("boardFrame", "assets/painel/quadro.png");
+        roomLoadSprite("desk2", "assets/painel/mesa-2.png");
+        roomLoadSprite("desk5", "assets/painel/mesa-5.png");
+        roomLoadSprite("desk6", "assets/painel/mesa-6.png");
+        roomLoadSprite("deskSetup", "assets/painel/setup.png");
+        roomLoadSprite("monSingle", "assets/painel/monitor.png");
+        roomLoadSprite("monDouble", "assets/painel/monitor-duplo.png");
+        roomLoadSprite("monUltra", "assets/painel/monitor-ultrawide.png");
+        roomLoadSprite("keyboard", "assets/painel/teclado.png");
+        roomLoadSprite("mouse", "assets/painel/mouse.png");
+        roomLoadSprite("tower", "assets/painel/gabinete.png");
+        roomLoadSprite("cables", "assets/painel/cabos.png");
+        roomLoadSprite("chair1", "assets/painel/cadeira-1.png");
+        roomLoadSprite("chair2", "assets/painel/cadeira-2.png");
+        roomLoadSprite("chair5", "assets/painel/cadeira-5.png");
+        roomLoadSprite("chair6", "assets/painel/cadeira-6.png");
+        roomLoadSprite("chair8", "assets/painel/cadeira-8.png");
+        roomLoadSprite("rugRed", "assets/painel/tapete-vermelho.png");
+        roomLoadSprite("rugBlue", "assets/painel/tapete-azul.png");
+        roomLoadSprite("rugRound", "assets/painel/tapete-redondo.png");
+        roomLoadSprite("coinBtc", "assets/painel/moeda-btc.png");
+        roomLoadSprite("coinBtcPile", "assets/painel/moedas-btc-pilha.png");
+        roomLoadSprite("coinUsdc", "assets/painel/moeda-usdc.png");
+        roomLoadSprite("coinUsdcPile", "assets/painel/moedas-usdc-pilha.png");
+        roomLoadSprite("catSleep", "assets/painel/gato-dormindo.png");
+        roomLoadSprite("catSit", "assets/painel/gato-sentado.png");
+        roomLoadSprite("dogSit", "assets/painel/cachorro-sentado.png");
         roomLoadSprite("floorA", "assets/tilesets/city/tile_r3_c1.png");
         roomLoadSprite("floorB", "assets/tilesets/city/tile_r3_c5.png");
-        roomLoadSprite("floorC", "assets/tilesets/city/tile_r3_c2.png");
-        roomLoadSprite("floorD", "assets/tilesets/city/tile_r5_c3.png");
-        roomLoadSprite("rug", "assets/tilesets/city/tile_r6_c5.png");
         roomLoadSprite("bush1", "assets/objects/trees/tree_05.png");
         roomLoadSprite("bush2", "assets/objects/trees/tree_06.png");
         roomLoadSprite("bush3", "assets/objects/trees/tree_07.png");
         roomLoadSprite("bush4", "assets/objects/trees/tree_08.png");
+        /* ilha i usa a mesa i: reta clara, reta escura, em L e o setup */
+        var ROOM_DESK_KEYS = ["desk2", "desk5", "desk6", "deskSetup"];
         function roomR(x, y, w, h, c) { roomCtx.fillStyle = c; roomCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
         function roomSigColor(cls) { return cls === "buy" ? "#22e06c" : cls === "wait" ? "#ff5252" : cls === "neutral" ? "#ffd83d" : "#5a6b5e"; }
         function roomShortPrice(q, coinId) {
@@ -3972,13 +4022,18 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomBlock(0, 0, 4, ROOM_VH); roomBlock(ROOM_VW - 4, 0, 4, ROOM_VH);
           for (var j = 0; j < ROOM_ISLANDS.length; j++) {
             var isl = ROOM_ISLANDS[j];
-            roomBlock(isl.x - 3, isl.y - 24, 126, 84);     /* mesa + cadeiras + NPCs sentados */
+            roomBlock(isl.x - 3, isl.y - 26, 126, 88);     /* mesa nova + cadeiras + NPCs sentados */
           }
           roomBlock(402, 148, 76, 50);                     /* bancada do café */
           roomBlock(378, 100, 24, 52);                     /* bebedouro */
           roomBlock(4, 148, 28, 52);                       /* quadro branco */
           roomBlock(6, 68, 16, 16); roomBlock(322, 68, 16, 16);
           roomBlock(318, 262, 16, 16); roomBlock(454, 256, 16, 16);  /* plantas */
+          roomBlock(12, 266, 38, 26);                      /* gato dormindo no canto */
+          roomBlock(448, 100, 24, 28);                     /* gato sentado perto do café */
+          roomBlock(328, 232, 26, 26);                     /* cachorro sentado perto das mesas */
+          roomBlock(362, 124, 22, 34);                     /* cadeira de lado encostada no bebedouro */
+          roomBlock(350, 186, 122, 110);                   /* estação da análise do dia (canto direito) */
         }
         /* ---------- pathfinding A* (4 direções) no grid ---------- */
         function roomHeur(a, b) {
@@ -4053,23 +4108,18 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         /* ---------- desenho: piso, parede, janelas e quadro ---------- */
         function roomDrawFloor() {
           var c = roomCtx;
-          if (roomSpriteReady(ROOM_SPRITES.floorA) && roomSpriteReady(ROOM_SPRITES.floorB)) {
-            /* piso de pedra da cidade do Harcal: grade de tiles 32×32 no
-               tamanho nativo, dois desenhos alternados em xadrez e duas
-               variantes raras (determinísticas) para dar textura ao chão */
-            for (var gy = 2; gy * 32 < ROOM_VH; gy++) {
-              for (var gx = 0; gx * 32 < ROOM_VW; gx++) {
-                var hsh = (gx * 7 + gy * 13) % 11, img;
-                if (hsh === 0 && roomSpriteReady(ROOM_SPRITES.floorC)) img = ROOM_SPRITES.floorC;
-                else if (hsh === 5 && roomSpriteReady(ROOM_SPRITES.floorD)) img = ROOM_SPRITES.floorD;
-                else img = ((gx + gy) % 2 === 0) ? ROOM_SPRITES.floorA : ROOM_SPRITES.floorB;
-                c.drawImage(img, gx * 32, gy * 32, 32, 32);
-              }
-            }
-            /* tapete vermelho do tileset, em frente ao quadro grande */
-            if (roomSpriteReady(ROOM_SPRITES.rug)) {
-              for (var rx = 224; rx < 448; rx += 32) c.drawImage(ROOM_SPRITES.rug, rx, 66, 32, 32);
-            }
+          if (roomSpriteReady(ROOM_SPRITES.floorWood)) {
+            /* piso de madeira clara da folha do Igor: tile repetido em
+               grade de 30×30, sem emendas, por todo o chão da sala */
+            var fw = ROOM_SPRITES.floorWood;
+            for (var fy = 66; fy < ROOM_VH; fy += 30)
+              for (var fx = 0; fx < ROOM_VW; fx += 30)
+                c.drawImage(fw, fx, fy, 30, Math.min(30, ROOM_VH - fy));
+          } else if (roomSpriteReady(ROOM_SPRITES.floorA) && roomSpriteReady(ROOM_SPRITES.floorB)) {
+            /* reserva: piso de pedra da cidade do Harcal (v51) */
+            for (var gy = 2; gy * 32 < ROOM_VH; gy++)
+              for (var gx = 0; gx * 32 < ROOM_VW; gx++)
+                c.drawImage(((gx + gy) % 2 === 0) ? ROOM_SPRITES.floorA : ROOM_SPRITES.floorB, gx * 32, gy * 32, 32, 32);
           } else {
             roomR(0, 66, ROOM_VW, ROOM_VH - 66, "#d9d2bf");
             for (var ty = 66; ty < ROOM_VH; ty += 20)
@@ -4077,6 +4127,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 if (((tx / 20) + Math.floor((ty - 66) / 20)) % 2 === 0) roomR(tx, ty, 20, Math.min(20, ROOM_VH - ty), "#c8c0aa");
           }
           roomR(0, 66, ROOM_VW, 8, "rgba(60,40,20,.14)");   /* sombra da parede no piso */
+          /* tapetes da folha do Igor (decorativos, dá para pisar):
+             vermelho em frente ao quadro, azul em frente ao café e o
+             redondo embaixo do gato dormindo */
+          if (roomSpriteReady(ROOM_SPRITES.rugRed)) {
+            for (var rx = 218; rx < 442; rx += 76) c.drawImage(ROOM_SPRITES.rugRed, rx, 66, 74, 40);
+          }
+          if (roomSpriteReady(ROOM_SPRITES.rugBlue)) c.drawImage(ROOM_SPRITES.rugBlue, 316, 198, 64, 30);
+          if (roomSpriteReady(ROOM_SPRITES.rugRound)) c.drawImage(ROOM_SPRITES.rugRound, 6, 260, 58, 34);
         }
         function roomDrawWindow(wx) {
           roomR(wx, 8, 72, 48, "#4a3220");
@@ -4088,15 +4146,22 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomR(wx - 2, 56, 76, 4, "#6b4a2c");
         }
         function roomDrawWall() {
-          if (roomSpriteReady(ROOM_SPRITES.floorA) && roomSpriteReady(ROOM_SPRITES.floorB)) {
-            /* parede com os tiles de pedra do tileset da cidade do jogo,
-               escurecidos com um véu para separar a parede do piso */
-            for (var wx = 0; wx * 32 < ROOM_VW; wx++) {
-              roomCtx.drawImage(ROOM_SPRITES.floorA, wx * 32, 0, 32, 32);
-              roomCtx.drawImage(ROOM_SPRITES.floorB, wx * 32, 32, 32, 32);
-            }
-            roomR(0, 0, ROOM_VW, 66, "rgba(26,20,40,.44)");
-            roomR(0, 0, ROOM_VW, 66, "rgba(150,90,40,.08)");
+          var c = roomCtx;
+          if (roomSpriteReady(ROOM_SPRITES.wallPlain)) {
+            /* parede lisa da folha do Igor repetida na faixa do fundo:
+               usa o recorte de cima do sprite (moldura de madeira + creme
+               + começo do lambril) para caber nos 66px da parede */
+            var wp = ROOM_SPRITES.wallPlain;
+            for (var wx = 0; wx < ROOM_VW; wx += 60)
+              c.drawImage(wp, 0, 0, 140, 150, wx, 0, 60, 66);
+            /* canto com janela no canto esquerdo da parede */
+            if (roomSpriteReady(ROOM_SPRITES.wallCorner)) c.drawImage(ROOM_SPRITES.wallCorner, 0, 0, 25, 66);
+            /* janelas com persiana SOBRE a parede: dupla e simples */
+            if (roomSpriteReady(ROOM_SPRITES.winDouble)) c.drawImage(ROOM_SPRITES.winDouble, 29, 4, 62, 58);
+            if (roomSpriteReady(ROOM_SPRITES.winSingle)) c.drawImage(ROOM_SPRITES.winSingle, 101, 12, 27, 40);
+            /* pilar e coluna como detalhes entre as janelas e o quadro */
+            if (roomSpriteReady(ROOM_SPRITES.wallPilar)) c.drawImage(ROOM_SPRITES.wallPilar, 136, 0, 13, 66);
+            if (roomSpriteReady(ROOM_SPRITES.wallColuna)) c.drawImage(ROOM_SPRITES.wallColuna, 173, 0, 10, 66);
           } else {
             roomR(0, 0, ROOM_VW, 66, "#9c5f3d");
             for (var yy = 0; yy < 66; yy += 8) {
@@ -4104,11 +4169,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               var off = (yy / 8) % 2 ? 12 : 0;
               for (var xx = off; xx < ROOM_VW; xx += 24) roomR(xx, yy, 1, 8, "rgba(0,0,0,.13)");
             }
+            roomDrawWindow(14); roomDrawWindow(98);
           }
-          roomDrawWindow(14); roomDrawWindow(98);
-          /* relógio de parede entre as janelas e o quadro */
-          roomR(171, 16, 13, 13, "#4a3220"); roomR(173, 18, 9, 9, "#f2ede0");
-          roomR(177, 19, 1, 4, "#39424e"); roomR(177, 22, 3, 1, "#39424e"); roomR(176, 21, 2, 2, "#c23b4e");
+          /* relógio de parede entre o pilar e a coluna */
+          roomR(155, 16, 13, 13, "#4a3220"); roomR(157, 18, 9, 9, "#f2ede0");
+          roomR(161, 19, 1, 4, "#39424e"); roomR(161, 22, 3, 1, "#39424e"); roomR(160, 21, 2, 2, "#c23b4e");
           roomR(0, 63, ROOM_VW, 3, "#5d3a22");              /* rodapé */
           roomDrawBoard();
         }
@@ -4120,28 +4185,35 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function roomDrawBoard() {
           var b = ROOM_BOARD, c = roomCtx;
-          roomR(b.x - 3, b.y - 3, b.w + 6, b.h + 6, "#05080a");
-          roomR(b.x, b.y, b.w, b.h, "#0a1622");
-          roomR(b.x, b.y, b.w, 1, "#1d3a4d"); roomR(b.x, b.y + b.h - 1, b.w, 1, "#1d3a4d");
+          /* moldura = quadro.png da folha do Igor; a tela interna é
+             redesenhada por código com o gráfico de velas AO VIVO dentro */
+          if (roomSpriteReady(ROOM_SPRITES.boardFrame)) {
+            c.drawImage(ROOM_SPRITES.boardFrame, b.x - 4, b.y - 3, b.w + 8, b.h + 6);
+          } else {
+            roomR(b.x - 3, b.y - 3, b.w + 6, b.h + 6, "#05080a");
+          }
+          var ix = b.x + 6, iy = b.y + 4, iw = b.w - 12, ih = b.h - 8;
+          roomR(ix, iy, iw, ih, "#0a1622");
+          roomR(ix, iy, iw, 1, "#1d3a4d"); roomR(ix, iy + ih - 1, iw, 1, "#1d3a4d");
           var meta = ROOM_COIN_META[ROOM_DATA.focus], q = ROOM_DATA.coins[ROOM_DATA.focus];
           var sig = signalFor(q ? q.chg1h : null), sigColor = roomSigColor(sig.cls);
           c.textBaseline = "alphabetic";
           c.font = '700 9px "JetBrains Mono", monospace'; c.fillStyle = "#f2c879"; c.textAlign = "left";
-          c.fillText(meta.label, b.x + 8, b.y + 13);
+          c.fillText(meta.label, ix + 6, iy + 11);
           c.font = '700 10px "JetBrains Mono", monospace'; c.fillStyle = "#ffffff"; c.textAlign = "right";
-          c.fillText(q && q.usd != null ? fmtCur(q.usd, "USD") : "—", b.x + b.w - 8, b.y + 13);
+          c.fillText(q && q.usd != null ? fmtCur(q.usd, "USD") : "—", ix + iw - 6, iy + 11);
           c.textAlign = "left";
           /* selo do sinal em destaque + variação de 1h */
-          roomR(b.x + 8, b.y + 18, 58, 11, sigColor);
+          roomR(ix + 6, iy + 15, 58, 10, sigColor);
           c.font = '700 7px "JetBrains Mono", monospace'; c.fillStyle = "#0a0f0b"; c.textAlign = "center";
-          c.fillText(sig.cls === "nodata" ? "SEM DADOS" : sig.label.replace("● ", ""), b.x + 37, b.y + 26);
+          c.fillText(sig.cls === "nodata" ? "SEM DADOS" : sig.label.replace("● ", ""), ix + 35, iy + 23);
           c.textAlign = "left"; c.fillStyle = "#8fd9a8";
-          c.fillText("1h " + fmtPct(q ? q.chg1h : null), b.x + 72, b.y + 26);
+          c.fillText("1h " + fmtPct(q ? q.chg1h : null), ix + 70, iy + 23);
           c.fillStyle = "#7d8b7f"; c.textAlign = "right";
-          c.fillText("VELAS · AO VIVO", b.x + b.w - 8, b.y + 26);
+          c.fillText("VELAS · AO VIVO", ix + iw - 6, iy + 23);
           c.textAlign = "left";
-          roomR(b.x + 8, b.y + 29, b.w - 16, 1, "#1d3a4d");
-          roomDrawBoardCandles(b);
+          roomR(ix + 6, iy + 26, iw - 12, 1, "#1d3a4d");
+          roomDrawBoardCandles({ x: b.x + 4, y: b.y, w: b.w - 8, h: b.h - 4 });
           /* flash rápido na borda a cada atualização de preço */
           var fa = 1 - (roomTime - roomBoardFlashAt) / 0.9;
           if (fa > 0) { c.strokeStyle = "rgba(61,220,132," + (fa * 0.85).toFixed(3) + ")"; c.lineWidth = 2; c.strokeRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4); }
@@ -4258,6 +4330,40 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomR(384, 120, 3, 3, "#3d7be0"); roomR(392, 120, 3, 3, "#e05252");
           roomDrawPlant(6, 68, "bush1"); roomDrawPlant(322, 68, "bush2"); roomDrawPlant(318, 262, "bush3"); roomDrawPlant(454, 256, "bush4");
         }
+        /* ---------- decoração da folha nova: moedas, bichinhos e cadeira de lado ----------
+           Moedas de BTC/USDC encostadas nas ilhas da moeda correspondente
+           (só decoração). Os bichinhos são FIXOS (não andam nem atravessam
+           móveis — as células deles estão bloqueadas no grid) e só têm o
+           tooltip de nome/status, como os NPCs e o quadro. */
+        function roomDrawDecor() {
+          var c = roomCtx;
+          if (roomSpriteReady(ROOM_SPRITES.coinBtcPile)) c.drawImage(ROOM_SPRITES.coinBtcPile, 152, 92, 20, 19);
+          if (roomSpriteReady(ROOM_SPRITES.coinUsdcPile)) c.drawImage(ROOM_SPRITES.coinUsdcPile, 312, 92, 20, 19);
+          if (roomSpriteReady(ROOM_SPRITES.coinUsdc)) c.drawImage(ROOM_SPRITES.coinUsdc, 156, 252, 16, 17);
+          if (roomSpriteReady(ROOM_SPRITES.coinBtc)) c.drawImage(ROOM_SPRITES.coinBtc, 314, 262, 16, 17);
+          /* cadeira de lado (cadeira-8) encostada junto ao bebedouro */
+          if (roomSpriteReady(ROOM_SPRITES.chair8)) c.drawImage(ROOM_SPRITES.chair8, 366, 126, 16, 27);
+          /* cachorro sentado perto das mesas da direita */
+          if (roomSpriteReady(ROOM_SPRITES.dogSit)) {
+            c.drawImage(ROOM_SPRITES.dogSit, 330, 235, 22, 24);
+            roomHits.push({ x: 328, y: 233, w: 26, h: 28, title: "Totó — mascote do escritório", text: "de olho no movimento da sala" });
+          }
+          /* gato sentado perto do cantinho do café */
+          if (roomSpriteReady(ROOM_SPRITES.catSit)) {
+            c.drawImage(ROOM_SPRITES.catSit, 451, 103, 18, 23);
+            roomHits.push({ x: 448, y: 100, w: 24, h: 28, title: "Mel — mascote do escritório", text: "esperando alguém ir ao café" });
+          }
+          /* gato dormindo no tapete redondo, com "Zzz" discreto subindo */
+          if (roomSpriteReady(ROOM_SPRITES.catSleep)) {
+            c.drawImage(ROOM_SPRITES.catSleep, 16, 270, 34, 23);
+            var zb = Math.sin(roomTime * 1.6) * 1.2;
+            c.font = '700 6px "JetBrains Mono", monospace'; c.fillStyle = "rgba(190,215,255,.75)"; c.textAlign = "left"; c.textBaseline = "alphabetic";
+            c.fillText("Z", 44, 268 + zb);
+            c.font = '700 4.5px "JetBrains Mono", monospace'; c.fillStyle = "rgba(190,215,255,.5)";
+            c.fillText("Z", 49, 263 + zb);
+            roomHits.push({ x: 12, y: 264, w: 40, h: 28, title: "Soneca — mascote do escritório", text: "dormindo no tapete (shhh…)" });
+          }
+        }
         /* ---------- desenho: pessoas (4 direções, digitação, itens na mão) ---------- */
         function roomDrawPerson(cx, feetY, o) {
           var x = Math.round(cx), y = Math.round(feetY), shirt = o.shirt, skin = o.skin, hair = o.hair;
@@ -4299,9 +4405,21 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           else if (o.prop === "tablet") { var txp = o.dir === "left" ? x - 11 : x + 6; roomR(txp, y - 13, 5, 7, "#39424e"); roomR(txp + 1, y - 12, 3, 5, "#7ec3e8"); }
           else if (o.prop === "papel") { var pp = o.dir === "left" ? x - 10 : x + 6; roomR(pp, y - 13, 5, 6, "#f4f1e6"); roomR(pp + 1, y - 11, 3, 1, "#b9b09c"); roomR(pp + 1, y - 9, 3, 1, "#b9b09c"); }
         }
-        function roomDrawChair(cx, feetY, color, side) {
-          var x = Math.round(cx), y = Math.round(feetY);
-          if (side === "top") {
+        function roomDrawChair(s) {
+          /* cadeiras de escritório da folha do Igor: costas (cadeira-1/2)
+             atrás de quem senta do lado de lá da mesa e frente (cadeira-5/6)
+             na frente de quem senta do lado de cá; o NPC é desenhado por
+             cima do assento, digitando. Reserva: desenho por código. */
+          var img = ROOM_SPRITES[s.chairKey], cx = s.cx, feetY = s.feetY;
+          if (roomSpriteReady(img)) {
+            var h = s.side === "top" ? 38 : 26;
+            var w = Math.round(h * img.naturalWidth / img.naturalHeight);
+            var topY = s.side === "top" ? feetY - 34 : feetY - 6;
+            roomCtx.drawImage(img, Math.round(cx - w / 2), Math.round(topY), w, h);
+            return;
+          }
+          var x = Math.round(cx), y = Math.round(feetY), color = s.def.chair;
+          if (s.side === "top") {
             roomR(x - 8, y - 27, 16, 6, color); roomR(x - 8, y - 27, 16, 2, "rgba(255,255,255,.18)");
             roomR(x - 7, y - 21, 3, 3, color); roomR(x + 4, y - 21, 3, 3, color);
           } else {
@@ -4309,49 +4427,404 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             roomR(x - 6, y + 3, 2, 2, "#20242a"); roomR(x + 4, y + 3, 2, 2, "#20242a");
           }
         }
-        /* ---------- desenho: mesas, monitores duplos e estações ---------- */
-        function roomDrawStation(cx, my, coinId, seed) {
-          var meta = ROOM_COIN_META[coinId], q = ROOM_DATA.coins[coinId];
-          var sig = signalFor(q ? q.chg1h : null), sigColor = roomSigColor(sig.cls), c = roomCtx;
-          /* monitor esquerdo: moeda, preço e sinal */
-          var sx = cx - 28;
-          roomR(sx, my, 27, 18, "#14181d"); roomR(sx + 1, my + 1, 25, 16, "#0a1520");
-          roomR(sx + 11, my + 18, 5, 2, "#14181d");
-          c.textAlign = "left"; c.textBaseline = "alphabetic";
-          c.font = '700 5px "JetBrains Mono", monospace'; c.fillStyle = "#f2c879";
-          c.fillText(meta.sym, sx + 3, my + 6);
-          roomR(sx + 20, my + 2, 4, 4, sigColor);
-          c.font = '700 5.5px "JetBrains Mono", monospace'; c.fillStyle = "#eef6f0";
-          c.fillText(roomShortPrice(q, coinId), sx + 3, my + 12);
-          c.font = '700 4.5px "JetBrains Mono", monospace'; c.fillStyle = sigColor;
-          c.fillText(sig.cls === "nodata" ? "SEM DADOS" : sig.label.replace("● ", ""), sx + 3, my + 16);
-          /* monitor direito: linhas de código que mudam de leve + brilho da tela */
-          var rx = cx + 1;
-          roomR(rx, my, 27, 18, "#14181d"); roomR(rx + 1, my + 1, 25, 16, "#0a1210");
-          roomR(rx + 11, my + 18, 5, 2, "#14181d");
-          var lineCols = ["#2fbf71", "#3d7be0", "#c9a227", "#7d8b7f"];
-          for (var r = 0; r < 4; r++) {
-            var flick = Math.floor(roomTime * 1.4 + seed * 3 + r * 1.3) % 3;
-            roomR(rx + 3, my + 3 + r * 4, 5 + ((seed * 11 + r * 7 + flick * 4) % 15), 2, lineCols[(r + seed) % 4]);
+        /* ---------- desenho: mesas, monitores e estações (sprites da folha) ---------- */
+        /* Letreiro flutuante ACIMA de cada computador: preço atual do ativo
+           da estação, VERDE se o dia (24h) está positivo, VERMELHO se está
+           negativo, branco/cinza se zerado ou sem dados. A cor é pela
+           variação de 24h — NÃO confundir com o sinal COMPRAR/AGUARDAR/
+           NEUTRO dos monitores, que é pela variação de 1h. Atualiza junto
+           com as cotações (30s), sem reiniciar a cena. */
+        function roomDrawPriceTag(cx, topY, coinId) {
+          var q = ROOM_DATA.coins[coinId], c = roomCtx, txt, col;
+          if (!q || (coinId === "bitcoin" ? q.usd == null : q.brl == null)) { txt = "—"; col = "#9aa79c"; }
+          else {
+            txt = roomShortPrice(q, coinId);
+            var chg = coinId === "bitcoin" ? q.chg24 : q.chg24brl;
+            col = (chg == null || isNaN(chg) || chg === 0) ? "#eef1ee" : (chg > 0 ? "#3ddc84" : "#ff5252");
           }
-          roomR(rx + 1, my + 1, 25, 16, "rgba(130,255,190," + (0.03 + 0.025 * (0.5 + 0.5 * Math.sin(roomTime * 2 + seed * 1.7))).toFixed(3) + ")");
-          /* teclado e mouse */
-          roomR(cx - 12, my + 21, 24, 3, "#22262c"); roomR(cx - 12, my + 21, 24, 1, "#31363e");
-          roomR(cx + 16, my + 21, 4, 3, "#22262c");
+          c.font = '700 7px "JetBrains Mono", monospace';
+          var w = Math.ceil(c.measureText(txt).width) + 8, x = Math.round(cx - w / 2), y = Math.round(topY);
+          roomR(x, y, w, 11, "rgba(8,14,10,.88)");
+          c.strokeStyle = "rgba(255,255,255,.20)"; c.lineWidth = 1; c.strokeRect(x + 0.5, y + 0.5, w - 1, 10);
+          c.fillStyle = col; c.textAlign = "center"; c.textBaseline = "alphabetic";
+          c.fillText(txt, cx, y + 8.5);
+          c.textAlign = "left";
         }
-        function roomDrawDesk(isl) {
-          var x = isl.x, y = isl.y, cx = x + 60;
-          roomR(x, y, 120, 34, "#a06a35");
-          roomR(x, y, 120, 2, "#bb8547");
-          roomR(x, y + 11, 120, 1, "rgba(0,0,0,.10)"); roomR(x, y + 22, 120, 1, "rgba(0,0,0,.10)");
-          roomR(x, y + 31, 120, 3, "#7a4a26");
-          roomR(x + 5, y + 34, 6, 5, "#5d3a1e"); roomR(x + 109, y + 34, 6, 5, "#5d3a1e");
-          roomDrawStation(cx, y + 1, isl.coin, isl.x + isl.y);
-          roomDrawStation(cx, y + 15, isl.coin, isl.x + isl.y + 40);
-          /* papéis, caneca e plantinha sobre a mesa */
-          roomR(x + 8, y + 24, 9, 6, "#f4f1e6"); roomR(x + 9, y + 26, 7, 1, "#c9c2ae");
-          roomR(x + 104, y + 6, 4, 4, "#c23b4e");
-          roomR(x + 106, y + 24, 5, 4, "#b3542e"); roomR(x + 105, y + 20, 7, 4, "#3f9e4d"); roomR(x + 107, y + 18, 3, 3, "#57b368");
+        function roomDrawStation(cx, my, coinId, kind) {
+          var meta = ROOM_COIN_META[coinId], q = ROOM_DATA.coins[coinId], c = roomCtx;
+          var sig = signalFor(q ? q.chg1h : null), sigColor = roomSigColor(sig.cls);
+          var sigTxt = sig.cls === "nodata" ? "SEM DADOS" : sig.label.replace("● ", "");
+          c.textBaseline = "alphabetic";
+          if (kind === "double") {
+            roomDrawPriceTag(cx, my - 9, coinId);
+            if (roomSpriteReady(ROOM_SPRITES.monDouble)) {
+              c.drawImage(ROOM_SPRITES.monDouble, cx - 25, my, 50, 27);
+              roomR(cx - 21, my + 3, 19, 17, "rgba(6,16,22,.52)");
+              roomR(cx + 3, my + 3, 19, 17, "rgba(6,16,22,.52)");
+              c.textAlign = "left";
+              c.font = '700 4.5px "JetBrains Mono", monospace'; c.fillStyle = "#f2c879";
+              c.fillText(meta.sym, cx - 19, my + 9);
+              c.font = '700 4.5px "JetBrains Mono", monospace'; c.fillStyle = "#ffffff";
+              c.fillText(roomShortPrice(q, coinId), cx - 19, my + 16);
+              c.textAlign = "center";
+              c.font = '700 4.5px "JetBrains Mono", monospace'; c.fillStyle = sigColor;
+              c.fillText(sigTxt, cx + 12, my + 11);
+              c.font = '700 4px "JetBrains Mono", monospace'; c.fillStyle = "#8fd9a8";
+              c.fillText("1h " + fmtPct(q ? q.chg1h : null), cx + 12, my + 17);
+              c.textAlign = "left";
+            } else {
+              roomR(cx - 14, my, 27, 18, "#14181d"); roomR(cx - 13, my + 1, 25, 16, "#0a1520");
+              c.font = '700 5px "JetBrains Mono", monospace'; c.fillStyle = "#f2c879"; c.textAlign = "left";
+              c.fillText(meta.sym, cx - 11, my + 6);
+              c.font = '700 5px "JetBrains Mono", monospace'; c.fillStyle = "#eef6f0";
+              c.fillText(roomShortPrice(q, coinId), cx - 11, my + 12);
+              c.font = '700 4.5px "JetBrains Mono", monospace'; c.fillStyle = sigColor;
+              c.fillText(sigTxt, cx - 11, my + 16);
+            }
+            if (roomSpriteReady(ROOM_SPRITES.mouse)) c.drawImage(ROOM_SPRITES.mouse, cx + 28, my + 14, 5, 7);
+          } else {
+            roomDrawPriceTag(cx, my - 12, coinId);
+            if (roomSpriteReady(ROOM_SPRITES.monSingle)) {
+              c.drawImage(ROOM_SPRITES.monSingle, cx - 13, my, 26, 21);
+              roomR(cx - 11, my + 2, 22, 14, "rgba(6,16,22,.52)");
+              c.textAlign = "center";
+              c.font = '700 4.5px "JetBrains Mono", monospace'; c.fillStyle = "#ffffff";
+              c.fillText(roomShortPrice(q, coinId), cx, my + 9);
+              c.font = '700 4px "JetBrains Mono", monospace'; c.fillStyle = sigColor;
+              c.fillText(sigTxt, cx, my + 14);
+              c.textAlign = "left";
+            } else {
+              roomR(cx - 14, my, 27, 18, "#14181d"); roomR(cx - 13, my + 1, 25, 16, "#0a1520");
+              c.font = '700 5px "JetBrains Mono", monospace'; c.fillStyle = "#eef6f0"; c.textAlign = "left";
+              c.fillText(roomShortPrice(q, coinId), cx - 11, my + 8);
+              c.font = '700 4.5px "JetBrains Mono", monospace'; c.fillStyle = sigColor;
+              c.fillText(sigTxt, cx - 11, my + 13);
+            }
+            if (roomSpriteReady(ROOM_SPRITES.keyboard)) c.drawImage(ROOM_SPRITES.keyboard, cx - 26, my + 8, 17, 7);
+            if (roomSpriteReady(ROOM_SPRITES.mouse)) c.drawImage(ROOM_SPRITES.mouse, cx + 16, my + 8, 4, 6);
+          }
+        }
+        /* tela do setup.png (estação completa): o preço e o sinal ao vivo
+           são desenhados sobre a tela do monitor que já vem no sprite */
+        function roomDrawSetupScreen(isl) {
+          var q = ROOM_DATA.coins[isl.coin], c = roomCtx, meta = ROOM_COIN_META[isl.coin];
+          var sig = signalFor(q ? q.chg1h : null), sigColor = roomSigColor(sig.cls);
+          roomDrawPriceTag(isl.x + 60, isl.y - 13, isl.coin);
+          roomR(isl.x + 21, isl.y + 4, 46, 25, "rgba(6,16,22,.55)");
+          c.textAlign = "center"; c.textBaseline = "alphabetic";
+          c.font = '700 4.5px "JetBrains Mono", monospace'; c.fillStyle = "#f2c879";
+          c.fillText(meta.sym, isl.x + 44, isl.y + 10);
+          c.font = '700 5.5px "JetBrains Mono", monospace'; c.fillStyle = "#ffffff";
+          c.fillText(roomShortPrice(q, isl.coin), isl.x + 44, isl.y + 18);
+          c.font = '700 4.5px "JetBrains Mono", monospace'; c.fillStyle = sigColor;
+          c.fillText(sig.cls === "nodata" ? "SEM DADOS" : sig.label.replace("● ", ""), isl.x + 44, isl.y + 25);
+          c.textAlign = "left";
+        }
+        function roomDrawDesk(isl, idx) {
+          var x = isl.x, y = isl.y, cx = x + 60, c = roomCtx;
+          var key = ROOM_DESK_KEYS[idx % ROOM_DESK_KEYS.length], img = ROOM_SPRITES[key];
+          if (key === "deskSetup") {
+            if (roomSpriteReady(img)) {
+              c.drawImage(img, x + 14, y - 4, 92, 78);
+              roomDrawSetupScreen(isl);
+            } else {
+              roomR(x, y, 120, 34, "#a06a35"); roomR(x, y, 120, 2, "#bb8547"); roomR(x, y + 31, 120, 3, "#7a4a26");
+              roomDrawStation(cx, y + 4, isl.coin, "double");
+            }
+            return;
+          }
+          if (roomSpriteReady(img)) {
+            c.drawImage(img, x, y - 2, 120, 64);
+          } else {
+            roomR(x, y, 120, 34, "#a06a35");
+            roomR(x, y, 120, 2, "#bb8547");
+            roomR(x, y + 11, 120, 1, "rgba(0,0,0,.10)"); roomR(x, y + 22, 120, 1, "rgba(0,0,0,.10)");
+            roomR(x, y + 31, 120, 3, "#7a4a26");
+            roomR(x + 5, y + 34, 6, 5, "#5d3a1e"); roomR(x + 109, y + 34, 6, 5, "#5d3a1e");
+          }
+          /* gabinete numa ponta da mesa e cabos na outra */
+          if (roomSpriteReady(ROOM_SPRITES.tower)) c.drawImage(ROOM_SPRITES.tower, x + 3, y + 10, 9, 21);
+          if (roomSpriteReady(ROOM_SPRITES.cables)) c.drawImage(ROOM_SPRITES.cables, x + 105, y + 42, 13, 14);
+          roomDrawStation(cx, y + 4, isl.coin, "double");
+          roomDrawStation(cx, y + 40, isl.coin, "single");
+          /* papéis e caneca sobre a mesa */
+          roomR(x + 8, y + 48, 9, 6, "#f4f1e6"); roomR(x + 9, y + 50, 7, 1, "#c9c2ae");
+          roomR(x + 104, y + 8, 4, 4, "#c23b4e");
+        }
+        /* ---------- monitor especial do canto direito: análise do dia + botões ----------
+           Um computador dedicado no canto direito da sala. À esquerda, o
+           Fear & Greed Index (alternative.me) como INFORMAÇÃO (medidor
+           0–100 + classificação) — ele é só UM fator da análise. Os TRÊS
+           BOTÕES COMPRAR / AGUARDAR / VENDER são decididos pelo PLACAR
+           DO DIA (−100 a +100), que combina TUDO, pensando em quem
+           compra para guardar fazendo DCA:
+             · GRÁFICO do Bitcoin (maior peso, até ±50): RSI(14),
+               distância até o topo de 7 dias e preço vs média de 7 dias,
+               do OHLC de 7 dias do CoinGecko;
+             · SENTIMENTO (até ±20): o próprio Medo e Ganância, de forma
+               contrária — medo extremo favorece o aporte;
+             · NOTÍCIAS DO DIA (até ±15): manchetes de RSS público
+               (CoinDesk/Cointelegraph) classificadas por palavras-chave
+               positivas/negativas em inglês e português (mercado cripto
+               e macro dos EUA: Fed, juros, inflação, ETF, regulação…);
+             · GRANDES TRADERS (até ±15): dados públicos da Binance
+               Futuros — razão comprados/vendidos dos top traders,
+               funding e juros em aberto.
+           Placar ≥ +30 → COMPRAR aceso (verde); ≤ −30 → VENDER aceso
+           (vermelho); no meio → AGUARDAR aceso (amarelo). Fator que
+           falhar (fonte inacessível) sai do placar e o texto mostra
+           "indisponível agora", sem quebrar nada; sem o histórico do
+           gráfico, o monitor mostra SEM DADOS e nenhum botão acende.
+           As notícias atualizam na abertura do painel e a cada ~15 min;
+           o resto acompanha as cotações (30s). */
+        function roomFngInfo() {
+          var f = ROOM_DATA.fng;
+          if (!f || f.value == null || isNaN(f.value)) return null;
+          var v = Math.max(0, Math.min(100, Math.round(f.value)));
+          if (v <= 24) return { v: v, label: "Medo Extremo", color: "#ff5252" };
+          if (v <= 44) return { v: v, label: "Medo", color: "#ff8a3d" };
+          if (v <= 55) return { v: v, label: "Neutro", color: "#ffd83d" };
+          if (v <= 74) return { v: v, label: "Ganância", color: "#a8e05f" };
+          return { v: v, label: "Ganância Extrema", color: "#3ddc84" };
+        }
+        /* RSI(14) com suavização de Wilder sobre os fechamentos */
+        function roomCalcRsi(closes, period) {
+          if (!closes || closes.length <= period) return null;
+          var gains = 0, losses = 0, i, d;
+          for (i = 1; i <= period; i++) { d = closes[i] - closes[i - 1]; if (d > 0) gains += d; else losses -= d; }
+          var avgG = gains / period, avgL = losses / period;
+          for (i = period + 1; i < closes.length; i++) {
+            d = closes[i] - closes[i - 1];
+            avgG = (avgG * (period - 1) + Math.max(d, 0)) / period;
+            avgL = (avgL * (period - 1) + Math.max(-d, 0)) / period;
+          }
+          if (avgL === 0) return 100;
+          return 100 - 100 / (1 + avgG / avgL);
+        }
+        /* análise do gráfico do Bitcoin a partir das velas de 7 dias:
+           devolve { rsi, distTop (% até o topo, negativa na baixa), sma,
+           signal: "buy" | "sell" | "wait" } ou null sem histórico */
+        function roomComputeAnalysis(ohlc7, priceNow) {
+          if (!ohlc7 || ohlc7.length < 16) return null;
+          var closes = [], top = -Infinity, i, k, sum = 0;
+          for (i = 0; i < ohlc7.length; i++) {
+            k = ohlc7[i];
+            if (k && k.length >= 5) { closes.push(k[4]); if (k[2] > top) top = k[2]; }
+          }
+          if (closes.length < 16 || !(top > 0)) return null;
+          var rsi = roomCalcRsi(closes, 14);
+          if (rsi == null) return null;
+          for (i = 0; i < closes.length; i++) sum += closes[i];
+          var sma = sum / closes.length;
+          var price = (priceNow != null && !isNaN(priceNow)) ? priceNow : closes[closes.length - 1];
+          var distTop = (price / top - 1) * 100;
+          var signal = "wait";
+          if (rsi <= 40 || distTop <= -5) signal = "buy";            /* baixa: momento de DCA */
+          else if (rsi >= 70 && price > sma) signal = "sell";        /* esticado/sobrecomprado */
+          return { rsi: rsi, distTop: distTop, sma: sma, price: price, signal: signal };
+        }
+        /* ---------- fator NOTÍCIAS DO DIA (RSS público, tom por palavras-chave) ---------- */
+        var NEWS_POS = ["surge", "rally", "record", "all-time high", "etf approved", "approval", "rate cut", "cuts rates", "adoption", "accumulat", "bullish", "breakout", "inflow", "gains", "rises", "soars", "alta", "recorde", "aprovado", "corte de juros", "adoção", "acumul", "valoriz", "sobe", "dispara", "entrada de"];
+        var NEWS_NEG = ["crash", "plunge", "hack", "exploit", " ban ", "prohibit", "lawsuit", "sues", "rate hike", "hikes rates", "sell-off", "selloff", "liquidation", "drops", "falls", "tumbles", "queda", "cai ", "despenca", "proibi", "processo", "alta de juros", "inflação", "recessão", "demiss"];
+        function roomClassifyNews(titles) {
+          if (!titles || !titles.length) return null;
+          var pos = 0, neg = 0, best = null, bestScore = 0, i, j, t, p, n, s;
+          for (i = 0; i < titles.length; i++) {
+            t = " " + String(titles[i]).toLowerCase() + " ";
+            p = 0; n = 0;
+            for (j = 0; j < NEWS_POS.length; j++) if (t.indexOf(NEWS_POS[j]) !== -1) p++;
+            for (j = 0; j < NEWS_NEG.length; j++) if (t.indexOf(NEWS_NEG[j]) !== -1) n++;
+            pos += p; neg += n;
+            s = Math.abs(p - n);
+            if (s > bestScore) { bestScore = s; best = titles[i]; }
+          }
+          if (!best) best = titles[0];
+          var toneVal = (pos - neg) / Math.max(1, pos + neg);
+          return {
+            score: Math.round(toneVal * 15),
+            tone: toneVal > 0.15 ? "positivas" : toneVal < -0.15 ? "negativas" : "neutras",
+            headline: String(best).slice(0, 110)
+          };
+        }
+        function roomFetchRssTitles(feedUrl) {
+          var viaJson = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(feedUrl);
+          return fetch(viaJson).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+            .then(function (j) {
+              if (!j || !j.items || !j.items.length) throw new Error("empty");
+              return j.items.slice(0, 12).map(function (it) { return it.title || ""; }).filter(function (x) { return !!x; });
+            })
+            .catch(function () {
+              return fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(feedUrl))
+                .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.text(); })
+                .then(function (xml) {
+                  var doc = new DOMParser().parseFromString(xml, "text/xml");
+                  var nodes = doc.querySelectorAll("item title, entry title"), out = [];
+                  for (var i = 0; i < nodes.length && out.length < 12; i++) out.push(nodes[i].textContent || "");
+                  if (!out.length) throw new Error("empty");
+                  return out;
+                });
+            });
+        }
+        /* notícias num ritmo mais lento: abertura do painel e ~15 min */
+        function loadNews() {
+          var now = Date.now();
+          if (now - lastNewsFetch < 15 * 60 * 1000) return;
+          lastNewsFetch = now;
+          roomFetchRssTitles("https://www.coindesk.com/arc/outboundfeeds/rss/")
+            .catch(function () { return roomFetchRssTitles("https://cointelegraph.com/rss"); })
+            .then(function (titles) { latestNews = roomClassifyNews(titles); })
+            .catch(function () { /* fonte inacessível: mantém o último resultado (ou nenhum) */ });
+        }
+        /* ---------- fator GRANDES TRADERS (Binance Futuros, dados públicos) ---------- */
+        function roomComputeTraders(top, glob, prem, oi, chg1h) {
+          if (!top || !top.length) return null;
+          var last = top[top.length - 1], prev = top.length > 1 ? top[top.length - 2] : null;
+          var longPct = parseFloat(last.longAccount);
+          if (isNaN(longPct)) {
+            var r = parseFloat(last.longShortRatio);
+            if (isNaN(r)) return null;
+            longPct = r / (1 + r);
+          }
+          longPct = longPct <= 1 ? longPct * 100 : longPct;
+          var score = Math.max(-9, Math.min(9, (longPct - 50) * 0.6));
+          var rising = false;
+          if (prev) {
+            rising = parseFloat(last.longShortRatio) > parseFloat(prev.longShortRatio);
+            score += rising ? 3 : -3;
+          }
+          var fundTxt = "funding neutro";
+          var funding = prem ? parseFloat(prem.lastFundingRate) : NaN;
+          if (!isNaN(funding)) {
+            var fp = funding * 100;
+            if (fp >= 0.05) { score -= 6; fundTxt = "funding aquecido"; }
+            else if (fp < 0) { score += 4; fundTxt = "funding negativo"; }
+          }
+          if (oi && oi.length > 1 && chg1h != null) {
+            var oiUp = parseFloat(oi[oi.length - 1].sumOpenInterest) > parseFloat(oi[0].sumOpenInterest);
+            if (oiUp) score += chg1h >= 0 ? 3 : -3;
+          }
+          var globPct = null;
+          if (glob && glob.length) {
+            var g = parseFloat(glob[glob.length - 1].longAccount);
+            if (!isNaN(g)) globPct = Math.round(g <= 1 ? g * 100 : g);
+          }
+          return {
+            score: Math.max(-15, Math.min(15, score)),
+            longPct: Math.round(longPct), rising: rising, fundTxt: fundTxt, globPct: globPct
+          };
+        }
+        /* ---------- PLACAR DO DIA: combina gráfico + sentimento + notícias + grandes traders ---------- */
+        function roomCombineAnalysis(chart, fng, news, traders) {
+          if (!chart) return null;
+          var rsiPts = Math.max(-25, Math.min(25, 50 - chart.rsi));
+          var distPts = Math.max(-8, Math.min(15, -chart.distTop * 1.5));
+          var trendPts = chart.price > chart.sma ? 5 : -5;
+          var chartScore = Math.max(-50, Math.min(50, rsiPts + distPts + trendPts));
+          var total = chartScore, maxTotal = 50;
+          if (fng && fng.value != null && !isNaN(fng.value)) { total += Math.max(-20, Math.min(20, (50 - fng.value) * 0.4)); maxTotal += 20; }
+          if (news) { total += news.score; maxTotal += 15; }
+          if (traders) { total += traders.score; maxTotal += 15; }
+          var score = Math.round(100 * total / maxTotal);
+          var signal = score >= 30 ? "buy" : score <= -30 ? "sell" : "wait";
+          return {
+            rsi: chart.rsi, distTop: chart.distTop, score: score, signal: signal,
+            newsTone: news ? news.tone : null, newsHeadline: news ? news.headline : null,
+            traders: traders || null
+          };
+        }
+        function roomAnalysisVerdict(a) {
+          if (a.signal === "buy") return "Ambiente favorável para seguir o DCA e guardar";
+          if (a.signal === "sell") return "Mercado aquecido — DCA com cautela";
+          return "Sem sinal claro — aguardar melhor momento para o aporte";
+        }
+        function roomDrawFngStation() {
+          var c = roomCtx, sx = 352, sy = 188, sw = 118, sh = 64, cx = sx + sw / 2;
+          /* mesinha + cadeira da estação especial */
+          if (roomSpriteReady(ROOM_SPRITES.desk2)) c.drawImage(ROOM_SPRITES.desk2, 356, 246, 116, 46);
+          else { roomR(356, 246, 116, 8, "#a06a35"); roomR(360, 254, 6, 34, "#5d3a1e"); roomR(462, 254, 6, 34, "#5d3a1e"); }
+          roomR(cx - 4, sy + sh - 2, 8, 6, "#14181d");       /* pezinho do monitor */
+          if (roomSpriteReady(ROOM_SPRITES.chair5)) c.drawImage(ROOM_SPRITES.chair5, cx - 11, 264, 22, 28);
+          /* tela */
+          roomR(sx - 3, sy - 3, sw + 6, sh + 6, "#05080a");
+          roomR(sx, sy, sw, sh, "#0a1622");
+          var info = roomFngInfo(), ana = ROOM_DATA.analysis;
+          c.textBaseline = "alphabetic"; c.textAlign = "center";
+          c.font = '700 5.5px "JetBrains Mono", monospace'; c.fillStyle = "#f2c879";
+          c.fillText("ANÁLISE DO DIA · DCA", cx, sy + 9);
+          roomR(sx + 46, sy + 13, 1, 34, "#1d3a4d");
+          /* esquerda: medidor do Medo e Ganância (informação e um fator) */
+          var gx = sx + 23, gy = sy + 25, gr = 9;
+          var zones = [[0, 24, "#ff5252"], [25, 44, "#ff8a3d"], [45, 55, "#ffd83d"], [56, 74, "#a8e05f"], [75, 100, "#3ddc84"]];
+          c.lineWidth = 4;
+          for (var zi = 0; zi < zones.length; zi++) {
+            c.beginPath();
+            c.strokeStyle = info ? zones[zi][2] : "#3a4740";
+            c.arc(gx, gy, gr, Math.PI + zones[zi][0] / 100 * Math.PI, Math.PI + zones[zi][1] / 100 * Math.PI);
+            c.stroke();
+          }
+          if (info) {
+            var ta = Math.PI + info.v / 100 * Math.PI;
+            c.strokeStyle = "#ffffff"; c.lineWidth = 1.2;
+            c.beginPath(); c.moveTo(gx, gy); c.lineTo(gx + (gr - 3) * Math.cos(ta), gy + (gr - 3) * Math.sin(ta)); c.stroke();
+            c.font = '700 7.5px "JetBrains Mono", monospace'; c.fillStyle = info.color;
+            c.fillText(String(info.v), gx, sy + 34);
+            c.font = '700 4px "JetBrains Mono", monospace';
+            c.fillText(info.label.toUpperCase(), gx, sy + 40);
+            c.fillStyle = "#7d8b7f";
+            c.fillText("MEDO E GANÂNCIA", gx, sy + 46);
+          } else {
+            c.font = '700 5px "JetBrains Mono", monospace'; c.fillStyle = "#7d8b7f";
+            c.fillText("SEM DADOS", gx, sy + 32);
+          }
+          /* direita: o resumo de cada fator do placar do dia */
+          c.textAlign = "left";
+          c.font = '700 4.5px "JetBrains Mono", monospace';
+          if (ana) {
+            c.fillStyle = "#cfe3d4";
+            c.fillText("RSI " + Math.round(ana.rsi) + " · " + ana.distTop.toFixed(1).replace(".", ",") + "% TOPO 7D", sx + 50, sy + 17);
+            c.fillStyle = info ? info.color : "#7d8b7f";
+            c.fillText("SENTIMENTO: " + (info ? info.label.toUpperCase() : "—"), sx + 50, sy + 23);
+            c.fillStyle = ana.newsTone ? (ana.newsTone === "positivas" ? "#3ddc84" : ana.newsTone === "negativas" ? "#ff5252" : "#cfe3d4") : "#7d8b7f";
+            c.fillText("NOTÍCIAS: " + (ana.newsTone ? ana.newsTone.toUpperCase() : "INDISPONÍVEIS"), sx + 50, sy + 29);
+            c.fillStyle = ana.traders ? "#cfe3d4" : "#7d8b7f";
+            c.fillText("GRANDES: " + (ana.traders ? (ana.traders.longPct + "% COMPRADOS") : "INDISPONÍVEL"), sx + 50, sy + 35);
+            c.fillStyle = ana.signal === "buy" ? "#3ddc84" : ana.signal === "sell" ? "#ff5252" : "#ffd83d";
+            c.fillText("PLACAR " + (ana.score > 0 ? "+" : "") + ana.score, sx + 50, sy + 41);
+            c.fillText(ana.signal === "buy" ? "DCA FAVORÁVEL" : ana.signal === "sell" ? "DCA COM CAUTELA" : "AGUARDAR APORTE", sx + 50, sy + 47);
+          } else {
+            c.fillStyle = "#7d8b7f";
+            c.fillText("SEM DADOS", sx + 50, sy + 27);
+            c.fillText("AGUARDANDO ANÁLISE…", sx + 50, sy + 34);
+          }
+          /* os três botões: aceso o do PLACAR DO DIA, os outros apagados */
+          var btns = [["COMPRAR", "#22e06c", "buy"], ["AGUARDAR", "#ffd83d", "wait"], ["VENDER", "#ff5252", "sell"]];
+          c.textAlign = "center";
+          for (var bi = 0; bi < 3; bi++) {
+            var bx = sx + 5 + bi * 37, by = sy + sh - 13, lit = !!ana && ana.signal === btns[bi][2];
+            if (lit) {
+              roomR(bx - 1, by - 1, 35, 11, "rgba(255,255,255,.35)");
+              roomR(bx, by, 33, 9, btns[bi][1]);
+              c.fillStyle = "#0a0f0b";
+            } else {
+              roomR(bx, by, 33, 9, "rgba(255,255,255,.06)");
+              c.globalAlpha = 0.45; c.fillStyle = btns[bi][1];
+            }
+            c.font = '700 4.5px "JetBrains Mono", monospace';
+            c.fillText(btns[bi][0], bx + 16.5, by + 6.5);
+            c.globalAlpha = 1;
+          }
+          c.textAlign = "left";
+          roomHits.push({
+            x: sx - 3, y: sy - 3, w: sw + 6, h: sh + 6, wide: true,
+            title: "Monitor de sinais · análise do dia (DCA)",
+            text: ana ? (
+              "Gráfico: RSI " + Math.round(ana.rsi) + ", " + ana.distTop.toFixed(1).replace(".", ",") + "% do topo de 7 dias · " +
+              "Sentimento: " + (info ? info.label + " (" + info.v + ")" : "indisponível") + " · " +
+              "Notícias: " + (ana.newsTone ? ana.newsTone + (ana.newsHeadline ? " — “" + ana.newsHeadline + "”" : "") : "indisponíveis agora") + " · " +
+              "Grandes traders: " + (ana.traders ? (ana.traders.longPct + "% comprados" + (ana.traders.rising ? " e aumentando" : "") + " · " + ana.traders.fundTxt) : "indisponível agora") + " · " +
+              "Placar " + (ana.score > 0 ? "+" : "") + ana.score + " · " + roomAnalysisVerdict(ana)
+            ) : "Análise do dia sem dados por enquanto — aguardando gráfico, sentimento, notícias e grandes traders."
+          });
         }
         function roomDrawSeatedNPC(s) {
           roomDrawPerson(s.cx, s.feetY, { shirt: s.def.shirt, skin: s.skin, hair: s.hair, dir: s.side === "top" ? "down" : "up", seated: true, faceUp: s.side === "bottom", phase: s.phase, moving: false, prop: "" });
@@ -4382,10 +4855,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomDrawFloor();
           roomDrawWall();
           roomDrawFurniture();
+          roomDrawDecor();
           var i, s;
-          for (i = 0; i < roomSeated.length; i++) { s = roomSeated[i]; if (s.side === "top") { roomDrawChair(s.cx, s.feetY, s.def.chair, "top"); roomDrawSeatedNPC(s); } }
-          for (i = 0; i < ROOM_ISLANDS.length; i++) roomDrawDesk(ROOM_ISLANDS[i]);
-          for (i = 0; i < roomSeated.length; i++) { s = roomSeated[i]; if (s.side === "bottom") { roomDrawSeatedNPC(s); roomDrawChair(s.cx, s.feetY, s.def.chair, "bottom"); } }
+          for (i = 0; i < roomSeated.length; i++) { s = roomSeated[i]; if (s.side === "top") { roomDrawChair(s); roomDrawSeatedNPC(s); } }
+          for (i = 0; i < ROOM_ISLANDS.length; i++) roomDrawDesk(ROOM_ISLANDS[i], i);
+          for (i = 0; i < roomSeated.length; i++) { s = roomSeated[i]; if (s.side === "bottom") { roomDrawSeatedNPC(s); roomDrawChair(s); } }
+          roomDrawFngStation();
           var sorted = roomWalkers.slice().sort(function (a, b) { return a.y - b.y; });
           for (i = 0; i < sorted.length; i++) roomDrawWalker(sorted[i]);
           for (i = 0; i < roomWalkers.length; i++) if (roomWalkers[i].pause > 0.3 && roomNearWalker(roomWalkers[i])) roomDrawBubble(roomWalkers[i]);
@@ -4408,8 +4883,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomTipEl.innerHTML = "<b></b><span></span>";
           roomTipEl.querySelector("b").textContent = hit.title;
           roomTipEl.querySelector("span").textContent = hit.text;
+          /* balões "wide" (análise do dia) quebram em várias linhas */
+          roomTipEl.style.whiteSpace = hit.wide ? "normal" : "nowrap";
+          roomTipEl.style.width = hit.wide ? "232px" : "";
+          var halfTip = hit.wide ? 120 : 76;
           var leftPx = (hit.x + hit.w / 2) / ROOM_VW * pos.w;
-          leftPx = Math.max(76, Math.min(pos.w - 76, leftPx));
+          leftPx = Math.max(halfTip, Math.min(pos.w - halfTip, leftPx));
           roomTipEl.style.left = leftPx + "px";
           if (hit.y < 70) {   /* quadro fica no topo: balão abre para baixo */
             roomTipEl.style.top = ((hit.y + hit.h) / ROOM_VH * pos.h + 6) + "px";
@@ -4465,8 +4944,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               var idx = ii * 2 + si;
               roomSeated.push({
                 island: isl, side: side, cx: isl.x + 60,
-                feetY: side === "top" ? isl.y + 2 : isl.y + 50,
+                feetY: side === "top" ? isl.y + 2 : isl.y + 68,
                 def: ROOM_SEATED_DEFS[idx],
+                chairKey: side === "top" ? (idx % 2 ? "chair1" : "chair2") : (idx % 2 ? "chair6" : "chair5"),
                 skin: ROOM_SKINS[idx % ROOM_SKINS.length],
                 hair: ROOM_HAIRS[(idx + 1) % ROOM_HAIRS.length],
                 phase: idx * 1.37
@@ -4516,6 +4996,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            dispara o flash de atualização */
         function applyQuotesToRoom() {
           ROOM_DATA.coins = latestQuotes || {};
+          ROOM_DATA.fng = latestFng;
+          ROOM_DATA.analysis = latestBtcAnalysis;
           var btc = ROOM_DATA.coins.bitcoin;
           if (btc && btc.usd != null && !isNaN(btc.usd)) roomFeedCandle(btc.usd);
           ROOM_DATA.updatedAt = Date.now();
@@ -4529,18 +5011,41 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function loadPrices() {
           var status = document.getElementById("panelStatus");
           if (status) status.textContent = "Atualizando cotações…";
+          loadNews();   /* notícias do dia: abertura do painel e a cada ~15 min */
           var marketsUrl = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=bitcoin,usd-coin&price_change_percentage=1h,24h";
           var simpleUrl = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,usd-coin&vs_currencies=usd,brl&include_24hr_change=true";
           /* velas (OHLC) do Bitcoin para semear o gráfico de velas do quadro
              da sala de operações; depois da semente, o gráfico segue ao vivo
              com os preços coletados a cada atualização (ver roomFeedCandle) */
           var ohlcUrl = "https://api.coingecko.com/api/v3/coins/bitcoin/ohlc?vs_currency=usd&days=1";
+          /* índice de Medo e Ganância (alternative.me, gratuito): alimenta
+             o monitor especial do canto direito da sala; se falhar, o
+             monitor mostra SEM DADOS e nenhum botão acende */
+          var fngUrl = "https://api.alternative.me/fng/?limit=1";
+          /* velas de 7 dias do Bitcoin (mesma fonte): base da análise do
+             gráfico (RSI, topo e média de 7 dias) que decide os botões
+             COMPRAR/AGUARDAR/VENDER do monitor do canto direito */
+          var ohlc7Url = "https://api.coingecko.com/api/v3/coins/bitcoin/ohlc?vs_currency=usd&days=7";
+          /* grandes traders: dados públicos da Binance Futuros (sem chave) —
+             razão dos top traders, razão geral de contas, funding e juros
+             em aberto do BTCUSDT; qualquer falha só tira esse fator */
+          var bnTopUrl = "https://fapi.binance.com/futures/data/topLongShortPositionRatio?symbol=BTCUSDT&period=1h&limit=2";
+          var bnGlobUrl = "https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=BTCUSDT&period=1h&limit=1";
+          var bnPremUrl = "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT";
+          var bnOiUrl = "https://fapi.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=1h&limit=3";
+          function fetchJsonOrNull(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); }).catch(function () { return null; }); }
           Promise.all([
             fetch(marketsUrl).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); }),
             fetch(simpleUrl).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); }).catch(function () { return {}; }),
-            fetch(ohlcUrl).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); }).catch(function () { return null; })
+            fetch(ohlcUrl).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); }).catch(function () { return null; }),
+            fetch(fngUrl).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); }).catch(function () { return null; }),
+            fetch(ohlc7Url).then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); }).catch(function () { return null; }),
+            fetchJsonOrNull(bnTopUrl), fetchJsonOrNull(bnGlobUrl), fetchJsonOrNull(bnPremUrl), fetchJsonOrNull(bnOiUrl)
           ]).then(function (res) {
             var markets = res[0] || [], simple = res[1] || {};
+            var fngVal = NaN;
+            try { if (res[3] && res[3].data && res[3].data[0]) fngVal = parseInt(res[3].data[0].value, 10); } catch (e) {}
+            latestFng = isNaN(fngVal) ? null : { value: fngVal };
             var byId = {};
             markets.forEach(function (m) { byId[m.id] = m; });
             var usdcBrlSimple = (simple["usd-coin"] || {}).brl;
@@ -4560,6 +5065,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             }
             var btc = build("bitcoin"), usdc = build("usd-coin");
             latestQuotes = { bitcoin: btc, "usd-coin": usdc };
+            latestTraders = roomComputeTraders(res[5], res[6], res[7], res[8], btc.chg1h);
+            latestBtcAnalysis = roomCombineAnalysis(roomComputeAnalysis(res[4], btc.usd), latestFng, latestNews, latestTraders);
             document.getElementById("btcUsd").textContent = fmtCur(btc.usd, "USD");
             document.getElementById("btcBrl").textContent = fmtCur(btc.brl, "BRL");
             document.getElementById("usdcBrl").textContent = fmtCur(usdc.brl, "BRL");
