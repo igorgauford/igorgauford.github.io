@@ -31,7 +31,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 37;
+      var SITE_VERSION = 38;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -3903,7 +3903,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            quem já está dentro do jogo também cair na atualização. Por isso
            o version.json precisa trazer {"version": SITE_VERSION,
            "gameVersion": GAME_VERSION} nas duas cópias (raiz e assets/). */
-        var GAME_VERSION = 29;
+        var GAME_VERSION = 30;
         /* ---------- v26: NENHUMA imagem dos pacotes ui-rpg/pack2 entra
            embutida no HTML ----------
            A exportação para o GitHub embute (base64) todo caminho de
@@ -12886,6 +12886,99 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            por último e fica por cima. É o que faz o personagem passar
            atrás e na frente de prédios, fonte, árvores e jogadores do
            jeito certo. */
+        /* ---------- v38 · NOVO HERÓI — Cavaleiro Real (PixelLab) ----------
+           O personagem do PRÓPRIO jogador no mundo (cidade e biomas)
+           passa a ser o herói novo, de corpo inteiro, carregado por
+           caminho de assets/hero/ (nada embutido na página). Só existem
+           quadros reais de ação virados para o SUL (parado/respiração,
+           andar, correr, ataque, magia, dano, morte) e poses idle nas
+           4 direções: andando para norte/leste/oeste, usa a pose idle
+           da direção com o balanço/inclinação de passo que o jogo já
+           tinha — nada de quadros inventados nem espelho do sul. Os
+           OUTROS jogadores (presença/multiplayer) e o boneco da
+           Bag/Stats continuam com o visual em camadas de sempre. */
+        var HERO_DIR = "assets/hero/";
+        (function preloadHero() {
+          var files = ["sul-idle.png", "norte-idle.png", "leste-idle.png", "oeste-idle.png"];
+          var i;
+          for (i = 0; i < 4; i++) files.push("sul-parado-" + i + ".png");
+          for (i = 0; i < 6; i++) { files.push("sul-andar-" + i + ".png"); files.push("sul-correr-" + i + ".png"); }
+          for (i = 0; i < 9; i++) { files.push("sul-ataque-" + i + ".png"); files.push("sul-magia-" + i + ".png"); files.push("sul-dano-" + i + ".png"); files.push("sul-morte-" + i + ".png"); }
+          for (i = 0; i < files.length; i++) itemSpriteImg(HERO_DIR + files[i]);
+        })();
+        function heroImg(f) { return itemSpriteImg(HERO_DIR + f); }
+        function heroReady(f) { var im = heroImg(f); return !!(im && im.complete && im.naturalWidth > 0); }
+        /* desenha um quadro do herói com os PÉS em (cx, feetY) e a
+           altura h — a mesma ancoragem e escala (CHAR_H) do personagem
+           atual; bob/lean são o balanço e a inclinação de passo do jogo */
+        function drawHeroFrame(v, f, cx, feetY, h, bob, lean) {
+          if (!heroReady(f)) return false;
+          var im = heroImg(f);
+          var dh = Math.round(h), dw = Math.round(dh * im.naturalWidth / im.naturalHeight);
+          v.save();
+          v.translate(Math.round(cx), Math.round(feetY + (bob || 0)));
+          if (lean) v.rotate(lean);
+          v.drawImage(im, Math.round(-dw / 2), -dh, dw, dh);
+          v.restore();
+          return true;
+        }
+        /* devolve true quando desenhou o herói; false devolve o desenho
+           para o caminho antigo (camadas) — usado enquanto os arquivos
+           do herói ainda carregam e nas ações sem quadro do herói
+           (ataque/magia fora do sul, como o jogo sempre fez) */
+        function drawHeroPlayer(v, feet, baseH) {
+          if (!heroReady("sul-idle.png")) return false;
+          var face = player.face || "sul";
+          if (player.deadT > 0) {
+            var dprog = Math.min(1, Math.max(0, (1.8 - player.deadT) / 1.8));
+            return drawHeroFrame(v, "sul-morte-" + Math.min(8, Math.floor(dprog * 9)) + ".png", player.x, feet + 4, baseH, 0, 0);
+          }
+          if (player.castT > 0) {
+            if (face !== "sul") return false;
+            var cprog = Math.min(1, Math.max(0, (0.9 - player.castT) / 0.9));
+            var cf = "sul-magia-" + Math.min(8, Math.floor(cprog * 9)) + ".png";
+            if (!heroReady(cf)) return false;
+            /* o círculo mágico girando sob o personagem continua */
+            v.save();
+            v.strokeStyle = "rgba(125,216,255,.9)"; v.lineWidth = 2.5;
+            v.setLineDash([7, 5]); v.lineDashOffset = -worldT * 0.06;
+            v.beginPath(); v.ellipse(player.x, feet - 2, 32, 11, 0, 0, Math.PI * 2); v.stroke();
+            v.strokeStyle = "rgba(200,138,255,.75)"; v.lineWidth = 1.6;
+            v.setLineDash([4, 6]); v.lineDashOffset = worldT * 0.045;
+            v.beginPath(); v.ellipse(player.x, feet - 2, 23, 8, 0, 0, Math.PI * 2); v.stroke();
+            v.setLineDash([]);
+            v.fillStyle = "rgba(160,220,255,.9)";
+            for (var spi = 0; spi < 6; spi++) {
+              var spa = worldT * 0.004 + spi * Math.PI / 3;
+              v.fillRect(player.x + Math.cos(spa) * 27 - 1.5, feet - 12 + Math.sin(spa * 2) * 5 - 1.5, 3, 3);
+            }
+            v.restore();
+            return drawHeroFrame(v, cf, player.x, feet, baseH, 0, 0);
+          }
+          if (player.swingT > 0) {
+            if (face !== "sul") return false;
+            var sprog = Math.min(1, Math.max(0, 1 - player.swingT / 0.35));
+            var sf = "sul-ataque-" + Math.min(8, Math.floor(sprog * 9)) + ".png";
+            var slunge = REDUCED_MOTION ? 0 : Math.sin(sprog * Math.PI) * 4;
+            return drawHeroFrame(v, sf, player.x, feet + slunge, baseH, 0, 0);
+          }
+          var bob = 0, lean = 0;
+          if (player.moving && !REDUCED_MOTION) { bob = -Math.abs(Math.sin(player.phase)) * 2.6; lean = Math.sin(player.phase) * 0.045; }
+          else if (!REDUCED_MOTION) bob = Math.sin(worldT * 0.0022) * 1.3;
+          if (player.moving) {
+            if (face === "sul") {
+              if (REDUCED_MOTION) return drawHeroFrame(v, "sul-idle.png", player.x, feet, baseH, 0, 0);
+              var wfr = Math.abs(Math.floor(player.phase * 2 / Math.PI)) % 6;
+              return drawHeroFrame(v, (player.running ? "sul-correr-" : "sul-andar-") + wfr + ".png", player.x, feet, baseH, bob, lean);
+            }
+            return drawHeroFrame(v, face + "-idle.png", player.x, feet, baseH, bob, lean);
+          }
+          if (face === "sul" && !REDUCED_MOTION) {
+            var ifr = Math.floor(worldT / 450) % 4;
+            if (drawHeroFrame(v, "sul-parado-" + ifr + ".png", player.x, feet, baseH, bob, 0)) return true;
+          }
+          return drawHeroFrame(v, face + "-idle.png", player.x, feet, baseH, bob, 0);
+        }
         function sheetQueueY(e) {
           if (e.prop) return e.sortY;
           if (e.pl) return player.y + CHAR_H / 2;
@@ -12969,6 +13062,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               v.beginPath(); v.ellipse(player.x, feet - 2, 37 + evoPulse * 7, 13 + evoPulse * 3, 0, 0, Math.PI * 2); v.stroke();
               v.restore();
             }
+            /* v38 · NOVO HERÓI: o corpo do jogador no mundo é o
+               Cavaleiro Real (assets/hero/); drawHeroPlayer devolve
+               false só enquanto os arquivos dele carregam ou numa ação
+               sem quadro do herói — aí vale o desenho em camadas abaixo */
+            if (drawHeroPlayer(v, feet, baseH)) continue;
             var set = OUTFIT_SPR[e.av.sheetOutfit] || OUTFIT_SPR.gelo;
             var pLayers = layerSrcsFromEq(S.eqItems, player.face);
             if (player.deadT > 0) {
