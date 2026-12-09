@@ -36,7 +36,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 64;
+      var SITE_VERSION = 65;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -587,16 +587,38 @@
       .room-section > p { color: var(--ink-soft); margin:0 0 16px; font-size:15.5px; max-width:44em; }
       .trade-room { border:3px solid #1c2a20; border-radius:14px; overflow:hidden; background:#141a13; box-shadow: var(--shadow); }
       .room-canvas-wrap { position:relative; line-height:0; }
-      #roomCanvas { display:block; width:100%; height:auto; aspect-ratio: 2816 / 1560; image-rendering:pixelated; image-rendering:crisp-edges; background:#20241e; touch-action: none; }
+      #roomCanvas { display:block; width:100%; height:auto; aspect-ratio: 1600 / 960; image-rendering:pixelated; image-rendering:crisp-edges; background:#171208; touch-action: none; }
       .room-tip { position:absolute; z-index:5; max-width:240px; background:#0d1f14; color:#e9f5ec; border:2px solid #3ddc84; border-radius:8px; padding:7px 10px; font-family:"JetBrains Mono",monospace; font-size:12px; line-height:1.45; pointer-events:none; transform:translate(-50%,-118%); box-shadow:0 8px 20px rgba(0,0,0,.45); white-space:nowrap; }
       .room-tip b { color:#f2c879; display:block; font-size:12px; }
       .room-tip[hidden] { display:none; }
-      /* joystick virtual do celular (andar no mapa sem tocar no
-         chão): base fixa no canto inferior esquerdo da cena e o
-         botão que segue o dedo; só aparece em aparelho de toque */
-      .room-joy { position:absolute; left:16px; bottom:18px; width:118px; height:118px; border-radius:50%; background:rgba(10,18,12,.42); border:2px solid rgba(255,255,255,.28); z-index:6; touch-action:none; }
+      /* joystick virtual FLUTUANTE do celular (v65): a base aparece
+         onde o dedo toca na sala (left/top vêm do script) e some ao
+         soltar — igual ao Harcal Online */
+      .room-joy { position:absolute; width:118px; height:118px; border-radius:50%; background:rgba(10,18,12,.42); border:2px solid rgba(255,255,255,.28); z-index:6; touch-action:none; pointer-events:none; }
       .room-joy[hidden] { display:none; }
       .room-joy-knob { position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; border-radius:50%; background:rgba(255,255,255,.30); border:2px solid rgba(255,255,255,.55); pointer-events:none; }
+      /* v65 · contador de FPS (liga/desliga nas configurações) */
+      .room-fps { position:absolute; left:10px; bottom:10px; z-index:7; background:rgba(8,14,10,.78); color:#3ddc84; border:1px solid rgba(255,255,255,.22); border-radius:6px; padding:3px 8px; font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:700; line-height:1.3; pointer-events:none; }
+      .room-fps[hidden] { display:none; }
+      /* v65 · RÁDIO DE RECIFE: controles NA TELA da sala (canto
+         superior esquerdo): play/pausa, nome da estação e volume */
+      .room-radio { position:absolute; left:10px; top:10px; z-index:7; display:flex; align-items:center; gap:9px; background:rgba(8,14,10,.78); border:1px solid rgba(255,255,255,.25); border-radius:999px; padding:6px 12px 6px 6px; line-height:1.25; max-width:calc(100% - 76px); }
+      .room-radio-btn { flex:none; width:34px; height:34px; border-radius:50%; border:0; background:#3ddc84; color:#06280f; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+      .room-radio-info { display:flex; flex-direction:column; min-width:0; }
+      .room-radio-name { color:#fff; font-weight:800; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .room-radio-state { color:#9fc7a8; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .room-radio-vol { width:74px; accent-color:#3ddc84; }
+      /* v65 · engrenagem e painel de CONFIGURAÇÕES da sala */
+      .room-gear { position:absolute; right:10px; top:10px; z-index:7; width:40px; height:40px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(8,14,10,.78); color:#e9f5ec; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+      .room-settings { position:absolute; right:10px; top:58px; z-index:8; width:248px; background:rgba(10,20,13,.96); border:1px solid rgba(61,220,132,.45); border-radius:12px; padding:12px 14px; color:#e9f5ec; font-family:"JetBrains Mono",monospace; font-size:12.5px; line-height:1.4; box-shadow:0 10px 26px rgba(0,0,0,.5); }
+      .room-settings[hidden] { display:none; }
+      .room-settings .rs-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 0; }
+      .room-settings .rs-row + .rs-row { border-top:1px solid rgba(255,255,255,.10); }
+      .room-settings input[type="range"] { width:118px; accent-color:#3ddc84; }
+      .room-settings select { background:#1a241c; color:#fff; border:1px solid #2c3a2f; border-radius:6px; padding:4px 6px; font:inherit; }
+      .room-settings .rs-switch { border:1px solid #2c3a2f; background:#1a241c; color:#cfe3d4; border-radius:999px; padding:4px 12px; font:inherit; font-size:12px; cursor:pointer; }
+      .room-settings .rs-switch[aria-pressed="true"] { background:#3ddc84; color:#06280f; font-weight:800; border-color:#3ddc84; }
+      .room-settings b { color:#3ddc84; }
       .room-foot { margin:0; padding:10px 14px; background:#0d130f; color:#8b978c; font-size:12.5px; font-family:"JetBrains Mono",monospace; }
       /* ---------- v61 · sala social (estilo Habbo): barra do personagem,
          formulário de criação e chat embaixo da cena ---------- */
@@ -2793,18 +2815,18 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <div class="field">
                   <label>Escolha a aparência</label>
                   <div class="char-skins" id="charSkins">
-                    <label class="skin-opt sel"><input type="radio" name="charSkin" value="afro" checked /><img src="assets/painel/heroi_afro_frente.png" alt="" /><span>Herói afro</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="chapeu" /><img src="assets/painel/chapeu_preto_frente.png" alt="" /><span>Chapéu preto</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="ruiva" /><img src="assets/painel/ruiva_frente.png" alt="" /><span>Ruiva</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="bone" /><img src="assets/painel/bone_verde_frente.png" alt="" /><span>Boné verde</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="garcom" /><img src="assets/painel/garcom_frente.png" alt="" /><span>Garçom</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="executiva" /><img src="assets/painel/executiva_frente.png" alt="" /><span>Executiva</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="moca_vestido" /><img src="assets/painel/moca_vestido_frente.png" alt="" /><span>Moça de vestido</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="bone_vermelho" /><img src="assets/painel/bone_vermelho_frente.png" alt="" /><span>Boné vermelho</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="ruivo_moletom" /><img src="assets/painel/ruivo_moletom_frente.png" alt="" /><span>Ruivo de moletom</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="loira_vestido" /><img src="assets/painel/loira_vestido_frente.png" alt="" /><span>Loira de vestido</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="barbudo_terno" /><img src="assets/painel/barbudo_terno_frente.png" alt="" /><span>Barbudo de terno</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="cabelo_roxo" /><img src="assets/painel/cabelo_roxo_frente.png" alt="" /><span>Cabelo roxo</span></label>
+                    <label class="skin-opt sel"><input type="radio" name="charSkin" value="afro" checked /><img src="assets/painel/heroi_afro_frente.png?v=65" alt="" /><span>Herói afro</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="chapeu" /><img src="assets/painel/chapeu_preto_frente.png?v=65" alt="" /><span>Chapéu preto</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="ruiva" /><img src="assets/painel/ruiva_frente.png?v=65" alt="" /><span>Ruiva</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="bone" /><img src="assets/painel/bone_verde_frente.png?v=65" alt="" /><span>Boné verde</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="garcom" /><img src="assets/painel/garcom_frente.png?v=65" alt="" /><span>Garçom</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="executiva" /><img src="assets/painel/executiva_frente.png?v=65" alt="" /><span>Executiva</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="moca_vestido" /><img src="assets/painel/moca_vestido_frente.png?v=65" alt="" /><span>Moça de vestido</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="bone_vermelho" /><img src="assets/painel/bone_vermelho_frente.png?v=65" alt="" /><span>Boné vermelho</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="ruivo_moletom" /><img src="assets/painel/ruivo_moletom_frente.png?v=65" alt="" /><span>Ruivo de moletom</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="loira_vestido" /><img src="assets/painel/loira_vestido_frente.png?v=65" alt="" /><span>Loira de vestido</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="barbudo_terno" /><img src="assets/painel/barbudo_terno_frente.png?v=65" alt="" /><span>Barbudo de terno</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="cabelo_roxo" /><img src="assets/painel/cabelo_roxo_frente.png?v=65" alt="" /><span>Cabelo roxo</span></label>
                   </div>
                 </div>
                 <p class="char-err" id="charErr" aria-live="polite"></p>
@@ -2816,14 +2838,27 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <p>Você está na sala como <b id="rbCharName"></b>.</p>
                 <span class="rb-online"><i></i><span id="rbOnline">1 pessoa na sala</span></span>
               </div>
-              <p class="rb-hint">No PC, ande com WASD, as setas ou clicando no chão; no celular, ande pelo joystick no canto da sala. Digite no chat embaixo da sala para falar — sua fala aparece num balão sobre o seu personagem por 10 segundos.</p>
+              <p class="rb-hint">No PC, ande com WASD, as setas ou clicando no chão; no celular, toque e arraste na sala — o joystick aparece onde o seu dedo tocar. Digite no chat embaixo da sala para falar — sua fala aparece num balão sobre o seu personagem por 10 segundos, e o histórico guarda só a última 1 hora.</p>
             </div>
           </div>
           <div class="trade-room">
             <div class="room-canvas-wrap">
-              <canvas id="roomCanvas" width="1024" height="800" aria-label="Sala social em pixel art: escritório grande com mesas, sofás, personagens e pets, um quadro na parede com o gráfico do Bitcoin ao vivo, um monitor com a análise do dia e visitantes andando e conversando em tempo real"></canvas>
+              <canvas id="roomCanvas" width="1024" height="800" aria-label="Quarto social em pixel art isométrica: escritório, bar de parede escura com o quadro do Bitcoin ao vivo, lounge e área externa com piscina, personagens e pets andando e visitantes conversando em tempo real"></canvas>
               <div class="room-tip" id="roomTip" hidden></div>
               <div class="room-joy" id="roomJoy" hidden aria-hidden="true"><div class="room-joy-knob" id="roomJoyKnob"></div></div>
+              <div class="room-fps" id="roomFps" hidden></div>
+              <div class="room-radio" id="roomRadio">
+                <button type="button" class="room-radio-btn" id="roomRadioBtn" aria-label="Ouvir a rádio de Recife"><svg id="roomRadioIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+                <div class="room-radio-info"><span class="room-radio-name" id="roomRadioName">Rádio de Recife</span><span class="room-radio-state" id="roomRadioState">frevo e forró · toque para ouvir</span></div>
+                <input type="range" class="room-radio-vol" id="roomRadioVol" min="0" max="100" value="80" aria-label="Volume da rádio" />
+              </div>
+              <button type="button" class="room-gear" id="roomGearBtn" aria-label="Configurações da sala"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+              <div class="room-settings" id="roomSettings" hidden>
+                <div class="rs-row"><label for="rsZoom">Zoom da câmera</label><input type="range" id="rsZoom" min="60" max="220" value="100" /></div>
+                <div class="rs-row"><label for="rsQuality">Qualidade</label><select id="rsQuality"><option value="1">Baixa</option><option value="1.5">Média</option><option value="2">Alta</option></select></div>
+                <div class="rs-row"><span>Mostrar FPS</span><button type="button" class="rs-switch" id="rsFpsToggle" aria-pressed="false">Desligado</button></div>
+                <div class="rs-row"><span>FPS atual</span><b id="rsFpsNow">—</b></div>
+              </div>
             </div>
             <div class="room-chat">
               <div class="room-chat-log" id="roomChatLog"></div>
@@ -4094,49 +4129,43 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            as coordenadas de desenho/câmera passam por Math.round():
            pixel art nítido, sem meio-pixel e sem esticar sprite. */
         var ROOM_VW = 960, ROOM_VH = 722;        /* vista da câmera (ROOM_VH é recalculado no resize, pela proporção real do canvas) */
-        /* v63 · MAPA GRANDE ISOMÉTRICO (50×36 tiles) COM VÁRIOS
-           CENÁRIOS: a sala virou um mapa de 50 tiles de largura por
-           36 de profundidade, montado com TODO o kit isométrico
-           original do Igor (kit base + expansão + lote esc_ de
-           escritório + lote ext_ de bar/externo/lazer, em
-           assets/painel/ com os nomes do kit). SEIS ZONAS ligadas por
-           corredores largos: (1) escritório executivo a noroeste,
-           (2) sala de trade ao norte, (3) bar a nordeste, (4) sala
-           de reunião a sudoeste, (5) lounge no centro-sul, (6) café
-           no sul, deck/solário e ÁREA EXTERNA (grama, areia, piscina,
-           lago e cachoeira animados) a sudeste. Paredes só nas duas
-           bordas do fundo (gx=0 à esquerda, gy=0 à direita), com
-           janelões, porta (o SPAWN fica na porta da parede direita),
-           quadro do Bitcoin com as velas da Binance ao vivo DENTRO
-           da tela, monitor da análise do dia na parede esquerda e o
-           preço flutuando sobre as estações de trade.
+        /* v65 · O QUARTO DE 450 TILES DO IGOR (30×15), montado
+           EXATAMENTE pelo layout dele (layout_quarto450.json, fiel à
+           imagem que ele desenhou): escritório de madeira no canto
+           superior esquerdo (palco com o troféu na ponta, janelões,
+           mesa executiva com PC), BAR de parede ESCURA no superior
+           direito (booth em U, jukebox, balcões e o QUADRO DO
+           BITCOIN ao vivo na parede), LOUNGE de piso cinza no centro
+           (separado por divisórias de vidro e cordões de veludo) e a
+           ÁREA EXTERNA grande embaixo/à direita (deck, piscina,
+           jacuzzi, quiosque tiki, mesas de piquenique, guarda-sóis,
+           pérgola com rede, lago e cachoeira). Paredes recortadas
+           nas duas bordas do fundo e fundo externo escuro; ordem de
+           desenho: piso → tapetes → móveis → itens de parede.
            COMPORTAMENTO estilo Habbo (spec LUBBA-COMPORTAMENTO):
-           passo de 1 tile a cada 500 ms com deslize interpolado,
-           A* em 8 direções com diagonal custando 2 e heurística de
-           distância ao quadrado, estados de tile (0 bloqueado,
-           1 aberto, 3 assento/porta = só passo final), SENTAR
-           AUTOMÁTICO ao chegar num assento (com a rotação do móvel
-           e a pose sentada), atravessar quem está ANDANDO mas nunca
-           terminar sobre quem está PARADO, chat com máx. 100
-           caracteres e trava de flood (6 msgs em ~4 s = mudo 20 s).
-           ANIMAÇÕES nas cadências do inventário externo: água
-           3 quadros ~600 ms, cachoeira 3 quadros ~450 ms, lago e
-           piscina 2 quadros ~800 ms, palmeiras/planta tropical
-           ping-pong ~1200 ms, neon com flicker irregular, varal de
-           luzes ~1000 ms; o aquário tem peixes desenhados por
-           código. Moradores (NPCs) são SÓ 5 desde a v64, um por
-           zona, e NÃO falam: balão de fala é só do chat dos
-           jogadores reais. Os 14 pets passeiam devagar pela sala e
-           pela externa e as 7 montarias ficam na área externa.
-           A parte social é a mesma: login Google, personagem 18+
-           com as aparências do kit, presença e chat em tempo real nas
-           coleções painelChars/painelNames/painelPresence/
-           painelChat — posições antigas que não cabem na grade
-           nova caem no spawn da porta. */
-        var ROOM_W = 2816, ROOM_H = 1560;        /* mundo em px de tela (projeção): extremos do piso 50×36 + altura das paredes do fundo */
-        var ISO_OX = 1184, ISO_OY = 150;         /* origem da projeção: canto do fundo do piso */
-        var ROOM_GW = 50, ROOM_GH = 36;          /* grade isométrica: 50×36 tiles */
-        var ROOM_SPAWN = { gx: 36, gy: 1, dir: 4 };   /* spawn na porta da parede direita (quem entra aparece na porta, virado para dentro da sala) */
+           passo de 1 tile a cada 500 ms com deslize LINEAR contínuo
+           (andar fluido igual ao Harcal, sem tranco de tile em
+           tile), A* em 8 direções, estados de tile (0 bloqueado,
+           1 aberto, 3 assento = só passo final), SENTAR AUTOMÁTICO
+           ao chegar num assento, chat máx. 100 caracteres com trava
+           de flood e histórico das ÚLTIMAS 1 HORA. Moradores: SÓ 5,
+           mudos. Pets: SÓ 3 passeando. Montarias: 7, só na externa.
+           No celular, o andar é pelo JOYSTICK FLUTUANTE que aparece
+           onde o dedo toca (igual ao Harcal); no PC, WASD/setas ou
+           clique no chão. A engrenagem abre as CONFIGURAÇÕES (zoom,
+           qualidade/DPR, mostrar FPS) salvas no aparelho, e a RÁDIO
+           DE RECIFE toca na tela da sala (Pernambuco Rádio Web, com
+           a Clube FM 99.1 de reserva). ATUALIZAÇÃO (regra do Igor):
+           versão nova detectada = TODO MUNDO CAI da sala (presença
+           removida), a página recarrega com as sprites novas
+           (?v=SITE_VERSION nas URLs) e o personagem — salvo no
+           painelChars, com o login do Google intacto — volta na
+           posição salva ao entrar de novo; posição fora da grade
+           30×15 cai no spawn da porta. */
+        var ROOM_W = 1600, ROOM_H = 960;        /* mundo em px de tela (projeção): extremos do piso 30×15 + altura das paredes do fundo */
+        var ISO_OX = 560, ISO_OY = 170;         /* origem da projeção: canto do fundo do piso */
+        var ROOM_GW = 30, ROOM_GH = 15;          /* v65 · grade isométrica: 30×15 tiles = o QUARTO DE 450 TILES do Igor */
+        var ROOM_SPAWN = { gx: 14, gy: 1, dir: 4 };   /* spawn na porta da parede direita (quem entra aparece na porta, virado para dentro da sala) */
         function roomIso(x, y) { return { x: ISO_OX + (x - y) * 32, y: ISO_OY + (x + y) * 16 }; }
         function roomWorldToTile(wx, wy) {
           var a = (wx - ISO_OX) / 32, b = (wy - ISO_OY) / 16;
@@ -4148,6 +4177,22 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         var roomGrid = [], roomWalkers = [], roomHits = [], roomEnts = [], roomOverEnts = [];
         var roomStaticCanvas = null, roomStaticCtx = null, roomStaticDirty = true;
         var roomCam = { x: 0, y: 0, zoom: 1 };   /* a câmera abre enquadrando o quarto inteiro (roomFitCamera) e passa a acompanhar o personagem de quem entrou */
+        /* v65 · CONFIGURAÇÕES DA SALA (menu da engrenagem): zoom da
+           câmera, qualidade de renderização (teto do DPR), mostrar
+           FPS e volume da rádio — salvas NO APARELHO (localStorage),
+           valendo no PC e no celular */
+        var roomCfg = { zoom: 0, dprCap: 2, showFps: false, vol: 0.8 };
+        try {
+          var roomCfgSaved = JSON.parse(localStorage.getItem("painelSalaCfg") || "null");
+          if (roomCfgSaved) {
+            if (roomCfgSaved.zoom) roomCfg.zoom = Math.max(0.6, Math.min(2.2, +roomCfgSaved.zoom || 0));
+            if (roomCfgSaved.dprCap) roomCfg.dprCap = [1, 1.5, 2].indexOf(+roomCfgSaved.dprCap) >= 0 ? +roomCfgSaved.dprCap : 2;
+            roomCfg.showFps = !!roomCfgSaved.showFps;
+            if (roomCfgSaved.vol != null) roomCfg.vol = Math.max(0, Math.min(1, +roomCfgSaved.vol || 0));
+          }
+        } catch (e) {}
+        function roomCfgSave() { try { localStorage.setItem("painelSalaCfg", JSON.stringify(roomCfg)); } catch (e) {} }
+        var roomFpsNow = 0, roomFpsAcc = 0, roomFpsFrames = 0, roomFpsUiAt = 0;
         var roomPointers = {}, roomDrag = null, roomPinch = null;
         var roomUserCam = false;   /* true quando o visitante assume a câmera (arrastar/pinçar/rodinha) — a partir daí o resize não rouba a posição dele, só limita */
         /* Dados da cena (objeto JSON configurável): o quadro da parede,
@@ -4158,20 +4203,20 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            principais são as da Binance (BN_CANDLES, 1 minuto, ao vivo). */
         var ROOM_DATA = { focus: "bitcoin", candles: [], candleStart: 0, seeded: false, coins: {}, fng: null, analysis: null, updatedAt: 0 };
         var ROOM_CANDLE_MS = 120000;
-        /* v64 · o quadro do Bitcoin é o fix_quadro_btc pendurado na
-           parede direita (gy=0), centrado no tile 24: a TELA LIVRE
+        /* v65 · o quadro do Bitcoin é o fix_quadro_btc pendurado na
+           parede ESCURA DO BAR (gy=0, no tile 24): a TELA LIVRE
            dele é o paralelogramo de cantos (26,18) (102,56) (102,94)
            (26,56) no canvas 128×112 do sprite — o conteúdo (preço +
            velas da Binance) é renderizado num canvas fora da tela e
            desenhado DENTRO desse paralelogramo com a transformação
            afim (shear) dos 4 cantos, então a tela acompanha o plano
            inclinado da parede em vez de flutuar reta sobre ela */
-        var ROOM_BOARD = { at: 24 };
+        var ROOM_BOARD = { at: 24 };   /* v65 · na parede escura do BAR (gx 20–29), entre a prateleira e o neon BAR */
         var roomBoardCanvas = null;
         /* monitor da análise do dia: tela pendurada na parede
            esquerda, com o placar −100..+100 e os botões COMPRAR /
            AGUARDAR / VENDER (o desenho é o roomDrawPanel) */
-        var ROOM_PANEL = { x: 479, y: 322, w: 290, h: 168 };
+        var ROOM_PANEL = { x: 170, y: 190, w: 290, h: 168 };   /* v65 · a tela da análise fica pendurada na parede esquerda, sobre a faixa da parede (sem cobrir o jardim da frente) */
         var ROOM_COIN_META = {
           "bitcoin": { label: "BITCOIN", sym: "BTC" },
           "usd-coin": { label: "USDC", sym: "USDC" }
@@ -4275,278 +4320,176 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           "mont_elefante_frente", "mont_elefante_lado", "mont_elefante_andando1", "mont_elefante_andando2",
           "mont_unicornio_frente", "mont_unicornio_lado", "mont_unicornio_andando1", "mont_unicornio_andando2",
           "mont_urso_polar_frente", "mont_urso_polar_lado", "mont_urso_polar_andando1", "mont_urso_polar_andando2",
-          "fx_portal", "fx_coracoes", "fx_aura_azul", "fx_aura_fogo", "fx_aura_verde", "fx_asas_anjo"
-        ].forEach(function (k) { roomLoadSprite(k, "assets/painel/" + k + ".png"); });
-        /* MÓVEIS NA GRADE (mapa 50×36): gx, gy = tile do canto do
-           fundo da pegada; w, h = pegada em tiles (a dos inventários
-           do kit). O sprite é desenhado no tamanho natural, com a
-           base (canto da frente da pegada) ancorada no losango.
-           coin = estação de trade com o preço ao vivo flutuando.
-           seatDir = assento: TODOS os tiles da pegada viram estado 3
-           (só passo final) e quem chega senta virado para essa
-           direção (0..7). seatTiles = assentos parciais [dx, dy,
-           dir] (booth, sofá modular, mesa de piquenique) — o resto
-           da pegada bloqueia. anim = quadros animados na cadência
-           do inventário. over/noBlock = cobertura (pergolado,
-           toldo): não bloqueia e desenha POR CIMA de quem passa
-           embaixo. As zonas: escritório gx 0–13/gy 0–11, trade
-           gx 14–33/gy 0–11, bar gx 34–49/gy 0–15, reunião
-           gx 0–13/gy 12–23, lounge gx 14–33/gy 12–23, café
-           gx 0–16/gy 24–35, deck gx 17–33/gy 24–35, externa
-           gx 34–49/gy 16–35. */
+          "fx_portal", "fx_coracoes", "fx_aura_azul", "fx_aura_fogo", "fx_aura_verde", "fx_asas_anjo",
+          /* v65 · sprites NOVOS do quarto de 450 tiles (lote quarto_*) */
+          "quarto_tile_cinza", "quarto_parede_bar_dir", "quarto_palco", "quarto_booth_u", "quarto_quiosque_bar",
+          "quarto_piscina_grande", "quarto_mesa_guarda_sol_vermelho", "quarto_pergola_rede"
+        ].forEach(function (k) { roomLoadSprite(k, "assets/painel/" + k + ".png?v=" + SITE_VERSION); });   /* v65 · ?v=<SITE_VERSION>: depois de uma atualização o navegador NUNCA serve sprite velha do cache */
+        /* MÓVEIS NA GRADE (v65 · QUARTO DE 450 TILES, layout_quarto450.json
+           do Igor, fiel à imagem dele): gx, gy = tile do canto do fundo da
+           pegada; w, h = pegada em tiles. O sprite entra no tamanho natural,
+           com a base ancorada no canto da frente da pegada. coin = estação
+           com computador: o preço do Bitcoin flutua ao vivo sobre ela.
+           seatDir/seatTiles = assentos (estado 3, só passo final, com a
+           rotação do móvel). Zonas: escritório gx 0–18/gy 0–5, bar
+           gx 19–29/gy 0–5 (parede escura), lounge gx 2–18/gy 6–11 (piso
+           cinza) e a externa (areia/grama/deck) no resto do mapa. */
         var ROOM_FURNITURE = [
-          /* ---------- (1) ESCRITÓRIO EXECUTIVO ---------- */
-          { key: "esc_armario_vidro", gx: 0, gy: 2, w: 1, h: 1, name: "Armário de vidro", status: "documentos e pastas do escritório" },
-          { key: "esc_estante_escritorio", gx: 0, gy: 5, w: 2, h: 1, name: "Estante do escritório", status: "livros e caixas de arquivo" },
-          { key: "esc_arquivo_alto", gx: 0, gy: 8, w: 1, h: 1, name: "Arquivo alto", status: "quatro gavetas de contratos" },
-          { key: "esc_bebedouro", gx: 0, gy: 10, w: 1, h: 1, name: "Bebedouro", status: "água gelada para a equipe" },
-          { key: "esc_mesa_executiva_pc", gx: 2, gy: 1, w: 3, h: 2, name: "Mesa executiva com PC", status: "a mesa do chefe, com monitor e teclado" },
-          { key: "esc_cadeira_executiva_v2", gx: 3, gy: 3, w: 1, h: 1, seatDir: 0, name: "Cadeira executiva", status: "couro marrom, encosto alto — clique para sentar" },
-          { key: "esc_geladeira", gx: 6, gy: 1, w: 1, h: 1, name: "Frigobar", status: "latinhas geladas atrás do vidro" },
-          { key: "esc_mesa_executiva_v2", gx: 8, gy: 1, w: 3, h: 2, name: "Mesa executiva", status: "livro e papéis sobre a mesa" },
-          { key: "esc_cadeira_preta_v2", gx: 9, gy: 3, w: 1, h: 1, seatDir: 0, name: "Cadeira de couro", status: "preta, com rodinhas — clique para sentar" },
-          { key: "esc_impressora", gx: 12, gy: 1, w: 1, h: 1, name: "Impressora", status: "multifuncional com a bandeja aberta" },
-          { key: "esc_arquivo_baixo", gx: 12, gy: 3, w: 1, h: 1, name: "Arquivo baixo", status: "três gavetas largas" },
-          { key: "esc_gaveteiro_lampada", gx: 6, gy: 4, w: 1, h: 1, name: "Gaveteiro com luminária", status: "a luminária fica acesa o dia todo" },
-          { key: "esc_planta_grande", gx: 1, gy: 7, w: 1, h: 1, name: "Planta grande", status: "vaso quadrado preto" },
-          { key: "esc_trofeu", gx: 11, gy: 8, w: 1, h: 1, name: "Troféu", status: "taça dourada de melhor DCA do ano" },
-          { key: "esc_banner_btc", gx: 12, gy: 6, w: 1, h: 1, name: "Estandarte Bitcoin", status: "o ₿ dourado do escritório" },
-          /* ---------- (2) SALA DE TRADE ---------- */
-          { key: "mesa_dupla_monitores", gx: 16, gy: 1, w: 2, h: 1, name: "Estação de trade", status: "dois monitores no Bitcoin", coin: "bitcoin" },
-          { key: "mesa_dupla_monitores", gx: 20, gy: 1, w: 2, h: 1, name: "Estação de trade", status: "dois monitores no Bitcoin", coin: "bitcoin" },
-          { key: "mesa_dupla_monitores", gx: 24, gy: 1, w: 2, h: 1, name: "Estação sob o quadro", status: "logo embaixo do quadro do Bitcoin", coin: "bitcoin" },
-          { key: "mesa_dupla_monitores", gx: 28, gy: 1, w: 2, h: 1, name: "Estação do canto", status: "o USDC na tela", coin: "usd-coin" },
-          { key: "cadeira", gx: 17, gy: 2, w: 1, h: 1, seatDir: 0, name: "Cadeira da estação", status: "clique para sentar e operar" },
-          { key: "cadeira", gx: 21, gy: 2, w: 1, h: 1, seatDir: 0, name: "Cadeira da estação", status: "clique para sentar e operar" },
-          { key: "cadeira", gx: 25, gy: 2, w: 1, h: 1, seatDir: 0, name: "Cadeira da estação", status: "clique para sentar e operar" },
-          { key: "cadeira", gx: 29, gy: 2, w: 1, h: 1, seatDir: 0, name: "Cadeira da estação", status: "clique para sentar e operar" },
-          { key: "mesa_dupla_monitores_v2", gx: 18, gy: 6, w: 2, h: 1, name: "Estação de trade", status: "mais uma bancada no Bitcoin", coin: "bitcoin" },
-          { key: "mesa_dupla_monitores_v2", gx: 22, gy: 6, w: 2, h: 1, name: "Estação de trade", status: "mais uma bancada no Bitcoin", coin: "bitcoin" },
-          { key: "mesa_dupla_monitores_v2", gx: 26, gy: 6, w: 2, h: 1, name: "Estação do USDC", status: "o USDC na tela desta bancada", coin: "usd-coin" },
-          { key: "cadeira", gx: 19, gy: 5, w: 1, h: 1, seatDir: 4, name: "Cadeira da estação", status: "clique para sentar e operar" },
-          { key: "cadeira", gx: 23, gy: 5, w: 1, h: 1, seatDir: 4, name: "Cadeira da estação", status: "clique para sentar e operar" },
-          { key: "cadeira", gx: 27, gy: 5, w: 1, h: 1, seatDir: 4, name: "Cadeira da estação", status: "clique para sentar e operar" },
-          { key: "rack_servidor", gx: 32, gy: 1, w: 1, h: 1, name: "Rack de servidor", status: "as luzinhas dos servidores piscando" },
-          { key: "rack_servidor", gx: 32, gy: 3, w: 1, h: 1, name: "Rack de servidor", status: "backup da sala de trade" },
-          { key: "estante_livros", gx: 31, gy: 10, w: 2, h: 1, name: "Estante de livros", status: "livros de análise técnica" },
-          { key: "planta", gx: 14, gy: 10, w: 1, h: 1, name: "Planta", status: "o verde da sala de trade" },
-          { key: "planta", gx: 33, gy: 8, w: 1, h: 1, name: "Planta", status: "no corredor do trade" },
-          /* ---------- (3) SALA DE REUNIÃO ---------- */
-          { key: "mesa_reuniao_v2", gx: 5, gy: 16, w: 3, h: 2, name: "Mesa de reunião", status: "onde o aporte do mês é decidido" },
-          { key: "cadeira", gx: 5, gy: 15, w: 1, h: 1, seatDir: 4, name: "Cadeira de reunião", status: "clique para sentar na reunião" },
-          { key: "cadeira", gx: 6, gy: 15, w: 1, h: 1, seatDir: 4, name: "Cadeira de reunião", status: "clique para sentar na reunião" },
-          { key: "cadeira", gx: 7, gy: 15, w: 1, h: 1, seatDir: 4, name: "Cadeira de reunião", status: "clique para sentar na reunião" },
-          { key: "cadeira", gx: 5, gy: 19, w: 1, h: 1, seatDir: 0, name: "Cadeira de reunião", status: "clique para sentar na reunião" },
-          { key: "cadeira", gx: 6, gy: 19, w: 1, h: 1, seatDir: 0, name: "Cadeira de reunião", status: "clique para sentar na reunião" },
-          { key: "cadeira", gx: 7, gy: 19, w: 1, h: 1, seatDir: 0, name: "Cadeira de reunião", status: "clique para sentar na reunião" },
-          { key: "esc_cadeira_bege", gx: 4, gy: 17, w: 1, h: 1, seatDir: 2, name: "Cadeira de visita", status: "tecido bege — clique para sentar" },
-          { key: "esc_cadeira_bege", gx: 8, gy: 17, w: 1, h: 1, seatDir: 6, name: "Cadeira de visita", status: "tecido bege — clique para sentar" },
-          { key: "luminaria", gx: 12, gy: 13, w: 1, h: 1, name: "Luminária", status: "luz quente no canto da reunião" },
-          { key: "caixa_som", gx: 1, gy: 13, w: 1, h: 1, name: "Caixa de som", status: "para as calls da equipe" },
-          { key: "planta", gx: 1, gy: 22, w: 1, h: 1, name: "Planta", status: "no canto da reunião" },
-          { key: "planta", gx: 12, gy: 22, w: 1, h: 1, name: "Planta", status: "no canto da reunião" },
-          /* ---------- (4) LOUNGE ---------- */
-          { key: "sofa_canto", gx: 19, gy: 14, w: 3, h: 1, seatDir: 4, name: "Sofá de canto", status: "o canto de conversa do lounge — clique para sentar" },
-          { key: "esc_sofa_preto3_v2", gx: 25, gy: 14, w: 3, h: 1, seatDir: 4, name: "Sofá preto de 3 lugares", status: "couro preto, estrutura cromada — clique para sentar" },
-          { key: "esc_mesa_centro_vidro", gx: 21, gy: 16, w: 2, h: 1, name: "Mesa de centro de vidro", status: "no meio do lounge" },
-          { key: "esc_mesa_centro", gx: 26, gy: 16, w: 2, h: 1, name: "Mesa de centro", status: "madeira com tampo escuro" },
-          { key: "aquario", gx: 30, gy: 13, w: 2, h: 1, anim: "fish", name: "Aquário", status: "os peixinhos não param de nadar" },
-          { key: "maquina_cafe", gx: 15, gy: 13, w: 1, h: 1, name: "Máquina de café", status: "café passado a qualquer hora" },
-          { key: "mesa_sinuca_v2", gx: 15, gy: 19, w: 3, h: 2, name: "Mesa de sinuca", status: "feltro verde, bolas coloridas" },
-          { key: "esc_sofa_preto2_v2", gx: 20, gy: 22, w: 2, h: 1, seatDir: 0, name: "Sofá preto de 2 lugares", status: "de frente para a sinuca — clique para sentar" },
-          { key: "sofa_v2", gx: 27, gy: 22, w: 2, h: 1, seatDir: 0, name: "Sofá", status: "de frente para a sinuca — clique para sentar" },
-          { key: "poltrona_v2", gx: 18, gy: 16, w: 1, h: 1, seatDir: 2, name: "Poltrona", status: "para sentar e bater papo" },
-          { key: "esc_poltrona_branca_v2", gx: 30, gy: 18, w: 1, h: 1, seatDir: 6, name: "Poltrona creme", status: "para sentar e bater papo" },
-          { key: "pufe", gx: 24, gy: 22, w: 1, h: 1, seatDir: 0, name: "Pufe", status: "baixinho e confortável — clique para sentar" },
-          { key: "esc_cafeteira_mesa", gx: 32, gy: 20, w: 1, h: 1, name: "Mesinha do espresso", status: "máquina de espresso e uma plantinha" },
-          { key: "luminaria", gx: 33, gy: 21, w: 1, h: 1, name: "Luminária", status: "no canto do lounge" },
-          { key: "planta", gx: 14, gy: 22, w: 1, h: 1, name: "Planta", status: "ao lado da sinuca" },
-          /* ---------- (5) BAR ---------- */
-          { key: "ext_torre_som", gx: 34, gy: 2, w: 1, h: 1, name: "Torre de som", status: "o som do bar" },
-          { key: "ext_geladeira_vermelha", gx: 41, gy: 1, w: 1, h: 1, name: "Geladeira vermelha", status: "bebidas geladas do bar" },
-          { key: "ext_geladeira_vidro", gx: 46, gy: 1, w: 1, h: 1, name: "Geladeira de vidro", status: "dá para ver as garrafas" },
-          { key: "ext_balcao_bar_v2", gx: 38, gy: 2, w: 3, h: 2, name: "Balcão do bar", status: "peça sua bebida com a Bia" },
-          { key: "ext_banqueta_vermelha", gx: 38, gy: 4, w: 1, h: 1, seatDir: 0, name: "Banqueta vermelha", status: "de frente para o balcão — clique para sentar" },
-          { key: "ext_banqueta_amarela", gx: 39, gy: 4, w: 1, h: 1, seatDir: 0, name: "Banqueta amarela", status: "de frente para o balcão — clique para sentar" },
-          { key: "ext_banqueta_preta", gx: 40, gy: 4, w: 1, h: 1, seatDir: 0, name: "Banqueta preta", status: "de frente para o balcão — clique para sentar" },
-          { key: "ext_ilha_bar", gx: 43, gy: 6, w: 3, h: 2, name: "Ilha do bar", status: "a ilha de neon roxo com bolhas" },
-          { key: "ext_banqueta_branca", gx: 43, gy: 5, w: 1, h: 1, seatDir: 4, name: "Banqueta branca", status: "na ilha do bar — clique para sentar" },
-          { key: "ext_banqueta_vermelha", gx: 44, gy: 5, w: 1, h: 1, seatDir: 4, name: "Banqueta vermelha", status: "na ilha do bar — clique para sentar" },
-          { key: "ext_banqueta_preta", gx: 45, gy: 5, w: 1, h: 1, seatDir: 4, name: "Banqueta preta", status: "na ilha do bar — clique para sentar" },
-          { key: "ext_banqueta_amarela", gx: 43, gy: 9, w: 1, h: 1, seatDir: 0, name: "Banqueta amarela", status: "na ilha do bar — clique para sentar" },
-          { key: "ext_banqueta_branca", gx: 45, gy: 9, w: 1, h: 1, seatDir: 0, name: "Banqueta branca", status: "na ilha do bar — clique para sentar" },
-          { key: "ext_jukebox", gx: 48, gy: 2, w: 1, h: 1, name: "Jukebox", status: "escolha uma música" },
-          { key: "ext_barris_metal", gx: 48, gy: 5, w: 1, h: 1, name: "Barris de metal", status: "estoque do bar" },
-          { key: "ext_barril", gx: 47, gy: 5, w: 1, h: 1, name: "Barril", status: "barril de madeira do bar" },
-          { key: "ext_microfone", gx: 48, gy: 9, w: 1, h: 1, name: "Microfone", status: "noite de karaokê às sextas" },
-          { key: "ext_booth_vermelho_v2", gx: 35, gy: 10, w: 3, h: 2, seatTiles: [[0, 0, 4], [1, 0, 4], [2, 0, 4], [0, 1, 0], [1, 1, 0], [2, 1, 0]], name: "Booth vermelho", status: "os bancos em volta da mesa — clique para sentar" },
-          { key: "ext_mesa_redonda", gx: 44, gy: 11, w: 2, h: 2, name: "Mesa redonda do bar", status: "para a resenha da noite" },
-          { key: "cadeira", gx: 44, gy: 10, w: 1, h: 1, seatDir: 4, name: "Cadeira do bar", status: "clique para sentar na mesa redonda" },
-          { key: "cadeira", gx: 45, gy: 13, w: 1, h: 1, seatDir: 0, name: "Cadeira do bar", status: "clique para sentar na mesa redonda" },
-          { key: "cadeira", gx: 43, gy: 11, w: 1, h: 1, seatDir: 2, name: "Cadeira do bar", status: "clique para sentar na mesa redonda" },
-          { key: "cadeira", gx: 46, gy: 12, w: 1, h: 1, seatDir: 6, name: "Cadeira do bar", status: "clique para sentar na mesa redonda" },
-          { key: "ext_mesa_cafe", gx: 35, gy: 6, w: 2, h: 1, name: "Mesinha do bar", status: "um cantinho mais quieto" },
-          { key: "cadeira", gx: 35, gy: 7, w: 1, h: 1, seatDir: 0, name: "Cadeira do bar", status: "clique para sentar na mesinha" },
-          { key: "ext_placa_bar", gx: 42, gy: 10, w: 1, h: 1, name: "Placa do bar", status: "o cavalete da porta do bar" },
-          { key: "ext_balcao_cafe", gx: 35, gy: 13, w: 3, h: 2, name: "Balcão de café", status: "o segundo balcão, do café" },
-          { key: "ext_caixote_garrafas", gx: 46, gy: 13, w: 2, h: 1, name: "Caixote de garrafas", status: "reposição do bar" },
-          { key: "ext_corda_veludo", gx: 34, gy: 14, w: 2, h: 1, name: "Corda de veludo", status: "a entrada VIP do bar" },
-          /* ---------- CAFÉ (sul, gx 0–16 / gy 24–35) ---------- */
-          { key: "balcao_bar_v2", gx: 2, gy: 25, w: 2, h: 1, name: "Balcão do café", status: "o balcão do café da tarde" },
-          { key: "maquina_cafe", gx: 5, gy: 25, w: 1, h: 1, name: "Máquina de café", status: "o cheiro de café toma o canto" },
-          { key: "esc_cafeteira_mesa", gx: 8, gy: 25, w: 1, h: 1, name: "Mesinha do espresso", status: "espresso e plantinha" },
-          { key: "ext_mesa_redonda", gx: 3, gy: 29, w: 2, h: 2, name: "Mesa redonda do café", status: "café e conversa sobre o aporte" },
-          { key: "cadeira", gx: 3, gy: 28, w: 1, h: 1, seatDir: 4, name: "Cadeira do café", status: "clique para sentar no café" },
-          { key: "cadeira", gx: 4, gy: 28, w: 1, h: 1, seatDir: 4, name: "Cadeira do café", status: "clique para sentar no café" },
-          { key: "cadeira_v2", gx: 3, gy: 31, w: 1, h: 1, seatDir: 0, name: "Cadeira do café", status: "clique para sentar no café" },
-          { key: "cadeira_v2", gx: 4, gy: 31, w: 1, h: 1, seatDir: 0, name: "Cadeira do café", status: "clique para sentar no café" },
-          { key: "ext_mesa_quadrada", gx: 10, gy: 29, w: 2, h: 2, name: "Mesa quadrada do café", status: "outra mesa do café" },
-          { key: "cadeira", gx: 10, gy: 28, w: 1, h: 1, seatDir: 4, name: "Cadeira do café", status: "clique para sentar no café" },
-          { key: "cadeira", gx: 11, gy: 28, w: 1, h: 1, seatDir: 4, name: "Cadeira do café", status: "clique para sentar no café" },
-          { key: "cadeira_v2", gx: 10, gy: 31, w: 1, h: 1, seatDir: 0, name: "Cadeira do café", status: "clique para sentar no café" },
-          { key: "cadeira_v2", gx: 11, gy: 31, w: 1, h: 1, seatDir: 0, name: "Cadeira do café", status: "clique para sentar no café" },
-          { key: "ext_sofa_canto_creme", gx: 1, gy: 33, w: 3, h: 2, seatTiles: [[0, 0, 4], [1, 0, 4], [2, 0, 4], [0, 1, 0], [1, 1, 0], [2, 1, 0]], name: "Sofá de canto creme", status: "o canto macio do café — clique para sentar" },
-          { key: "ext_sofa_modular", gx: 12, gy: 33, w: 3, h: 2, seatTiles: [[0, 0, 4], [1, 0, 4], [2, 0, 4], [0, 1, 0], [1, 1, 0], [2, 1, 0]], name: "Sofá modular", status: "módulos cinza do café — clique para sentar" },
-          { key: "ext_planta_vaso", gx: 7, gy: 33, w: 1, h: 1, name: "Planta no vaso", status: "no meio do café" },
-          { key: "ext_arbusto", gx: 15, gy: 25, w: 1, h: 1, name: "Arbusto", status: "um toque de verde no café" },
-          { key: "esc_planta_grande", gx: 0, gy: 30, w: 1, h: 1, name: "Planta grande", status: "junto à parede do café" },
-          { key: "luminaria", gx: 16, gy: 35, w: 1, h: 1, name: "Luminária", status: "no canto do café" },
-          { key: "ext_placa_madeira", gx: 16, gy: 26, w: 1, h: 1, name: "Placa de madeira", status: "a placa do café" },
-          /* ---------- DECK / SOLÁRIO (gx 17–33 / gy 24–35) ---------- */
-          { key: "ext_pergolado", gx: 21, gy: 30, w: 3, h: 2, over: true, noBlock: true, name: "Pergolado", status: "sombra boa para conversar embaixo" },
-          { key: "ext_balanco", gx: 27, gy: 31, w: 3, h: 2, name: "Balanço do deck", status: "balanço sob o pergolado" },
-          { key: "ext_mesa_guarda_sol", gx: 28, gy: 25, w: 3, h: 2, name: "Mesa com guarda-sol", status: "almoço no deck" },
-          { key: "cadeira", gx: 28, gy: 24, w: 1, h: 1, seatDir: 4, name: "Cadeira do deck", status: "clique para sentar no deck" },
-          { key: "cadeira", gx: 30, gy: 24, w: 1, h: 1, seatDir: 4, name: "Cadeira do deck", status: "clique para sentar no deck" },
-          { key: "ext_rede", gx: 18, gy: 33, w: 3, h: 1, seatDir: 4, name: "Rede do deck", status: "clique para deitar na rede e relaxar" },
-          { key: "ext_guarda_sol_vermelho", gx: 24, gy: 25, w: 2, h: 2, name: "Guarda-sol vermelho", status: "sombra no deck" },
-          { key: "ext_planta_tropical_a", gx: 17, gy: 25, w: 1, h: 1, anim: { frames: ["ext_planta_tropical_a", "ext_planta_tropical_b"], period: 1200 }, name: "Planta tropical", status: "as folhas balançam no vento" },
-          { key: "ext_planta_tropical_a", gx: 33, gy: 30, w: 1, h: 1, anim: { frames: ["ext_planta_tropical_a", "ext_planta_tropical_b"], period: 1200, off: 500 }, name: "Planta tropical", status: "as folhas balançam no vento" },
-          { key: "ext_planta_tropical_a", gx: 20, gy: 35, w: 1, h: 1, anim: { frames: ["ext_planta_tropical_a", "ext_planta_tropical_b"], period: 1200, off: 900 }, name: "Planta tropical", status: "as folhas balançam no vento" },
-          { key: "ext_poste_baixo", gx: 33, gy: 25, w: 1, h: 1, name: "Balizador aceso", status: "marcando o caminho do deck" },
-          { key: "ext_poste_baixo", gx: 17, gy: 35, w: 1, h: 1, name: "Balizador aceso", status: "marcando o canto do deck" },
-          { key: "ext_guarda_sol_bege", gx: 31, gy: 33, w: 2, h: 2, name: "Guarda-sol bege", status: "sombra no canto do deck" },
-          /* ---------- (6) ÁREA EXTERNA (gx 34–49 / gy 16–35) ---------- */
-          { key: "ext_poste", gx: 34, gy: 16, w: 1, h: 1, name: "Poste aceso", status: "ilumina a entrada da área externa" },
-          { key: "ext_planta_vaso", gx: 35, gy: 16, w: 1, h: 1, name: "Planta no vaso", status: "na entrada do jardim" },
-          { key: "ext_cachoeira1", gx: 46, gy: 16, w: 3, h: 2, anim: { frames: ["ext_cachoeira1", "ext_cachoeira2", "ext_cachoeira3"], period: 450 }, name: "Cachoeira", status: "a água cai sem parar" },
-          { key: "ext_pergolado", gx: 40, gy: 17, w: 3, h: 2, over: true, noBlock: true, name: "Pergolado do jardim", status: "passe por baixo dele" },
-          { key: "ext_holofote", gx: 44, gy: 18, w: 2, h: 1, name: "Holofote", status: "o canhão de luz roxo do jardim" },
-          { key: "ext_cocos", gx: 37, gy: 19, w: 1, h: 1, name: "Cocos", status: "caíram da palmeira" },
-          { key: "ext_arbusto_flores", gx: 39, gy: 19, w: 1, h: 1, name: "Arbusto de flores", status: "flores rosas no jardim" },
-          { key: "ext_palmeira1a", gx: 35, gy: 18, w: 2, h: 2, anim: { frames: ["ext_palmeira1a", "ext_palmeira1b"], period: 1200 }, name: "Palmeira", status: "balançando no vento, com cocos" },
-          { key: "ext_lago1", gx: 44, gy: 20, w: 3, h: 2, anim: { frames: ["ext_lago1", "ext_lago2"], period: 800 }, name: "Lago", status: "a água do lago brilha e se mexe" },
-          { key: "ext_mesa_piquenique", gx: 36, gy: 21, w: 3, h: 2, seatTiles: [[0, 0, 4], [1, 0, 4], [2, 0, 4], [0, 1, 0], [1, 1, 0], [2, 1, 0]], name: "Mesa de piquenique", status: "bancos dos dois lados — clique para sentar" },
-          { key: "ext_cerca_viva", gx: 34, gy: 22, w: 1, h: 1, name: "Cerca viva", status: "o arbusto aparado do jardim" },
-          { key: "ext_tocha", gx: 40, gy: 23, w: 1, h: 1, name: "Tocha tiki", status: "acesa, espantando os mosquitos" },
-          { key: "ext_toldo_amarelo", gx: 43, gy: 23, w: 2, h: 2, over: true, noBlock: true, name: "Toldo amarelo", status: "sombra sobre a rede" },
-          { key: "ext_rede", gx: 43, gy: 24, w: 3, h: 1, seatDir: 4, name: "Rede do jardim", status: "clique para deitar na rede" },
-          { key: "ext_palmeira2a", gx: 41, gy: 24, w: 2, h: 2, anim: { frames: ["ext_palmeira2a", "ext_palmeira2b"], period: 1200, off: 600 }, name: "Palmeira", status: "balançando no vento" },
-          { key: "ext_cerca", gx: 35, gy: 24, w: 2, h: 1, name: "Cerca de madeira", status: "cerca do jardim" },
-          { key: "ext_cerca", gx: 39, gy: 24, w: 2, h: 1, name: "Cerca de madeira", status: "cerca do jardim" },
-          { key: "ext_pedras", gx: 48, gy: 25, w: 2, h: 1, name: "Pedras", status: "pedras do jardim" },
-          { key: "ext_poste_baixo", gx: 49, gy: 26, w: 1, h: 1, name: "Balizador aceso", status: "na beira da piscina" },
-          { key: "ext_piscina1", gx: 42, gy: 27, w: 4, h: 3, anim: { frames: ["ext_piscina1", "ext_piscina2"], period: 800 }, name: "Piscina", status: "a água brilha e se mexe o tempo todo" },
-          { key: "ext_arbusto", gx: 35, gy: 29, w: 1, h: 1, name: "Arbusto", status: "verde do jardim" },
-          { key: "ext_jacuzzi", gx: 36, gy: 30, w: 3, h: 2, name: "Jacuzzi", status: "água quente e borbulhando" },
-          { key: "ext_toco", gx: 34, gy: 31, w: 1, h: 1, name: "Toco de árvore", status: "resto da árvore antiga" },
-          { key: "ext_planta_flor", gx: 49, gy: 31, w: 1, h: 1, name: "Planta de flor", status: "flor vermelha no vaso" },
-          { key: "ext_palmeira1a", gx: 48, gy: 33, w: 2, h: 2, anim: { frames: ["ext_palmeira1a", "ext_palmeira1b"], period: 1200, off: 300 }, name: "Palmeira", status: "balançando no vento, com cocos" },
-          { key: "ext_palmeira2a", gx: 36, gy: 34, w: 2, h: 2, anim: { frames: ["ext_palmeira2a", "ext_palmeira2b"], period: 1200, off: 800 }, name: "Palmeira", status: "balançando no vento" },
-          { key: "ext_refletor", gx: 34, gy: 35, w: 1, h: 1, name: "Refletor", status: "o tripé de luz do jardim" }
+          /* ---------- ESCRITÓRIO (madeira, canto superior esquerdo) ---------- */
+          { key: "quarto_palco", gx: 0, gy: 4, w: 4, h: 3, name: "Palco de madeira", status: "patamar com escada; o trofeu fica em cima" },
+          { key: "esc_trofeu", gx: 1, gy: 5, w: 1, h: 1, yBoost: 3, name: "Troféu", status: "taça dourada sobre o palco" },
+          { key: "esc_mesa_executiva_pc", gx: 4, gy: 1, w: 3, h: 2, coin: "bitcoin", name: "Mesa executiva com PC", status: "a mesa do chefe, com monitor e teclado" },
+          { key: "esc_cadeira_preta", gx: 5, gy: 0, w: 1, h: 1, seatDir: 4, name: "Cadeira do chefe", status: "atrás da mesa executiva — clique para sentar" },
+          { key: "esc_cadeira_bege", gx: 4, gy: 3, w: 1, h: 1, seatDir: 0, name: "Cadeira de visita", status: "tecido bege — clique para sentar" },
+          { key: "esc_cadeira_bege", gx: 6, gy: 3, w: 1, h: 1, seatDir: 0, name: "Cadeira de visita", status: "tecido bege — clique para sentar" },
+          /* ---------- ÁREA EXTERNA (areia, grama e deck) ---------- */
+          { key: "esc_mesa_executiva_v2", gx: 0, gy: 7, w: 3, h: 2, name: "Mesa executiva", status: "livro e papéis sobre a mesa" },
+          { key: "esc_cadeira_preta_v2", gx: 1, gy: 9, w: 1, h: 1, seatDir: 0, name: "Cadeira de couro", status: "preta, com rodinhas — clique para sentar" },
+          /* ---------- ESCRITÓRIO (madeira, canto superior esquerdo) ---------- */
+          { key: "esc_armario_vidro", gx: 0, gy: 0, w: 1, h: 1, name: "Armário de vidro", status: "documentos e pastas do escritório" },
+          { key: "esc_arquivo_alto", gx: 0, gy: 1, w: 1, h: 1, name: "Arquivo alto", status: "quatro gavetas de contratos" },
+          { key: "esc_bebedouro", gx: 0, gy: 2, w: 1, h: 1, name: "Bebedouro", status: "água gelada para a equipe" },
+          { key: "esc_planta_grande", gx: 0, gy: 3, w: 1, h: 1, name: "Planta grande", status: "vaso quadrado preto" },
+          { key: "esc_cafeteira_mesa", gx: 7, gy: 0, w: 1, h: 1, name: "Mesinha do café", status: "máquina de espresso no canto" },
+          { key: "esc_impressora", gx: 8, gy: 0, w: 1, h: 1, name: "Impressora", status: "multifuncional com a bandeja aberta" },
+          { key: "esc_gaveteiro_lampada", gx: 9, gy: 0, w: 1, h: 1, name: "Gaveteiro com luminária", status: "a luminária fica acesa o dia todo" },
+          { key: "esc_estante_escritorio", gx: 10, gy: 0, w: 2, h: 1, name: "Estante do escritório", status: "livros e caixas de arquivo" },
+          { key: "esc_geladeira", gx: 12, gy: 0, w: 1, h: 1, name: "Frigobar", status: "latinhas geladas atrás do vidro" },
+          { key: "esc_banner_btc", gx: 12, gy: 1, w: 1, h: 1, name: "Estandarte Bitcoin", status: "o ₿ dourado do escritório" },
+          { key: "ext_torre_som", gx: 18, gy: 0, w: 1, h: 1, name: "Torre de som", status: "na entrada do bar" },
+          /* ---------- BAR (parede escura, canto superior direito) ---------- */
+          { key: "ext_balcao_bar", gx: 23, gy: 0, w: 3, h: 2, name: "Balcão do bar", status: "torneiras e garrafas" },
+          { key: "ext_balcao_cafe", gx: 26, gy: 0, w: 3, h: 2, name: "Balcão do café", status: "o trecho da máquina de café do bar" },
+          { key: "ext_banqueta_branca", gx: 23, gy: 2, w: 1, h: 1, seatDir: 0, name: "Banqueta", status: "clique para sentar no balcão" },
+          { key: "ext_banqueta_preta", gx: 24, gy: 2, w: 1, h: 1, seatDir: 0, name: "Banqueta", status: "clique para sentar no balcão" },
+          { key: "ext_banqueta_vermelha", gx: 26, gy: 2, w: 1, h: 1, seatDir: 0, name: "Banqueta", status: "clique para sentar no balcão" },
+          { key: "ext_banqueta_vermelha", gx: 27, gy: 2, w: 1, h: 1, seatDir: 0, name: "Banqueta", status: "clique para sentar no balcão" },
+          { key: "quarto_booth_u", gx: 20, gy: 0, w: 3, h: 3, seatTiles: [[0,0,4],[1,0,4],[2,0,4],[0,1,2],[1,1,4],[2,1,6],[0,2,0],[1,2,0],[2,2,0]], name: "Booth vermelho em U", status: "sofá em U com mesa redonda — clique para sentar" },
+          { key: "ext_jukebox", gx: 19, gy: 1, w: 1, h: 1, name: "Jukebox", status: "as músicas do bar saem daqui" },
+          /* ---------- ESCRITÓRIO (madeira, canto superior esquerdo) ---------- */
+          { key: "ext_microfone", gx: 17, gy: 4, w: 1, h: 1, name: "Pedestal de microfone", status: "pronto para o karaokê" },
+          { key: "ext_microfone", gx: 18, gy: 5, w: 1, h: 1, name: "Pedestal de microfone", status: "pronto para o karaokê" },
+          { key: "esc_divisoria_vidro", gx: 10, gy: 5, w: 2, h: 1, name: "Divisória de vidro", status: "separa o escritório do lounge" },
+          { key: "esc_divisoria_vidro", gx: 12, gy: 5, w: 2, h: 1, name: "Divisória de vidro", status: "separa o escritório do lounge" },
+          { key: "ext_corda_veludo", gx: 14, gy: 5, w: 2, h: 1, name: "Cordão de veludo", status: "a entrada VIP do lounge" },
+          { key: "ext_corda_veludo", gx: 16, gy: 5, w: 2, h: 1, name: "Cordão de veludo", status: "a entrada VIP do lounge" },
+          /* ---------- LOUNGE (piso cinza, centro) ---------- */
+          { key: "esc_sofa_preto3", gx: 6, gy: 6, w: 3, h: 1, seatDir: 4, name: "Sofá preto de 3 lugares", status: "couro preto, estrutura cromada — clique para sentar" },
+          { key: "esc_mesa_centro", gx: 6, gy: 8, w: 2, h: 1, name: "Mesa de centro", status: "madeira com tampo escuro" },
+          { key: "esc_poltrona_branca", gx: 9, gy: 7, w: 1, h: 1, seatDir: 4, name: "Poltrona creme", status: "clique para sentar" },
+          { key: "esc_poltrona_marrom", gx: 9, gy: 9, w: 1, h: 1, seatDir: 0, name: "Poltrona marrom", status: "clique para sentar" },
+          { key: "ext_sofa_canto_creme", gx: 11, gy: 7, w: 3, h: 2, seatTiles: [[0,0,4],[1,0,4],[2,0,4],[0,1,0],[1,1,0],[2,1,0]], name: "Sofá de canto creme", status: "o canto creme do lounge — clique para sentar" },
+          { key: "esc_mesa_centro_vidro", gx: 12, gy: 9, w: 2, h: 1, name: "Mesa de centro de vidro", status: "no meio do lounge" },
+          { key: "esc_sofa_preto2", gx: 4, gy: 10, w: 2, h: 1, seatDir: 0, name: "Sofá preto de 2 lugares", status: "clique para sentar" },
+          { key: "esc_gaveteiro_lampada", gx: 14, gy: 8, w: 1, h: 1, name: "Gaveteiro com luminária", status: "luz quente no lounge" },
+          { key: "esc_planta_grande", gx: 15, gy: 10, w: 1, h: 1, name: "Planta grande", status: "o verde do lounge" },
+          { key: "ext_corda_veludo", gx: 2, gy: 11, w: 2, h: 1, name: "Cordão de veludo", status: "a borda VIP do lounge" },
+          { key: "ext_mesa_piquenique", gx: 17, gy: 6, w: 3, h: 2, name: "Mesa de piquenique", status: "para comer ao ar livre" },
+          { key: "ext_mesa_piquenique", gx: 13, gy: 7, w: 3, h: 2, name: "Mesa de piquenique", status: "para comer ao ar livre" },
+          /* ---------- BAR (parede escura, canto superior direito) ---------- */
+          { key: "ext_balanco", gx: 21, gy: 5, w: 3, h: 2, name: "Balanço de madeira", status: "sob o pergolado, de frente para a externa" },
+          { key: "quarto_quiosque_bar", gx: 25, gy: 5, w: 4, h: 3, name: "Quiosque-bar tiki", status: "balcão de palha com garrafas — o bar da piscina" },
+          /* ---------- ÁREA EXTERNA (areia, grama e deck) ---------- */
+          { key: "ext_banqueta_amarela", gx: 25, gy: 8, w: 1, h: 1, seatDir: 0, name: "Banqueta do quiosque", status: "clique para sentar no quiosque" },
+          { key: "ext_banqueta_amarela", gx: 27, gy: 8, w: 1, h: 1, seatDir: 0, name: "Banqueta do quiosque", status: "clique para sentar no quiosque" },
+          /* ---------- LOUNGE (piso cinza, centro) ---------- */
+          { key: "ext_jacuzzi", gx: 15, gy: 8, w: 3, h: 2, name: "Jacuzzi redonda", status: "água borbulhando no deck" },
+          { key: "quarto_piscina_grande", gx: 18, gy: 9, w: 6, h: 4, name: "Piscina", status: "a piscina grande, com escada de inox" },
+          /* ---------- ÁREA EXTERNA (areia, grama e deck) ---------- */
+          { key: "ext_cachoeira1", gx: 27, gy: 10, w: 3, h: 2, anim: { frames: ["ext_cachoeira1", "ext_cachoeira2", "ext_cachoeira3"], period: 450 }, name: "Cachoeira de pedra", status: "cai no laguinho de pedra" },
+          /* ---------- BAR (parede escura, canto superior direito) ---------- */
+          { key: "ext_palmeira1a", gx: 24, gy: 3, w: 2, h: 2, anim: { frames: ["ext_palmeira1a", "ext_palmeira1b"], period: 1200 }, name: "Palmeira", status: "balança com o vento" },
+          /* ---------- ÁREA EXTERNA (areia, grama e deck) ---------- */
+          { key: "ext_palmeira2a", gx: 28, gy: 12, w: 2, h: 2, anim: { frames: ["ext_palmeira2a", "ext_palmeira2b"], period: 1200, off: 600 }, name: "Palmeira", status: "balança com o vento" },
+          { key: "quarto_mesa_guarda_sol_vermelho", gx: 24, gy: 11, w: 3, h: 3, name: "Mesa com guarda-sol vermelho", status: "sombra ao lado da piscina" },
+          /* ---------- LOUNGE (piso cinza, centro) ---------- */
+          { key: "ext_mesa_guarda_sol", gx: 14, gy: 10, w: 3, h: 2, name: "Mesa com guarda-sol branco", status: "mesa redonda com cadeiras de vime" },
+          /* ---------- ÁREA EXTERNA (areia, grama e deck) ---------- */
+          { key: "ext_lago1", gx: 10, gy: 12, w: 3, h: 2, anim: { frames: ["ext_lago1", "ext_lago2"], period: 800 }, name: "Lago redondo", status: "vitórias-régias e uma flor de lótus" },
+          /* ---------- LOUNGE (piso cinza, centro) ---------- */
+          { key: "quarto_pergola_rede", gx: 4, gy: 11, w: 4, h: 3, name: "Pérgola com rede", status: "rede esticada sob a pérgola de madeira" },
+          /* ---------- ÁREA EXTERNA (areia, grama e deck) ---------- */
+          { key: "ext_barril", gx: 19, gy: 13, w: 1, h: 1, name: "Barril", status: "decorando a borda do deck" },
+          { key: "ext_barril", gx: 20, gy: 13, w: 1, h: 1, name: "Barril", status: "decorando a borda do deck" },
+          { key: "ext_barril", gx: 24, gy: 8, w: 1, h: 1, name: "Barril", status: "ao lado do quiosque" },
+          /* ---------- LOUNGE (piso cinza, centro) ---------- */
+          { key: "ext_tocha", gx: 13, gy: 9, w: 1, h: 1, name: "Tocha tiki", status: "acesa o dia todo" },
+          /* ---------- ÁREA EXTERNA (areia, grama e deck) ---------- */
+          { key: "ext_tocha", gx: 23, gy: 13, w: 1, h: 1, name: "Tocha tiki", status: "acesa o dia todo" },
+          { key: "ext_poste_baixo", gx: 9, gy: 13, w: 1, h: 1, name: "Poste de jardim", status: "ilumina o caminho do lago" },
+          { key: "ext_poste_baixo", gx: 11, gy: 12, w: 1, h: 1, name: "Poste de jardim", status: "ilumina o caminho do lago" },
+          { key: "ext_pedras", gx: 13, gy: 14, w: 2, h: 1, name: "Pedras", status: "na borda da grama" },
+          { key: "ext_arbusto_flores", gx: 0, gy: 12, w: 1, h: 1, name: "Arbusto de flores", status: "na grama da frente" },
+          { key: "ext_planta_tropical_a", gx: 3, gy: 13, w: 1, h: 1, anim: { frames: ["ext_planta_tropical_a", "ext_planta_tropical_b"], period: 1200 }, name: "Planta tropical", status: "folhas balançando" },
+          { key: "ext_cocos", gx: 27, gy: 13, w: 1, h: 1, name: "Cocos", status: "caíram da palmeira" }
         ];
-        /* PISOS POR ZONA: retângulos de tiles aplicados em ordem
-           sobre a base de madeira — cada zona com a sua cara */
-        var ROOM_FLOOR_ZONES = [
-          { x0: 0, y0: 0, x1: 13, y1: 11, key: "tile_chao_claro" },
-          { x0: 21, y0: 3, x1: 26, y1: 6, key: "tile_chao_tapete_vermelho" },
-          { x0: 34, y0: 0, x1: 49, y1: 15, key: "tile_chao_xadrez" },
-          { x0: 0, y0: 12, x1: 13, y1: 23, key: "tile_chao_azul" },
-          { x0: 14, y0: 12, x1: 33, y1: 23, key: "tile_chao_verde" },
-          { x0: 19, y0: 15, x1: 28, y1: 20, key: "tile_chao_tapete_vermelho" },
-          { x0: 17, y0: 24, x1: 33, y1: 35, key: "ext_tile_madeira" },
-          { x0: 34, y0: 16, x1: 49, y1: 35, key: "ext_tile_grama" },
-          { x0: 38, y0: 26, x1: 49, y1: 35, key: "ext_tile_areia" }
+                /* PISOS DO QUARTO 450 (v65): o mapa tile a tile do layout do Igor
+           (layout_quarto450.json) — uma letra por tile, 30 colunas × 15 linhas:
+           M = madeira do escritório · W = madeira externa (bar e deck da
+           piscina) · C = azulejo cinza do lounge · A = areia · G = grama */
+        var ROOM_FLOOR_ROWS = [
+          "MMMMMMMMMMMMMMMMMMMWWWWWWWWWWW",
+          "MMMMMMMMMMMMMMMMMMMWWWWWWWWWWW",
+          "MMMMMMMMMMMMMMMMMMMWWWWWWWWWWW",
+          "MMMMMMMMMMMMMMMMMMMWWWWWWWWWWW",
+          "MMMMMMMMMMMMMMMMMMMWWWWWWWWWWW",
+          "MMMMMMMMMMMMMMMMMMMWWAAAAAAAAA",
+          "MMMMCCCCCCCCCCCCCCCAAAAAAAAAAA",
+          "MMMMCCCCCCCCCCCCCCCAAAAAAAAAAA",
+          "MMMMCCCCCCCCCCCWWWWWWWWWWWWAAA",
+          "MMMMCCCCCCCCCCCWWWWWWWWWWWWGGG",
+          "MMCCCCCCCCCCCCCWWWWWWWWWWWWGGG",
+          "MMGGGGGGGCCCCCCWWWWWWWWWWWWGGG",
+          "GGGGGGGGGGGGAAAWWWWWWWWWWWWGGG",
+          "GGGGGGGGGGGGAAAWWWWWWWWWWWWGGG",
+          "GGGGGGGGGGGGAAAAAAAAAAAAAAAGGG"
         ];
+        var ROOM_FLOOR_KEYMAP = { M: "tile_chao_madeira", W: "ext_tile_madeira", C: "quarto_tile_cinza", A: "ext_tile_areia", G: "ext_tile_grama" };
         function roomFloorKey(gx, gy) {
-          var key = "tile_chao_madeira";
-          for (var i = 0; i < ROOM_FLOOR_ZONES.length; i++) {
-            var z = ROOM_FLOOR_ZONES[i];
-            if (gx >= z.x0 && gx <= z.x1 && gy >= z.y0 && gy <= z.y1) key = z.key;
-          }
-          return key;
+          var row = ROOM_FLOOR_ROWS[gy];
+          if (!row) return "tile_chao_madeira";
+          return ROOM_FLOOR_KEYMAP[row.charAt(gx)] || "tile_chao_madeira";
         }
         /* tapetes, plataformas e caminhos desenhados sobre o piso
            (sem colisão): gx, gy = canto do fundo da peça */
         var ROOM_FLOOR_OVERLAYS = [
-          { key: "esc_tapete_escuro", gx: 3, gy: 4 },
-          { key: "tapete_grande", gx: 20, gy: 15 },
-          { key: "tapete_grande", gx: 24, gy: 19 },
-          { key: "tapete", gx: 5, gy: 26 },
-          { key: "esc_plataforma_madeira", gx: 9, gy: 33 },
-          { key: "ext_deck", gx: 20, gy: 27 },
-          { key: "ext_deck", gx: 26, gy: 27 },
-          { key: "ext_caminho_pedra", gx: 34, gy: 20 },
-          { key: "ext_caminho_passos", gx: 30, gy: 30 },
-          { key: "ext_caminho_pedra", gx: 37, gy: 32 }
+          { key: "esc_tapete_escuro", gx: 3, gy: 2 }
         ];
         /* tiles de ÁGUA ANIMADA (a lagoa da cachoeira): bloqueados,
            desenhados a cada frame com os 3 quadros do kit */
-        var ROOM_WATER_TILES = [[46, 18], [47, 18], [48, 18]];
+        var ROOM_WATER_TILES = [];   /* v65 · a água do quarto é móvel com pegada bloqueada (piscina, jacuzzi, lago e cachoeira) */
         /* decoração das PAREDES do fundo: wall R = parede direita
            (gy=0, at = gx), wall L = parede esquerda (gx=0, at = gy);
            span = largura em tiles. O quadro do Bitcoin e o monitor
            da análise são desenhados por código sobre trechos livres
            destas listas. */
         var ROOM_WALL_DECOR = [
-          /* v64: porta e janelas simples viraram SEGMENTOS da própria
-             parede (parede2_porta_dir / parede2_janela_*) — ver
-             ROOM_WALL_SEG_R/L; quadros/TV/janela avulsos agora são os
-             fix_* no plano iso da parede */
-          { wall: "R", at: 4, span: 3, key: "esc_janelao" },
-          { wall: "R", at: 9, span: 1, key: "esc_persiana" },
-          { wall: "R", at: 11, span: 2, key: "esc_quadro_mapa" },
-          { wall: "R", at: 28, span: 2, key: "fix_quadro" },
-          { wall: "R", at: 32, span: 1, key: "relogio_parede" },
-          { wall: "R", at: 34, span: 1, key: "esc_janela_alta" },
-          { wall: "R", at: 38, span: 2, key: "ext_prateleira_bar" },
-          { wall: "R", at: 42, span: 2, key: "ext_neon_bar" },
-          { wall: "R", at: 48, span: 1, key: "ext_alvo_dardos" },
-          { wall: "L", at: 3, span: 1, key: "esc_janela_alta" },
-          { wall: "L", at: 5, span: 3, key: "esc_janelao" },
-          { wall: "L", at: 10, span: 1, key: "esc_persiana" },
-          { wall: "L", at: 13, span: 2, key: "quadro_branco" },
-          { wall: "L", at: 18, span: 2, key: "fix_quadro_esq" },
-          { wall: "L", at: 23, span: 2, key: "fix_tv_esq" },
-          { wall: "L", at: 26, span: 2, key: "esc_divisoria_vidro" },
-          { wall: "L", at: 29, span: 1, key: "esc_porta_vidro" },
-          { wall: "L", at: 33, span: 2, key: "esc_quadro_mapa" }
+          { wall: "R", at: 1, span: 3, key: "esc_janelao" },
+          { wall: "R", at: 5, span: 2, key: "esc_quadro_mapa" },
+          { wall: "R", at: 8, span: 1, key: "esc_persiana" },
+          { wall: "R", at: 27, span: 2, key: "ext_neon_bar" },
+          { wall: "L", at: 2, span: 3, key: "esc_janelao" }
         ];
         /* v64 · segmentos ESPECIAIS da parede2: a porta do spawn e as
            janelas fazem parte do próprio segmento (desenhadas no
            plano inclinado), não são mais decoração por cima */
-        var ROOM_WALL_SEG_R = { 36: "parede2_porta_dir", 2: "parede2_janela_dir", 16: "parede2_janela_dir", 20: "parede2_janela_dir" };
-        var ROOM_WALL_SEG_L = { 31: "parede2_janela_esq" };
+        var ROOM_WALL_SEG_R = { 14: "parede2_porta_dir", 16: "parede2_janela_dir", 20: "quarto_parede_bar_dir", 21: "quarto_parede_bar_dir", 22: "quarto_parede_bar_dir", 23: "quarto_parede_bar_dir", 24: "quarto_parede_bar_dir", 25: "quarto_parede_bar_dir", 26: "quarto_parede_bar_dir", 27: "quarto_parede_bar_dir", 28: "quarto_parede_bar_dir", 29: "quarto_parede_bar_dir" };
+        var ROOM_WALL_SEG_L = {};   /* v65 · parede esquerda lisa; a escura do bar (gx 20–29) é o quarto_parede_bar_dir */
         /* v64 · MEIAS-PAREDES divisórias (parede2_meia_*): fileiras
            baixas com tampo de madeira separando ambientes; cada
            segmento ocupa/bloqueia o tile dele. plane R = fileira ao
            longo de gx num gy fixo; plane L = ao longo de gy num gx
            fixo. Desenho na mesma âncora (32,128) dos segmentos. */
-        var ROOM_DIVIDERS = [
-          { plane: "R", at: 40, gy: 15 }, { plane: "R", at: 41, gy: 15 }, { plane: "R", at: 42, gy: 15 },
-          { plane: "L", at: 28, gx: 17 }, { plane: "L", at: 29, gx: 17 }
-        ];
+        var ROOM_DIVIDERS = [];   /* v65 · sem meias-paredes: quem separa o lounge são as divisórias de vidro e os cordões de veludo (móveis) */
         /* decoração de parede ANIMADA (neon da caneca, com flicker
            irregular) — desenhada a cada frame sobre a parede */
         var ROOM_WALL_ANIM = [
-          { wall: "R", at: 45, span: 2, frames: ["ext_neon_caneca1", "ext_neon_caneca2"] }
+          { wall: "R", at: 19, span: 2, frames: ["ext_neon_caneca1", "ext_neon_caneca2"] }   /* v65 · o neon da caneca fica na ENTRADA do bar: o meio da parede é do quadro do Bitcoin e o fim é do neon BAR (a prateleira do layout saiu — as garrafas já estão nos balcões) */
         ];
         /* varais de luzes no ar (pisca-pisca ~1000 ms), sobre o bar,
            o deck e a área da piscina */
         var ROOM_AERIAL = [
-          { gx: 43, gy: 12, yOff: -120 },
-          { gx: 22, gy: 28, yOff: -120 },
-          { gx: 38, gy: 25, yOff: -110 }
+          { gx: 21, gy: 1, yOff: -118 }
         ];
         /* quadro de animação atual de uma peça: loop simples na
            cadência do inventário; "flicker" = quadro principal com
@@ -4568,23 +4511,19 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            0..7; sit = sentado no assento daquele tile (a grade
            marca o tile como ocupado) */
         var ROOM_NPCS = [
-          /* v64 · SÓ 5 moradores no mapa inteiro (pedido do Igor),
-             mudos, um por zona — os grupinhos e os passeantes das
-             versões anteriores saíram */
-          { skin: "executiva", sit: true, x: 3.5, y: 3.5, dir: 0, name: "Marina · gerente", status: "sentada na mesa executiva, trabalhando", fx: "fx_aura_verde", fxOff: 0 },
-          { skin: "bone_vermelho", sit: true, x: 21.5, y: 2.5, dir: 0, name: "Lucas · trader", status: "sentado na estação, de olho nas velas" },
-          { skin: "garcom", x: 39.5, y: 1.5, dir: 4, name: "Bia · bartender", status: "atrás do balcão, servindo o pessoal", fx: "fx_coracoes", fxOff: 3 },
-          { skin: "moca_vestido", sit: true, x: 3.5, y: 28.5, dir: 4, name: "Mel · cliente", status: "sentada no café, com o notebook" },
-          { skin: "loira_vestido", x: 43.5, y: 30.5, dir: 0, name: "Luna · visitante", status: "na beira da piscina", fx: "fx_aura_azul", fxOff: 6 }
+          /* v65 · os mesmos 5 moradores mudos, um por zona do quarto novo */
+          { skin: "executiva", sit: true, x: 5.5, y: 0.5, dir: 4, name: "Marina · gerente", status: "sentada na mesa executiva, trabalhando", fx: "fx_aura_verde", fxOff: 0 },
+          { skin: "bone_vermelho", sit: true, x: 24.5, y: 2.5, dir: 0, name: "Lucas · trader", status: "sentado no balcão do bar, de olho no quadro do Bitcoin" },
+          { skin: "garcom", x: 26.5, y: 6.5, dir: 4, name: "Bia · bartender", status: "no quiosque da piscina, servindo as bebidas", fx: "fx_coracoes", fxOff: 3 },
+          { skin: "moca_vestido", sit: true, x: 9.5, y: 7.5, dir: 4, name: "Mel · cliente", status: "sentada no lounge, com o notebook" },
+          { skin: "loira_vestido", x: 17.5, y: 10.5, dir: 0, name: "Luna · visitante", status: "na beira da piscina", fx: "fx_aura_azul", fxOff: 6 }
         ];
         /* pontos de passeio dos personagens móveis (centro do tile,
            sempre em piso livre): um ou dois por zona, para eles
            circularem pelo mapa inteiro */
         var ROOM_SPOTS = [
-          { x: 6.5, y: 8.5 }, { x: 24.5, y: 3.5 }, { x: 19.5, y: 9.5 }, { x: 30.5, y: 10.5 },
-          { x: 10.5, y: 20.5 }, { x: 23.5, y: 12.5 }, { x: 29.5, y: 19.5 }, { x: 16.5, y: 22.5 },
-          { x: 47.5, y: 12.5 }, { x: 36.5, y: 8.5 }, { x: 6.5, y: 27.5 }, { x: 25.5, y: 29.5 },
-          { x: 40.5, y: 30.5 }, { x: 43.5, y: 23.5 }, { x: 36.5, y: 27.5 }, { x: 47.5, y: 21.5 }
+          { x: 8.5, y: 4.5 }, { x: 14.5, y: 3.5 }, { x: 8.5, y: 9.5 }, { x: 17.5, y: 3.5 },
+          { x: 22.5, y: 13.5 }, { x: 8.5, y: 13.5 }, { x: 26.5, y: 9.5 }, { x: 12.5, y: 6.5 }
         ];
         var ROOM_SPOTS_BOARD = [];
         /* os três personagens móveis: passeiam pelo mapa inteiro
@@ -4597,7 +4536,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (coinId === "bitcoin") return q.usd == null ? "—" : "$" + Math.round(q.usd).toLocaleString("en-US");
           return q.brl == null ? "—" : "R$ " + Number(q.brl).toFixed(2).replace(".", ",");
         }
-        /* ---------- estados de tile e grade de colisão (50×36) ----------
+        /* ---------- estados de tile e grade de colisão (30×15) ----------
            Cada tile tem um ESTADO (spec de comportamento, seção 5):
              0 = bloqueado (móvel sólido, água, morador, fora do piso);
              1 = aberto (chão livre, tapete, cobertura);
@@ -4757,19 +4696,30 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function roomEntUpdate(e, dt) {
           e.moving = false;
           if (e.sit >= 0) { e.x = e.gx + 0.5; e.y = e.gy + 0.5; return; }
-          if (!e.stepping && e.path && e.path.length) roomEntStartStep(e);
-          if (e.stepping) {
-            e.stepP += dt * 1000 / (e.stepMs || ROOM_STEP_MS);   /* v64 · pets andam devagar e montaria anda mais rápido: passo próprio por entidade */
+          /* v65 · ANDAR FLUIDO igual ao Harcal Online: o deslize entre
+             tiles é LINEAR (velocidade constante, sem o para-e-arranca
+             do smoothstep) e o tempo que sobra de um passo já entra no
+             passo seguinte NO MESMO frame — o personagem desliza de
+             tile em tile sem tranco, num movimento contínuo sobre a
+             grade (a lógica de grade/colisão continua a mesma) */
+          var remain = dt, guard = 0;
+          while (remain > 0 && guard++ < 4) {
+            if (!e.stepping && e.path && e.path.length) roomEntStartStep(e);
+            if (!e.stepping) break;
+            var stepDur = (e.stepMs || ROOM_STEP_MS) / 1000;   /* passo próprio por entidade (pets devagar, montaria rápida) */
+            var adv = Math.min(remain, (1 - e.stepP) * stepDur);
+            e.stepP += adv / stepDur;
+            remain -= adv;
             if (e.stepP >= 1) {
               e.x = e.toX; e.y = e.toY; e.gx = e.toGX; e.gy = e.toGY; e.stepping = false;
               if ((!e.path || !e.path.length) && e.onArrive) e.onArrive(e);
             } else {
-              var t = e.stepP, s = t * t * (3 - 2 * t);   /* deslize suave (smoothstep) dentro do passo de 500 ms */
-              e.x = e.fromX + (e.toX - e.fromX) * s;
-              e.y = e.fromY + (e.toY - e.fromY) * s;
+              e.x = e.fromX + (e.toX - e.fromX) * e.stepP;   /* linear: velocidade constante, sem tranco */
+              e.y = e.fromY + (e.toY - e.fromY) * e.stepP;
             }
             e.moving = true;
-            e.phase += dt * 7;
+            e.phase += adv * 7;
+            if (remain <= 0.0001) break;
           }
         }
         /* ---------- personagens que andam: destino, pausa e conversa ----------
@@ -4795,8 +4745,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
         }
         /* ---------- v64 · PETS, MONTARIAS E EFEITOS ----------
-           PETS: os 14 animais do kit passeiam DEVAGAR pela sala e
-           pela área externa, mudos (nenhum balão), com o ciclo de
+           PETS: SÓ 3 animais passeiam DEVAGAR pela sala e pela
+           área externa (pedido do Igor na v65), mudos (nenhum balão), com o ciclo de
            andar deles (andando1/andando2): cada um tem uma casa
            (tile) e um raio — escolhe um tile livre perto, anda até
            lá pelo A*, descansa uns segundos e repete. Não bloqueiam
@@ -4811,20 +4761,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            EFEITOS: fx_portal fixo no tile da porta/spawn; corações e
            auras aparecem de vez em quando sobre alguns moradores. */
         var ROOM_PET_DEFS = [
-          { id: "cachorro_caramelo", label: "Cachorro caramelo", hx: 24, hy: 20, r: 4 },
-          { id: "gato_preto", label: "Gato preto", hx: 6, hy: 9, r: 3 },
-          { id: "gato_laranja", label: "Gato laranja", hx: 8, hy: 29, r: 3 },
-          { id: "cachorro_preto", label: "Cachorro preto", hx: 30, hy: 10, r: 3 },
-          { id: "coelho_branco", label: "Coelho branco", hx: 38, hy: 20, r: 4 },
-          { id: "coelho_rosa", label: "Coelho rosa", hx: 19, hy: 17, r: 3 },
-          { id: "coruja", label: "Coruja", hx: 12, hy: 20, r: 3 },
-          { id: "dragao_verde", label: "Dragãozinho verde", hx: 47, hy: 33, r: 3 },
-          { id: "gato_cinza", label: "Gato cinza", hx: 42, hy: 13, r: 3 },
-          { id: "hamster", label: "Hamster", hx: 16, hy: 21, r: 2 },
-          { id: "papagaio", label: "Papagaio", hx: 36, hy: 17, r: 3 },
-          { id: "pato", label: "Pato", hx: 46, hy: 23, r: 3 },
-          { id: "pinguim", label: "Pinguim", hx: 39, hy: 31, r: 3 },
-          { id: "tartaruga", label: "Tartaruga", hx: 48, hy: 21, r: 2 }
+          /* v65 · SÓ 3 pets passeando (pedido do Igor): um no lounge,
+             um na grama do lago e um no deck da piscina */
+          { id: "gato_preto", label: "Gato preto", hx: 13, hy: 11, r: 3 },
+          { id: "coelho_branco", label: "Coelho branco", hx: 9, hy: 12, r: 2 },
+          { id: "cachorro_caramelo", label: "Cachorro caramelo", hx: 22, hy: 13, r: 3 }
         ];
         var roomPets = [];
         function roomPetPick(p) {
@@ -4861,13 +4802,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomHits.push({ x: pt.x - 26, y: pt.y - 56, w: 52, h: 58, title: p.def.label, text: "pet da sala, passeando tranquilo" });
         }
         var ROOM_MOUNT_DEFS = [
-          { id: "cavalo_marrom", label: "Cavalo marrom", hx: 38, hy: 18 },
-          { id: "cavalo_branco", label: "Cavalo branco", hx: 44, hy: 33 },
-          { id: "camelo", label: "Camelo", hx: 47, hy: 28 },
-          { id: "dino", label: "Dinossauro", hx: 39, hy: 21 },
-          { id: "elefante", label: "Elefante", hx: 40, hy: 25 },
-          { id: "unicornio", label: "Unicórnio", hx: 43, hy: 19 },
-          { id: "urso_polar", label: "Urso polar", hx: 35, hy: 27 }
+          { id: "cavalo_marrom", label: "Cavalo marrom", hx: 28, hy: 14 },
+          { id: "cavalo_branco", label: "Cavalo branco", hx: 1, hy: 13 },
+          { id: "camelo", label: "Camelo", hx: 16, hy: 14 },
+          { id: "dino", label: "Dinossauro", hx: 26, hy: 14 },
+          { id: "elefante", label: "Elefante", hx: 8, hy: 14 },
+          { id: "unicornio", label: "Unicórnio", hx: 21, hy: 14 },
+          { id: "urso_polar", label: "Urso polar", hx: 13, hy: 13 }
         ];
         var roomMounts = [];
         function roomDrawMountSprite(x, y, defId, dir, moving, phase) {
@@ -4887,7 +4828,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var pt = roomDrawMountSprite(m.x, m.y, m.def.id, m.dir, false, 0);
           roomHits.push({ x: pt.x - 54, y: pt.y - 108, w: 108, h: 110, mount: m, title: m.def.label, text: mp.me ? "clique para montar e passear pela área externa" : "montaria da área externa — entre com um personagem para montar" });
         }
-        /* ---------- camada estática pré-renderizada (2816×1560) ----------
+        /* ---------- camada estática pré-renderizada (1600×960) ----------
            Chão de losangos por zona, tapetes/plataformas/caminhos e
            as paredes do fundo são desenhados UMA vez num canvas fora
            da tela e copiados a cada frame (a câmera recorta a vista);
@@ -5027,6 +4968,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomCam.x = wx - vx / roomCam.zoom;
           roomCam.y = wy - vy / roomCam.zoom;
           roomClampCam();
+          var rsZoomEl = document.getElementById("rsZoom");   /* v65 · o controle de zoom das configurações acompanha qualquer zoom (rodinha, pinça, controle) */
+          if (rsZoomEl) rsZoomEl.value = String(Math.round(roomCam.zoom * 100));
           if (roomStatic) roomDraw();
         }
         /* ---------- velas da Binance (BTC/USDC, 1 minuto, ao vivo) ----------
@@ -5730,58 +5673,47 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           lastWrite: 0, lastPosKey: "", hbTimer: null, pruneTimer: null,
           keys: {}, started: false, authHooked: false, wired: false,
           floodTimes: [], mutedUntil: 0,
-          joy: { id: null, svx: 0, svy: 0 }
+          joy: { id: null, svx: 0, svy: 0, ox: 0, oy: 0 }
         };
-        /* ---------- joystick virtual (celular) ----------
-           No celular NÃO se anda tocando no chão: quem entrou na
-           sala ganha um joystick no canto inferior esquerdo da cena
-           (como no Harcal). Ele devolve a direção em coordenadas de
-           TELA, quantizada em 8 sentidos, e o mpUpdateMe a trata
-           igual às teclas. Clique para andar é só do PC (mouse). */
+        /* ---------- joystick virtual FLUTUANTE (celular) ----------
+           v65 · igual ao Harcal Online: NÃO há mais joystick fixo
+           no canto — ele APARECE onde o jogador toca na sala e some
+           quando o dedo sai da tela. Tocar e arrastar em qualquer
+           ponto da cena ancora a base naquele ponto; arrastar além
+           da zona morta devolve a direção em 8 sentidos (coordenadas
+           de TELA), que o mpUpdateMe trata igual às teclas. Andar
+           clicando no chão continua sendo só do PC (mouse). */
         function mpJoyKnob(dx, dy) {
           var k = document.getElementById("roomJoyKnob");
           if (k) k.style.transform = "translate(" + Math.round(dx * 30) + "px," + Math.round(dy * 30) + "px)";
         }
-        function mpSyncJoy() {
+        function mpJoyShow(cx, cy) {
           var el = document.getElementById("roomJoy");
-          if (!el) return;
-          var coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
-          el.hidden = !(mp.me && coarse);
-          if (el.hidden) { mp.joy.svx = 0; mp.joy.svy = 0; mp.joy.id = null; mpJoyKnob(0, 0); }
+          if (!el || !roomCanvas) return;
+          var r = roomCanvas.getBoundingClientRect();
+          el.style.left = Math.round(cx - r.left - 59) + "px";
+          el.style.top = Math.round(cy - r.top - 59) + "px";
+          el.hidden = false;
         }
-        function mpJoySet(e) {
+        function mpJoyHide() {
           var el = document.getElementById("roomJoy");
-          if (!el) return;
-          var r = el.getBoundingClientRect();
-          var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-          var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+          if (el) el.hidden = true;
+          mp.joy.id = null; mp.joy.svx = 0; mp.joy.svy = 0;
+          mpJoyKnob(0, 0);
+        }
+        function mpSyncJoy() { if (!mp.me) mpJoyHide(); }
+        function mpJoySet(cx, cy) {
+          var dx = (cx - mp.joy.ox) / 46, dy = (cy - mp.joy.oy) / 46;
           var m = Math.sqrt(dx * dx + dy * dy);
           if (m > 1) { dx /= m; dy /= m; m = 1; }
           mpJoyKnob(dx, dy);
-          if (m < 0.32) { mp.joy.svx = 0; mp.joy.svy = 0; return; }   /* zona morta no centro */
+          if (m < 0.3) { mp.joy.svx = 0; mp.joy.svy = 0; return; }   /* zona morta no centro */
           var sec = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
           var dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
           var d = dirs[((sec % 8) + 8) % 8];
           mp.joy.svx = d[0]; mp.joy.svy = d[1];
         }
-        function mpJoyWire() {
-          var el = document.getElementById("roomJoy");
-          if (!el || el._wired) return;
-          el._wired = true;
-          el.addEventListener("pointerdown", function (e) {
-            e.preventDefault();
-            mp.joy.id = e.pointerId;
-            if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch (err) {} }
-            mpJoySet(e);
-          });
-          el.addEventListener("pointermove", function (e) { if (mp.joy.id === e.pointerId) mpJoySet(e); });
-          function end(e) {
-            if (mp.joy.id !== e.pointerId) return;
-            mp.joy.id = null; mp.joy.svx = 0; mp.joy.svy = 0; mpJoyKnob(0, 0);
-          }
-          el.addEventListener("pointerup", end);
-          el.addEventListener("pointercancel", end);
-        }
+        function mpJoyWire() { /* v65 · o joystick nasce dos toques no canvas (roomPointerDown/Move/Up) — nada para ligar aqui */ }
         /* clique com o mouse no chão (só PC): A* até o tile clicado
            — se for um assento, o caminho termina nele e o
            personagem senta ao chegar (onArrive cuida disso) */
@@ -5850,7 +5782,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           /* v64 · montaria: sair da área externa desmonta (a montaria
              volta para o lugar dela); caminho até a montaria que
              invalidou no meio cancela a intenção de montar */
-          if (me.mount && (me.gx < 34 || me.gy < 16)) mpDismount(true);
+          if (me.mount) { var mfk = roomFloorKey(me.gx, me.gy); if (me.gy < 5 || mfk === "tile_chao_madeira" || mfk === "quarto_tile_cinza") mpDismount(true); }   /* v65 · montaria é só da área externa: escritório, bar e lounge desmontam */
           if (me.pendingMount && !me.stepping && (!me.path || !me.path.length)) me.pendingMount = null;
           mpWritePresence(false);
         }
@@ -5894,6 +5826,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (!mp.me) return;
           var targetW = ROOM_VH > ROOM_VW ? 470 : 720;   /* retrato (celular) enquadra mais perto; paisagem (PC) mostra mais sala */
           roomCam.zoom = Math.max(0.8, Math.min(2.6, ROOM_VW / targetW));
+          if (roomCfg.zoom) roomCam.zoom = roomCfg.zoom;   /* v65 · zoom salvo nas configurações manda na entrada */
           var p = roomIso(mp.me.x, mp.me.y);
           var vw = ROOM_VW / roomCam.zoom, vh = ROOM_VH / roomCam.zoom;
           roomCam.x = p.x - vw / 2;
@@ -6101,6 +6034,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 msgs.push({ id: doc.id, uid: d.uid, name: d.name || "Visitante", text: d.text || "", ts: d.ts && typeof d.ts.toMillis === "function" ? d.ts.toMillis() : Date.now() });
               });
               msgs.reverse();
+              /* v65 · o HISTÓRICO da sala reseta a cada 1 hora:
+                 mensagem com mais de 60 minutos não aparece mais */
+              var chatCutoff = Date.now() - 3600000;
+              msgs = msgs.filter(function (m) { return m.ts >= chatCutoff; });
               mpRenderChatLog(msgs);
               var now2 = Date.now(), i, m;
               for (i = 0; i < msgs.length; i++) {
@@ -6148,6 +6085,19 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
           try {
             fbDb.collection("painelChat").add({ uid: mp.user.uid, name: mp.me.name, text: text, ts: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
+          } catch (e) {}
+          /* v65 · faxina oportunista do histórico: ao enviar, apaga
+             as mensagens com mais de 1 hora para a coleção painelChat
+             não acumular lixo (o histórico exibido já filtra por 60
+             minutos; os balões continuam de ~10 s) */
+          try {
+            var oldCutoff = firebase.firestore.Timestamp.fromMillis(Date.now() - 3600000);
+            fbDb.collection("painelChat").where("ts", "<", oldCutoff).limit(20).get().then(function (snap) {
+              if (snap.empty) return;
+              var batch = fbDb.batch();
+              snap.forEach(function (doc) { batch.delete(doc.ref); });
+              return batch.commit();
+            }).catch(function () {});
           } catch (e) {}
           /* o balão aparece na hora no próprio personagem; o
              snapshot do chat confirma para todo mundo em seguida */
@@ -6296,7 +6246,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var inp = document.createElement("input");
             inp.type = "radio"; inp.name = "charSkin"; inp.value = "dono";
             var im = document.createElement("img");
-            im.src = "assets/painel/dono_frente.png"; im.alt = "";
+            im.src = "assets/painel/dono_frente.png?v=" + SITE_VERSION; im.alt = "";
             var sp = document.createElement("span");
             sp.textContent = "Dono do site 👑";
             lab.appendChild(inp); lab.appendChild(im); lab.appendChild(sp);
@@ -6401,6 +6351,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             inp.focus();
           });
           window.addEventListener("beforeunload", function () { mpSavePos(); if (mp.user) mpLeavePresenceFor(mp.user.uid); });
+          /* v65 · SAÍDA IMEDIATA da sala: trocar de página, fechar a
+             aba ou esconder a página tira o personagem da sala NA
+             HORA (a presença é removida no ato) — nada de depender
+             do timeout de 45 s. O personagem continua salvo. */
+          window.addEventListener("pagehide", function () { mpSavePos(); if (mp.user) mpLeavePresenceFor(mp.user.uid); });
+          document.addEventListener("visibilitychange", function () { if (document.hidden && mp.user) mpLeavePresenceFor(mp.user.uid); });
           mpRenderBar(); mpSyncChatUI();
         }
         /* ---------- teclado: WASD e setas (só com o painel aberto e
@@ -6476,7 +6432,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
              imageSmoothingEnabled é desligado de novo a cada frame
              (mexer no tamanho do canvas reseta a propriedade); a
              translação da câmera entra arredondada com Math.round(). */
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const dpr = Math.min(window.devicePixelRatio || 1, roomCfg.dprCap);   /* v65 · teto do DPR = qualidade escolhida nas configurações */
           var s = roomCanvas.width / dpr / ROOM_VW, z = roomCam.zoom;
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.imageSmoothingEnabled = false;
@@ -6563,6 +6519,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (roomCanvas.setPointerCapture) { try { roomCanvas.setPointerCapture(e.pointerId); } catch (err) {} }
           if (Object.keys(roomPointers).length === 1) roomDrag = { x: p.vx, y: p.vy, moved: false };
           else { roomDrag = null; roomPinch = null; }
+          /* v65 · toque (celular) com personagem na sala = JOYSTICK
+             FLUTUANTE ancorado no ponto do toque, em qualquer lugar
+             da cena — o arrastar NÃO vira pan nem toque-para-andar */
+          if (e.pointerType !== "mouse" && mp.me && Object.keys(roomPointers).length === 1) {
+            mp.joy.id = e.pointerId; mp.joy.ox = e.clientX; mp.joy.oy = e.clientY;
+            mpJoyShow(e.clientX, e.clientY);
+            roomDrag = null;
+          }
           roomHideTip();
           roomCanvas.style.cursor = "grabbing";
         }
@@ -6572,6 +6536,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var prev = roomPointers[e.pointerId];
             var dx = p.vx - prev.vx, dy = p.vy - prev.vy;
             roomPointers[e.pointerId] = p;
+            if (mp.joy.id === e.pointerId) { mpJoySet(e.clientX, e.clientY); return; }   /* v65 · joystick flutuante ativo: o arrastar é dele */
             var ids = Object.keys(roomPointers);
             if (ids.length === 1) {
               if (roomDrag) {
@@ -6608,6 +6573,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
         }
         function roomPointerUp(e) {
+          if (mp.joy.id === e.pointerId) {   /* v65 · soltou o dedo: o joystick flutuante some e o andar para */
+            mpJoyHide();
+            delete roomPointers[e.pointerId];
+            if (!Object.keys(roomPointers).length) { roomPinch = null; roomDrag = null; if (roomCanvas) roomCanvas.style.cursor = "grab"; }
+            return;
+          }
           var p = roomViewPos(e), wasDrag = roomDrag;
           delete roomPointers[e.pointerId];
           if (!Object.keys(roomPointers).length) {
@@ -6638,12 +6609,196 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var p = roomViewPos(e);
           roomZoomAt(p.vx, p.vy, e.deltaY < 0 ? 1.12 : 0.89);
         }
+        /* ---------- v65 · CONFIGURAÇÕES DA SALA (engrenagem) ----------
+           Zoom (controle deslizante ancorado no centro da vista),
+           qualidade de renderização (baixa/média/alta = teto do DPR
+           1 / 1,5 / 2) e mostrar FPS (contador no canto da sala +
+           FPS atual no próprio painel). Tudo salvo no aparelho. */
+        function roomFpsUi() {
+          var el = document.getElementById("roomFps");
+          if (el) { el.hidden = !roomCfg.showFps; if (roomCfg.showFps) el.textContent = roomFpsNow + " FPS"; }
+          var now = document.getElementById("rsFpsNow");
+          if (now) now.textContent = roomFpsNow ? String(roomFpsNow) : "—";
+        }
+        function roomCfgWire() {
+          var gear = document.getElementById("roomGearBtn"), box = document.getElementById("roomSettings");
+          if (gear && box && !gear._wired) {
+            gear._wired = true;
+            gear.addEventListener("click", function () { box.hidden = !box.hidden; if (!box.hidden) roomFpsUi(); });
+          }
+          var zoom = document.getElementById("rsZoom");
+          if (zoom && !zoom._wired) {
+            zoom._wired = true;
+            zoom.value = String(Math.round((roomCfg.zoom || roomCam.zoom) * 100));
+            zoom.addEventListener("input", function () {
+              var target = Math.max(0.6, Math.min(2.2, (parseInt(zoom.value, 10) || 100) / 100));
+              if (roomCam.zoom > 0) roomZoomAt(ROOM_VW / 2, ROOM_VH / 2, target / roomCam.zoom);
+            });
+            zoom.addEventListener("change", function () { roomCfg.zoom = roomCam.zoom; roomCfgSave(); });
+          }
+          var qual = document.getElementById("rsQuality");
+          if (qual && !qual._wired) {
+            qual._wired = true;
+            qual.value = String(roomCfg.dprCap);
+            qual.addEventListener("change", function () {
+              roomCfg.dprCap = parseFloat(qual.value) || 2;
+              roomCfgSave();
+              roomStaticDirty = true;
+              roomResize();   /* redimensiona o canvas interno no novo DPR */
+              if (roomCtx) roomDraw();
+            });
+          }
+          var fpsT = document.getElementById("rsFpsToggle");
+          if (fpsT && !fpsT._wired) {
+            fpsT._wired = true;
+            function syncFpsBtn() { fpsT.setAttribute("aria-pressed", roomCfg.showFps ? "true" : "false"); fpsT.textContent = roomCfg.showFps ? "Ligado" : "Desligado"; }
+            syncFpsBtn();
+            fpsT.addEventListener("click", function () { roomCfg.showFps = !roomCfg.showFps; roomCfgSave(); syncFpsBtn(); roomFpsUi(); });
+          }
+          roomFpsUi();
+        }
+        /* ---------- v65 · RÁDIO DE RECIFE (só música) ----------
+           Controles NA TELA da sala: play/pausa, nome da estação e
+           volume deslizante. Estação principal: Pernambuco Rádio
+           Web (frevo, forró e música pernambucana o dia todo);
+           reserva musical: Rádio Clube FM 99.1 do Recife — se a
+           principal falhar (erro ou travar), a reserva entra
+           sozinha. Sem autoplay: começa pausada e só toca quando o
+           jogador aperta o play (o navegador exige o gesto). */
+        var ROOM_RADIO_STATIONS = [
+          { name: "Pernambuco Rádio Web", url: "https://stm3.conectastreaming.com:6874/stream" },
+          { name: "Rádio Clube FM 99.1 · Recife", url: "https://radio.saopaulo01.com.br/8016/stream" }
+        ];
+        var roomRadio = { audio: null, idx: 0, wantPlay: false, stallTimer: null };
+        function roomRadioUi(stateText) {
+          var name = document.getElementById("roomRadioName"), st = document.getElementById("roomRadioState"), icon = document.getElementById("roomRadioIcon");
+          if (name) name.textContent = ROOM_RADIO_STATIONS[roomRadio.idx].name;
+          if (st && stateText) st.textContent = stateText;
+          if (icon) icon.innerHTML = roomRadio.wantPlay ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4.5v15l13-7.5z"/>';
+        }
+        function roomRadioFail() {
+          if (!roomRadio.wantPlay) return;
+          if (roomRadio.idx < ROOM_RADIO_STATIONS.length - 1) {
+            roomRadio.idx++;
+            roomRadioUi("a principal falhou — trocando para a reserva…");
+            roomRadioStart();
+          } else {
+            roomRadio.wantPlay = false;
+            roomRadioUi("não foi possível tocar agora — toque para tentar de novo");
+          }
+        }
+        function roomRadioStart() {
+          var a = roomRadio.audio;
+          if (!a) return;
+          if (roomRadio.stallTimer) { clearTimeout(roomRadio.stallTimer); roomRadio.stallTimer = null; }
+          roomRadio.stallTimer = setTimeout(function () { if (roomRadio.wantPlay && a.readyState < 3) roomRadioFail(); }, 9000);   /* travou sem tocar: cai para a reserva */
+          a.src = ROOM_RADIO_STATIONS[roomRadio.idx].url;
+          var pr = a.play();
+          if (pr && pr.catch) pr.catch(function () { roomRadioFail(); });
+          roomRadioUi("conectando…");
+        }
+        function roomRadioWire() {
+          var btn = document.getElementById("roomRadioBtn"), vol = document.getElementById("roomRadioVol");
+          if (vol && !vol._wired) {
+            vol._wired = true;
+            vol.value = String(Math.round(roomCfg.vol * 100));
+            vol.addEventListener("input", function () {
+              roomCfg.vol = (parseInt(vol.value, 10) || 0) / 100;
+              if (roomRadio.audio) roomRadio.audio.volume = roomCfg.vol;
+              roomCfgSave();
+            });
+          }
+          if (!btn || btn._wired) return;
+          btn._wired = true;
+          btn.addEventListener("click", function () {
+            if (!roomRadio.audio) {
+              roomRadio.audio = new Audio();
+              roomRadio.audio.preload = "none";
+              roomRadio.audio.volume = roomCfg.vol;
+              roomRadio.audio.addEventListener("playing", function () { if (roomRadio.stallTimer) { clearTimeout(roomRadio.stallTimer); roomRadio.stallTimer = null; } roomRadioUi("tocando agora · só música de Pernambuco"); });
+              roomRadio.audio.addEventListener("error", function () { roomRadioFail(); });
+            }
+            if (roomRadio.wantPlay) {
+              roomRadio.wantPlay = false;
+              roomRadio.audio.pause();
+              if (roomRadio.stallTimer) { clearTimeout(roomRadio.stallTimer); roomRadio.stallTimer = null; }
+              roomRadioUi("pausada · toque para ouvir");
+            } else {
+              roomRadio.wantPlay = true;
+              roomRadioStart();
+            }
+          });
+          roomRadioUi("frevo e forró · toque para ouvir");
+        }
+        /* ---------- v65 · ATUALIZAÇÃO DA SALA: TODO MUNDO CAI ----------
+           Regra do Igor: saiu versão nova do site, quem está online
+           na sala CAI — a presença (painelPresence) é removida e a
+           sessão da sala se encerra para todos — e a página recarrega
+           puxando as sprites NOVAS (as URLs levam ?v=SITE_VERSION,
+           então nada vem do cache velho). O PERSONAGEM continua
+           salvo (painelChars) e o login do Google NÃO é desfeito:
+           a pessoa só entra na sala de novo, e o personagem volta na
+           posição salva (validada na grade). Cada cliente vigia o
+           version.json por conta própria (30 s, foco e visibilidade),
+           então todos caem quase juntos. */
+        var roomUpdDropped = false, roomUpdTimer = null;
+        function roomFetchSiteVersion(done) {
+          if (!window.fetch) { done(0); return; }
+          function attempt(urls) {
+            if (!urls.length) { done(0); return; }
+            var ctrl = window.AbortController ? new AbortController() : null;
+            var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 4000) : null;
+            fetch(urls[0], { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+              .then(function (res) { if (timer) clearTimeout(timer); if (!res.ok) throw new Error("http"); return res.json(); })
+              .then(function (data) { done(parseInt(data && data.version, 10) || 0); })
+              .catch(function () { if (timer) clearTimeout(timer); attempt(urls.slice(1)); });
+          }
+          attempt(["version.json", "assets/version.json"]);
+        }
+        function roomDropForUpdate(newVer) {
+          if (roomUpdDropped) return;
+          roomUpdDropped = true;
+          if (roomUpdTimer) { clearInterval(roomUpdTimer); roomUpdTimer = null; }
+          try { mpChatNotice("Nova versão da sala publicada: todo mundo sai agora e a página recarrega com as sprites novas. Seu personagem continua salvo — é só entrar na sala de novo."); } catch (e) {}
+          try { mpStop(); } catch (e) {}   /* mpStop salva a posição e REMOVE a presença: a sessão da sala acabou */
+          var jobs = [];
+          try {
+            if (window.caches && caches.keys) jobs.push(caches.keys().then(function (keys) { return Promise.all(keys.map(function (k) { return caches.delete(k); })); }).catch(function () {}));
+          } catch (e) {}
+          try {
+            if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function (regs) { return Promise.all(regs.map(function (r) { return r.unregister(); })); }).catch(function () {}));
+          } catch (e) {}
+          function go() {
+            try {
+              var target = new URL(window.location.href);
+              target.searchParams.set("v", String(newVer));
+              target.searchParams.set("upd", String(Date.now()));
+              window.location.replace(target.toString());
+            } catch (e) { window.location.reload(); }
+          }
+          var raced = Promise.race([Promise.all(jobs).catch(function () {}), new Promise(function (res) { setTimeout(res, 1100); })]);
+          raced.then(function () { setTimeout(go, 500); });   /* meio segundo para o aviso aparecer no chat */
+          setTimeout(go, 4000);   /* trava de segurança: recarrega mesmo se algo travar */
+        }
+        function roomCheckSiteVersion() {
+          if (roomUpdDropped || !mp.started) return;
+          roomFetchSiteVersion(function (serverVer) {
+            if (serverVer && serverVer > SITE_VERSION) roomDropForUpdate(serverVer);
+          });
+        }
+        function roomVersionWire() {
+          if (roomUpdTimer) return;
+          roomUpdTimer = setInterval(roomCheckSiteVersion, 30000);
+          window.addEventListener("focus", roomCheckSiteVersion);
+          document.addEventListener("visibilitychange", function () { if (!document.hidden) roomCheckSiteVersion(); });
+          setTimeout(roomCheckSiteVersion, 5000);
+        }
         /* ---------- montagem, tamanho (retina) e laço de animação ---------- */
         function roomResize() {
           if (!roomCanvas) return;
           var w = roomCanvas.clientWidth, h = roomCanvas.clientHeight;
           if (!w || !h) return;
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const dpr = Math.min(window.devicePixelRatio || 1, roomCfg.dprCap);   /* v65 · qualidade das configurações */
           roomCanvas.width = Math.round(w * dpr);
           roomCanvas.height = Math.round(h * dpr);
           /* a vista lógica acompanha a proporção REAL do canvas:
@@ -6675,7 +6830,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomEnts = [];
           roomOverEnts = [];
           ROOM_FURNITURE.forEach(function (f) {
-            var ent = { kind: "item", item: f, y: (f.gx + f.w - 1) + (f.gy + f.h - 1) + 0.4 };
+            var ent = { kind: "item", item: f, y: (f.gx + f.w - 1) + (f.gy + f.h - 1) + 0.4 + (f.yBoost || 0) };   /* yBoost: peça SOBRE outra (o troféu em cima do palco) */
             if (f.over) roomOverEnts.push(ent); else roomEnts.push(ent);
           });
           ROOM_NPCS.forEach(function (n) { roomEnts.push({ kind: "npc", npc: n, y: n.x + n.y }); });
@@ -6707,6 +6862,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           window.addEventListener("keydown", mpKeyDown);
           window.addEventListener("keyup", mpKeyUp);
           mpWireUI();
+          roomCfgWire();      /* v65 · engrenagem de configurações */
+          roomRadioWire();    /* v65 · rádio de Recife na tela da sala */
+          roomVersionWire();  /* v65 · vigia de versão da sala (todo mundo cai na atualização) */
           roomCanvas.style.cursor = "grab";
           window.addEventListener("resize", roomResize);
           window.addEventListener("orientationchange", roomResize);   /* girar o celular recalcula a resolução proporcional */
@@ -6726,6 +6884,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (!roomLastTs) roomLastTs = ts;
             var dt = Math.min(0.05, (ts - roomLastTs) / 1000); roomLastTs = ts;
             roomTime += dt;
+            roomFpsAcc += dt; roomFpsFrames++;   /* v65 · medidor de FPS das configurações */
+            if (roomFpsAcc >= 0.25) { roomFpsNow = Math.round(roomFpsFrames / roomFpsAcc); roomFpsAcc = 0; roomFpsFrames = 0; roomFpsUi(); }
             for (var i = 0; i < roomWalkers.length; i++) { try { roomUpdateWalker(roomWalkers[i], dt); } catch (e1) {} }
             for (var pi = 0; pi < roomPets.length; pi++) { try { roomUpdatePet(roomPets[pi], dt); } catch (e7) {} }
             try { mpUpdateMe(dt); } catch (e4) {}
