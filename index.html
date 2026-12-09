@@ -22,16 +22,21 @@
          por carregamento — sem loop infinito (o parâmetro r=1 marca que o
          reload forçado já aconteceu).
          SITE_VERSION é a versão DO SITE, independente da versão do jogo:
-         o GAME_VERSION do Harcal Stone (script principal, hoje 18) controla
-         o logout do jogo ao atualizar (users/{uid}.gameVer no login, e o
-         vigia ao vivo de 30s para quem já está logado, que lê o campo
-         "gameVersion" do mesmo version.json) e NÃO entra nesta comparação. Antes os dois números eram o mesmo, e uma
-         atualização só do site (sem mexer no jogo) não subia o version.json —
-         o navegador nunca percebia a página nova e ficava com o HTML antigo.
+         o GAME_VERSION do Harcal Stone (script principal) NÃO entra nesta
+         comparação — ele é vigiado à parte pelo script principal (a
+         checagem do users/{uid}.gameVer no login e o vigia ao vivo de 30s
+         para quem já está logado, que lê o campo "gameVersion" do mesmo
+         version.json). Desde a v46, atualização NUNCA desloga: detectada
+         uma versão nova, a página só recarrega no mesmo lugar (com o ?v=
+         daqui ou o ?updmsg= do vigia) e o jogador volta conectado, na
+         mesma conta e onde o personagem parou. Antes os dois números
+         eram o mesmo, e uma atualização só do site (sem mexer no jogo)
+         não subia o version.json — o navegador nunca percebia a página
+         nova e ficava com o HTML antigo.
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 45;
+      var SITE_VERSION = 46;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -40,7 +45,7 @@
           navigated = true;
           window.location.replace(url);
         }
-        function cleanAndReload(serverVer) {
+        function cleanAndReload(serverVer, serverGameVer) {
           var jobs = [];
           try {
             if (window.caches && caches.keys) {
@@ -60,6 +65,10 @@
           try { target = new URL(window.location.href); } catch (e) { return; }
           var curV = target.searchParams.get("v");
           function finish() {
+            /* v46: marca a URL com ?updmsg=<gameVersion> — depois do
+               reload, o script principal mostra só um toast discreto de
+               "jogo atualizado" (o jogador volta conectado, sem login) */
+            if (serverGameVer && !isNaN(serverGameVer)) target.searchParams.set("updmsg", String(serverGameVer));
             if (String(serverVer) !== curV) {
               /* primeira ida: mesma URL com ?v=<versão nova> */
               target.searchParams.set("v", String(serverVer));
@@ -79,7 +88,7 @@
         }
         function checkData(data) {
           var serverVer = data ? parseInt(data.version, 10) : NaN;
-          if (serverVer && serverVer > PAGE_VERSION) cleanAndReload(serverVer);
+          if (serverVer && serverVer > PAGE_VERSION) cleanAndReload(serverVer, data ? parseInt(data.gameVersion, 10) : NaN);
         }
         function tryFetch(urls) {
           if (!urls.length || !window.fetch) return;
@@ -336,29 +345,10 @@
         max-width: min(92vw, 480px); text-align: center;
       }
       .auth-toast[hidden] { display: none; }
-      /* ---------- aviso de atualização com o jogo aberto ----------
-         Tela cheia mostrada pelo vigia de versão ao vivo (script
-         principal) quando uma atualização do jogo é publicada com o
-         jogador já logado: ele é desconectado na hora e a página
-         recarrega na versão nova. Fica por cima de tudo (inclusive das
-         telas de jogo) até o reload acontecer. */
-      .live-update-overlay {
-        position: fixed; inset: 0; z-index: 400;
-        background: rgba(5, 10, 7, .78);
-        display: flex; align-items: center; justify-content: center;
-        padding: 22px;
-      }
-      .live-update-overlay[hidden] { display: none; }
-      .live-update-card {
-        background: var(--surface); color: var(--ink);
-        border: 1px solid var(--line); border-radius: 16px;
-        box-shadow: var(--shadow);
-        max-width: min(92vw, 440px); width: 100%;
-        padding: 26px 24px; text-align: center;
-      }
-      .live-update-card b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 8px; }
-      .live-update-card p { margin: 0 0 10px; font-size: 15.5px; color: var(--ink-soft); line-height: 1.5; }
-      .live-update-card .live-update-spin { margin: 4px 0 0; font-family: "JetBrains Mono", monospace; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; color: var(--accent-strong); }
+      /* v46: o aviso de atualização com o jogo aberto NÃO é mais uma
+         tela cheia bloqueante — o vigia só recarrega a página (sem
+         deslogar) e, ao voltar, um toast discreto (.auth-toast) avisa
+         que o jogo foi atualizado. */
       @media (max-width: 700px) {
         .auth-login .auth-login-txt { display: none; }
         .auth-login { padding: 10px 12px; }
@@ -3638,14 +3628,6 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
 
     <div class="auth-toast" id="authToast" hidden role="status"></div>
 
-    <div class="live-update-overlay" id="liveUpdateOverlay" hidden role="alertdialog" aria-live="assertive" aria-label="Nova atualização disponível">
-      <div class="live-update-card">
-        <b>Nova atualização disponível</b>
-        <p>Nova atualização disponível — você foi desconectado para carregar a nova versão.</p>
-        <p class="live-update-spin">RECARREGANDO…</p>
-      </div>
-    </div>
-
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -3906,26 +3888,33 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         /* ---------- conta Google + pontos salvos (Firebase) ---------- */
         var fbAuth = null, fbDb = null, fbUser = null, fbLoaded = false, fbLastBonus = 0;
         var BONUS_MS = 60 * 60 * 1000;
-        /* ---------- versão do jogo: a cada atualização, o login cai para todos ----------
+        /* ---------- versão do jogo: atualização SEM deslogar (v46) ----------
            REGRA DO PROJETO: sempre que uma atualização do jogo for publicada
            (sprites novas, itens, mapas, sistemas), SOME +1 em GAME_VERSION.
-           Quem estiver logado com a versão antiga é deslogado sozinho ao abrir
-           o site e precisa entrar de novo — assim ninguém fica preso na versão
-           velha e todo mundo carrega as sprites e os conteúdos novos. A versão
-           que cada conta já viu fica salva no documento dela (users/{uid}.gameVer).
+           Desde a v46, NINGUÉM é deslogado por atualização: a sessão do
+           Firebase persiste no navegador, então quem estiver na versão
+           antiga só tem a página RECARREGADA no mesmo lugar (cache-buster
+           ?v= + ?updmsg=) e volta direto para dentro do jogo, conectado
+           com a mesma conta Google e com o personagem onde parou
+           (minaGame.pos) — sem tela de login e sem aviso bloqueando. A
+           versão que cada conta já viu fica salva no documento dela
+           (users/{uid}.gameVer) e passa a ser atualizada EM SILÊNCIO no
+           login. Só uma sessão expirada de verdade (sem login/token
+           inválido) mostra o botão de entrar, como sempre.
            GAME_VERSION é só do jogo e NÃO tem relação com a versão do site:
            o verificador de cache no <head> compara o version.json com o
            SITE_VERSION (PAGE_VERSION), que é um número próprio do site e sobe
            a cada publicação, com ou sem atualização do jogo.
-           Além da checagem no login, o vigia ao vivo logo abaixo
+           Além da checagem silenciosa no login, o vigia ao vivo logo abaixo
            (checkLiveGameVersion) busca o version.json a cada 30 segundos —
            e ao voltar o foco/visibilidade da aba — ENQUANTO o jogador está
            logado; se o gameVersion publicado for maior que o GAME_VERSION
-           carregado, ele desconecta na hora e recarrega a página, para
-           quem já está dentro do jogo também cair na atualização. Por isso
-           o version.json precisa trazer {"version": SITE_VERSION,
-           "gameVersion": GAME_VERSION} nas duas cópias (raiz e assets/). */
-        var GAME_VERSION = 37;
+           carregado, ele salva a posição do personagem e recarrega a
+           página na hora (sem signOut), para quem já está dentro do jogo
+           também cair na atualização. Por isso o version.json precisa
+           trazer {"version": SITE_VERSION, "gameVersion": GAME_VERSION}
+           nas duas cópias (raiz e assets/). */
+        var GAME_VERSION = 38;
         /* ---------- v26: NENHUMA imagem dos pacotes ui-rpg/pack2 entra
            embutida no HTML ----------
            A exportação para o GitHub embute (base64) todo caminho de
@@ -3965,17 +3954,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyUiRpg);
         else applyUiRpg();
-        var UPDATE_KICK_MSG = "O jogo foi atualizado! Você saiu da conta para carregar as novas sprites e novidades — toque em “Entrar com Google” para jogar a versão nova.";
-        var LIVE_UPDATE_MSG = "Nova atualização disponível — você foi desconectado para carregar a nova versão";
-        var pendingUpdateMsg = "";
-        var justLoggedInAt = 0;
-        function isFreshLogin(user) {
-          if (justLoggedInAt && Date.now() - justLoggedInAt < 10 * 60 * 1000) return true;
-          try {
-            var t = user && user.metadata && user.metadata.lastSignInTime ? new Date(user.metadata.lastSignInTime).getTime() : 0;
-            return !!t && Date.now() - t < 2 * 60 * 1000;
-          } catch (e) { return false; }
-        }
+        /* v46 · atualização sem deslogar: detectada uma versão nova, o
+           vigia só recarrega a página com ?updmsg=<gameVersion> na URL;
+           ao voltar — já conectado com a mesma conta — aparece só este
+           toast discreto, e o personagem reaparece onde parou
+           (minaGame.pos). Nada de signOut, tela bloqueando ou botão de
+           login por causa de atualização. */
+        var UPDATED_TOAST_MSG = "Jogo atualizado para a nova versão — você continua conectado, no mesmo lugar.";
+        var LIVE_UPDATE_MSG = "Nova atualização do jogo — recarregando para a nova versão…";
         function showGateUpdateNote(text) {
           var el = document.getElementById("gateUpdateNote");
           if (el) { el.textContent = text || ""; el.hidden = !text; }
@@ -4022,6 +4008,20 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           if (authToastTimer) clearTimeout(authToastTimer);
           authToastTimer = setTimeout(function () { authToast.hidden = true; }, 4500);
         }
+        /* v46 · toast pós-atualização: o recarregamento por versão nova
+           (do vigia ao vivo ou do verificador de cache no <head>) marca
+           a URL com ?updmsg=<gameVersion>; ao voltar já conectado, este
+           aviso rápido e discreto é tudo que aparece — e a marca sai da
+           URL para não repetir a cada abertura. */
+        try {
+          var updParams = new URLSearchParams(window.location.search);
+          if (updParams.get("updmsg")) {
+            showAuthToast(UPDATED_TOAST_MSG);
+            updParams.delete("updmsg");
+            var updQs = updParams.toString();
+            window.history.replaceState(null, "", window.location.pathname + (updQs ? "?" + updQs : "") + window.location.hash);
+          }
+        } catch (e) {}
         try {
           if (typeof firebase !== "undefined") {
             firebase.initializeApp({
@@ -4155,7 +4155,6 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           setAuthMsg("");
           var provider = new firebase.auth.GoogleAuthProvider();
           fbAuth.signInWithPopup(provider).then(function () {
-            justLoggedInAt = Date.now();
             showAuthToast("Login feito com o Google! Seus pontos do jogo ficam salvos na sua conta.");
           }).catch(function (err) {
             if (err && err.code === "auth/popup-closed-by-user") {
@@ -4196,25 +4195,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             fbUser = user || null;
             fbLoaded = false;
             if (typeof markAuthResolved === "function") markAuthResolved();
-            setAuthMsg(pendingUpdateMsg);
-            if (!user && pendingUpdateMsg) {
-              showAuthToast(pendingUpdateMsg);
-              showGateUpdateNote(pendingUpdateMsg);
-              pendingUpdateMsg = "";
-            }
             renderAccount();
             if (user) {
               var ref = userRef();
               ref.get().then(function (snap) {
                 var d = snap.exists ? (snap.data() || {}) : null;
                 var seenVer = d && typeof d.gameVer === "number" ? d.gameVer : 0;
-                if (seenVer !== GAME_VERSION && !isFreshLogin(user)) {
-                  /* Saiu atualização nova: derruba o login para a pessoa entrar
-                     de novo já na versão atual, com as sprites novas. */
-                  pendingUpdateMsg = UPDATE_KICK_MSG;
-                  fbAuth.signOut().catch(function () {});
-                  return;
-                }
+                /* v46: versão nova NÃO desloga mais — a conta segue
+                   conectada e o gameVer dela é atualizado em silêncio
+                   logo abaixo; quem está numa página antiga é trazido
+                   para a nova pelo vigia ao vivo (só recarrega a página,
+                   sem signOut) e pelo verificador de cache do <head> */
                 if (d) {
                   gBalance = typeof d.points === "number" ? Math.floor(d.points) : 1000;
                   fbLastBonus = d.lastBonusAt && typeof d.lastBonusAt.toMillis === "function" ? d.lastBonusAt.toMillis() : 0;
@@ -4265,22 +4256,20 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            "no-store") a cada 30 segundos e também quando a aba/janela
            volta ao foco ou fica visível de novo. Se o "gameVersion"
            publicado for MAIOR que o GAME_VERSION carregado nesta página,
-           o jogador é desconectado NA HORA (signOut do Firebase), vê o
-           aviso de atualização e a página recarrega já na versão nova.
+           a página recarrega NA HORA já na versão nova — v46: SEM
+           deslogar. Antes do reload, a posição do personagem é salva
+           (savePosNow); a sessão do Firebase persiste no navegador, então
+           o jogador volta conectado com a mesma conta, dentro do jogo e
+           onde o personagem parou, vendo só um toast discreto de "jogo
+           atualizado" (via ?updmsg= na URL do reload).
            Cada cliente verifica por conta própria, então todos os on-line
            caem em até ~30 segundos depois da publicação.
            SEGURANÇA: só age quando o fetch DÁ CERTO e traz um gameVersion
            maior. Erro de rede, timeout, HTTP de erro ou JSON inválido NÃO
-           deslogam ninguém — a tentativa é simplesmente ignorada e a
+           recarregam ninguém — a tentativa é simplesmente ignorada e a
            próxima checagem tenta de novo. Sem login, nem busca faz. */
-        var liveKickInProgress = false;
+        var liveUpdateInProgress = false;
         var liveVersionTimer = null;
-        function showLiveUpdateOverlay() {
-          var ov = document.getElementById("liveUpdateOverlay");
-          if (ov) ov.hidden = false;
-          showGateUpdateNote(LIVE_UPDATE_MSG);
-          showAuthToast(LIVE_UPDATE_MSG);
-        }
         function cleanCachesForUpdate() {
           var jobs = [];
           try {
@@ -4299,42 +4288,39 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           } catch (e) {}
           return Promise.all(jobs).catch(function () {});
         }
-        function reloadForUpdate(publishedSiteVer) {
+        function reloadForUpdate(publishedSiteVer, publishedGameVer) {
           var target;
           try { target = new URL(window.location.href); } catch (e) { window.location.reload(); return; }
           if (publishedSiteVer) target.searchParams.set("v", String(publishedSiteVer));
           /* carimbo único: garante o reload mesmo se a URL já tiver o ?v= novo */
           target.searchParams.set("upd", String(Date.now()));
+          /* ?updmsg= marca o retorno: depois do reload, um toast discreto
+             avisa que o jogo foi atualizado (sem tela bloqueando) */
+          if (publishedGameVer) target.searchParams.set("updmsg", String(publishedGameVer));
           window.location.replace(target.toString());
         }
-        function forceLiveUpdateKick(publishedSiteVer) {
-          if (liveKickInProgress) return;
-          liveKickInProgress = true;
+        function forceLiveUpdateReload(publishedSiteVer, publishedGameVer) {
+          if (liveUpdateInProgress) return;
+          liveUpdateInProgress = true;
           if (liveVersionTimer) { clearInterval(liveVersionTimer); liveVersionTimer = null; }
-          /* o aviso pós-logout (onAuthStateChanged) também mostra esta mensagem */
-          pendingUpdateMsg = LIVE_UPDATE_MSG;
-          showLiveUpdateOverlay();
-          var signedOut = Promise.resolve();
-          try {
-            if (fbAuth && fbUser) signedOut = fbAuth.signOut().catch(function () {});
-          } catch (e) {}
-          /* signOut travado não pode segurar o reload: no máximo 1,2s de espera */
-          var signOutDone = Promise.race([
-            signedOut,
-            new Promise(function (res) { setTimeout(res, 1200); })
-          ]);
+          /* v46: salva ONDE o personagem parou antes de recarregar —
+             ao voltar, ele reaparece no mesmo mapa e na mesma posição
+             (restauração em applyMinaSave/restoreSavedPos), já conectado
+             com a mesma conta Google: a sessão do Firebase persiste no
+             navegador e NADA de signOut por mudança de versão */
+          try { if (typeof savePosNow === "function") savePosNow(); } catch (e) {}
+          showAuthToast(LIVE_UPDATE_MSG);
           var cleaned = cleanCachesForUpdate();
+          /* limpeza de cache travada não pode segurar o reload: no máximo 1,2s */
           var cleanDone = Promise.race([
             cleaned,
             new Promise(function (res) { setTimeout(res, 1200); })
           ]);
-          /* o aviso fica visível por ~2,6s antes do reload, para dar tempo de ler */
-          var waited = new Promise(function (res) { setTimeout(res, 2600); });
-          Promise.all([signOutDone, cleanDone, waited]).then(function () {
-            reloadForUpdate(publishedSiteVer);
+          cleanDone.then(function () {
+            reloadForUpdate(publishedSiteVer, publishedGameVer);
           });
           /* trava de segurança: se algo acima travar, recarrega mesmo assim */
-          setTimeout(function () { reloadForUpdate(publishedSiteVer); }, 6000);
+          setTimeout(function () { reloadForUpdate(publishedSiteVer, publishedGameVer); }, 5000);
         }
         function fetchPublishedVersion(urls, done) {
           if (!urls.length || !window.fetch) { done(null); return; }
@@ -4350,19 +4336,19 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             .catch(function () {
               if (timer) clearTimeout(timer);
               if (urls.length > 1) fetchPublishedVersion(urls.slice(1), done);
-              else done(null); /* falhou em tudo: NÃO desloga ninguém */
+              else done(null); /* falhou em tudo: não recarrega ninguém */
             });
         }
         function checkLiveGameVersion() {
-          if (liveKickInProgress) return;
+          if (liveUpdateInProgress) return;
           if (!fbAuth || !fbUser) return; /* só quem está logado é verificado */
           fetchPublishedVersion(["version.json", "assets/version.json"], function (data) {
-            if (!data || liveKickInProgress) return;
+            if (!data || liveUpdateInProgress) return;
             var publishedGameVer = parseInt(data.gameVersion, 10);
             if (isNaN(publishedGameVer)) return; /* sem gameVersion legível: não age */
             if (publishedGameVer > GAME_VERSION) {
               var publishedSiteVer = parseInt(data.version, 10);
-              forceLiveUpdateKick(isNaN(publishedSiteVer) ? null : publishedSiteVer);
+              forceLiveUpdateReload(isNaN(publishedSiteVer) ? null : publishedSiteVer, publishedGameVer);
             }
           });
         }
@@ -12085,6 +12071,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var dt = minaLastT ? Math.min(0.05, (t - minaLastT) / 1000) : 0.016;
           minaLastT = t;
           updateWorld(dt);
+          tickPosSave(t); /* v46: salva a posição do personagem (throttle) */
           drawWorld();
           minaRaf = requestAnimationFrame(minaLoop);
         }
@@ -12373,7 +12360,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                dele que o próximo login calcula o tempo offline), eventos
                e rastreio de objetivos */
             fish: S.fish, idle: { lastSeen: Date.now(), pending: S.idle.pending }, ev: S.ev, track: S.track,
-            settings: S.settings, atk: clickDmg()
+            settings: S.settings, atk: clickDmg(),
+            /* v46 · onde o personagem parou (mapa atual + posição x/y):
+               ao voltar — login, reabertura ou o retorno automático
+               pós-atualização — ele reaparece NESSE lugar, e não no
+               ponto de nascimento da praça (ver restoreSavedPos) */
+            pos: currentPosSave()
           };
         }
         function saveMinaNow() {
@@ -12387,6 +12379,118 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function scheduleMinaSave() {
           if (minaSaveTimer) clearTimeout(minaSaveTimer);
           minaSaveTimer = setTimeout(saveMinaNow, 700);
+        }
+        /* ---------- v46 · posição do personagem salva na conta ----------
+           O personagem volta ONDE PAROU (ex.: parou no alto do mapa,
+           volta no alto do mapa — nada de renascer na praça). O mapa
+           atual e a posição (x/y) ficam em minaGame.pos e são gravados:
+           (1) junto de todo salvamento completo (minaSnapshot inclui
+           pos); (2) numa gravação leve só da posição, com throttle de
+           4s enquanto o jogador se move — e na hora ao trocar de mapa —
+           chamada pelo loop do jogo (tickPosSave); (3) ao esconder ou
+           fechar a página (visibilitychange/pagehide); (4) imediatamente
+           antes do recarregamento por atualização (o vigia de versão
+           chama savePosNow). A restauração (restoreSavedPos, chamada
+           por applyMinaSave) valida a posição contra a colisão do mapa:
+           se ela caiu dentro de um obstáculo ou fora do mundo (o
+           cenário pode ter mudado numa atualização), usa o ponto livre
+           mais próximo; só em último caso cai no nascimento padrão.
+           Na mina as rochas são sorteadas a cada entrada, então lá a
+           posição volta presa aos limites do mundo (a área certa, na
+           posição certa ou o mais perto dela que os limites permitem).
+           Sem posição salva válida, vale o comportamento de sempre:
+           nascimento na praça da cidade. */
+        function currentPosSave() {
+          return {
+            a: area,
+            z: area === "mina" ? effZone() : area === "bioma" ? biomeId : 0,
+            x: Math.round(player.x), y: Math.round(player.y)
+          };
+        }
+        var posSaveMark = { a: "", z: 0, x: -99999, y: -99999, t: 0 };
+        function savePosNow() {
+          if (!fbDb || !fbUser || !fbLoaded) return;
+          var p = currentPosSave();
+          posSaveMark = { a: p.a, z: p.z, x: p.x, y: p.y, t: window.performance ? performance.now() : Date.now() };
+          try {
+            /* grava SÓ o campo minaGame.pos (update por caminho pontuado,
+               com recuo para o set com merge) — não toca em mais nada */
+            userRef().update({ "minaGame.pos": p }).catch(function () {
+              userRef().set({ minaGame: { pos: p } }, { merge: true }).catch(function () {});
+            });
+          } catch (e) {}
+        }
+        function tickPosSave(now) {
+          if (!fbUser || !fbLoaded) return;
+          var p = currentPosSave();
+          var mapChanged = p.a !== posSaveMark.a || p.z !== posSaveMark.z;
+          var moved = Math.abs(p.x - posSaveMark.x) > 6 || Math.abs(p.y - posSaveMark.y) > 6;
+          if (!mapChanged && !moved) return;
+          /* troca de mapa salva na hora; movimento, no máximo a cada 4s */
+          if (mapChanged || now - posSaveMark.t >= 4000) savePosNow();
+        }
+        document.addEventListener("visibilitychange", function () { if (document.hidden) savePosNow(); });
+        window.addEventListener("pagehide", function () { savePosNow(); });
+        function restoreSavedPos(pos) {
+          if (!pos || typeof pos !== "object") return;
+          var px = Number(pos.x), py = Number(pos.y);
+          if (!isFinite(px) || !isFinite(py)) return;
+          if (pos.a === "bioma") {
+            var bi = Math.floor(Number(pos.z));
+            if (!(bi >= 0 && bi < BIOMES.length)) return;
+            biomeId = bi;
+            if (!biomeCache[bi]) biomeCache[bi] = genBiome(BIOMES[bi]);
+            area = "bioma";
+            travelZone = 101 + bi;
+            applyWorldSize();
+            var st = biomeCache[bi];
+            px = Math.max(58, Math.min(WW - 58, px));
+            py = Math.max(58, Math.min(WH - 42, py));
+            /* os pés (y + 32) não podem nascer dentro de água, parede
+               ou sólido do mapa gerado: desliza para o ponto livre
+               mais perto; se nem assim, volta à entrada do bioma */
+            if (biomeBlockedAt(px, py + 32)) { var fpb = nearestFreeBiome(px, py + 32); px = fpb.x; py = fpb.y - 32; }
+            if (biomeBlockedAt(px, py + 32)) { px = st.spawn.x; py = st.spawn.y; }
+            player.x = px; player.y = py;
+            partnerPos.x = px - 44; partnerPos.y = py + 16;
+            walkTarget = null; targetRock = null; targetMonster = null; stationInside = "";
+            rocks = []; helpers = []; ambParts = []; portalArmed = false;
+            camFocus = { x: px, y: py };
+            bgCanvas = null;
+          } else if (pos.a === "mina") {
+            var mz = Math.floor(Number(pos.z));
+            if (!(mz >= 1 && mz <= 8)) return;
+            area = "mina";
+            travelZone = mz;
+            applyWorldSize();
+            /* as rochas desta entrada já foram sorteadas por
+               initRocks (applyMinaSave); a posição volta presa aos
+               mesmos limites que o movimento usa na mina */
+            px = Math.max(34, Math.min(WW - 34, px));
+            py = Math.max(168, Math.min(WH - 14, py));
+            player.x = px; player.y = py;
+            walkTarget = null; targetRock = null; stationInside = "";
+            camFocus = { x: px, y: py };
+            bgCanvas = null;
+          } else if (pos.a === "cidade") {
+            area = "cidade";
+            travelZone = null;
+            applyWorldSize();
+            px = Math.max(58, Math.min(WW - 58, px));
+            py = Math.max(58, Math.min(WH - 42, py));
+            /* idem cidade: pés dentro de prédio, água ou tronco
+               deslizam para o ponto livre mais perto; último caso,
+               o nascimento da praça */
+            if (cityBlockedAt(px, py + 32)) { var fpc = nearestFreeCity(px, py + 32); px = fpc.x; py = fpc.y - 32; }
+            if (cityBlockedAt(px, py + 32)) { px = 2184; py = 2294; }
+            player.x = px; player.y = py;
+            walkTarget = null; targetRock = null; stationInside = "";
+            camFocus = { x: px, y: py - 40 };
+            bgCanvas = null;
+          } else {
+            return;
+          }
+          if (typeof presenceBeatNow === "function") presenceBeatNow();
         }
         /* ---------- GM: o personagem Kahvalo é o Igor, dono do jogo ----------
            Com esse nome (único no jogo), tudo fica desbloqueado para testar:
@@ -12625,6 +12729,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           S.rockHp = typeof data.rockHp === "number" && data.rockHp > 0 ? Math.min(data.rockHp, rockMax) : rockMax;
           selEnh = null;
           initRocks();
+          /* v46: havendo posição salva na conta, o personagem volta
+             onde parou (mapa + x/y validados contra a colisão) em vez
+             do nascimento na praça aplicado logo acima */
+          restoreSavedPos(data.pos);
           renderMinaAll();
         }
         function resetMinaSave() {
