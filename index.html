@@ -36,7 +36,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 47;
+      var SITE_VERSION = 48;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -3914,7 +3914,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            também cair na atualização. Por isso o version.json precisa
            trazer {"version": SITE_VERSION, "gameVersion": GAME_VERSION}
            nas duas cópias (raiz e assets/). */
-        var GAME_VERSION = 39;
+        var GAME_VERSION = 40;
         /* ---------- v26: NENHUMA imagem dos pacotes ui-rpg/pack2 entra
            embutida no HTML ----------
            A exportação para o GitHub embute (base64) todo caminho de
@@ -8112,7 +8112,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             rubies: 0,
             mainStones: ["pedrabruta", null, null, null, null, null, null, null],
             eqPlus: {},
-            pets: { owned: {}, eq: "", hist: [] },
+            pets: { owned: {}, eq: "", hist: [], gmV48: false },
             buffs: { autoComb: 0, armazem: 0, rubiBox: 0, superComb: 0, maquina: 0, pedraOuro: 0 },
             rubiBoxReadyAt: 0,
             arena: { pts: 0, wins: 0, losses: 0 },
@@ -8428,7 +8428,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         GameCore.register("Monster", { desc: "Monstros das caçadas e das zonas, com HP, ataque e drops.", api: {} });
         GameCore.register("AutoHunt", { desc: "Auto Caça completa (v35): área e monstros alvo configuráveis nos biomas, habilidades (ataque e Magia) com prioridade, poção automática por % de HP, condições de parada (HP baixo, sem poção, Bag cheia, derrota) e painel de resultados da sessão — tudo pelas funções reais de batalha (startBiomeBattle/battleAttack/battleMagic/battlePotion), sem recompensa duplicada. O botão AUTO abre esta configuração; o Auto Caça simples das Caçadas (huntAuto) continua existindo.", api: { start: coreRef(autoHuntStart), stop: coreRef(autoHuntStop), toggle: coreRef(autoHuntToggle), render: coreRef(renderAutoHunt), session: function () { return ahSes; }, config: function () { return S.auto2.hunt; } } });
         GameCore.register("AutoMining", { desc: "Auto Mineração completa (v35): zona/rocha alvo e ferramenta (arma equipada) configuráveis, o personagem anda até a rocha e minera pela mineClick real — com a barra de progresso da rocha do HUD, drops normais (inclui a Pedra Rúnica) e contadores da sessão; para com a Bag cheia ou quando a ferramenta não dá conta da rocha. A máquina e os ajudantes dos Buffs e o AUTO clássico (S.autoMine) continuam como estavam.", api: { start: coreRef(autoMineStart), stop: coreRef(autoMineStop), toggle: coreRef(autoMineToggle), render: coreRef(renderAutoMine), session: function () { return amSes; }, config: function () { return S.auto2.mine; } } });
-        GameCore.register("Pet", { desc: "Sistema de Pets completo (v33): coleção de 35 pets (15 da folha do Igor + 20 originais em assets/pets/, cada um com forma evoluída em -evo), equipar/desequipar com o pet seguindo o jogador em 4 direções com quadros idle/w1/w2, raridades com multiplicador de atributos, XP individual, evolução no Nv. 15 com efeito visual, habilidades passivas aplicadas de verdade (inclui pesca e drop extra), aura por raridade respeitando a qualidade gráfica, fusão 2 iguais → +1 estrela com validação única e trava anti-duplicação, loja em ouro/rubis e drops raros dos bosses de bioma — tudo salvo em minaGame (owned/lvl/xp/stars/evo/count/eq/hist).", api: { def: coreRef(petDef), bonus: coreRef(petBonus), rec: coreRef(petRec), evolve: coreRef(petEvolve), evolveValidate: coreRef(petEvolveValidate), fuse: coreRef(petFuse), fuseValidate: coreRef(petFuseValidate), grant: coreRef(grantPet), collection: function () { return PET_DEFS; }, rarities: function () { return PET_RAR; } } });
+        GameCore.register("Pet", { desc: "Sistema de Pets completo (v33): coleção de 37 pets (15 da folha do Igor + 20 originais em assets/pets/ + 2 exclusivos do GM em 16×16 na v48 — Lobo Branco e Dragão Filhote, gmOnly: fora da loja, dos drops, do ovo e da coleção dos demais —, cada um com forma evoluída em -evo), equipar/desequipar com o pet seguindo o jogador em 4 direções com quadros idle/w1/w2, raridades com multiplicador de atributos, XP individual, evolução no Nv. 15 com efeito visual, habilidades passivas aplicadas de verdade (inclui pesca e drop extra), aura por raridade respeitando a qualidade gráfica, fusão 2 iguais → +1 estrela com validação única e trava anti-duplicação, loja em ouro/rubis e drops raros dos bosses de bioma — tudo salvo em minaGame (owned/lvl/xp/stars/evo/count/eq/hist).", api: { def: coreRef(petDef), bonus: coreRef(petBonus), rec: coreRef(petRec), evolve: coreRef(petEvolve), evolveValidate: coreRef(petEvolveValidate), fuse: coreRef(petFuse), fuseValidate: coreRef(petFuseValidate), grant: coreRef(grantPet), collection: function () { return PET_DEFS; }, rarities: function () { return PET_RAR; } } });
         GameCore.register("Dungeon", { desc: "Masmorra da Mina e Torre de Desafios, pelos destinos do Travel.", api: { travel: coreRef(renderTravel) } });
         GameCore.register("Boss", { desc: "Bosses das caçadas e da Torre, com barra de vida na batalha.", api: {} });
         GameCore.register("Guild", { desc: "O Clã: membros, cargos e o chat do clã.", api: { render: coreRef(renderClan) } });
@@ -12525,7 +12525,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function gmUnlockAll() {
           if (!isGM()) return;
           PET_DEFS.forEach(function (d) { if (!S.pets.owned[d.id]) S.pets.owned[d.id] = newPetRec(); });
-          if (!S.pets.eq && PET_DEFS.length) S.pets.eq = PET_DEFS[0].id;
+          /* v48: o desbloqueio NÃO equipa mais um pet à força quando o
+             eq está vazio — era isso que desfazia o Desequipar do GM a
+             cada entrada (o pet voltava sozinho). Quem o GM equipa ou
+             desequipa fica como ele deixou, salvo entre sessões. */
           SHOP_ITEMS.forEach(function (it) { if (S.items.indexOf(it.id) === -1) S.items.push(it.id); S.eqPlus[it.id] = 15; });
           MAIN_STONES.forEach(function (st) { if (!S.stones[st.id]) S.stones[st.id] = { plus: 0 }; });
           for (var mi = 0; mi < 8; mi++) if (!S.mainStones[mi]) { var cand = MAIN_STONES[mi]; if (cand) S.mainStones[mi] = cand.id; }
@@ -12541,6 +12544,24 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           S.pick = Math.max(S.pick, 25); S.auto = Math.max(S.auto, 5); S.luck = 25;
           if (S.level < 25) S.level = 25;
           S.totalRocks = Math.max(S.totalRocks, 500);
+          gmPetsV48Migrate();
+        }
+        /* v48 · migração ÚNICA do GM: na primeira entrada do Kahvalo
+           nesta versão, o Lobo Branco já entra EQUIPADO (seguindo o
+           personagem no mundo) e o Dragão Filhote fica na coleção. A
+           marca gmV48 vai salva junto em minaGame (o snapshot grava
+           S.pets inteiro): depois dessa primeira vez, nada força pet
+           nenhum de volta — se ele desequipar ou trocar, a escolha dele
+           permanece nas próximas entradas. */
+        function gmPetsV48Migrate() {
+          if (!isGM() || !S.pets || S.pets.gmV48) return;
+          if (!S.pets.owned["lobo-branco"]) S.pets.owned["lobo-branco"] = newPetRec();
+          if (!S.pets.owned["dragao-filhote"]) S.pets.owned["dragao-filhote"] = newPetRec();
+          S.pets.eq = "lobo-branco";
+          petFace = player.face || "sul";
+          petPos.x = player.x - player.dir * 40; petPos.y = player.y + 14;
+          petPreload(petById("lobo-branco"));
+          S.pets.gmV48 = true;
         }
         document.addEventListener("click", function (ev) {
           var b = ev.target && ev.target.closest ? ev.target.closest("[data-gm]") : null;
@@ -12632,6 +12653,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (prec) S.pets.owned[pti] = { lvl: Math.min(30, Math.max(1, mNum(prec.lvl, 1))), xp: mNum(prec.xp, 0), stars: Math.min(PET_MAX_STARS, Math.max(0, Math.floor(mNum(prec.stars, 0)))), evo: !!prec.evo, count: Math.max(1, Math.floor(mNum(prec.count, 1))) };
           }
           if (data.pets && Array.isArray(data.pets.hist)) S.pets.hist = data.pets.hist.filter(function (h) { return h && petById(h.id); }).slice(0, 8).map(function (h) { return { id: h.id, stars: Math.min(PET_MAX_STARS, Math.max(1, Math.floor(mNum(h.stars, 1)))), at: mNum(h.at, 0) }; });
+          if (data.pets) S.pets.gmV48 = !!data.pets.gmV48; /* v48: migração única dos pets do GM já aplicada nesta conta? */
           if (data.pets && typeof data.pets.eq === "string" && S.pets.owned[data.pets.eq]) S.pets.eq = data.pets.eq;
           if (data.buffs) for (var bfi in f.buffs) S.buffs[bfi] = Math.min(10, mNum(data.buffs[bfi], 0));
           S.rubiBoxReadyAt = mNum(data.rubiBoxReadyAt, 0);
@@ -12961,7 +12983,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             ["Rubis", fmtPts(S.rubies)],
             ["Main Stones", "8 slots · ATK total " + fmtPts(stoneAtk())],
             ["Mascote", (typeof petDef === "function" && petDef()) ? petDef().name + " · " + ((typeof PET_RAR !== "undefined" && PET_RAR[petDef().rar]) ? PET_RAR[petDef().rar].label + " · " : "") + "Nv. " + (S.pets.owned[S.pets.eq] ? S.pets.owned[S.pets.eq].lvl : 1) + ((S.pets.owned[S.pets.eq] && S.pets.owned[S.pets.eq].stars) ? " · ★" + S.pets.owned[S.pets.eq].stars : "") + ((S.pets.owned[S.pets.eq] && S.pets.owned[S.pets.eq].evo) ? " · Evoluído" : "") + " — " + petDef().bl : "Nenhum equipado"],
-            ["Coleção de mascotes", Object.keys(S.pets.owned).length + " de " + PET_DEFS.length + " pets · bônus somados agora: " + PET_DEFS.filter(function (pd2) { return !!S.pets.owned[pd2.id]; }).map(function (pd2) { return petBonusText(pd2, S.pets.owned[pd2.id]); }).slice(0, 4).join(" · ") + (Object.keys(S.pets.owned).length > 4 ? " · …" : "")],
+            ["Coleção de mascotes", Object.keys(S.pets.owned).length + " de " + PET_DEFS.filter(function (pd3) { return typeof petVisible !== "function" || petVisible(pd3); }).length + " pets · bônus somados agora: " + PET_DEFS.filter(function (pd2) { return !!S.pets.owned[pd2.id]; }).map(function (pd2) { return petBonusText(pd2, S.pets.owned[pd2.id]); }).slice(0, 4).join(" · ") + (Object.keys(S.pets.owned).length > 4 ? " · …" : "")],
             ["Arena PvP", (typeof arenaTier === "function" ? arenaTier(S.arena.pts) + " · " : "") + fmtPts(S.arena.pts) + " pts · " + S.arena.wins + "V / " + S.arena.losses + "D"],
             ["Clã", S.clan || "Sem clã"]
           ];
@@ -13515,12 +13537,32 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           pet33Def("dragao-folha", "Dragãozinho Folha", "lendario", "gold", 0.04, "+4% de ouro por nível · o tesouro dele é a floresta inteira", { price: 130, cur: "ruby" }),
           pet33Def("fenix-gelo", "Fênix de Gelo", "mitico", "crit", 0.008, "+0,8% de chance de golpe crítico por nível · renasce do gelo mais forte a cada golpe", { drop: "gelo" })
         ]);
+        /* ================= v48 · PETS EXCLUSIVOS DO GM =================
+           Lobo Branco e Dragão Filhote: sprites de 16×16 px recortados
+           das folhas que o Igor enviou (lobo branco de olhos vermelhos e
+           dragão filhote vermelho), desenhados no mundo no tamanho
+           NATURAL do arquivo (16×16 — sem a ampliação para 72px dos
+           demais pets; o campo size da definição é quem manda em
+           drawPet33). gmOnly: NÃO estão na loja, NÃO caem de boss, NÃO
+           saem no ovo e nem aparecem na coleção dos outros jogadores —
+           só o Kahvalo (GM) os possui, pelo desbloqueio total dele. A
+           forma evoluída usa a mesma arte por enquanto (as pastas -evo
+           trazem os mesmos 12 quadros). XP, evolução no Nv. 15, estrelas
+           e passiva funcionam como nos demais pets novos. */
+        PET_DEFS.push.apply(PET_DEFS, [
+          pet33Def("lobo-branco", "Lobo Branco", "raro", "spd", 0.01, "+1% de velocidade (andar e minerar) por nível · os olhos vermelhos enxergam no escuro", { gmOnly: true, size: 16, m: "#dfe9f5", r: "#e05252" }),
+          pet33Def("dragao-filhote", "Dragão Filhote", "epico", "atk", 0.03, "+3% de ATK por nível · pequeno no tamanho, fogo de dragão de verdade", { gmOnly: true, size: 16, m: "#e05252", r: "#ffb340" })
+        ]);
         /* pré-carrega retratos e sprites de direção dos pets da folha */
         PET_DEFS.forEach(function (pd) {
           if (pd.img && typeof itemSpriteImg === "function") itemSpriteImg(pd.img);
           if (pd.dirs && typeof itemSpriteImg === "function") for (var dk in pd.dirs) itemSpriteImg(pd.dirs[dk]);
         });
         function petById(id) { for (var i = 0; i < PET_DEFS.length; i++) if (PET_DEFS[i].id === id) return PET_DEFS[i]; return null; }
+        /* v48 · pets gmOnly (Lobo Branco e Dragão Filhote) só existem
+           para o GM Kahvalo: ficam fora da coleção, da loja, dos drops
+           e do ovo de qualquer outra conta */
+        function petVisible(d) { return !d.gmOnly || (typeof isGM === "function" && isGM()); }
         function petDef() { return S.pets && S.pets.eq ? petById(S.pets.eq) : null; }
         /* v33 · multiplicadores do sistema completo: a RARIDADE multiplica
            os atributos dos pets novos (os 15 da folha mantêm a conta de
@@ -13636,7 +13678,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var img = itemSpriteImg(base + petFace + "-" + fr + ".png");
           if (!img || !img.complete || !img.naturalWidth) return;
           var sulImg = itemSpriteImg(base + "sul-idle.png");
-          var target = rec && rec.evo ? 88 : 72;
+          /* v48: pet com size na definição (os 16×16 exclusivos do GM)
+             desenha no tamanho natural do PNG, sem ampliar — a forma
+             evoluída deles usa a mesma arte, no mesmo tamanho */
+          var target = d.size ? d.size : (rec && rec.evo ? 88 : 72);
           var sc = (sulImg && sulImg.naturalWidth) ? target / Math.max(sulImg.naturalWidth, sulImg.naturalHeight) : Math.min(target / img.naturalWidth, target / img.naturalHeight);
           var w = Math.round(img.naturalWidth * sc), h = Math.round(img.naturalHeight * sc);
           var rar = PET_RAR[d.rar] || PET_RAR.comum;
@@ -14114,7 +14159,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           return d;
         }
         function summonPet() {
-          var pool = PET_DEFS.filter(function (d) { return !S.pets.owned[d.id]; });
+          var pool = PET_DEFS.filter(function (d) { return !S.pets.owned[d.id] && petVisible(d); });
           if (!pool.length) { setMinaMsg("Você já tem todos os mascotes da mina!", "win"); return null; }
           var d = pool[Math.floor(Math.random() * pool.length)];
           S.pets.owned[d.id] = newPetRec();
@@ -14956,12 +15001,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             sum.innerHTML = "";
             var sd = document.createElement("div");
             sd.className = "pet-sum";
-            sd.innerHTML = "<span>Coleção: <b>" + ownedN + " de " + PET_DEFS.length + " pets</b></span><span>Equipado: <b>" + (eqD ? eqD.name : "nenhum") + "</b></span><span>O pet equipado ganha XP minerando e em batalhas · evolui no Nv. " + PET_EVO_LVL + "</span>";
+            sd.innerHTML = "<span>Coleção: <b>" + ownedN + " de " + PET_DEFS.filter(petVisible).length + " pets</b></span><span>Equipado: <b>" + (eqD ? eqD.name : "nenhum") + "</b></span><span>O pet equipado ganha XP minerando e em batalhas · evolui no Nv. " + PET_EVO_LVL + "</span>";
             sum.appendChild(sd);
           }
           renderPetFuse();
           box.innerHTML = "";
           PET_DEFS.forEach(function (d) {
+            if (!petVisible(d)) return; /* v48: exclusivos do GM não aparecem para os demais */
             var rec = petRec(d.id);
             var rar = PET_RAR[d.rar] || PET_RAR.comum;
             var row = document.createElement("div");
