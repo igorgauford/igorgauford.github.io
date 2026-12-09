@@ -31,7 +31,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 44;
+      var SITE_VERSION = 45;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -3925,7 +3925,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            quem já está dentro do jogo também cair na atualização. Por isso
            o version.json precisa trazer {"version": SITE_VERSION,
            "gameVersion": GAME_VERSION} nas duas cópias (raiz e assets/). */
-        var GAME_VERSION = 36;
+        var GAME_VERSION = 37;
         /* ---------- v26: NENHUMA imagem dos pacotes ui-rpg/pack2 entra
            embutida no HTML ----------
            A exportação para o GitHub embute (base64) todo caminho de
@@ -8696,17 +8696,27 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
           return true;
         }
-        /* o caminho em linha reta até o alvo também precisa estar livre:
-           a CAIXA dos pés é amostrada a cada ~24px do trajeto, para o
-           boss não tentar atravessar o canto de um prédio, um banco nem
-           a fonte entre ele e o destino */
+        /* o caminho em linha reta até o alvo também precisa estar livre
+           de CENÁRIO: a CAIXA dos pés é amostrada a cada ~24px do
+           trajeto, para o boss não tentar atravessar o canto de um
+           prédio, um banco nem a fonte entre ele e o destino.
+           v45 · CORREÇÃO DO CONGELAMENTO: o JOGADOR saiu deste teste.
+           Na v43/v44 o caminho era rejeitado se QUALQUER amostra
+           encostasse na caixa do jogador — com o boss passeando num
+           raio de ~110px da casa, bastava o jogador parar por perto
+           para quase todo destino e desvio ter o caminho "barrado"
+           pela faixa varrida ao redor dele: os sorteios falhavam um
+           atrás do outro e o boss ficava preso no ciclo de esperas
+           (0,35s/0,8s) até o jogador sair de perto — era exatamente o
+           "chego perto ele para, saio ele anda". Agora o caminho só
+           mede o cenário; o jogador é respeitado no DESTINO (nunca
+           em cima dele) e no PASSO (contato real, no update): o boss
+           passa AO LADO do jogador e só desvia no contato iminente */
         function showBossPathFree(b, tx, ty) {
           var d = Math.hypot(tx - b.x, ty - b.y), steps = Math.max(1, Math.ceil(d / 24));
           for (var i = 1; i <= steps; i++) {
             var sx = b.x + (tx - b.x) * i / steps, sy = b.y + (ty - b.y) * i / steps;
-            /* v43: o caminho também desvia do jogador — destino do
-               outro lado dele não vale, o boss escolhe outro rumo */
-            if (!showBossFree(sx, sy) || showBossHitsPlayer(sx, sy)) return false;
+            if (!showBossFree(sx, sy)) return false;
           }
           return true;
         }
@@ -8719,6 +8729,16 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var a = Math.random() * Math.PI * 2, r = 30 + Math.random() * 80;
             var tx = b.hx + Math.cos(a) * r, ty = b.hy + Math.sin(a) * r;
             if (showBossFree(tx, ty) && !showBossHitsPlayer(tx, ty) && showBossPathFree(b, tx, ty)) { b.tx = tx; b.ty = ty; return true; }
+          }
+          /* v45: segunda varredura SEM o teste de caminho — vale
+             qualquer destino com a caixa dos pés livre e fora do
+             jogador (o bloqueio de passo resolve os cantos no meio
+             do caminho). Só devolve false se o boss estiver cercado
+             de cenário por todos os lados ao redor da casa */
+          for (var t2 = 0; t2 < 10; t2++) {
+            var a2 = Math.random() * Math.PI * 2, r2 = 30 + Math.random() * 80;
+            var tx2 = b.hx + Math.cos(a2) * r2, ty2 = b.hy + Math.sin(a2) * r2;
+            if (showBossFree(tx2, ty2) && !showBossHitsPlayer(tx2, ty2)) { b.tx = tx2; b.ty = ty2; return true; }
           }
           return false;
         }
@@ -8734,17 +8754,23 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            (nasceu/teleportou em cima), o caminho não é medido (o
            primeiro passo ainda encosta nele): vale o destino livre.
            Sem nenhum destino no leque, cai no sorteio normal ao redor
-           da casa (pickShowBossTarget). */
+           da casa (pickShowBossTarget).
+           v45: o leque varre as distâncias por fora — 110, depois 64,
+           depois 40 (o passo curto de contorno, para o desvio curto
+           ao redor do jogador também valer) — e o teste de caminho
+           não barra mais por causa do jogador (ver showBossPathFree):
+           o desvio entrega um destino livre e alcançável de verdade,
+           em vez de falhar em série e cair nas esperas de 0,35s */
         function pickShowBossDodge(b) {
           var pfy = player.y + 32;
           var away = Math.atan2(b.y - pfy, b.x - player.x);
           var spread = [0, 0.7, -0.7, Math.PI / 2, -Math.PI / 2, 1.5, -1.5, 2.4, -2.4];
           var overlapped = showBossHitsPlayer(b.x, b.y);
-          for (var s = 0; s < spread.length; s++) {
-            var a = away + spread[s];
-            for (var rd = 0; rd < 2; rd++) {
-              var dist = rd === 0 ? 110 : 64;
-              var tx = b.x + Math.cos(a) * dist, ty = b.y + Math.sin(a) * dist;
+          var dists = [110, 64, 40];
+          for (var rd = 0; rd < dists.length; rd++) {
+            for (var s = 0; s < spread.length; s++) {
+              var a = away + spread[s];
+              var tx = b.x + Math.cos(a) * dists[rd], ty = b.y + Math.sin(a) * dists[rd];
               if (!showBossFree(tx, ty) || showBossHitsPlayer(tx, ty)) continue;
               if (!overlapped && !showBossPathFree(b, tx, ty)) continue;
               b.tx = tx; b.ty = ty; return true;
@@ -8782,8 +8808,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               /* v44 · o passo foi barrado SÓ pelo jogador (o cenário
                  naquele ponto está livre): o boss NÃO espera encostado
                  nele — abandona o destino na hora, desvia para outro
-                 rumo (pickShowBossDodge) e segue andando; só se nenhum
-                 desvio existir é que ele faz uma pausa curta */
+                 rumo (pickShowBossDodge) e segue andando. v45: com o
+                 caminho livre do teste do jogador e o leque de três
+                 distâncias, o desvio praticamente sempre entrega um
+                 rumo; a pausa curta de 0,35s só sobra para o caso
+                 extremo de o boss estar cercado de CENÁRIO por todos
+                 os lados (aí não existe passo possível para ninguém) */
               b.moving = false;
               if (!pickShowBossDodge(b)) b.wait = 0.35;
             }
@@ -8839,7 +8869,13 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            anterior do passo) — nunca o jogador. As caixas seguem as
            MESMAS medidas que creatureBlockedAt usa no sentido inverso,
            para os dois lados concordarem sobre onde está cada corpo. */
-        function playerFeetEdges() { return [player.x - 15, player.y + 6, player.x + 15, player.y + 36]; }
+        /* v45 · a caixa dos pés do jogador é a FAIXA REAL dos pés:
+           26 de largura × 14 de altura em volta do ponto do chão
+           (player.y + 32). A caixa antiga era 30×30 e subia 26px
+           ACIMA dos pés — em todos os testes de criatura contra o
+           jogador (bosses, monstros de bioma e NPCs) ela transformava
+           "perto" em "bloqueado", mesmo sem contato nenhum */
+        function playerFeetEdges() { return [player.x - 13, player.y + 21, player.x + 13, player.y + 35]; }
         function edgesOverlap(a, b) { return a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]; }
         /* caixa dos pés do boss da vitrine (64×28) na posição (x, y) */
         function showBossHitsPlayer(x, y) {
@@ -10092,15 +10128,20 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            renovado para a criatura ANDAR até o novo destino em vez de
            sortear outro na hora seguinte */
         function pickBiomeDodge(m) {
-          var away = Math.atan2(m.y - player.y, m.x - player.x);
+          var away = Math.atan2(m.y - (player.y + 32), m.x - player.x);
           var spread = [0, 0.7, -0.7, Math.PI / 2, -Math.PI / 2, 1.5, -1.5, Math.PI];
-          var dist = m.boss ? 96 : 112;
-          for (var s = 0; s < spread.length; s++) {
-            var a = away + spread[s];
-            var tx = m.x + Math.cos(a) * dist, ty = m.y + Math.sin(a) * dist;
-            if (biomeBlockedAt(tx, ty + 28) || biomeMonsterHitsPlayer(m, tx, ty)) continue;
-            m.tx = tx; m.ty = ty; m.wT = 1.8 + Math.random() * 1.6;
-            return true;
+          /* v45: duas distâncias por direção (a cheia e a curta de
+             contorno) — o destino é testado contra o cenário e contra
+             a faixa real dos pés do jogador, sem folga inflada */
+          var dists = m.boss ? [96, 56] : [112, 62];
+          for (var rd = 0; rd < dists.length; rd++) {
+            for (var s = 0; s < spread.length; s++) {
+              var a = away + spread[s];
+              var tx = m.x + Math.cos(a) * dists[rd], ty = m.y + Math.sin(a) * dists[rd];
+              if (biomeBlockedAt(tx, ty + 28) || biomeMonsterHitsPlayer(m, tx, ty)) continue;
+              m.tx = tx; m.ty = ty; m.wT = 1.8 + Math.random() * 1.6;
+              return true;
+            }
           }
           return false;
         }
@@ -10122,11 +10163,22 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (m.wT <= 0) {
               m.wT = 1.6 + Math.random() * 2.6;
               var rad = m.boss ? 56 : 130;
-              m.tx = m.hx + (Math.random() - 0.5) * 2 * rad;
-              m.ty = m.hy + (Math.random() - 0.5) * 2 * rad;
-              /* v43: destino em cima do jogador não vale — fica no lugar
-                 e tenta outro rumo no próximo ciclo */
-              if (biomeMonsterHitsPlayer(m, m.tx, m.ty)) { m.tx = m.x; m.ty = m.y; }
+              /* v45 · destino em cima do jogador NÃO estaciona mais a
+                 criatura: a v43 punha o destino na posição ATUAL dela
+                 e ela ficava parada o ciclo inteiro (1,6–4,2s) — e
+                 repetia a cada ciclo enquanto o jogador estivesse
+                 perto da casa dela, o mesmo congelamento dos bosses
+                 da vitrine. Agora sorteia de novo algumas vezes; se
+                 todos os sorteios caírem no jogador, desvia pelo
+                 leque (pickBiomeDodge); se nem o leque servir, MANTÉM
+                 o destino anterior e segue o passeio contornando */
+              var picked = false;
+              for (var tt = 0; tt < 6 && !picked; tt++) {
+                var ntx = m.hx + (Math.random() - 0.5) * 2 * rad;
+                var nty = m.hy + (Math.random() - 0.5) * 2 * rad;
+                if (!biomeMonsterHitsPlayer(m, ntx, nty)) { m.tx = ntx; m.ty = nty; picked = true; }
+              }
+              if (!picked) pickBiomeDodge(m);
             }
             var dx = m.tx - m.x, dy = m.ty - m.y, d = Math.hypot(dx, dy);
             if (d > 6) {
@@ -10138,7 +10190,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                  passo foi barrado SÓ pelo jogador (cenário livre ali),
                  a criatura desvia NA HORA para outro rumo
                  (pickBiomeDodge) e segue andando, sem ficar travada
-                 nele; bloqueio de cenário mantém o sorteio de sempre */
+                 nele; bloqueio de cenário mantém o sorteio de sempre.
+                 v45: se o leque falhar, wT = 0 sorteia um destino novo
+                 já no quadro seguinte — e o sorteio novo nunca
+                 estaciona a criatura por causa do jogador —, então ela
+                 segue o passeio em vez de esperar parada */
               if (!biomeBlockedAt(nx, ny + 28) && !biomeMonsterHitsPlayer(m, nx, ny)) { m.px = m.x; m.py = m.y; m.x = nx; m.y = ny; }
               else if (biomeMonsterHitsPlayer(m, nx, ny) && !biomeBlockedAt(nx, ny + 28)) { if (!pickBiomeDodge(m)) m.wT = 0; }
               else m.wT = 0;
@@ -11989,9 +12045,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 npc2.ph += npc2.pdir * dt * npc2.speed * 10;
                 var off = Math.sin(npc2.ph) * npc2.wander;
                 var nx = npc2.bx + off;
-                if (edgesOverlap([nx - 16, npc2.y + 8, nx + 16, npc2.y + 38], playerFeetEdges())) {
+                /* v45: o teste usa a faixa REAL dos pés dos dois — a do
+                   jogador encolheu em playerFeetEdges e a do NPC virou
+                   a faixa de 28×14 em volta dos pés dele (y + 32), no
+                   lugar da caixa antiga de 32×30. E enquanto o jogador
+                   barra o ponto da patrulha, a fase avança em DOBRO:
+                   o NPC sai da faixa e retoma a patrulha pelo outro
+                   lado, sem ficar um tempão "encostado" no jogador */
+                if (edgesOverlap([nx - 14, npc2.y + 21, nx + 14, npc2.y + 35], playerFeetEdges())) {
                   nx = npc2.x;
                   if (worldT - npc2.flipT > 900) { npc2.pdir = -npc2.pdir; npc2.flipT = worldT; }
+                  npc2.ph += npc2.pdir * dt * npc2.speed * 10;
                 }
                 npc2.moving = Math.abs(nx - npc2.x) > 0.4;
                 npc2.dir = nx >= npc2.x ? 1 : -1;
