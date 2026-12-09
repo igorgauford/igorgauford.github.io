@@ -36,7 +36,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 67;
+      var SITE_VERSION = 68;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -647,12 +647,70 @@
       .room-chat-line { font-size: 13px; line-height: 1.4; color: #cfe3d4; font-family: "JetBrains Mono", monospace; overflow-wrap: break-word; }
       .room-chat-line b { color: #f2c879; }
       .room-chat-line .ct { color: #5f7263; font-size: 11px; margin-left: 6px; }
-      .room-chat-form { display: flex; gap: 8px; }
-      .room-chat-form input { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: #ffffff; background: #1a241c; border: 1px solid #2c3a2f; border-radius: 999px; padding: 11px 16px; min-height: 46px; }
+      /* v68 · barra de chat da folha (ui_barra_chat): o campo e os
+         botões FALAR/GRITAR/SUSSURRAR ficam SOBRE os da arte */
+      .room-chat-form { position: relative; height: 54px; background: url("assets/painel/ui_barra_chat.png?v=68") center / 100% 100% no-repeat; }
+      .room-chat-form input { position: absolute; left: 1.8%; top: 50%; transform: translateY(-50%); width: 56.5%; min-width: 0; font: inherit; font-size: 15px; color: #14231a; background: transparent; border: 0; border-radius: 8px; padding: 8px 10px; min-height: 38px; }
       .room-chat-form input:focus { outline: 2px solid #3ddc84; outline-offset: 1px; }
       .room-chat-form input:disabled { opacity: .55; }
-      .room-chat-form button { flex: none; border: 0; border-radius: 999px; background: #3ddc84; color: #06280f; font: inherit; font-weight: 800; font-size: 15px; padding: 0 22px; min-height: 46px; cursor: pointer; }
-      .room-chat-form button:disabled { opacity: .45; cursor: default; }
+      .room-chat-form .cmode { position: absolute; top: 50%; transform: translateY(-50%); height: 72%; border: 0; border-radius: 8px; background: transparent; color: #20303a; font: inherit; font-weight: 800; font-size: clamp(8px, 1.7vw, 13.5px); letter-spacing: .02em; padding: 0 2px; cursor: pointer; }
+      .room-chat-form .cmode.sel { background: rgba(255, 216, 61, .38); box-shadow: inset 0 0 0 2px #d9a400; }
+      .room-chat-form .cmode:disabled { opacity: .45; cursor: default; }
+      .chat-whisper-to { position: absolute; right: 6px; top: -24px; background: #274b63; color: #fff; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+      /* v68 · barra inferior da folha (ui_barra_inferior) */
+      .room-nav { position: relative; background: url("assets/painel/ui_barra_inferior.png?v=68") center / 100% 100% no-repeat; aspect-ratio: 1229 / 104; border-top: 2px solid #1c2a20; }
+      .room-nav button { position: absolute; top: 0; height: 100%; border: 0; background: transparent; cursor: pointer; padding: 0; }
+      .room-nav button:hover, .room-nav button:active { background: rgba(255,255,255,.14); }
+      .room-nav button:focus-visible { outline: 2px solid #ffd83d; outline-offset: -2px; }
+      /* v68 · janelas da cidade sobre a cena */
+      .room-win { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 40; line-height: 1.35; background-size: 100% 100%; background-repeat: no-repeat; }
+      .room-win[hidden] { display: none; }
+      .win-nav { width: min(598px, 97%); aspect-ratio: 598 / 451; background-image: url("assets/painel/ui_janela_navegador.png?v=68"); }
+      .win-avatar { width: min(509px, 97%); aspect-ratio: 509 / 290; background-image: url("assets/painel/ui_janela_avatar.png?v=68"); }
+      .win-catalogo { width: min(598px, 97%); aspect-ratio: 598 / 506; background-image: url("assets/painel/ui_janela_catalogo.png?v=68"); }
+      .win-inventario { width: min(597px, 97%); aspect-ratio: 597 / 410; background-image: url("assets/painel/ui_janela_inventario.png?v=68"); }
+      .win-x { position: absolute; right: 1.2%; top: 1.8%; width: 34px; height: 34px; border: 0; background: transparent; color: transparent; font-size: 0; cursor: pointer; z-index: 3; }
+      .win-cover { position: absolute; background: #eae6d9; border-radius: 6px; overflow-y: auto; padding: 8px; }
+      .win-nav-list { left: 2.2%; right: 2.2%; top: 33.5%; bottom: 9.5%; }
+      .win-grid { left: 2.2%; right: 2.2%; display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; align-content: start; }
+      .win-catalogo .win-grid { top: 21.5%; bottom: 11%; }
+      .win-inventario .win-grid { top: 29.5%; bottom: 13.5%; }
+      .win-cell { background: #f4f1e6; border: 1.5px solid #b9b2a0; border-radius: 8px; padding: 6px 4px 5px; text-align: center; }
+      .win-cell img { width: 100%; height: 52px; object-fit: contain; image-rendering: pixelated; }
+      .win-cell span { display: block; font-size: 10.5px; font-weight: 700; color: #3c4a42; margin-top: 3px; line-height: 1.2; }
+      .win-cell em { display: block; font-style: normal; font-size: 10px; font-weight: 800; color: #8a6d1f; }
+      .win-district { display: flex; align-items: center; gap: 10px; background: #f4f1e6; border: 1.5px solid #b9b2a0; border-radius: 8px; padding: 8px 10px; margin-bottom: 7px; }
+      .win-district b { flex: 1; font-size: 14.5px; color: #24352b; }
+      .win-district small { display: block; font-weight: 600; color: #68766c; font-size: 11.5px; }
+      .win-district button { flex: none; border: 0; border-radius: 8px; background: linear-gradient(#57c84f, #2f9e2c); color: #fff; font: inherit; font-weight: 800; font-size: 13.5px; padding: 9px 16px; cursor: pointer; box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); }
+      .win-avatar-face { position: absolute; left: 2.8%; top: 20.5%; width: 20.5%; height: 56%; background: #eae6d9; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden; }
+      .win-avatar-face img { width: 78%; image-rendering: pixelated; }
+      .win-avatar-face span { font-size: 11px; font-weight: 800; color: #24352b; padding: 2px 4px 5px; text-align: center; }
+      .win-avatar-btn { position: absolute; width: 31.5%; height: 15.5%; border: 0; border-radius: 8px; background: transparent; color: transparent; font-size: 0; cursor: pointer; }
+      .win-avatar-btn:hover { background: rgba(255,255,255,.18); }
+      .win-avatar-btn.off { background: rgba(105,105,105,.5); cursor: not-allowed; }
+      .win-avatar-note { position: absolute; left: 26%; right: 3%; bottom: 4%; margin: 0; font-size: 11.5px; font-weight: 600; color: #44534a; background: rgba(234,230,217,.92); border-radius: 6px; padding: 3px 7px; }
+      .win-plain { width: min(430px, 96%); background: #eae6d9; border: 3px solid #33566b; border-radius: 12px; overflow: hidden; box-shadow: 0 14px 44px rgba(0,0,0,.5); }
+      .win-plain-head { display: flex; align-items: center; justify-content: space-between; background: linear-gradient(#5b93ad, #3d6a84); color: #fff; padding: 9px 12px; font-size: 15px; letter-spacing: .04em; }
+      .win-x2 { border: 0; border-radius: 6px; background: #c33; color: #fff; width: 26px; height: 26px; font-size: 16px; font-weight: 800; cursor: pointer; line-height: 1; }
+      .win-plain-body { padding: 12px; max-height: min(56vh, 430px); overflow-y: auto; }
+      .win-add-friend { display: flex; gap: 8px; }
+      .win-add-friend input { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 9px 11px; border: 1.5px solid #b9b2a0; border-radius: 8px; background: #fff; color: #24352b; }
+      .win-add-friend button, .win-friend-row button, .win-player-btns button { border: 0; border-radius: 8px; background: #2f7d4f; color: #fff; font: inherit; font-weight: 700; font-size: 13px; padding: 9px 13px; cursor: pointer; }
+      .win-msg { font-size: 12.5px; color: #5c6a60; font-weight: 600; margin: 8px 0; }
+      .win-friend-row { display: flex; align-items: center; gap: 9px; background: #f4f1e6; border: 1.5px solid #b9b2a0; border-radius: 8px; padding: 8px 10px; margin-bottom: 7px; }
+      .win-friend-row .dot { flex: none; width: 11px; height: 11px; border-radius: 50%; background: #9aa39c; box-shadow: inset 0 -2px 3px rgba(0,0,0,.3); }
+      .win-friend-row .dot.on { background: #35d05a; }
+      .win-friend-row b { flex: 1; font-size: 14px; color: #24352b; }
+      .win-friend-row small { font-weight: 700; color: #68766c; }
+      .win-friend-row .rm { background: #b03a2e; padding: 7px 10px; }
+      .win-friend-row .ws { background: #274b63; padding: 7px 10px; }
+      .win-player { width: min(330px, 94%); }
+      .win-player-face { text-align: center; background: #f4f1e6; border: 1.5px solid #b9b2a0; border-radius: 8px; padding: 8px 0 2px; margin-bottom: 10px; }
+      .win-player-face img { height: 96px; image-rendering: pixelated; }
+      .win-player-btns { display: flex; gap: 8px; }
+      .win-player-btns button { flex: 1; }
+      .win-player-btns #winPlayerWhisper { background: #274b63; }
       @media (max-width: 640px) {
         .room-chat-log { max-height: 84px; }
         .skin-opt img { height: 56px; }
@@ -2815,18 +2873,29 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <div class="field">
                   <label>Escolha a aparência</label>
                   <div class="char-skins" id="charSkins">
-                    <label class="skin-opt sel"><input type="radio" name="charSkin" value="afro" checked /><img src="assets/painel/heroi_afro_frente.png?v=67" alt="" /><span>Herói afro</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="chapeu" /><img src="assets/painel/chapeu_preto_frente.png?v=67" alt="" /><span>Chapéu preto</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="ruiva" /><img src="assets/painel/ruiva_frente.png?v=67" alt="" /><span>Ruiva</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="bone" /><img src="assets/painel/bone_verde_frente.png?v=67" alt="" /><span>Boné verde</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="garcom" /><img src="assets/painel/garcom_frente.png?v=67" alt="" /><span>Garçom</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="executiva" /><img src="assets/painel/executiva_frente.png?v=67" alt="" /><span>Executiva</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="moca_vestido" /><img src="assets/painel/moca_vestido_frente.png?v=67" alt="" /><span>Moça de vestido</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="bone_vermelho" /><img src="assets/painel/bone_vermelho_frente.png?v=67" alt="" /><span>Boné vermelho</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="ruivo_moletom" /><img src="assets/painel/ruivo_moletom_frente.png?v=67" alt="" /><span>Ruivo de moletom</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="loira_vestido" /><img src="assets/painel/loira_vestido_frente.png?v=67" alt="" /><span>Loira de vestido</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="barbudo_terno" /><img src="assets/painel/barbudo_terno_frente.png?v=67" alt="" /><span>Barbudo de terno</span></label>
-                    <label class="skin-opt"><input type="radio" name="charSkin" value="cabelo_roxo" /><img src="assets/painel/cabelo_roxo_frente.png?v=67" alt="" /><span>Cabelo roxo</span></label>
+                    <label class="skin-opt sel"><input type="radio" name="charSkin" value="afro" checked /><img src="assets/painel/heroi_afro_frente.png?v=68" alt="" /><span>Herói afro</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="chapeu" /><img src="assets/painel/chapeu_preto_frente.png?v=68" alt="" /><span>Chapéu preto</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="ruiva" /><img src="assets/painel/ruiva_frente.png?v=68" alt="" /><span>Ruiva</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="bone" /><img src="assets/painel/bone_verde_frente.png?v=68" alt="" /><span>Boné verde</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="garcom" /><img src="assets/painel/garcom_frente.png?v=68" alt="" /><span>Garçom</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="executiva" /><img src="assets/painel/executiva_frente.png?v=68" alt="" /><span>Executiva</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="moca_vestido" /><img src="assets/painel/moca_vestido_frente.png?v=68" alt="" /><span>Moça de vestido</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="bone_vermelho" /><img src="assets/painel/bone_vermelho_frente.png?v=68" alt="" /><span>Boné vermelho</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="ruivo_moletom" /><img src="assets/painel/ruivo_moletom_frente.png?v=68" alt="" /><span>Ruivo de moletom</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="loira_vestido" /><img src="assets/painel/loira_vestido_frente.png?v=68" alt="" /><span>Loira de vestido</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="barbudo_terno" /><img src="assets/painel/barbudo_terno_frente.png?v=68" alt="" /><span>Barbudo de terno</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="cabelo_roxo" /><img src="assets/painel/cabelo_roxo_frente.png?v=68" alt="" /><span>Cabelo roxo</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="pers_moreno" /><img src="assets/painel/pers_moreno_frente.png?v=68" alt="" /><span>Moreno</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="pers_loira" /><img src="assets/painel/pers_loira_frente.png?v=68" alt="" /><span>Loira</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="pers_moletom" /><img src="assets/painel/pers_moletom_frente.png?v=68" alt="" /><span>Moletom vermelho</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="pers_hijab" /><img src="assets/painel/pers_hijab_frente.png?v=68" alt="" /><span>Hijab</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="pers_senhor" /><img src="assets/painel/pers_senhor_frente.png?v=68" alt="" /><span>Senhor</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="pers_trancas" /><img src="assets/painel/pers_trancas_frente.png?v=68" alt="" /><span>Tranças</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="pers_barbudo" /><img src="assets/painel/pers_barbudo_frente.png?v=68" alt="" /><span>Barbudo</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="pers_oculos" /><img src="assets/painel/pers_oculos_frente.png?v=68" alt="" /><span>Óculos</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="pers_bone" /><img src="assets/painel/pers_bone_frente.png?v=68" alt="" /><span>Boné virado</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="pers_executiva" /><img src="assets/painel/pers_executiva_frente.png?v=68" alt="" /><span>Executiva de blazer</span></label>
+                    <label class="skin-opt"><input type="radio" name="charSkin" value="pers_turista" /><img src="assets/painel/npc_turista_frente.png?v=68" alt="" /><span>Turista</span></label>
                   </div>
                 </div>
                 <p class="char-err" id="charErr" aria-live="polite"></p>
@@ -2838,7 +2907,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <p>Você está na sala como <b id="rbCharName"></b>.</p>
                 <span class="rb-online"><i></i><span id="rbOnline">1 pessoa na sala</span></span>
               </div>
-              <p class="rb-hint">No PC, ande com WASD, as setas ou clicando no chão; no celular, toque e arraste na sala — o joystick aparece onde o seu dedo tocar. Digite no chat embaixo da sala para falar — sua fala aparece num balão sobre o seu personagem por 10 segundos, e o histórico guarda só a última 1 hora.</p>
+              <p class="rb-hint">Você está na <b>cidade</b>: no PC, ande com WASD ou as setas (deslize contínuo, igual ao Harcal) ou clicando no chão; no celular, toque e arraste — o joystick aparece onde o seu dedo tocar. Use a barra embaixo da cidade para abrir Quartos (teleporte entre os distritos), Catálogo, Inventário, Amigos e Mensagens. Clique no seu personagem para abrir o Meu Avatar (acenar, dançar, sentar — conforme as poses da sua aparência). No chat dá para FALAR, GRITAR ou SUSSURRAR para alguém; sua fala aparece num balão sobre o personagem por 10 segundos e o histórico guarda só a última 1 hora.</p>
             </div>
           </div>
           <div class="trade-room">
@@ -2859,12 +2928,74 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <div class="rs-row"><span>Mostrar FPS</span><button type="button" class="rs-switch" id="rsFpsToggle" aria-pressed="false">Desligado</button></div>
                 <div class="rs-row"><span>FPS atual</span><b id="rsFpsNow">—</b></div>
               </div>
+              <!-- v68 · JANELAS DA CIDADE (folhas ui_* do Igor): o conteúdo real cobre os textos de exemplo assados nas janelas -->
+              <div class="room-win win-nav" id="winNav" hidden role="dialog" aria-label="Navegador de quartos">
+                <button type="button" class="win-x" data-close-win aria-label="Fechar">&times;</button>
+                <div class="win-cover win-nav-list" id="winNavList"></div>
+              </div>
+              <div class="room-win win-avatar" id="winAvatar" hidden role="dialog" aria-label="Meu avatar">
+                <button type="button" class="win-x" data-close-win aria-label="Fechar">&times;</button>
+                <div class="win-avatar-face"><img id="winAvatarImg" alt="" /><span id="winAvatarName"></span></div>
+                <button type="button" class="win-avatar-btn" id="winBtnWave" style="left:65.6%;top:23.5%">ACENAR</button>
+                <button type="button" class="win-avatar-btn" id="winBtnDance" style="left:65.6%;top:42.5%">DANÇAR</button>
+                <button type="button" class="win-avatar-btn" id="winBtnSit" style="left:65.6%;top:60.5%">SENTAR</button>
+                <p class="win-avatar-note" id="winAvatarNote"></p>
+              </div>
+              <div class="room-win win-catalogo" id="winCatalogo" hidden role="dialog" aria-label="Catálogo de móveis da cidade">
+                <button type="button" class="win-x" data-close-win aria-label="Fechar">&times;</button>
+                <div class="win-cover win-grid" id="winCatalogoGrid"></div>
+              </div>
+              <div class="room-win win-inventario" id="winInventario" hidden role="dialog" aria-label="Inventário: móveis espalhados pela cidade">
+                <button type="button" class="win-x" data-close-win aria-label="Fechar">&times;</button>
+                <div class="win-cover win-grid" id="winInventarioGrid"></div>
+              </div>
+              <div class="room-win win-plain" id="winAmigos" hidden role="dialog" aria-label="Amigos">
+                <div class="win-plain-head"><b>AMIGOS</b><button type="button" class="win-x2" data-close-win aria-label="Fechar">&times;</button></div>
+                <div class="win-plain-body">
+                  <form class="win-add-friend" id="winFriendForm">
+                    <input id="winFriendName" type="text" maxlength="16" autocomplete="off" placeholder="Nome do personagem do amigo" />
+                    <button type="submit">Adicionar</button>
+                  </form>
+                  <p class="win-msg" id="winFriendMsg" aria-live="polite"></p>
+                  <div id="winFriendList"></div>
+                </div>
+              </div>
+              <div class="room-win win-plain" id="winMensagens" hidden role="dialog" aria-label="Mensagens e sussurros">
+                <div class="win-plain-head"><b>MENSAGENS</b><button type="button" class="win-x2" data-close-win aria-label="Fechar">&times;</button></div>
+                <div class="win-plain-body">
+                  <p class="win-msg">Quem está na cidade agora — toque em Sussurrar para falar só com essa pessoa:</p>
+                  <div id="winMsgList"></div>
+                </div>
+              </div>
+              <div class="room-win win-plain win-player" id="winPlayer" hidden role="dialog" aria-label="Jogador">
+                <div class="win-plain-head"><b id="winPlayerName">Jogador</b><button type="button" class="win-x2" data-close-win aria-label="Fechar">&times;</button></div>
+                <div class="win-plain-body">
+                  <div class="win-player-face"><img id="winPlayerImg" alt="" /></div>
+                  <div class="win-player-btns">
+                    <button type="button" id="winPlayerFriend">Adicionar amigo</button>
+                    <button type="button" id="winPlayerWhisper">Sussurrar</button>
+                  </div>
+                  <p class="win-msg" id="winPlayerMsg" aria-live="polite"></p>
+                </div>
+              </div>
+            </div>
+            <div class="room-nav" id="roomNav" role="navigation" aria-label="Menu da cidade">
+              <button type="button" data-nav="inicio" style="left:0%;width:11%" aria-label="Início"></button>
+              <button type="button" data-nav="quartos" style="left:11%;width:9.5%" aria-label="Quartos"></button>
+              <button type="button" data-nav="catalogo" style="left:20.5%;width:9%" aria-label="Catálogo"></button>
+              <button type="button" data-nav="inventario" style="left:29.5%;width:8.5%" aria-label="Inventário"></button>
+              <button type="button" data-nav="amigos" style="left:38%;width:8.5%" aria-label="Amigos"></button>
+              <button type="button" data-nav="mensagens" style="left:46.5%;width:10%" aria-label="Mensagens"></button>
+              <button type="button" data-nav="config" style="left:86.5%;width:13.5%" aria-label="Configurações"></button>
             </div>
             <div class="room-chat">
               <div class="room-chat-log" id="roomChatLog"></div>
               <form class="room-chat-form" id="roomChatForm">
                 <input id="roomChatInput" type="text" maxlength="100" autocomplete="off" placeholder="Entre com um personagem para conversar na sala" disabled />
-                <button type="submit" id="roomChatSend" disabled>Enviar</button>
+                <button type="button" class="cmode sel" data-mode="falar" style="left:60.4%;width:7.8%" disabled>FALAR</button>
+                <button type="button" class="cmode" data-mode="gritar" style="left:69.2%;width:8.2%" disabled>GRITAR</button>
+                <button type="button" class="cmode" data-mode="sussurrar" style="left:78.4%;width:9.6%" disabled>SUSSURRAR</button>
+                <span class="chat-whisper-to" id="chatWhisperTo" hidden></span>
               </form>
             </div>
           </div>
@@ -4129,63 +4260,66 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            as coordenadas de desenho/câmera passam por Math.round():
            pixel art nítido, sem meio-pixel e sem esticar sprite. */
         var ROOM_VW = 960, ROOM_VH = 722;        /* vista da câmera (ROOM_VH é recalculado no resize, pela proporção real do canvas) */
-        /* v67 · O MAPA DE 3 CENÁRIOS DO IGOR (52×30 = 1560 tiles),
-           montado SÓ com os sprites das folhas dele (loft_* e
-           sala_* do kit-habbo-iso, em assets/painel/): LOFT de
-           dois andares (térreo 12×12 madeira/ardósia + MEZANINO
-           em z=3,5 com escada em (8,8), grade branca, mesa gamer
-           com o avatar sentado da folha e setup duplo), ESCRITÓRIO
-           corporativo (janelões, estações com PC, trono dourado do
-           dono, reunião e o QUADRO DO GRÁFICO com as velas ao vivo
-           do BTC) e BAR + EXTERNA (balcões e neons, piscina e
-           jacuzzi na areia, jardim, beach bar, salão de jogos e a
-           rua com os 3 carros), ligados pelos halls e pela faixa
-           frontal — layout_loft.json, conferido contra a prévia
-           aprovada (zero sobreposição, corredores livres).
-           MOTOR (spec do Igor): projeção screenX=(x−y)×32,
-           screenY=(x+y)×16 − z×24, tile 64×32; pivô de cada sprite
-           no centro do tile frontal da pegada (pivôs do JSON de
-           metadados, ROOM_META); ordenação de desenho a cada frame
-           por (x+y+z×0,1); A* na grade caminhável com os móveis
-           sólidos bloqueando — DUAS grades (térreo e mezanino)
-           ligadas pelos tiles da escada, com o Z interpolado na
-           travessia; itens de teto (lustre, ventilador de teto,
-           pendente) desenhados por cima de tudo, sem bloquear.
-           O PREÇO FLUTUANTE do BTC aparece sobre as estações com
-           PC (mesa gamer e setup duplo do mezanino + setup duplo
-           do escritório). Assentos clicáveis: sofá do loft,
-           cadeira gamer do mezanino e banquetas do bar/beach bar.
-           COMPORTAMENTO estilo Habbo (spec LUBBA-COMPORTAMENTO):
-           passo de 1 tile a cada 500 ms com deslize LINEAR
-           contínuo (andar fluido igual ao Harcal), SENTAR
-           AUTOMÁTICO ao chegar num assento, chat máx. 100
-           caracteres com trava de flood e histórico das ÚLTIMAS
-           1 HORA. Moradores: SÓ 5, mudos. Pets: SÓ 3 passeando.
-           No celular, o andar é pelo JOYSTICK FLUTUANTE que
-           aparece onde o dedo toca (igual ao Harcal); no PC,
-           WASD/setas ou clique no chão. A engrenagem abre as
-           CONFIGURAÇÕES (zoom, qualidade/DPR, mostrar FPS) salvas
-           no aparelho, e a RÁDIO DE RECIFE toca na tela da sala.
-           ATUALIZAÇÃO (regra do Igor): a versão é verificada A
-           CADA 30 SEGUNDOS enquanto o painel estiver aberto;
-           versão publicada DIFERENTE da carregada = TODO MUNDO
-           CAI da sala (presença removida), a página recarrega com
-           as sprites novas (?v=SITE_VERSION nas URLs) e o
-           personagem — salvo no painelChars, com o login do
-           Google intacto — volta na posição salva ao entrar de
-           novo; posição fora da grade 52×30 cai no spawn (10,10). */
-                var ROOM_W = 2880, ROOM_H = 1560;       /* v67 · mundo em px de tela (projeção): extremos do piso 52×30 + altura das paredes do fundo */
-        var ISO_OX = 1080, ISO_OY = 210;        /* origem da projeção: canto do fundo do piso */
-        var ROOM_GW = 52, ROOM_GH = 30;          /* v67 · grade isométrica 52×30 do mapa de 3 cenários */
-        var ROOM_MEZZ = { x0: 6, y0: 0, x1: 11, y1: 7, z: 3.5 };   /* mezanino do loft: retângulo e altura (z=3,5 → −84 px) */
-        var ROOM_SPAWN = { gx: 10, gy: 10, dir: 4 };   /* spawn do layout: junto às portas de vidro do loft */
+        /* v68 · A CIDADE DO IGOR (90×60 = 5400 tiles), montada SÓ
+           com os sprites das folhas dele (layout_cidade2.json
+           aprovado: 315 itens, zero sobreposição, pisos CONTÍNUOS
+           sala_piso_*_cont — nenhuma superfície lê como grade de
+           quadradinhos): piscina NW com quiosque, ESCRITÓRIOS no
+           norte (recepção, setups BTC, QUADRO DO GRÁFICO com as
+           velas ao vivo, trono), biblioteca NE com piano, café W,
+           PRAÇA CENTRAL com fonte, restaurante E, academia SW de
+           vidro, campo de futebol cercado, xadrez gigante, SALÃO
+           GAMER SE (mesa gamer + setups), estacionamento S e o
+           parque do lago. Convenção de orientação das folhas:
+           paredes *_reta nascem no eixo Y (corrida em X vai
+           ESPELHADA — flip), cerca de ferro com passo 1 e bordas Y
+           espelhadas, cantos nos 4 vértices do campo e os portões
+           abertos em (34,53)/(47,53). Caminhabilidade VALIDADA por
+           BFS com as regras do A*: os 4849 tiles livres são todos
+           alcançáveis do spawn (47,34) e os 5 assentos também.
+           MOTOR: projeção screenX=(x−y)×32, screenY=(x+y)×16 −
+           z×24, tile 64×32; pivô de cada sprite no centro do tile
+           frontal da pegada (ROOM_META); profundidade por
+           (x+y+z×0,1); A* na grade com os móveis sólidos
+           bloqueando. O PREÇO do BTC flutua sobre as estações com
+           PC (setups dos escritórios e do salão gamer + mesa
+           gamer). ANDAR IGUAL AO HARCAL ONLINE: teclado/joystick
+           movem o personagem em DESLIZE CONTÍNUO por pixels
+           (velocidade constante, corpo virando nas 8 direções,
+           colisão por tile nos cantos do corpo) — sem pulos de
+           tile; o clique no chão continua pelo A*. Equipe muda:
+           garçons no café/restaurante, guarda na praça e o
+           mensageiro circulando pelas avenidas; 3 pets passeando.
+           MENUS da folha (ui_*): barra inferior (Início, Quartos,
+           Catálogo, Inventário, Amigos, Mensagens, Configurações),
+           Navegador de distritos com teleporte (fx2_teleporte),
+           Meu Avatar (acenar/dançar/sentar pelas poses REAIS da
+           skin), Catálogo e Inventário como vitrine dos móveis.
+           Chat com FALAR/GRITAR/SUSSURRAR (sussurro só para os
+           dois), marcadores fx2_tile_*, coroa fx2_coroa sobre o
+           dono e status fx2_status_* (música/sono/coração/riso).
+           AMIGOS na coleção painelFriends (adicionar pelo nome,
+           online/offline pela presença, remover). A engrenagem
+           abre as CONFIGURAÇÕES e a RÁDIO DE RECIFE toca na tela.
+           ATUALIZAÇÃO (regra do Igor): versão verificada A CADA
+           30 SEGUNDOS com o painel aberto; versão DIFERENTE da
+           carregada = TODO MUNDO CAI e a página recarrega com as
+           sprites novas (?v=SITE_VERSION); o personagem — salvo
+           no painelChars, com o login do Google intacto — volta
+           na posição salva; posição fora da grade 90×60 cai no
+           spawn (47,34) da praça. */
+                var ROOM_W = 4920, ROOM_H = 2700;       /* v67 · mundo em px de tela (projeção): extremos do piso 52×30 + altura das paredes do fundo */
+        var ISO_OX = 1980, ISO_OY = 260;        /* origem da projeção: canto do fundo do piso */
+        var ROOM_GW = 90, ROOM_GH = 60;          /* v67 · grade isométrica 52×30 do mapa de 3 cenários */
+        var ROOM_MEZZ = { x0: 0, y0: 0, x1: -1, y1: -1, z: 3.5 };   /* mezanino do loft: retângulo e altura (z=3,5 → −84 px) */
+        var ROOM_SPAWN = { gx: 47, gy: 34, dir: 4 };   /* spawn do layout: junto às portas de vidro do loft */
         function roomIso(x, y, z) { return { x: ISO_OX + (x - y) * 32, y: ISO_OY + (x + y) * 16 - (z || 0) * 24 }; }
         function roomWorldToTile(wx, wy, z) {
           var a = (wx - ISO_OX) / 32, b = (wy + (z || 0) * 24 - ISO_OY) / 16;
           return { x: (a + b) / 2, y: (b - a) / 2 };
         }
         function roomInMezz(x, y) { return x >= ROOM_MEZZ.x0 && x <= ROOM_MEZZ.x1 && y >= ROOM_MEZZ.y0 && y <= ROOM_MEZZ.y1; }
-        function roomIsStair(x, y) { return (x === 8 || x === 9) && (y === 8 || y === 9); }   /* pegada da escada (8,8) 2×2: liga os dois níveis */
+        function roomIsStair(x, y) { return false; }   /* pegada da escada (8,8) 2×2: liga os dois níveis */
         function roomEntTargetZ(e) {   /* altura de desenho da entidade: nível do mezanino, rampa da escada ou térreo */
           if (e.lv) return ROOM_MEZZ.z;
           if (roomIsStair(e.gx, e.gy)) { var t = (10.2 - e.y) / 2.7; return ROOM_MEZZ.z * Math.max(0, Math.min(1, t)); }
@@ -4228,12 +4362,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            (1m, ao vivo) são desenhadas na área do gráfico dele com
            a transformação afim dos 4 cantos medidos na arte — o
            conteúdo acompanha o plano inclinado do quadro */
-        var ROOM_BOARD = { gx: 18, gy: 0 };   /* v67 · o quadro do gráfico (sala_quadro_grafico) na parede do fundo do ESCRITÓRIO, tile (18,0) do layout */
+        var ROOM_BOARD = { gx: 46, gy: 2 };   /* v67 · o quadro do gráfico (sala_quadro_grafico) na parede do fundo do ESCRITÓRIO, tile (18,0) do layout */
         var roomBoardCanvas = null;
         /* monitor da análise do dia: tela pendurada na parede
            esquerda, com o placar −100..+100 e os botões COMPRAR /
            AGUARDAR / VENDER (o desenho é o roomDrawPanel) */
-        var ROOM_PANEL = { x: 1072, y: 138, w: 290, h: 168 };   /* v67 · monitor da análise em ESCALA NORMAL (0.5 ≈ 151×90) pendurado na parede de tijolinho do LOFT, no trecho livre sobre a estante — sem cobrir as portas de vidro nem o spawn */
+        var ROOM_PANEL = { x: 3520, y: 945, w: 290, h: 168 };   /* v67 · monitor da análise em ESCALA NORMAL (0.5 ≈ 151×90) pendurado na parede de tijolinho do LOFT, no trecho livre sobre a estante — sem cobrir as portas de vidro nem o spawn */
         var ROOM_COIN_META = {
           "bitcoin": { label: "BITCOIN", sym: "BTC" },
           "usd-coin": { label: "USDC", sym: "USDC" }
@@ -4250,7 +4384,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function roomSpriteReady(img) { return !!(img && img.complete && img.naturalWidth > 0); }
         /* v67 · metadados dos sprites do mapa (largura, altura e PIVÔ do JSON do kit): [w, h, pivotX, pivotY] */
-        var ROOM_META = {"loft_avatar_sentado": [69, 117, 33, 117], "loft_bancada_cozinha": [151, 145, 96, 145], "loft_bulldog": [43, 54, 22, 54], "loft_caixa_discos": [50, 52, 23, 52], "loft_cama": [144, 112, 37, 112], "loft_coelho_cinza": [39, 53, 19, 53], "loft_cozinha_l": [293, 142, 146, 142], "loft_elefante": [39, 42, 10, 42], "loft_escada_madeira": [95, 89, 51, 89], "loft_estante_aquario": [156, 216, 123, 216], "loft_gaveteiro": [43, 42, 21, 42], "loft_guarda_corpo_canto": [120, 63, 45, 63], "loft_guarda_corpo_reto_dir": [63, 63, 2, 63], "loft_guarda_corpo_reto_esq": [33, 63, 16, 63], "loft_lareira": [107, 190, 40, 190], "loft_luminaria_coelho": [26, 48, 12, 48], "loft_luminaria_pe": [64, 121, 17, 121], "loft_mesa_bancada": [142, 142, 30, 142], "loft_mesa_centro": [95, 82, 48, 82], "loft_mesa_gamer": [149, 135, 45, 135], "loft_mezanino_borda_dir": [64, 34, 32, 34], "loft_mezanino_borda_esq": [64, 34, 2, 34], "loft_neon_chat": [32, 35, 21, 35], "loft_plantinha": [31, 45, 14, 45], "loft_porta_vidro1": [97, 227, 25, 227], "loft_porta_vidro2": [96, 227, 25, 227], "loft_rack_tv": [139, 142, 91, 142], "loft_sofa_l": [218, 160, 100, 160], "loft_tapete": [177, 91, 73, 91], "loft_tile_escuro_1": [64, 32, 32, 32], "loft_tile_madeira_1": [64, 32, 32, 32], "loft_topiaria": [45, 126, 22, 126], "loft_tubo_neon": [16, 68, 8, 68], "sala_air_hockey_r1": [169, 148, 62, 148], "sala_alvo_dardos": [62, 73, 35, 73], "sala_aparador_r1": [128, 123, 33, 123], "sala_arquivo_marrom": [71, 143, 24, 143], "sala_arquivo_preto": [66, 140, 30, 140], "sala_balanco_pergola": [143, 154, 124, 154], "sala_balcao_caixa_r3": [113, 104, 29, 104], "sala_balcao_chope_r2": [120, 111, 91, 111], "sala_balcao_classico": [190, 166, 71, 166], "sala_balcao_espresso_r2": [118, 106, 87, 106], "sala_balcao_ilha": [175, 127, 87, 127], "sala_balcao_neon": [148, 116, 39, 116], "sala_banqueta_amarela": [39, 65, 19, 65], "sala_banqueta_vermelha": [40, 65, 19, 65], "sala_bebedouro_r1": [46, 122, 22, 122], "sala_booth_canto_vermelho_r1": [162, 118, 81, 118], "sala_booth_preto": [200, 126, 131, 126], "sala_booth_u_preto_r1": [177, 130, 85, 130], "sala_booth_vermelho": [171, 114, 88, 114], "sala_cachoeira": [218, 243, 108, 243], "sala_cachoeira_mini_r1": [145, 127, 75, 127], "sala_caixa_som_alta_r1": [65, 125, 31, 125], "sala_cama_solteiro_r1": [123, 108, 43, 108], "sala_carrinho_servico_r1": [79, 88, 26, 88], "sala_carro_conversivel_r2": [158, 93, 105, 93], "sala_carro_hatch_r2": [147, 108, 93, 108], "sala_carro_seda_r2": [159, 99, 109, 99], "sala_cavalete_bar": [77, 115, 44, 115], "sala_cerca_viva": [97, 81, 48, 81], "sala_criado_mudo_r1": [69, 110, 33, 110], "sala_dardos_parede_r1": [95, 113, 13, 113], "sala_deck_1": [64, 32, 32, 32], "sala_divisoria_vidro_r1": [102, 130, 16, 130], "sala_estante_livros_r2": [103, 141, 77, 141], "sala_estatua": [35, 93, 17, 93], "sala_flipchart_r1": [86, 133, 14, 133], "sala_fliperama_r2": [86, 142, 40, 142], "sala_frigobar_r3": [65, 118, 35, 118], "sala_globo": [40, 82, 19, 82], "sala_guarda_sol_bege": [128, 124, 64, 124], "sala_guarda_sol_vermelho": [141, 118, 70, 118], "sala_impressora": [88, 95, 33, 95], "sala_jacuzzi_r1": [145, 98, 72, 98], "sala_jukebox_r1": [80, 129, 31, 129], "sala_lago": [173, 105, 86, 105], "sala_lustre_r1": [102, 124, 52, 124], "sala_mesa_barril_r1": [71, 92, 34, 92], "sala_mesa_chefe_pc": [149, 159, 46, 159], "sala_mesa_executiva_pc_r1": [140, 129, 101, 129], "sala_mesa_guarda_sol_r1": [101, 131, 49, 131], "sala_mesa_piquenique_r1": [175, 116, 87, 116], "sala_mesa_quadrada_cadeiras_r1": [122, 117, 32, 117], "sala_mesa_redonda4_r1": [144, 120, 72, 120], "sala_mesa_redonda_cadeiras": [177, 97, 88, 97], "sala_mesa_reuniao": [158, 127, 47, 127], "sala_mesa_xadrez_r1": [109, 104, 54, 104], "sala_neon_bar": [61, 33, 2, 33], "sala_neon_caneca1": [56, 62, 23, 62], "sala_neon_taca": [47, 69, 23, 69], "sala_palmeira1": [140, 160, 72, 160], "sala_palmeira2": [149, 151, 75, 151], "sala_palmeira3": [149, 182, 72, 182], "sala_palmeira4": [174, 196, 87, 196], "sala_parede_janela_v2": [129, 161, 100, 161], "sala_parede_painel_v2": [129, 161, 100, 161], "sala_parede_tijolo_v1": [128, 159, 26, 159], "sala_parede_tijolo_v2": [128, 159, 100, 159], "sala_pebolim_r1": [125, 109, 46, 109], "sala_pendente_industrial_r1": [92, 114, 54, 114], "sala_pergola_trepadeira_r1": [212, 178, 103, 178], "sala_pinball_r2": [111, 161, 80, 161], "sala_piscina_r1": [238, 130, 99, 130], "sala_piso_ardosia_1": [64, 32, 32, 32], "sala_piso_areia_1": [64, 32, 32, 32], "sala_piso_grama_1": [64, 32, 32, 32], "sala_piso_marmore_1": [64, 32, 32, 32], "sala_piso_paralelepipedo_1": [64, 32, 32, 32], "sala_piso_parquet_1": [64, 32, 32, 32], "sala_poltrona_preta": [83, 90, 36, 90], "sala_poste": [55, 232, 26, 232], "sala_prateleira_tacas_r2": [98, 121, 77, 121], "sala_quadro_grafico": [75, 107, 15, 107], "sala_quadro_mapa_dir": [71, 86, 60, 86], "sala_quiosque_r1": [180, 153, 89, 153], "sala_rede_postes_r1": [146, 134, 11, 134], "sala_setup_duplo_r1": [141, 134, 36, 134], "sala_setup_duplo_r2": [140, 132, 104, 132], "sala_sinuca_r1": [182, 131, 69, 131], "sala_sofa_bar_creme": [141, 109, 79, 109], "sala_sofa_preto3_r2": [155, 122, 43, 122], "sala_tapete_geometrico": [164, 85, 66, 85], "sala_trono_dourado_r1": [93, 153, 53, 153], "sala_ventilador_pe_r1": [58, 123, 22, 123], "sala_ventilador_teto_r1": [135, 89, 67, 89]};
+        var ROOM_META = {"loft_avatar_sentado": [69, 117, 33, 117], "loft_bancada_cozinha": [151, 145, 96, 145], "loft_bulldog": [43, 54, 22, 54], "loft_caixa_discos": [50, 52, 23, 52], "loft_cama": [144, 112, 37, 112], "loft_coelho_cinza": [39, 53, 19, 53], "loft_cozinha_l": [293, 142, 146, 142], "loft_elefante": [39, 42, 10, 42], "loft_escada_madeira": [95, 89, 51, 89], "loft_estante_aquario": [156, 216, 123, 216], "loft_gaveteiro": [43, 42, 21, 42], "loft_guarda_corpo_canto": [120, 63, 45, 63], "loft_guarda_corpo_reto_dir": [63, 63, 2, 63], "loft_guarda_corpo_reto_esq": [33, 63, 16, 63], "loft_lareira": [107, 190, 40, 190], "loft_luminaria_coelho": [26, 48, 12, 48], "loft_luminaria_pe": [64, 121, 17, 121], "loft_mesa_bancada": [142, 142, 30, 142], "loft_mesa_centro": [95, 82, 48, 82], "loft_mesa_gamer": [149, 135, 45, 135], "loft_mezanino_borda_dir": [64, 34, 32, 34], "loft_mezanino_borda_esq": [64, 34, 2, 34], "loft_neon_chat": [32, 35, 21, 35], "loft_plantinha": [31, 45, 14, 45], "loft_porta_vidro1": [97, 227, 25, 227], "loft_porta_vidro2": [96, 227, 25, 227], "loft_rack_tv": [139, 142, 91, 142], "loft_sofa_l": [218, 160, 100, 160], "loft_tapete": [177, 91, 73, 91], "loft_tile_escuro_1": [64, 32, 32, 32], "loft_tile_madeira_1": [64, 32, 32, 32], "loft_topiaria": [45, 126, 22, 126], "loft_tubo_neon": [16, 68, 8, 68], "sala_air_hockey_r1": [169, 148, 62, 148], "sala_alvo_dardos": [62, 73, 35, 73], "sala_aparador_r1": [128, 123, 33, 123], "sala_arquivo_marrom": [71, 143, 24, 143], "sala_arquivo_preto": [66, 140, 30, 140], "sala_balanco_pergola": [143, 154, 124, 154], "sala_balcao_caixa_r3": [113, 104, 29, 104], "sala_balcao_chope_r2": [120, 111, 91, 111], "sala_balcao_classico": [190, 166, 71, 166], "sala_balcao_espresso_r2": [118, 106, 87, 106], "sala_balcao_ilha": [175, 127, 87, 127], "sala_balcao_neon": [148, 116, 39, 116], "sala_banqueta_amarela": [39, 65, 19, 65], "sala_banqueta_vermelha": [40, 65, 19, 65], "sala_bebedouro_r1": [46, 122, 22, 122], "sala_booth_canto_vermelho_r1": [162, 118, 81, 118], "sala_booth_preto": [200, 126, 131, 126], "sala_booth_u_preto_r1": [177, 130, 85, 130], "sala_booth_vermelho": [171, 114, 88, 114], "sala_cachoeira": [218, 243, 108, 243], "sala_cachoeira_mini_r1": [145, 127, 75, 127], "sala_caixa_som_alta_r1": [65, 125, 31, 125], "sala_cama_solteiro_r1": [123, 108, 43, 108], "sala_carrinho_servico_r1": [79, 88, 26, 88], "sala_carro_conversivel_r2": [158, 93, 105, 93], "sala_carro_hatch_r2": [147, 108, 93, 108], "sala_carro_seda_r2": [159, 99, 109, 99], "sala_cavalete_bar": [77, 115, 44, 115], "sala_cerca_viva": [97, 81, 48, 81], "sala_criado_mudo_r1": [69, 110, 33, 110], "sala_dardos_parede_r1": [95, 113, 13, 113], "sala_deck_1": [64, 32, 32, 32], "sala_divisoria_vidro_r1": [102, 130, 16, 130], "sala_estante_livros_r2": [103, 141, 77, 141], "sala_estatua": [35, 93, 17, 93], "sala_flipchart_r1": [86, 133, 14, 133], "sala_fliperama_r2": [86, 142, 40, 142], "sala_frigobar_r3": [65, 118, 35, 118], "sala_globo": [40, 82, 19, 82], "sala_guarda_sol_bege": [128, 124, 64, 124], "sala_guarda_sol_vermelho": [141, 118, 70, 118], "sala_impressora": [88, 95, 33, 95], "sala_jacuzzi_r1": [145, 98, 72, 98], "sala_jukebox_r1": [80, 129, 31, 129], "sala_lago": [173, 105, 86, 105], "sala_lustre_r1": [102, 124, 52, 124], "sala_mesa_barril_r1": [71, 92, 34, 92], "sala_mesa_chefe_pc": [149, 159, 46, 159], "sala_mesa_executiva_pc_r1": [140, 129, 101, 129], "sala_mesa_guarda_sol_r1": [101, 131, 49, 131], "sala_mesa_piquenique_r1": [175, 116, 87, 116], "sala_mesa_quadrada_cadeiras_r1": [122, 117, 32, 117], "sala_mesa_redonda4_r1": [144, 120, 72, 120], "sala_mesa_redonda_cadeiras": [177, 97, 88, 97], "sala_mesa_reuniao": [158, 127, 47, 127], "sala_mesa_xadrez_r1": [109, 104, 54, 104], "sala_neon_bar": [61, 33, 2, 33], "sala_neon_caneca1": [56, 62, 23, 62], "sala_neon_taca": [47, 69, 23, 69], "sala_palmeira1": [140, 160, 72, 160], "sala_palmeira2": [149, 151, 75, 151], "sala_palmeira3": [149, 182, 72, 182], "sala_palmeira4": [174, 196, 87, 196], "sala_parede_janela_v2": [129, 161, 100, 161], "sala_parede_painel_v2": [129, 161, 100, 161], "sala_parede_tijolo_v1": [128, 159, 26, 159], "sala_parede_tijolo_v2": [128, 159, 100, 159], "sala_pebolim_r1": [125, 109, 46, 109], "sala_pendente_industrial_r1": [92, 114, 54, 114], "sala_pergola_trepadeira_r1": [212, 178, 103, 178], "sala_pinball_r2": [111, 161, 80, 161], "sala_piscina_r1": [238, 130, 99, 130], "sala_piso_ardosia_1": [64, 32, 32, 32], "sala_piso_areia_1": [64, 32, 32, 32], "sala_piso_grama_1": [64, 32, 32, 32], "sala_piso_marmore_1": [64, 32, 32, 32], "sala_piso_paralelepipedo_1": [64, 32, 32, 32], "sala_piso_parquet_1": [64, 32, 32, 32], "sala_poltrona_preta": [83, 90, 36, 90], "sala_poste": [55, 232, 26, 232], "sala_prateleira_tacas_r2": [98, 121, 77, 121], "sala_quadro_grafico": [75, 107, 15, 107], "sala_quadro_mapa_dir": [71, 86, 60, 86], "sala_quiosque_r1": [180, 153, 89, 153], "sala_rede_postes_r1": [146, 134, 11, 134], "sala_setup_duplo_r1": [141, 134, 36, 134], "sala_setup_duplo_r2": [140, 132, 104, 132], "sala_sinuca_r1": [182, 131, 69, 131], "sala_sofa_bar_creme": [141, 109, 79, 109], "sala_sofa_preto3_r2": [155, 122, 43, 122], "sala_tapete_geometrico": [164, 85, 66, 85], "sala_trono_dourado_r1": [93, 153, 53, 153], "sala_ventilador_pe_r1": [58, 123, 22, 123], "sala_ventilador_teto_r1": [135, 89, 67, 89], "fx2_agua_3": [150, 150, 75, 150], "loft_bola": [27, 27, 13, 27], "sala_armario_madeira_r1": [83, 133, 26, 133], "sala_banco_praca_r1": [122, 114, 31, 114], "sala_banco_praca_r2": [122, 114, 90, 114], "sala_cerca_branca_portao_aberto": [59, 76, 53, 76], "sala_cerca_ferro_canto": [112, 69, 55, 69], "sala_cerca_ferro_mureta": [100, 85, 85, 85], "sala_cerca_ferro_portao": [77, 89, 68, 89], "sala_cerca_ferro_reta": [95, 82, 84, 82], "sala_cerca_viva_reta": [100, 75, 77, 75], "sala_cerca_viva_rosas": [101, 75, 78, 75], "sala_estante_canto_r1": [113, 130, 56, 130], "sala_geladeira_bebidas_r1": [86, 90, 43, 90], "sala_parede_damasco_canto": [199, 151, 99, 151], "sala_parede_damasco_reta": [127, 153, 63, 153], "sala_parede_janela_v1": [129, 161, 64, 161], "sala_parede_madeira_canto": [199, 150, 99, 150], "sala_parede_madeira_reta": [126, 150, 63, 150], "sala_parede_pedra_canto": [199, 149, 99, 149], "sala_parede_pedra_reta": [126, 149, 63, 149], "sala_parede_tijolinho_canto": [202, 151, 101, 151], "sala_parede_tijolinho_reta": [128, 152, 64, 152], "sala_piano_r1": [119, 131, 41, 131], "sala_piso_ardosia_cont": [64, 32, 32, 32], "sala_piso_areia_praia_cont": [64, 32, 32, 32], "sala_piso_calcadao_cont": [64, 32, 32, 32], "sala_piso_carpete_vermelho_cont": [64, 32, 32, 32], "sala_piso_deck_cont": [64, 32, 32, 32], "sala_piso_grade_metal_cont": [64, 32, 32, 32], "sala_piso_grade_neon_cont": [64, 32, 32, 32], "sala_piso_grama_cont": [64, 32, 32, 32], "sala_piso_grama_flores_cont": [64, 32, 32, 32], "sala_piso_grama_listras_cont": [64, 32, 32, 32], "sala_piso_lajes_cont": [64, 32, 32, 32], "sala_piso_marmore_claro_cont": [64, 32, 32, 32], "sala_piso_parquet_estrela_cont": [64, 32, 32, 32], "sala_piso_tabuas_cont": [64, 32, 32, 32], "sala_piso_terracota_cont": [64, 32, 32, 32], "sala_piso_xadrez": [128, 53, 64, 53], "sala_poltrona_couro_r1": [98, 113, 49, 113], "sala_recepcao_r1": [136, 117, 41, 117], "sala_toldo_listrado": [139, 122, 6, 122], "sala_vending_r1": [75, 128, 32, 128]};
         [
           /* v67 · CENÁRIO: SÓ os sprites das folhas do Igor (loft_ e sala_ do mapa de 3 cenários) */
           "loft_avatar_sentado", "loft_bancada_cozinha", "loft_bulldog", "loft_caixa_discos", "loft_cama", "loft_coelho_cinza",
@@ -4313,7 +4447,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           "mont_elefante_andando1", "mont_elefante_andando2", "mont_unicornio_frente", "mont_unicornio_lado", "mont_unicornio_andando1", "mont_unicornio_andando2",
           "mont_urso_polar_frente", "mont_urso_polar_lado", "mont_urso_polar_andando1", "mont_urso_polar_andando2", "fx_portal", "fx_coracoes",
           "fx_aura_azul", "fx_aura_fogo", "fx_aura_verde", "fx_asas_anjo"
-        ].forEach(function (k) { roomLoadSprite(k, "assets/painel/" + k + ".png?v=" + SITE_VERSION); });   /* v65 · ?v=<SITE_VERSION>: depois de uma atualização o navegador NUNCA serve sprite velha do cache */
+        ,
+          /* v68 · CIDADE: cenário novo, personagens das folhas, NPCs da equipe e efeitos ui/fx */
+          "fx2_agua_3", "loft_bola", "sala_armario_madeira_r1", "sala_banco_praca_r1", "sala_banco_praca_r2", "sala_cerca_branca_portao_aberto", "sala_cerca_ferro_canto", "sala_cerca_ferro_mureta", "sala_cerca_ferro_portao", "sala_cerca_ferro_reta", "sala_cerca_viva_reta", "sala_cerca_viva_rosas", "sala_estante_canto_r1", "sala_geladeira_bebidas_r1", "sala_parede_damasco_canto", "sala_parede_damasco_reta", "sala_parede_janela_v1", "sala_parede_madeira_canto", "sala_parede_madeira_reta", "sala_parede_pedra_canto", "sala_parede_pedra_reta", "sala_parede_tijolinho_canto", "sala_parede_tijolinho_reta", "sala_piano_r1", "sala_piso_ardosia_cont", "sala_piso_areia_praia_cont", "sala_piso_calcadao_cont", "sala_piso_carpete_vermelho_cont", "sala_piso_deck_cont", "sala_piso_grade_metal_cont", "sala_piso_grade_neon_cont", "sala_piso_grama_cont", "sala_piso_grama_flores_cont", "sala_piso_grama_listras_cont", "sala_piso_lajes_cont", "sala_piso_marmore_claro_cont", "sala_piso_parquet_estrela_cont", "sala_piso_tabuas_cont", "sala_piso_terracota_cont", "sala_piso_xadrez", "sala_poltrona_couro_r1", "sala_recepcao_r1", "sala_toldo_listrado", "sala_vending_r1", "pers_moreno_frente", "pers_moreno_costas", "pers_moreno_lado", "pers_moreno_andando1", "pers_moreno_andando2", "pers_moreno_andando_dir", "pers_moreno_sentado", "pers_moreno_sentado_costas", "pers_moreno_acenar", "pers_loira_frente", "pers_loira_costas", "pers_loira_lado", "pers_loira_andando1", "pers_loira_andando2", "pers_loira_andando_dir", "pers_loira_sentado", "pers_loira_sentado_costas", "pers_loira_dancando", "pers_moletom_frente", "pers_moletom_costas", "pers_moletom_lado", "pers_moletom_andando1", "pers_moletom_andando2", "pers_moletom_andando_dir", "pers_moletom_sentado", "pers_moletom_sentado_costas", "pers_hijab_frente", "pers_hijab_costas", "pers_hijab_lado", "pers_hijab_andando1", "pers_hijab_andando2", "pers_hijab_andando_dir", "pers_hijab_sentado", "pers_hijab_sentado_costas", "pers_senhor_frente", "pers_senhor_costas", "pers_senhor_lado", "pers_senhor_andando1", "pers_senhor_andando2", "pers_senhor_andando_dir", "pers_senhor_sentado_costas", "pers_trancas_frente", "pers_trancas_costas", "pers_trancas_lado", "pers_trancas_andando1", "pers_trancas_andando2", "pers_trancas_sentado", "pers_trancas_sentado_costas", "pers_trancas_acenar", "pers_barbudo_frente", "pers_barbudo_costas", "pers_barbudo_lado", "pers_barbudo_andando1", "pers_barbudo_andando2", "pers_barbudo_andando_dir", "pers_barbudo_andando_costas1", "pers_barbudo_sentado", "pers_barbudo_sentado_costas", "pers_oculos_frente", "pers_oculos_costas", "pers_oculos_lado", "pers_oculos_andando1", "pers_oculos_andando2", "pers_oculos_andando_dir", "pers_oculos_sentado", "pers_oculos_sentado_costas", "pers_bone_frente", "pers_bone_costas", "pers_bone_lado", "pers_bone_andando1", "pers_bone_andando2", "pers_bone_andando_dir", "pers_bone_sentado", "pers_bone_sentado_costas", "pers_executiva_frente", "pers_executiva_costas", "pers_executiva_lado", "pers_executiva_andando1", "pers_executiva_andando2", "pers_executiva_andando_dir", "pers_executiva_dancando", "npc_garcom_frente", "npc_garcom_costas", "npc_garcom_lado", "npc_policia_frente", "npc_policia_costas", "npc_policia_lado", "npc_mensageiro_frente", "npc_mensageiro_costas", "npc_mensageiro_lado", "npc_turista_frente", "npc_turista_costas", "npc_turista_lado", "fx2_agua_1", "fx2_agua_2", "fx2_agua_4", "fx2_coracoes_1", "fx2_coracoes_2", "fx2_coracoes_3", "fx2_coracoes_4", "fx2_coroa_1", "fx2_coroa_2", "fx2_coroa_3", "fx2_coroa_4", "fx2_fumaca_1", "fx2_fumaca_2", "fx2_fumaca_3", "fx2_fumaca_4", "fx2_status_bravo", "fx2_status_coracao", "fx2_status_ideia", "fx2_status_moeda", "fx2_status_musica", "fx2_status_riso", "fx2_status_sono", "fx2_status_trofeu", "fx2_teleporte_1", "fx2_teleporte_2", "fx2_teleporte_3", "fx2_teleporte_4", "fx2_tile_azul", "fx2_tile_branco", "fx2_tile_verde", "fx2_tile_vermelho"].forEach(function (k) { roomLoadSprite(k, "assets/painel/" + k + ".png?v=" + SITE_VERSION); });   /* v65 · ?v=<SITE_VERSION>: depois de uma atualização o navegador NUNCA serve sprite velha do cache */
         /* MÓVEIS NA GRADE (v66 · QUARTO DE 450 TILES, REMONTADO pela
            imagem de referência do Igor): gx, gy = tile do canto do fundo da
            pegada; w, h = pegada em tiles. O sprite entra no tamanho natural,
@@ -4339,218 +4475,392 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         /* v67 · MÓVEIS DO MAPA DE 3 CENÁRIOS (layout_loft.json do Igor):
            gerado do layout aprovado — pegadas e bloqueio fiéis ao arquivo. */
         var ROOM_FURNITURE = [
-          { key: "sala_parede_tijolo_v2", gx: 38, gy: 21, w: 2, h: 1, name: "Parede de tijolinho", status: "" },
-          { key: "sala_parede_tijolo_v2", gx: 40, gy: 21, w: 2, h: 1, name: "Parede de tijolinho", status: "" },
-          { key: "sala_parede_tijolo_v2", gx: 42, gy: 21, w: 2, h: 1, name: "Parede de tijolinho", status: "" },
-          { key: "sala_parede_tijolo_v2", gx: 44, gy: 21, w: 2, h: 1, name: "Parede de tijolinho", status: "" },
-          { key: "sala_parede_tijolo_v2", gx: 46, gy: 21, w: 2, h: 1, name: "Parede de tijolinho", status: "" },
-          { key: "sala_parede_tijolo_v2", gx: 48, gy: 21, w: 2, h: 1, name: "Parede de tijolinho", status: "" },
-          { key: "sala_parede_tijolo_v2", gx: 50, gy: 21, w: 2, h: 1, name: "Parede de tijolinho", status: "" },
-          { key: "loft_estante_aquario", gx: 1, gy: 1, w: 1, h: 2, name: "Estante com aquário", status: "" },
-          { key: "loft_lareira", gx: 1, gy: 5, w: 1, h: 2, name: "Lareira", status: "" },
-          { key: "loft_cama", gx: 2, gy: 2, w: 2, h: 2, name: "Cama do loft", status: "" },
-          { key: "loft_mesa_bancada", gx: 4, gy: 4, w: 2, h: 1, name: "Mesa-bancada", status: "" },
-          { key: "loft_elefante", gx: 5, gy: 5, w: 1, h: 1, noBlock: true, name: "Elefantinho de pelúcia", status: "" },
-          { key: "loft_tapete", gx: 1, gy: 7, w: 3, h: 2, noBlock: true, flat: true, name: "Tapete do loft", status: "" },
-          { key: "loft_sofa_l", gx: 1, gy: 7, w: 3, h: 2, seatTiles: [[0, 1, 4], [1, 1, 4], [2, 1, 4]], name: "Sofá em L do loft", status: "" },
-          { key: "loft_mesa_centro", gx: 2, gy: 9, w: 1, h: 1, name: "Mesa de centro", status: "" },
-          { key: "loft_rack_tv", gx: 1, gy: 10, w: 3, h: 1, name: "Rack da TV", status: "" },
-          { key: "loft_cozinha_l", gx: 5, gy: 10, w: 3, h: 2, name: "Cozinha em L", status: "" },
-          { key: "loft_bancada_cozinha", gx: 9, gy: 6, w: 3, h: 1, name: "Bancada da cozinha", status: "" },
-          { key: "loft_escada_madeira", gx: 8, gy: 8, w: 2, h: 2, noBlock: true, back: true, name: "Escada do mezanino", status: "" },
-          { key: "loft_bulldog", gx: 3, gy: 9, w: 1, h: 1, noBlock: true, name: "Bulldog", status: "" },
-          { key: "loft_coelho_cinza", gx: 10, gy: 10, w: 1, h: 1, noBlock: true, name: "Coelho cinza", status: "" },
-          { key: "loft_topiaria", gx: 1, gy: 11, w: 1, h: 1, name: "Topiaria", status: "" },
-          { key: "loft_plantinha", gx: 11, gy: 11, w: 1, h: 1, noBlock: true, name: "Plantinha", status: "" },
-          { key: "loft_luminaria_pe", gx: 3, gy: 6, w: 1, h: 1, name: "Luminária de pé", status: "" },
-          { key: "loft_tubo_neon", gx: 11, gy: 5, w: 1, h: 1, noBlock: true, name: "Tubo de neon", status: "" },
-          { key: "loft_mesa_gamer", gx: 6, gy: 1, w: 3, h: 2, z: 3.5, seatTiles: [[1, 1, 0]], coin: "bitcoin", name: "Mesa gamer", status: "" },
-          { key: "loft_avatar_sentado", gx: 7, gy: 1, w: 1, h: 1, z: 3.5, noBlock: true, name: "Morador no computador", status: "" },
-          { key: "sala_setup_duplo_r2", gx: 10, gy: 1, w: 2, h: 2, z: 3.5, coin: "bitcoin", name: "Setup de 2 monitores", status: "" },
-          { key: "loft_caixa_discos", gx: 6, gy: 4, w: 1, h: 1, z: 3.5, name: "Caixa de discos", status: "" },
-          { key: "loft_gaveteiro", gx: 6, gy: 6, w: 1, h: 1, z: 3.5, name: "Gaveteiro", status: "" },
-          { key: "loft_luminaria_coelho", gx: 11, gy: 0, w: 1, h: 1, z: 3.5, noBlock: true, name: "Luminária coelho", status: "" },
-          { key: "loft_mezanino_borda_esq", gx: 6, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
-          { key: "loft_mezanino_borda_esq", gx: 7, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
-          { key: "loft_mezanino_borda_esq", gx: 8, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
-          { key: "loft_mezanino_borda_esq", gx: 9, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
-          { key: "loft_mezanino_borda_esq", gx: 10, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
-          { key: "loft_mezanino_borda_esq", gx: 11, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
-          { key: "loft_mezanino_borda_dir", gx: 6, gy: 0, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
-          { key: "loft_mezanino_borda_dir", gx: 6, gy: 1, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
-          { key: "loft_mezanino_borda_dir", gx: 6, gy: 2, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
-          { key: "loft_mezanino_borda_dir", gx: 6, gy: 3, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
-          { key: "loft_mezanino_borda_dir", gx: 6, gy: 4, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
-          { key: "loft_mezanino_borda_dir", gx: 6, gy: 5, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
-          { key: "loft_mezanino_borda_dir", gx: 6, gy: 6, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
-          { key: "loft_mezanino_borda_dir", gx: 6, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Borda do mezanino", status: "" },
-          { key: "loft_guarda_corpo_canto", gx: 6, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Guarda-corpo do mezanino", status: "" },
-          { key: "loft_guarda_corpo_reto_dir", gx: 7, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Guarda-corpo do mezanino", status: "" },
-          { key: "loft_guarda_corpo_reto_dir", gx: 10, gy: 7, w: 1, h: 1, z: 3.5, noBlock: true, name: "Guarda-corpo do mezanino", status: "" },
-          { key: "loft_guarda_corpo_reto_esq", gx: 6, gy: 3, w: 1, h: 1, z: 3.5, noBlock: true, name: "Guarda-corpo do mezanino", status: "" },
-          { key: "loft_guarda_corpo_reto_esq", gx: 6, gy: 5, w: 1, h: 1, z: 3.5, noBlock: true, name: "Guarda-corpo do mezanino", status: "" },
-          { key: "sala_mesa_executiva_pc_r1", gx: 15, gy: 1, w: 3, h: 2, name: "Mesa executiva com PC", status: "" },
-          { key: "sala_setup_duplo_r1", gx: 19, gy: 1, w: 2, h: 2, coin: "bitcoin", name: "Setup de 2 monitores", status: "" },
-          { key: "sala_mesa_chefe_pc", gx: 23, gy: 1, w: 3, h: 2, name: "Mesa do chefe", status: "" },
-          { key: "sala_trono_dourado_r1", gx: 28, gy: 1, w: 1, h: 2, name: "Trono dourado do dono", status: "" },
-          { key: "sala_divisoria_vidro_r1", gx: 20, gy: 3, w: 3, h: 1, name: "Divisória de vidro", status: "" },
-          { key: "sala_estante_livros_r2", gx: 14, gy: 4, w: 2, h: 1, name: "Estante de livros", status: "" },
-          { key: "sala_mesa_reuniao", gx: 16, gy: 5, w: 4, h: 2, name: "Mesa de reunião", status: "" },
-          { key: "sala_flipchart_r1", gx: 21, gy: 5, w: 1, h: 1, name: "Flip-chart", status: "" },
-          { key: "sala_arquivo_preto", gx: 14, gy: 7, w: 1, h: 2, name: "Arquivo", status: "" },
-          { key: "sala_arquivo_marrom", gx: 14, gy: 9, w: 1, h: 2, name: "Arquivo", status: "" },
-          { key: "sala_bebedouro_r1", gx: 29, gy: 4, w: 1, h: 1, name: "Bebedouro", status: "" },
-          { key: "sala_frigobar_r3", gx: 29, gy: 5, w: 1, h: 1, name: "Frigobar", status: "" },
-          { key: "sala_sofa_preto3_r2", gx: 25, gy: 8, w: 3, h: 1, name: "Sofá preto de 3 lugares", status: "" },
-          { key: "sala_poltrona_preta", gx: 29, gy: 8, w: 1, h: 1, name: "Poltrona preta", status: "" },
-          { key: "sala_globo", gx: 20, gy: 9, w: 1, h: 1, noBlock: true, name: "Globo terrestre", status: "" },
-          { key: "sala_impressora", gx: 22, gy: 10, w: 1, h: 1, name: "Impressora", status: "" },
-          { key: "sala_aparador_r1", gx: 24, gy: 10, w: 3, h: 1, name: "Aparador", status: "" },
-          { key: "sala_tapete_geometrico", gx: 16, gy: 5, w: 4, h: 2, noBlock: true, flat: true, name: "Tapete geométrico", status: "" },
-          { key: "sala_balcao_neon", gx: 34, gy: 1, w: 4, h: 1, name: "Balcão neon", status: "" },
-          { key: "sala_balcao_espresso_r2", gx: 39, gy: 1, w: 3, h: 1, name: "Balcão de espresso", status: "" },
-          { key: "sala_balcao_chope_r2", gx: 43, gy: 1, w: 3, h: 1, name: "Balcão de chope", status: "" },
-          { key: "sala_balcao_caixa_r3", gx: 48, gy: 1, w: 3, h: 1, name: "Balcão-caixa", status: "" },
-          { key: "sala_booth_canto_vermelho_r1", gx: 32, gy: 4, w: 2, h: 2, name: "Booth de canto vermelho", status: "" },
-          { key: "sala_balcao_ilha", gx: 36, gy: 4, w: 3, h: 2, name: "Balcão-ilha do bar", status: "" },
-          { key: "sala_banqueta_vermelha", gx: 36, gy: 6, w: 1, h: 1, noBlock: true, seatDir: 0, name: "Banqueta do bar", status: "" },
-          { key: "sala_banqueta_vermelha", gx: 38, gy: 6, w: 1, h: 1, noBlock: true, seatDir: 0, name: "Banqueta do bar", status: "" },
-          { key: "sala_booth_u_preto_r1", gx: 44, gy: 4, w: 3, h: 3, name: "Booth em U preto", status: "" },
-          { key: "sala_booth_vermelho", gx: 48, gy: 4, w: 2, h: 2, name: "Booth vermelho", status: "" },
-          { key: "sala_carrinho_servico_r1", gx: 42, gy: 6, w: 1, h: 1, noBlock: true, name: "Carrinho de serviço", status: "" },
-          { key: "sala_mesa_redonda4_r1", gx: 40, gy: 8, w: 2, h: 2, name: "Mesa redonda", status: "" },
-          { key: "sala_mesa_quadrada_cadeiras_r1", gx: 45, gy: 8, w: 2, h: 2, name: "Mesa quadrada com cadeiras", status: "" },
-          { key: "sala_mesa_barril_r1", gx: 50, gy: 8, w: 1, h: 1, name: "Mesa de barril", status: "" },
-          { key: "sala_sofa_bar_creme", gx: 33, gy: 9, w: 3, h: 1, name: "Sofá creme do bar", status: "" },
-          { key: "sala_jukebox_r1", gx: 32, gy: 9, w: 1, h: 1, name: "Jukebox", status: "" },
-          { key: "sala_piscina_r1", gx: 2, gy: 16, w: 5, h: 3, name: "Piscina", status: "" },
-          { key: "sala_jacuzzi_r1", gx: 9, gy: 16, w: 2, h: 2, name: "Jacuzzi", status: "" },
-          { key: "sala_guarda_sol_bege", gx: 2, gy: 20, w: 2, h: 2, name: "Guarda-sol", status: "" },
-          { key: "sala_mesa_guarda_sol_r1", gx: 6, gy: 21, w: 2, h: 2, name: "Mesa com guarda-sol", status: "" },
-          { key: "sala_cachoeira", gx: 12, gy: 15, w: 3, h: 2, name: "Cachoeira", status: "" },
-          { key: "sala_lago", gx: 16, gy: 16, w: 3, h: 2, name: "Lago", status: "" },
-          { key: "sala_palmeira1", gx: 1, gy: 14, w: 1, h: 1, name: "Palmeira", status: "" },
-          { key: "sala_palmeira2", gx: 14, gy: 20, w: 1, h: 1, name: "Palmeira", status: "" },
-          { key: "sala_palmeira3", gx: 20, gy: 15, w: 1, h: 1, name: "Palmeira", status: "" },
-          { key: "sala_palmeira4", gx: 30, gy: 25, w: 1, h: 1, name: "Palmeira", status: "" },
-          { key: "sala_balanco_pergola", gx: 22, gy: 18, w: 3, h: 2, name: "Balanço de pérgola", status: "" },
-          { key: "sala_rede_postes_r1", gx: 26, gy: 18, w: 3, h: 1, name: "Rede entre postes", status: "" },
-          { key: "sala_pergola_trepadeira_r1", gx: 24, gy: 22, w: 3, h: 3, name: "Pérgola com trepadeira", status: "" },
-          { key: "sala_mesa_piquenique_r1", gx: 29, gy: 22, w: 3, h: 2, name: "Mesa de piquenique", status: "" },
-          { key: "sala_cachoeira_mini_r1", gx: 33, gy: 16, w: 2, h: 2, name: "Mini cachoeira", status: "" },
-          { key: "sala_cerca_viva", gx: 15, gy: 14, w: 2, h: 1, noBlock: true, name: "Cerca viva", status: "" },
-          { key: "sala_cerca_viva", gx: 19, gy: 14, w: 2, h: 1, noBlock: true, name: "Cerca viva", status: "" },
-          { key: "sala_quiosque_r1", gx: 36, gy: 15, w: 4, h: 4, noBlock: true, over: true, name: "Quiosque de palha", status: "" },
-          { key: "sala_balcao_classico", gx: 37, gy: 17, w: 3, h: 1, name: "Balcão do beach bar", status: "" },
-          { key: "sala_banqueta_amarela", gx: 37, gy: 18, w: 1, h: 1, noBlock: true, seatDir: 0, name: "Banqueta do beach bar", status: "" },
-          { key: "sala_banqueta_amarela", gx: 39, gy: 18, w: 1, h: 1, noBlock: true, seatDir: 0, name: "Banqueta do beach bar", status: "" },
-          { key: "sala_neon_caneca1", gx: 36, gy: 14, w: 1, h: 1, noBlock: true, name: "Neon de caneca", status: "" },
-          { key: "sala_mesa_redonda_cadeiras", gx: 43, gy: 16, w: 2, h: 2, name: "Mesa redonda com cadeiras", status: "" },
-          { key: "sala_guarda_sol_vermelho", gx: 47, gy: 15, w: 2, h: 2, name: "Guarda-sol vermelho", status: "" },
-          { key: "sala_booth_preto", gx: 44, gy: 19, w: 3, h: 2, name: "Booth preto", status: "" },
-          { key: "sala_cavalete_bar", gx: 35, gy: 20, w: 1, h: 1, noBlock: true, name: "Cavalete BAR", status: "" },
-          { key: "sala_fliperama_r2", gx: 39, gy: 22, w: 1, h: 1, name: "Fliperama", status: "" },
-          { key: "sala_fliperama_r2", gx: 41, gy: 22, w: 1, h: 1, name: "Fliperama", status: "" },
-          { key: "sala_pinball_r2", gx: 43, gy: 22, w: 1, h: 2, name: "Pinball", status: "" },
-          { key: "sala_dardos_parede_r1", gx: 45, gy: 21, w: 1, h: 1, noBlock: true, name: "Armário de dardos", status: "" },
-          { key: "sala_sinuca_r1", gx: 39, gy: 24, w: 3, h: 2, name: "Mesa de sinuca", status: "" },
-          { key: "sala_pebolim_r1", gx: 44, gy: 24, w: 3, h: 2, name: "Pebolim", status: "" },
-          { key: "sala_air_hockey_r1", gx: 48, gy: 24, w: 3, h: 2, name: "Air hockey", status: "" },
-          { key: "sala_caixa_som_alta_r1", gx: 38, gy: 26, w: 1, h: 1, name: "Caixa de som", status: "" },
-          { key: "sala_mesa_xadrez_r1", gx: 50, gy: 26, w: 1, h: 1, name: "Mesa de xadrez", status: "" },
-          { key: "sala_carro_hatch_r2", gx: 5, gy: 28, w: 5, h: 2, name: "Hatch vermelho", status: "" },
-          { key: "sala_carro_conversivel_r2", gx: 19, gy: 28, w: 5, h: 2, name: "Conversível azul", status: "" },
-          { key: "sala_carro_seda_r2", gx: 38, gy: 28, w: 5, h: 2, name: "Sedã preto", status: "" },
-          { key: "sala_poste", gx: 12, gy: 27, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
-          { key: "sala_poste", gx: 26, gy: 27, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
-          { key: "sala_poste", gx: 47, gy: 27, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
-          { key: "sala_criado_mudo_r1", gx: 4, gy: 2, w: 1, h: 1, name: "Criado-mudo", status: "" },
-          { key: "sala_ventilador_pe_r1", gx: 5, gy: 2, w: 1, h: 1, name: "Ventilador de pé", status: "" },
-          { key: "sala_cama_solteiro_r1", gx: 9, gy: 5, w: 2, h: 1, z: 3.5, name: "Cama de solteiro", status: "" },
-          { key: "sala_lustre_r1", gx: 2, gy: 8, w: 1, h: 1, noBlock: true, over: true, name: "Lustre de cristal", status: "" },
-          { key: "sala_ventilador_teto_r1", gx: 18, gy: 6, w: 1, h: 1, noBlock: true, over: true, name: "Ventilador de teto", status: "" },
-          { key: "sala_pendente_industrial_r1", gx: 37, gy: 4, w: 1, h: 1, noBlock: true, over: true, name: "Pendente industrial", status: "" }
+          { key: "sala_piscina_r1", gx: 4, gy: 4, w: 5, h: 3, name: "Piscina", status: "" },
+          { key: "sala_jacuzzi_r1", gx: 12, gy: 4, w: 2, h: 2, name: "Jacuzzi", status: "" },
+          { key: "sala_quiosque_r1", gx: 20, gy: 3, w: 4, h: 4, noBlock: true, over: true, name: "Quiosque da piscina", status: "" },
+          { key: "sala_balcao_classico", gx: 21, gy: 5, w: 3, h: 1, name: "Balcão do quiosque", status: "" },
+          { key: "sala_banqueta_amarela", gx: 21, gy: 6, w: 1, h: 1, noBlock: true, seatDir: 0, name: "Banqueta do quiosque", status: "" },
+          { key: "sala_banqueta_amarela", gx: 23, gy: 6, w: 1, h: 1, noBlock: true, seatDir: 0, name: "Banqueta do quiosque", status: "" },
+          { key: "sala_neon_caneca1", gx: 20, gy: 2, w: 1, h: 1, noBlock: true, name: "Neon de caneca", status: "" },
+          { key: "sala_guarda_sol_bege", gx: 4, gy: 9, w: 2, h: 2, name: "Guarda-sol bege", status: "" },
+          { key: "sala_mesa_guarda_sol_r1", gx: 9, gy: 9, w: 2, h: 2, name: "Mesa com guarda-sol", status: "" },
+          { key: "sala_guarda_sol_vermelho", gx: 15, gy: 9, w: 2, h: 2, name: "Guarda-sol vermelho", status: "" },
+          { key: "sala_palmeira1", gx: 27, gy: 2, w: 1, h: 1, noBlock: true, name: "Palmeira", status: "" },
+          { key: "sala_palmeira3", gx: 18, gy: 12, w: 1, h: 1, noBlock: true, name: "Palmeira", status: "" },
+          { key: "sala_palmeira2", gx: 2, gy: 12, w: 1, h: 1, noBlock: true, name: "Palmeira", status: "" },
+          { key: "sala_cerca_viva_reta", gx: 6, gy: 13, w: 1, h: 1, noBlock: true, name: "Cerca viva", status: "" },
+          { key: "sala_cerca_viva_reta", gx: 10, gy: 13, w: 1, h: 1, noBlock: true, name: "Cerca viva", status: "" },
+          { key: "sala_cerca_viva_reta", gx: 20, gy: 13, w: 1, h: 1, noBlock: true, name: "Cerca viva", status: "" },
+          { key: "sala_cerca_viva_reta", gx: 24, gy: 13, w: 1, h: 1, noBlock: true, name: "Cerca viva", status: "" },
+          { key: "sala_cerca_viva_rosas", gx: 14, gy: 13, w: 1, h: 1, noBlock: true, name: "Cerca viva com rosas", status: "" },
+          { key: "sala_parede_janela_v2", gx: 34, gy: 2, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 36, gy: 2, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 38, gy: 2, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 40, gy: 2, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 42, gy: 2, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 44, gy: 2, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 46, gy: 2, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 48, gy: 2, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 50, gy: 2, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 52, gy: 2, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 54, gy: 2, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 56, gy: 2, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 58, gy: 2, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_quadro_mapa_dir", gx: 54, gy: 2, w: 1, h: 1, noBlock: true, name: "Quadro do mapa", status: "" },
+          { key: "sala_recepcao_r1", gx: 35, gy: 11, w: 3, h: 1, name: "Recepção", status: "" },
+          { key: "sala_mesa_executiva_pc_r1", gx: 35, gy: 3, w: 3, h: 2, name: "Mesa executiva com PC", status: "" },
+          { key: "sala_mesa_executiva_pc_r1", gx: 42, gy: 3, w: 3, h: 2, name: "Mesa executiva com PC", status: "" },
+          { key: "sala_setup_duplo_r1", gx: 49, gy: 3, w: 2, h: 2, coin: "bitcoin", name: "Setup de 2 monitores", status: "" },
+          { key: "sala_setup_duplo_r2", gx: 53, gy: 3, w: 2, h: 2, coin: "bitcoin", name: "Setup de 2 monitores", status: "" },
+          { key: "sala_mesa_chefe_pc", gx: 57, gy: 3, w: 3, h: 2, name: "Mesa do chefe", status: "" },
+          { key: "sala_divisoria_vidro_r1", gx: 44, gy: 6, w: 3, h: 1, name: "Divisória de vidro", status: "" },
+          { key: "sala_estante_livros_r2", gx: 34, gy: 5, w: 2, h: 1, name: "Estante de livros", status: "" },
+          { key: "sala_tapete_geometrico", gx: 37, gy: 8, w: 4, h: 2, noBlock: true, flat: true, name: "Tapete geométrico", status: "" },
+          { key: "sala_mesa_reuniao", gx: 37, gy: 8, w: 4, h: 2, name: "Mesa de reunião", status: "" },
+          { key: "sala_flipchart_r1", gx: 42, gy: 8, w: 1, h: 1, name: "Flip-chart", status: "" },
+          { key: "sala_sofa_preto3_r2", gx: 50, gy: 10, w: 3, h: 1, name: "Sofá preto de 3 lugares", status: "" },
+          { key: "sala_poltrona_preta", gx: 54, gy: 10, w: 1, h: 1, name: "Poltrona preta", status: "" },
+          { key: "sala_globo", gx: 47, gy: 11, w: 1, h: 1, noBlock: true, name: "Globo terrestre", status: "" },
+          { key: "sala_impressora", gx: 44, gy: 12, w: 1, h: 1, name: "Impressora", status: "" },
+          { key: "sala_aparador_r1", gx: 56, gy: 12, w: 3, h: 1, name: "Aparador", status: "" },
+          { key: "sala_bebedouro_r1", gx: 60, gy: 6, w: 1, h: 1, name: "Bebedouro", status: "" },
+          { key: "sala_frigobar_r3", gx: 60, gy: 8, w: 1, h: 1, name: "Frigobar", status: "" },
+          { key: "sala_parede_damasco_reta", gx: 66, gy: 3, w: 1, h: 2, name: "Parede damasco", status: "" },
+          { key: "sala_parede_damasco_reta", gx: 66, gy: 5, w: 1, h: 2, name: "Parede damasco", status: "" },
+          { key: "sala_parede_damasco_reta", gx: 66, gy: 7, w: 1, h: 2, name: "Parede damasco", status: "" },
+          { key: "sala_parede_damasco_reta", gx: 66, gy: 9, w: 1, h: 2, name: "Parede damasco", status: "" },
+          { key: "sala_parede_damasco_canto", gx: 67, gy: 3, w: 1, h: 1, name: "Canto damasco", status: "" },
+          { key: "sala_estante_livros_r2", gx: 67, gy: 2, w: 2, h: 1, name: "Estante de livros", status: "" },
+          { key: "sala_estante_livros_r2", gx: 70, gy: 2, w: 2, h: 1, name: "Estante de livros", status: "" },
+          { key: "sala_estante_livros_r2", gx: 73, gy: 2, w: 2, h: 1, name: "Estante de livros", status: "" },
+          { key: "sala_estante_livros_r2", gx: 76, gy: 2, w: 2, h: 1, name: "Estante de livros", status: "" },
+          { key: "sala_estante_livros_r2", gx: 79, gy: 2, w: 2, h: 1, name: "Estante de livros", status: "" },
+          { key: "sala_estante_livros_r2", gx: 82, gy: 2, w: 2, h: 1, name: "Estante de livros", status: "" },
+          { key: "sala_piano_r1", gx: 74, gy: 7, w: 2, h: 2, name: "Piano", status: "" },
+          { key: "sala_poltrona_couro_r1", gx: 70, gy: 7, w: 1, h: 1, name: "Poltrona de couro", status: "" },
+          { key: "sala_poltrona_couro_r1", gx: 80, gy: 7, w: 1, h: 1, name: "Poltrona de couro", status: "" },
+          { key: "loft_mesa_centro", gx: 75, gy: 10, w: 1, h: 1, name: "Mesa de centro", status: "" },
+          { key: "sala_estante_canto_r1", gx: 85, gy: 10, w: 2, h: 2, name: "Estante de canto", status: "" },
+          { key: "sala_armario_madeira_r1", gx: 86, gy: 5, w: 1, h: 1, name: "Armário de madeira", status: "" },
+          { key: "loft_luminaria_pe", gx: 68, gy: 10, w: 1, h: 1, name: "Luminária de pé", status: "" },
+          { key: "sala_parede_tijolinho_reta", gx: 2, gy: 19, w: 2, h: 1, flip: true, name: "Parede de tijolinho", status: "" },
+          { key: "sala_parede_tijolinho_reta", gx: 4, gy: 19, w: 2, h: 1, flip: true, name: "Parede de tijolinho", status: "" },
+          { key: "sala_parede_tijolinho_reta", gx: 6, gy: 19, w: 2, h: 1, flip: true, name: "Parede de tijolinho", status: "" },
+          { key: "sala_parede_tijolinho_reta", gx: 8, gy: 19, w: 2, h: 1, flip: true, name: "Parede de tijolinho", status: "" },
+          { key: "sala_parede_tijolinho_reta", gx: 10, gy: 19, w: 2, h: 1, flip: true, name: "Parede de tijolinho", status: "" },
+          { key: "sala_parede_tijolinho_reta", gx: 12, gy: 19, w: 2, h: 1, flip: true, name: "Parede de tijolinho", status: "" },
+          { key: "sala_parede_tijolinho_reta", gx: 14, gy: 19, w: 2, h: 1, flip: true, name: "Parede de tijolinho", status: "" },
+          { key: "sala_parede_tijolinho_canto", gx: 3, gy: 20, w: 1, h: 1, name: "Canto de tijolinho", status: "" },
+          { key: "sala_toldo_listrado", gx: 5, gy: 19, w: 1, h: 1, noBlock: true, name: "Toldo do café", status: "" },
+          { key: "sala_balcao_espresso_r2", gx: 3, gy: 21, w: 3, h: 1, name: "Balcão de espresso", status: "" },
+          { key: "sala_balcao_caixa_r3", gx: 7, gy: 21, w: 3, h: 1, name: "Balcão-caixa", status: "" },
+          { key: "sala_prateleira_tacas_r2", gx: 12, gy: 19, w: 2, h: 1, noBlock: true, name: "Prateleira de taças", status: "" },
+          { key: "sala_mesa_redonda_cadeiras", gx: 3, gy: 25, w: 2, h: 2, name: "Mesa redonda com cadeiras", status: "" },
+          { key: "sala_mesa_redonda_cadeiras", gx: 8, gy: 25, w: 2, h: 2, name: "Mesa redonda com cadeiras", status: "" },
+          { key: "sala_mesa_quadrada_cadeiras_r1", gx: 12, gy: 25, w: 2, h: 2, name: "Mesa quadrada com cadeiras", status: "" },
+          { key: "sala_cavalete_bar", gx: 13, gy: 29, w: 1, h: 1, noBlock: true, name: "Cavalete BAR", status: "" },
+          { key: "sala_pergola_trepadeira_r1", gx: 18, gy: 20, w: 3, h: 3, name: "Pérgola com trepadeira", status: "" },
+          { key: "sala_balanco_pergola", gx: 24, gy: 21, w: 3, h: 2, name: "Balanço de pérgola", status: "" },
+          { key: "sala_rede_postes_r1", gx: 18, gy: 27, w: 3, h: 1, name: "Rede entre postes", status: "" },
+          { key: "sala_mesa_piquenique_r1", gx: 24, gy: 27, w: 3, h: 2, name: "Mesa de piquenique", status: "" },
+          { key: "sala_cerca_viva_rosas", gx: 20, gy: 30, w: 1, h: 1, noBlock: true, name: "Cerca viva com rosas", status: "" },
+          { key: "sala_cerca_viva_rosas", gx: 24, gy: 30, w: 1, h: 1, noBlock: true, name: "Cerca viva com rosas", status: "" },
+          { key: "sala_parede_janela_v2", gx: 2, gy: 32, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 4, gy: 32, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 6, gy: 32, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 8, gy: 32, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 10, gy: 32, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 12, gy: 32, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 14, gy: 32, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 16, gy: 32, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 18, gy: 32, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 20, gy: 32, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 22, gy: 32, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 24, gy: 32, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v2", gx: 26, gy: 32, w: 2, h: 1, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v1", gx: 2, gy: 34, w: 1, h: 2, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v1", gx: 2, gy: 36, w: 1, h: 2, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v1", gx: 2, gy: 38, w: 1, h: 2, name: "Parede de vidro", status: "" },
+          { key: "sala_parede_janela_v1", gx: 2, gy: 40, w: 1, h: 2, name: "Parede de vidro", status: "" },
+          { key: "sala_arquivo_preto", gx: 5, gy: 33, w: 1, h: 1, name: "Arquivo", status: "" },
+          { key: "sala_arquivo_preto", gx: 6, gy: 33, w: 1, h: 1, name: "Arquivo", status: "" },
+          { key: "sala_arquivo_preto", gx: 7, gy: 33, w: 1, h: 1, name: "Arquivo", status: "" },
+          { key: "sala_divisoria_vidro_r1", gx: 15, gy: 35, w: 3, h: 1, name: "Divisória de vidro", status: "" },
+          { key: "sala_banco_praca_r1", gx: 11, gy: 37, w: 2, h: 1, name: "Banco da praça", status: "" },
+          { key: "sala_banco_praca_r1", gx: 19, gy: 37, w: 2, h: 1, name: "Banco da praça", status: "" },
+          { key: "sala_banco_praca_r2", gx: 23, gy: 40, w: 2, h: 1, name: "Banco da praça", status: "" },
+          { key: "sala_tapete_geometrico", gx: 12, gy: 40, w: 4, h: 2, noBlock: true, flat: true, name: "Tapete geométrico", status: "" },
+          { key: "sala_armario_madeira_r1", gx: 27, gy: 33, w: 1, h: 1, name: "Armário de madeira", status: "" },
+          { key: "sala_vending_r1", gx: 27, gy: 36, w: 1, h: 1, name: "Máquina de vendas", status: "" },
+          { key: "loft_plantinha", gx: 3, gy: 41, w: 1, h: 1, noBlock: true, name: "Plantinha", status: "" },
+          { key: "loft_topiaria", gx: 27, gy: 41, w: 1, h: 1, noBlock: true, name: "Topiaria", status: "" },
+          { key: "sala_lago", gx: 46, gy: 29, w: 3, h: 2, name: "Lago", status: "" },
+          { key: "fx2_agua_3", gx: 46, gy: 29, w: 3, h: 2, noBlock: true, name: "Jato da fonte", status: "" },
+          { key: "sala_banco_praca_r1", gx: 40, gy: 24, w: 2, h: 1, name: "Banco da praça", status: "" },
+          { key: "sala_banco_praca_r2", gx: 53, gy: 24, w: 2, h: 1, name: "Banco da praça", status: "" },
+          { key: "sala_banco_praca_r1", gx: 40, gy: 37, w: 2, h: 1, name: "Banco da praça", status: "" },
+          { key: "sala_banco_praca_r2", gx: 53, gy: 37, w: 2, h: 1, name: "Banco da praça", status: "" },
+          { key: "sala_banco_praca_r2", gx: 57, gy: 30, w: 2, h: 1, name: "Banco da praça", status: "" },
+          { key: "sala_poste", gx: 37, gy: 22, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 57, gy: 22, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 37, gy: 39, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 57, gy: 39, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "loft_topiaria", gx: 43, gy: 24, w: 1, h: 1, noBlock: true, name: "Topiaria", status: "" },
+          { key: "loft_topiaria", gx: 51, gy: 24, w: 1, h: 1, noBlock: true, name: "Topiaria", status: "" },
+          { key: "loft_topiaria", gx: 43, gy: 37, w: 1, h: 1, noBlock: true, name: "Topiaria", status: "" },
+          { key: "loft_topiaria", gx: 51, gy: 37, w: 1, h: 1, noBlock: true, name: "Topiaria", status: "" },
+          { key: "sala_cerca_viva_rosas", gx: 37, gy: 27, w: 1, h: 1, noBlock: true, name: "Cerca viva com rosas", status: "" },
+          { key: "sala_cerca_viva_rosas", gx: 37, gy: 34, w: 1, h: 1, noBlock: true, name: "Cerca viva com rosas", status: "" },
+          { key: "sala_cerca_viva_rosas", gx: 56, gy: 27, w: 1, h: 1, noBlock: true, name: "Cerca viva com rosas", status: "" },
+          { key: "sala_cerca_viva_rosas", gx: 56, gy: 34, w: 1, h: 1, noBlock: true, name: "Cerca viva com rosas", status: "" },
+          { key: "sala_mesa_xadrez_r1", gx: 47, gy: 38, w: 1, h: 1, name: "Mesa de xadrez", status: "" },
+          { key: "sala_jukebox_r1", gx: 58, gy: 34, w: 1, h: 1, name: "Jukebox", status: "" },
+          { key: "sala_parede_madeira_reta", gx: 66, gy: 19, w: 2, h: 1, flip: true, name: "Parede de madeira", status: "" },
+          { key: "sala_parede_madeira_reta", gx: 68, gy: 19, w: 2, h: 1, flip: true, name: "Parede de madeira", status: "" },
+          { key: "sala_parede_madeira_reta", gx: 70, gy: 19, w: 2, h: 1, flip: true, name: "Parede de madeira", status: "" },
+          { key: "sala_parede_madeira_reta", gx: 72, gy: 19, w: 2, h: 1, flip: true, name: "Parede de madeira", status: "" },
+          { key: "sala_parede_madeira_reta", gx: 74, gy: 19, w: 2, h: 1, flip: true, name: "Parede de madeira", status: "" },
+          { key: "sala_parede_madeira_reta", gx: 76, gy: 19, w: 2, h: 1, flip: true, name: "Parede de madeira", status: "" },
+          { key: "sala_parede_madeira_reta", gx: 78, gy: 19, w: 2, h: 1, flip: true, name: "Parede de madeira", status: "" },
+          { key: "sala_parede_madeira_reta", gx: 80, gy: 19, w: 2, h: 1, flip: true, name: "Parede de madeira", status: "" },
+          { key: "sala_parede_madeira_reta", gx: 82, gy: 19, w: 2, h: 1, flip: true, name: "Parede de madeira", status: "" },
+          { key: "sala_parede_madeira_reta", gx: 84, gy: 19, w: 2, h: 1, flip: true, name: "Parede de madeira", status: "" },
+          { key: "sala_parede_madeira_reta", gx: 86, gy: 19, w: 2, h: 1, flip: true, name: "Parede de madeira", status: "" },
+          { key: "sala_parede_madeira_canto", gx: 67, gy: 20, w: 1, h: 1, name: "Canto de madeira", status: "" },
+          { key: "sala_balcao_ilha", gx: 67, gy: 20, w: 3, h: 2, name: "Balcão-ilha", status: "" },
+          { key: "sala_balcao_caixa_r3", gx: 72, gy: 20, w: 3, h: 1, name: "Balcão-caixa", status: "" },
+          { key: "sala_prateleira_tacas_r2", gx: 77, gy: 19, w: 2, h: 1, noBlock: true, name: "Prateleira de taças", status: "" },
+          { key: "sala_geladeira_bebidas_r1", gx: 81, gy: 20, w: 1, h: 1, name: "Geladeira de bebidas", status: "" },
+          { key: "sala_balcao_chope_r2", gx: 83, gy: 20, w: 3, h: 1, name: "Balcão de chope", status: "" },
+          { key: "sala_booth_vermelho", gx: 66, gy: 24, w: 2, h: 2, name: "Booth vermelho", status: "" },
+          { key: "sala_booth_canto_vermelho_r1", gx: 66, gy: 27, w: 2, h: 2, name: "Booth de canto vermelho", status: "" },
+          { key: "sala_mesa_quadrada_cadeiras_r1", gx: 71, gy: 25, w: 2, h: 2, name: "Mesa quadrada com cadeiras", status: "" },
+          { key: "sala_mesa_quadrada_cadeiras_r1", gx: 77, gy: 25, w: 2, h: 2, name: "Mesa quadrada com cadeiras", status: "" },
+          { key: "sala_mesa_redonda4_r1", gx: 83, gy: 25, w: 2, h: 2, name: "Mesa redonda", status: "" },
+          { key: "sala_mesa_barril_r1", gx: 86, gy: 28, w: 1, h: 1, name: "Mesa de barril", status: "" },
+          { key: "sala_mesa_guarda_sol_r1", gx: 68, gy: 34, w: 2, h: 2, name: "Mesa com guarda-sol", status: "" },
+          { key: "sala_mesa_guarda_sol_r1", gx: 76, gy: 34, w: 2, h: 2, name: "Mesa com guarda-sol", status: "" },
+          { key: "sala_guarda_sol_vermelho", gx: 83, gy: 34, w: 2, h: 2, name: "Guarda-sol vermelho", status: "" },
+          { key: "sala_mesa_redonda_cadeiras", gx: 70, gy: 39, w: 2, h: 2, name: "Mesa redonda com cadeiras", status: "" },
+          { key: "sala_banco_praca_r2", gx: 80, gy: 40, w: 2, h: 1, name: "Banco da praça", status: "" },
+          { key: "sala_palmeira3", gx: 86, gy: 32, w: 1, h: 1, noBlock: true, name: "Palmeira", status: "" },
+          { key: "sala_palmeira4", gx: 67, gy: 41, w: 1, h: 1, noBlock: true, name: "Palmeira", status: "" },
+          { key: "sala_cerca_viva_reta", gx: 72, gy: 42, w: 1, h: 1, noBlock: true, name: "Cerca viva", status: "" },
+          { key: "sala_cerca_viva_reta", gx: 78, gy: 42, w: 1, h: 1, noBlock: true, name: "Cerca viva", status: "" },
+          { key: "sala_carro_hatch_r2", gx: 3, gy: 49, w: 5, h: 2, name: "Hatch vermelho", status: "" },
+          { key: "sala_carro_seda_r2", gx: 10, gy: 49, w: 5, h: 2, name: "Sedã preto", status: "" },
+          { key: "sala_carro_conversivel_r2", gx: 6, gy: 53, w: 5, h: 2, name: "Conversível azul", status: "" },
+          { key: "sala_poste", gx: 15, gy: 48, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_lago", gx: 19, gy: 49, w: 3, h: 2, name: "Lago", status: "" },
+          { key: "sala_cachoeira_mini_r1", gx: 24, gy: 49, w: 2, h: 2, name: "Mini cachoeira", status: "" },
+          { key: "sala_pergola_trepadeira_r1", gx: 19, gy: 53, w: 3, h: 3, name: "Pérgola com trepadeira", status: "" },
+          { key: "sala_rede_postes_r1", gx: 24, gy: 54, w: 3, h: 1, name: "Rede entre postes", status: "" },
+          { key: "sala_banco_praca_r1", gx: 26, gy: 57, w: 2, h: 1, name: "Banco da praça", status: "" },
+          { key: "sala_cerca_ferro_mureta", gx: 19, gy: 48, w: 1, h: 1, noBlock: true, name: "Mureta com cerca", status: "" },
+          { key: "sala_cerca_ferro_mureta", gx: 23, gy: 48, w: 1, h: 1, noBlock: true, name: "Mureta com cerca", status: "" },
+          { key: "sala_cerca_ferro_mureta", gx: 27, gy: 48, w: 1, h: 1, noBlock: true, name: "Mureta com cerca", status: "" },
+          { key: "sala_cerca_ferro_portao", gx: 21, gy: 48, w: 1, h: 1, noBlock: true, name: "Portão de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 34, gy: 48, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 34, gy: 58, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 35, gy: 48, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 35, gy: 58, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 36, gy: 48, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 36, gy: 58, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 37, gy: 48, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 37, gy: 58, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 38, gy: 48, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 38, gy: 58, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 39, gy: 48, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 39, gy: 58, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 40, gy: 48, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 40, gy: 58, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 41, gy: 48, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 41, gy: 58, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 42, gy: 48, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 42, gy: 58, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 43, gy: 48, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 43, gy: 58, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 44, gy: 48, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 44, gy: 58, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 45, gy: 48, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 45, gy: 58, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 46, gy: 48, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 46, gy: 58, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 47, gy: 48, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 47, gy: 58, w: 1, h: 1, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 34, gy: 48, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 47, gy: 48, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 34, gy: 49, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 47, gy: 49, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 34, gy: 50, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 47, gy: 50, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 34, gy: 51, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 47, gy: 51, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 34, gy: 52, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 47, gy: 52, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 34, gy: 53, w: 1, h: 1, flip: true, noBlock: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 47, gy: 53, w: 1, h: 1, flip: true, noBlock: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 34, gy: 54, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 47, gy: 54, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 34, gy: 55, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 47, gy: 55, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 34, gy: 56, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 47, gy: 56, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 34, gy: 57, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 47, gy: 57, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 34, gy: 58, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_reta", gx: 47, gy: 58, w: 1, h: 1, flip: true, name: "Cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_canto", gx: 34, gy: 48, w: 1, h: 1, name: "Canto da cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_canto", gx: 47, gy: 48, w: 1, h: 1, flip: true, name: "Canto da cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_canto", gx: 34, gy: 58, w: 1, h: 1, name: "Canto da cerca de ferro", status: "" },
+          { key: "sala_cerca_ferro_canto", gx: 47, gy: 58, w: 1, h: 1, flip: true, name: "Canto da cerca de ferro", status: "" },
+          { key: "sala_cerca_branca_portao_aberto", gx: 35, gy: 53, w: 1, h: 1, noBlock: true, name: "Portão branco aberto", status: "" },
+          { key: "sala_cerca_branca_portao_aberto", gx: 46, gy: 53, w: 1, h: 1, flip: true, noBlock: true, name: "Portão branco aberto", status: "" },
+          { key: "loft_bola", gx: 40, gy: 53, w: 1, h: 1, noBlock: true, name: "Bola de futebol", status: "" },
+          { key: "sala_piso_xadrez", gx: 50, gy: 49, w: 2, h: 2, noBlock: true, flat: true, name: "Tabuleiro de xadrez gigante", status: "" },
+          { key: "sala_piso_xadrez", gx: 50, gy: 51, w: 2, h: 2, noBlock: true, flat: true, name: "Tabuleiro de xadrez gigante", status: "" },
+          { key: "sala_piso_xadrez", gx: 50, gy: 53, w: 2, h: 2, noBlock: true, flat: true, name: "Tabuleiro de xadrez gigante", status: "" },
+          { key: "sala_piso_xadrez", gx: 50, gy: 55, w: 2, h: 2, noBlock: true, flat: true, name: "Tabuleiro de xadrez gigante", status: "" },
+          { key: "sala_piso_xadrez", gx: 52, gy: 49, w: 2, h: 2, noBlock: true, flat: true, name: "Tabuleiro de xadrez gigante", status: "" },
+          { key: "sala_piso_xadrez", gx: 52, gy: 51, w: 2, h: 2, noBlock: true, flat: true, name: "Tabuleiro de xadrez gigante", status: "" },
+          { key: "sala_piso_xadrez", gx: 52, gy: 53, w: 2, h: 2, noBlock: true, flat: true, name: "Tabuleiro de xadrez gigante", status: "" },
+          { key: "sala_piso_xadrez", gx: 52, gy: 55, w: 2, h: 2, noBlock: true, flat: true, name: "Tabuleiro de xadrez gigante", status: "" },
+          { key: "sala_piso_xadrez", gx: 54, gy: 49, w: 2, h: 2, noBlock: true, flat: true, name: "Tabuleiro de xadrez gigante", status: "" },
+          { key: "sala_piso_xadrez", gx: 54, gy: 51, w: 2, h: 2, noBlock: true, flat: true, name: "Tabuleiro de xadrez gigante", status: "" },
+          { key: "sala_piso_xadrez", gx: 54, gy: 53, w: 2, h: 2, noBlock: true, flat: true, name: "Tabuleiro de xadrez gigante", status: "" },
+          { key: "sala_piso_xadrez", gx: 54, gy: 55, w: 2, h: 2, noBlock: true, flat: true, name: "Tabuleiro de xadrez gigante", status: "" },
+          { key: "sala_piso_xadrez", gx: 56, gy: 49, w: 2, h: 2, noBlock: true, flat: true, name: "Tabuleiro de xadrez gigante", status: "" },
+          { key: "sala_piso_xadrez", gx: 56, gy: 51, w: 2, h: 2, noBlock: true, flat: true, name: "Tabuleiro de xadrez gigante", status: "" },
+          { key: "sala_piso_xadrez", gx: 56, gy: 53, w: 2, h: 2, noBlock: true, flat: true, name: "Tabuleiro de xadrez gigante", status: "" },
+          { key: "sala_piso_xadrez", gx: 56, gy: 55, w: 2, h: 2, noBlock: true, flat: true, name: "Tabuleiro de xadrez gigante", status: "" },
+          { key: "sala_banco_praca_r1", gx: 51, gy: 58, w: 2, h: 1, name: "Banco da praça", status: "" },
+          { key: "sala_banco_praca_r2", gx: 55, gy: 58, w: 2, h: 1, name: "Banco da praça", status: "" },
+          { key: "sala_mesa_xadrez_r1", gx: 59, gy: 57, w: 1, h: 1, name: "Mesa de xadrez", status: "" },
+          { key: "sala_parede_pedra_reta", gx: 66, gy: 48, w: 2, h: 1, flip: true, name: "Parede de pedra", status: "" },
+          { key: "sala_parede_pedra_reta", gx: 68, gy: 48, w: 2, h: 1, flip: true, name: "Parede de pedra", status: "" },
+          { key: "sala_parede_pedra_reta", gx: 70, gy: 48, w: 2, h: 1, flip: true, name: "Parede de pedra", status: "" },
+          { key: "sala_parede_pedra_reta", gx: 72, gy: 48, w: 2, h: 1, flip: true, name: "Parede de pedra", status: "" },
+          { key: "sala_parede_pedra_reta", gx: 74, gy: 48, w: 2, h: 1, flip: true, name: "Parede de pedra", status: "" },
+          { key: "sala_parede_pedra_reta", gx: 76, gy: 48, w: 2, h: 1, flip: true, name: "Parede de pedra", status: "" },
+          { key: "sala_parede_pedra_reta", gx: 78, gy: 48, w: 2, h: 1, flip: true, name: "Parede de pedra", status: "" },
+          { key: "sala_parede_pedra_reta", gx: 80, gy: 48, w: 2, h: 1, flip: true, name: "Parede de pedra", status: "" },
+          { key: "sala_parede_pedra_reta", gx: 82, gy: 48, w: 2, h: 1, flip: true, name: "Parede de pedra", status: "" },
+          { key: "sala_parede_pedra_reta", gx: 84, gy: 48, w: 2, h: 1, flip: true, name: "Parede de pedra", status: "" },
+          { key: "sala_parede_pedra_reta", gx: 86, gy: 48, w: 2, h: 1, flip: true, name: "Parede de pedra", status: "" },
+          { key: "sala_parede_pedra_canto", gx: 67, gy: 49, w: 1, h: 1, name: "Canto de pedra", status: "" },
+          { key: "sala_setup_duplo_r1", gx: 67, gy: 49, w: 2, h: 2, coin: "bitcoin", name: "Setup de 2 monitores", status: "" },
+          { key: "sala_setup_duplo_r2", gx: 71, gy: 49, w: 2, h: 2, coin: "bitcoin", name: "Setup de 2 monitores", status: "" },
+          { key: "loft_mesa_gamer", gx: 76, gy: 49, w: 3, h: 2, coin: "bitcoin", name: "Mesa gamer", status: "" },
+          { key: "loft_avatar_sentado", gx: 77, gy: 49, w: 1, h: 1, noBlock: true, name: "Jogador no PC", status: "" },
+          { key: "sala_fliperama_r2", gx: 84, gy: 49, w: 1, h: 1, name: "Fliperama", status: "" },
+          { key: "sala_fliperama_r2", gx: 86, gy: 49, w: 1, h: 1, name: "Fliperama", status: "" },
+          { key: "loft_tubo_neon", gx: 74, gy: 48, w: 1, h: 1, noBlock: true, name: "Tubo de neon", status: "" },
+          { key: "sala_neon_bar", gx: 82, gy: 48, w: 1, h: 1, noBlock: true, name: "Neon BAR", status: "" },
+          { key: "sala_sinuca_r1", gx: 68, gy: 53, w: 3, h: 2, name: "Mesa de sinuca", status: "" },
+          { key: "sala_pebolim_r1", gx: 73, gy: 53, w: 3, h: 2, name: "Pebolim", status: "" },
+          { key: "loft_sofa_l", gx: 80, gy: 53, w: 3, h: 2, seatTiles: [[0, 1, 4], [1, 1, 4], [2, 1, 4]], name: "Sofá em L", status: "" },
+          { key: "sala_vending_r1", gx: 66, gy: 56, w: 1, h: 1, name: "Máquina de vendas", status: "" },
+          { key: "sala_caixa_som_alta_r1", gx: 86, gy: 56, w: 1, h: 1, name: "Caixa de som", status: "" },
+          { key: "sala_carro_hatch_r2", gx: 16, gy: 16, w: 5, h: 2, name: "Hatch vermelho", status: "" },
+          { key: "sala_carro_conversivel_r2", gx: 70, gy: 16, w: 5, h: 2, name: "Conversível azul", status: "" },
+          { key: "sala_carro_seda_r2", gx: 45, gy: 45, w: 5, h: 2, name: "Sedã preto", status: "" },
+          { key: "sala_carro_hatch_r2", gx: 84, gy: 45, w: 5, h: 2, name: "Hatch vermelho", status: "" },
+          { key: "sala_poste", gx: 10, gy: 14, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 24, gy: 14, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 40, gy: 14, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 56, gy: 14, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 72, gy: 14, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 84, gy: 14, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 10, gy: 43, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 40, gy: 43, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 70, gy: 43, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 29, gy: 24, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 29, gy: 36, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 65, gy: 24, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 65, gy: 36, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 20, gy: 47, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 58, gy: 47, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_poste", gx: 80, gy: 47, w: 1, h: 1, noBlock: true, name: "Poste", status: "" },
+          { key: "sala_palmeira1", gx: 8, gy: 0, w: 1, h: 1, noBlock: true, name: "Palmeira", status: "" },
+          { key: "sala_palmeira1", gx: 24, gy: 0, w: 1, h: 1, noBlock: true, name: "Palmeira", status: "" },
+          { key: "sala_palmeira1", gx: 44, gy: 0, w: 1, h: 1, noBlock: true, name: "Palmeira", status: "" },
+          { key: "sala_palmeira1", gx: 58, gy: 0, w: 1, h: 1, noBlock: true, name: "Palmeira", status: "" },
+          { key: "sala_palmeira1", gx: 78, gy: 0, w: 1, h: 1, noBlock: true, name: "Palmeira", status: "" },
+          { key: "sala_palmeira1", gx: 88, gy: 8, w: 1, h: 1, noBlock: true, name: "Palmeira", status: "" },
+          { key: "sala_palmeira1", gx: 88, gy: 36, w: 1, h: 1, noBlock: true, name: "Palmeira", status: "" },
+          { key: "sala_palmeira1", gx: 88, gy: 52, w: 1, h: 1, noBlock: true, name: "Palmeira", status: "" },
         ];
         /* paredes das bordas do fundo (gy=0 e gx=0) + decoração delas:
            camada estática, atrás de tudo, como nas versões anteriores */
-        var ROOM_STATIC_WALLS = [
-          { key: "sala_parede_tijolo_v2", gx: 0, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_tijolo_v2", gx: 2, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_tijolo_v2", gx: 4, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_tijolo_v2", gx: 6, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_tijolo_v2", gx: 8, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_tijolo_v2", gx: 10, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_tijolo_v1", gx: 0, gy: 2, w: 1, h: 2 },
-          { key: "sala_parede_tijolo_v1", gx: 0, gy: 4, w: 1, h: 2 },
-          { key: "sala_parede_tijolo_v1", gx: 0, gy: 6, w: 1, h: 2 },
-          { key: "sala_parede_tijolo_v1", gx: 0, gy: 8, w: 1, h: 2 },
-          { key: "sala_parede_tijolo_v1", gx: 0, gy: 10, w: 1, h: 2 },
-          { key: "sala_parede_janela_v2", gx: 14, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_janela_v2", gx: 16, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_janela_v2", gx: 18, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_janela_v2", gx: 20, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_janela_v2", gx: 22, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_janela_v2", gx: 24, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_janela_v2", gx: 26, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_janela_v2", gx: 28, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_painel_v2", gx: 32, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_painel_v2", gx: 34, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_painel_v2", gx: 36, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_painel_v2", gx: 38, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_painel_v2", gx: 40, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_painel_v2", gx: 42, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_painel_v2", gx: 44, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_painel_v2", gx: 46, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_painel_v2", gx: 48, gy: 0, w: 2, h: 1 },
-          { key: "sala_parede_painel_v2", gx: 50, gy: 0, w: 2, h: 1 },
-          { key: "loft_porta_vidro1", gx: 9, gy: 0, w: 1, h: 1 },
-          { key: "loft_porta_vidro2", gx: 10, gy: 0, w: 1, h: 1 },
-          { key: "loft_neon_chat", gx: 4, gy: 0, w: 1, h: 1 },
-          { key: "sala_estatua", gx: 26, gy: 0, w: 1, h: 1 },
-          { key: "sala_quadro_mapa_dir", gx: 24, gy: 0, w: 1, h: 1 },
-          { key: "sala_prateleira_tacas_r2", gx: 47, gy: 0, w: 2, h: 1 },
-          { key: "sala_neon_bar", gx: 40, gy: 0, w: 1, h: 1 },
-          { key: "sala_neon_taca", gx: 45, gy: 0, w: 1, h: 1 },
-          { key: "sala_alvo_dardos", gx: 50, gy: 0, w: 1, h: 1 }
-        ];
+        var ROOM_STATIC_WALLS = [];   /* v68 · cidade: nenhuma parede de borda — as paredes dos prédios são itens do layout (ROOM_FURNITURE) */
         /* PISOS DO QUARTO 450 (v65): o mapa tile a tile do layout do Igor
            (layout_quarto450.json) — uma letra por tile, 30 colunas × 15 linhas:
            M = madeira do escritório · W = madeira externa (bar e deck da
            piscina) · C = azulejo cinza do lounge · A = areia · G = grama */
         /* v67 · PISOS DO MAPA DE 3 CENÁRIOS: uma letra por tile (52×30), do pisos_terreo do layout_loft.json */
         var ROOM_FLOOR_ROWS = [
-          "BAAAAAAAAAAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
-          "BBAAAAAAAAAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
-          "BBBAAAAAAAAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
-          "BBBBAAAAAAAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
-          "BBBBBAAAAAAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
-          "BBBBBBAAAAAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
-          "BBBBBBBAAAAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
-          "BBBBBBBBAAAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
-          "BBBBBBBBBAAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
-          "BBBBBBBBBBAAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
-          "BBBBBBBBBBBAHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
-          "BBBBBBBBBBBBHHGGGGGGGGGGGGGGGGHHDDDDDDDDDDDDDDDDDDDD",
-          "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-          "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFCCCCCCCCCCCCCCCCCC",
-          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFCCCCCCCCCCCCCCCCCC",
-          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFCCCCCCCCCCCCCCCCCC",
-          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFCCCCCCCCCCCCCCCCCC",
-          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFCCCCCCCCCCCCCCCCCC",
-          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFCCCCCCCCCCCCCCCCCC",
-          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFCCCCCCCCCCCCCCCCCC",
-          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFFFFFIIIIIIIIIIIIII",
-          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFFFFFIIIIIIIIIIIIII",
-          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFFFFFIIIIIIIIIIIIII",
-          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFFFFFIIIIIIIIIIIIII",
-          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFFFFFIIIIIIIIIIIIII",
-          "EEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFFFFFIIIIIIIIIIIIII",
-          "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-          "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
-          "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAABCCCBAAAAAAAAAAAAAAAAAAAAAAAAAAABCCCBAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAABCCCBAAAAAAAAAAAAAAAAAAAAAAAAAAABCCCBAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AADDDDDDDDDDDDDDDDDDDDDDDDDDDBCCCBEEEEEEEEEEEEEEEEEEEEEEEEEEEBCCCBFFFFFFFFFFFFFFFFFFFFFFAA",
+          "AADGGGGGGGGGGGGGGGDDDDDDDDDDDBCCCBEEEEEEEEEEEEEEEEEEEEEEEEEEEBCCCBFFFFFFFFFFFFFFFFFFFFFFAA",
+          "AADGGGGGGGGGGGGGGGDDDDDDDDDDDBCCCBEEEEEEEEEEEEEEEEEEEEEEEEEEEBCCCBFFFFFFFFFFFFFFFFFFFFFFAA",
+          "AADGGGGGGGGGGGGGGGDDDDDDDDDDDBCCCBEEEEEEEEEEEEEEEEEEEEEEEEEEEBCCCBFFFHHHHHHHHHHHHHHHHFFFAA",
+          "AADGGGGGGGGGGGGGGGDDDDDDDDDDDBCCCBEEEEEEEEEEEEEEEEEEEEEEEEEEEBCCCBFFFHHHHHHHHHHHHHHHHFFFAA",
+          "AADGGGGGGGGGGGGGGGDDDDDDDDDDDBCCCBEEEEEEEEEEEEEEEEEEEEEEEEEEEBCCCBFFFHHHHHHHHHHHHHHHHFFFAA",
+          "AADGGGGGGGGGGGGGGGDDDDDDDDDDDBCCCBEEEEEEEEEEEEEEEEEEEEEEEEEEEBCCCBFFFHHHHHHHHHHHHHHHHFFFAA",
+          "AADGGGGGGGGGGGGGGGDDDDDDDDDDDBCCCBEEEEEEEEEEEEEEEEEEEEEEEEEEEBCCCBFFFHHHHHHHHHHHHHHHHFFFAA",
+          "AADGGGGGGGGGGGGGGGDDDDDDDDDDDBCCCBEEEEEEEEEEEEEEEEEEEEEEEEEEEBCCCBFFFHHHHHHHHHHHHHHHHFFFAA",
+          "AADDDDDDDDDDDDDDDDDDDDDDDDDDDBCCCBEEEEEEEEEEEEEEEEEEEEEEEEEEEBCCCBFFFHHHHHHHHHHHHHHHHFFFAA",
+          "AADDDDDDDDDDDDDDDDDDDDDDDDDDDBCCCBEEEEEEEEEEEEEEEEEEEEEEEEEEEBCCCBFFFFFFFFFFFFFFFFFFFFFFAA",
+          "AADDDDDDDDDDDDDDDDDDDDDDDDDDDBCCCBEEEEEEEEEEEEEEEEEEEEEEEEEEEBCCCBFFFFFFFFFFFFFFFFFFFFFFAA",
+          "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+          "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCBCCCBCCCCCCCCCCCCCCCCCCCCCCCCCCCBCCCBCCCCCCCCCCCCCCCCCCCCCCCC",
+          "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCBCCCBCCCCCCCCCCCCCCCCCCCCCCCCCCCBCCCBCCCCCCCCCCCCCCCCCCCCCCCC",
+          "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCBCCCBCCCCCCCCCCCCCCCCCCCCCCCCCCCBCCCBCCCCCCCCCCCCCCCCCCCCCCCC",
+          "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+          "AAIIIIIIIIIIIIIIAJJJJJJJJJJJJBCCCBAAAAAAAAAAAAAAAAAAAAAAAAAAABCCCBKKKKKKKKKKKKKKKKKKKKKKAA",
+          "AAIIIIIIIIIIIIIIAJJJJJJJJJJJJBCCCBAAAAAAAAAAAAAAAAAAAAAAAAAAABCCCBKKKKKKKKKKKKKKKKKKKKKKAA",
+          "AAIIIIIIIIIIIIIIAJJJJJJJJJJJJBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBKKKKKKKKKKKKKKKKKKKKKKAA",
+          "AAIIIIIIIIIIIIIIAJJJJJJJJJJJJBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBKKKKKKKKKKKKKKKKKKKKKKAA",
+          "AAIIIIIIIIIIIIIIAJJJJJJJJJJJJBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBKKKKKKKKKKKKKKKKKKKKKKAA",
+          "AAIIIIIIIIIIIIIIAJJJJJJJJJJJJBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBKKKKKKKKKKKKKKKKKKKKKKAA",
+          "AAIIIIIIIIIIIIIIAJJJJJJJJJJJJBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBKKKKKKKKKKKKKKKKKKKKKKAA",
+          "AAIIIIIIIIIIIIIIAJJJJJJJJJJJJBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBKKKKKKKKKKKKKKKKKKKKKKAA",
+          "AAIIIIIIIIIIIIIIAJJJJJJJJJJJJBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBKKKKKKKKKKKKKKKKKKKKKKAA",
+          "AAIIIIIIIIIIIIIIAJJJJJJJJJJJJBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBKKKKKKKKKKKKKKKKKKKKKKAA",
+          "AAIIIIIIIIIIIIIIAJJJJJJJJJJJJBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBKKKKKKKKKKKKKKKKKKKKKKAA",
+          "AAIIIIIIIIIIIIIIAJJJJJJJJJJJJBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBKKKKKKKKKKKKKKKKKKKKKKAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAABCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAMMMMMMMMMMMMMMMMMMMMMMMMMMMBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBGGGGGGGGGGGGGGGGGGGGGGAA",
+          "AAMMMMMMMMMMMMMMMMMMMMMMMMMMMBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBGGGGGGGGGGGGGGGGGGGGGGAA",
+          "AAMMMMMMMMMMMMMMMMMMMMMMMMMMMBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBGGGGGGGGGGGGGGGGGGGGGGAA",
+          "AAMMMMMMMMMMMMMMMMMMMMMMMMMMMBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBGGGGGGGGGGGGGGGGGGGGGGAA",
+          "AAMMMMMMMMMMMMMMMMMMMMMMMMMMMBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBGGGGGGGGGGGGGGGGGGGGGGAA",
+          "AAMMMMMMMMMMMMMMMMMMMMMMMMMMMBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBGGGGGGGGGGGGGGGGGGGGGGAA",
+          "AAMMMMMMMMMMMMMMMMMMMMMMMMMMMBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBGGGGGGGGGGGGGGGGGGGGGGAA",
+          "AAMMMMMMMMMMMMMMMMMMMMMMMMMMMBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBGGGGGGGGGGGGGGGGGGGGGGAA",
+          "AAMMMMMMMMMMMMMMMMMMMMMMMMMMMBCCCBAALLLLLLLLLLLLLLLLLLLLLLLAABCCCBGGGGGGGGGGGGGGGGGGGGGGAA",
+          "AAMMMMMMMMMMMMMMMMMMMMMMMMMMMBCCCBAAAAAAAAAAAAAAAAAAAAAAAAAAABCCCBGGGGGGGGGGGGGGGGGGGGGGAA",
+          "AAMMMMMMMMMMMMMMMMMMMMMMMMMMMBCCCBAAAAAAAAAAAAAAAAAAAAAAAAAAABCCCBGGGGGGGGGGGGGGGGGGGGGGAA",
+          "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+          "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCBCCCBCCCCCCCCCCCCCCCCCCCCCCCCCCCBCCCBCCCCCCCCCCCCCCCCCCCCCCCC",
+          "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCBCCCBCCCCCCCCCCCCCCCCCCCCCCCCCCCBCCCBCCCCCCCCCCCCCCCCCCCCCCCC",
+          "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCBCCCBCCCCCCCCCCCCCCCCCCCCCCCCCCCBCCCBCCCCCCCCCCCCCCCCCCCCCCCC",
+          "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+          "AACCCCCCCCCCCCCCCAJJJJJJJJJJJBCCCBNNNNNNNNNNNNNNALLLLLLLLLLLLBCCCBOOOOOOOOOOOOOOOOOOOOOOAA",
+          "AACCCCCCCCCCCCCCCAJJJJJJJJJJJBCCCBNNNNNNNNNNNNNNALLLLLLLLLLLLBCCCBOOOOOOOOOOOOOOOOOOOOOOAA",
+          "AACCCCCCCCCCCCCCCAJJJJJJJJJJJBCCCBNNNNNNNNNNNNNNALLLLLLLLLLLLBCCCBOOOOOOOOOOOOOOOOOOOOOOAA",
+          "AACCCCCCCCCCCCCCCAJJJJJJJJJJJBCCCBNNNNNNNNNNNNNNALLLLLLLLLLLLBCCCBOOOOOOOOOOOOOOOOOOOOOOAA",
+          "AACCCCCCCCCCCCCCCAJJJJJJJJJJJBCCCBNNNNNNNNNNNNNNALLLLLLLLLLLLBCCCBOOOOOOOOOOOOOOOOOOOOOOAA",
+          "AACCCCCCCCCCCCCCCAJJJJJJJJJJJBCCCBNNNNNNNNNNNNNNALLLLLLLLLLLLBCCCBOOOOOOOOOOOOOOOOOOOOOOAA",
+          "AACCCCCCCCCCCCCCCAJJJJJJJJJJJBCCCBNNNNNNNNNNNNNNALLLLLLLLLLLLBCCCBOOOOOOOOOOOOOOOOOOOOOOAA",
+          "AACCCCCCCCCCCCCCCAJJJJJJJJJJJBCCCBNNNNNNNNNNNNNNALLLLLLLLLLLLBCCCBOOOOOOOOOOOOOOOOOOOOOOAA",
+          "AACCCCCCCCCCCCCCCAJJJJJJJJJJJBCCCBNNNNNNNNNNNNNNALLLLLLLLLLLLBCCCBOOOOOOOOOOOOOOOOOOOOOOAA",
+          "AACCCCCCCCCCCCCCCAJJJJJJJJJJJBCCCBNNNNNNNNNNNNNNALLLLLLLLLLLLBCCCBOOOOOOOOOOOOOOOOOOOOOOAA",
+          "AAAAAAAAAAAAAAAAAAJJJJJJJJJJJBCCCBNNNNNNNNNNNNNNALLLLLLLLLLLLBCCCBOOOOOOOOOOOOOOOOOOOOOOAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAABCCCBAAAAAAAAAAAAAAAAAAAAAAAAAAABCCCBAAAAAAAAAAAAAAAAAAAAAAAA",
         ];
-        var ROOM_FLOOR_LEGEND = {"A": "loft_tile_escuro_1", "B": "loft_tile_madeira_1", "C": "sala_deck_1", "D": "sala_piso_ardosia_1", "E": "sala_piso_areia_1", "F": "sala_piso_grama_1", "G": "sala_piso_marmore_1", "H": "sala_piso_paralelepipedo_1", "I": "sala_piso_parquet_1"};
+        var ROOM_FLOOR_LEGEND = {"A": "sala_piso_grama_cont", "B": "sala_piso_lajes_cont", "C": "sala_piso_ardosia_cont", "D": "sala_piso_areia_praia_cont", "E": "sala_piso_marmore_claro_cont", "F": "sala_piso_parquet_estrela_cont", "G": "sala_piso_deck_cont", "H": "sala_piso_carpete_vermelho_cont", "I": "sala_piso_terracota_cont", "J": "sala_piso_grama_flores_cont", "K": "sala_piso_tabuas_cont", "L": "sala_piso_calcadao_cont", "M": "sala_piso_grade_metal_cont", "N": "sala_piso_grama_listras_cont", "O": "sala_piso_grade_neon_cont"};
         function roomFloorKey(gx, gy) {
           var row = ROOM_FLOOR_ROWS[gy];
           if (!row) return "sala_piso_grama_1";
@@ -4593,24 +4903,32 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            0..7; sit = sentado no assento daquele tile (a grade
            marca o tile como ocupado) */
         var ROOM_NPCS = [
-          /* v67 · os 5 moradores mudos, um por cenário do mapa novo */
-          { skin: "executiva", x: 21.5, y: 4.5, dir: 4, name: "Marina · gerente", status: "conferindo os relatórios do escritório" },
-          { skin: "bone_vermelho", sit: true, x: 36.5, y: 6.5, dir: 0, name: "Lucas · trader", status: "sentado na banqueta do balcão-ilha do bar, de olho no gráfico" },
-          { skin: "garcom", x: 38.5, y: 19.5, dir: 0, name: "Bia · bartender", status: "no beach bar, servindo as bebidas" },
-          { skin: "moca_vestido", sit: true, x: 2.5, y: 8.5, dir: 4, name: "Mel · cliente", status: "sentada no sofá do loft, vendo TV" },
-          { skin: "loira_vestido", x: 5.5, y: 19.5, dir: 4, name: "Luna · visitante", status: "na beira da piscina" }
+          /* v68 · EQUIPE silenciosa da cidade + moradores sentados (posições da prévia aprovada) */
+          { skin: "npc_garcom", x: 5.5, y: 23.5, dir: 4, name: "Rafa · garçom", status: "no café, servindo as mesas" },
+          { skin: "npc_garcom", x: 70.5, y: 23.5, dir: 4, name: "Tom · garçom", status: "no restaurante, servindo as mesas" },
+          { skin: "npc_policia", x: 44.5, y: 32.5, dir: 4, name: "Sargento Prado · guarda", status: "de olho na praça central" },
+          { skin: "npc_turista", x: 7.5, y: 8.5, dir: 4, name: "Turista", status: "curtindo a piscina" },
+          { skin: "pers_barbudo", sit: true, x: 8.5, y: 25.5, dir: 4, name: "Seu Zé · cliente do café", status: "sentado no café, sem pressa" },
+          { skin: "pers_oculos", sit: true, x: 71.5, y: 25.5, dir: 4, name: "Clara · cliente", status: "sentada no restaurante" },
+          { skin: "pers_hijab", sit: true, x: 76.5, y: 34.5, dir: 4, name: "Amina · visitante", status: "sentada no terraço" },
+          { skin: "pers_loira", sit: true, x: 25.5, y: 54.5, dir: 4, name: "Bia · visitante", status: "sentada no parque do lago" },
+          { skin: "pers_bone", sit: true, x: 71.5, y: 49.5, dir: 0, name: "Nino · gamer", status: "no setup do salão gamer, de olho no gráfico" }
         ];
         /* pontos de passeio dos personagens móveis (centro do tile,
            sempre em piso livre): um ou dois por zona, para eles
            circularem pelo mapa inteiro */
         var ROOM_SPOTS = [
-          { x: 8.5, y: 4.5 }, { x: 14.5, y: 3.5 }, { x: 8.5, y: 9.5 }, { x: 17.5, y: 3.5 },
-          { x: 17.5, y: 13.5 }, { x: 8.5, y: 13.5 }, { x: 26.5, y: 9.5 }, { x: 12.5, y: 6.5 }
+          { x: 31.5, y: 16.5 }, { x: 47.5, y: 16.5 }, { x: 63.5, y: 16.5 }, { x: 31.5, y: 34.5 },
+          { x: 63.5, y: 30.5 }, { x: 47.5, y: 44.5 }, { x: 31.5, y: 53.5 }, { x: 63.5, y: 45.5 },
+          { x: 16.5, y: 45.5 }, { x: 76.5, y: 45.5 }
         ];
         var ROOM_SPOTS_BOARD = [];
         /* os três personagens móveis: passeiam pelo mapa inteiro
            com o mesmo passo de 500 ms e o A* de todo mundo */
-        var ROOM_WALKER_DEFS = [];   /* v64 · sem passeantes: os moradores são só os 5 de ROOM_NPCS */
+        var ROOM_WALKER_DEFS = [
+          /* v68 · o mensageiro da equipe circula pelas avenidas da cidade (mudo, como toda a equipe) */
+          { skin: "npc_mensageiro", name: "Nino · mensageiro", job: "entregas da cidade", sx: 59.5, sy: 12.5, spot: 1, status: "circulando com as entregas da cidade" }
+        ];
         function roomR(x, y, w, h, c) { roomCtx.fillStyle = c; roomCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
         function roomSigColor(cls) { return cls === "buy" ? "#22e06c" : cls === "wait" ? "#ff5252" : cls === "neutral" ? "#ffd83d" : "#5a6b5e"; }
         function roomShortPrice(q, coinId) {
@@ -4761,7 +5079,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            e a posição DESENHADA (x, y, em tiles contínuos) desliza
            com interpolação suave ao longo de 500 ms por tile. O
            corpo vira para a direção do passo já no início dele. */
-        var ROOM_STEP_MS = 500;
+        var ROOM_STEP_MS = 320;   /* v68 · passo do motor (clique, visitantes, mensageiro) no ritmo do Harcal — era 500, lento e travado */
         function roomMakeEnt(o) {
           o.gx = Math.floor(o.x); o.gy = Math.floor(o.y);
           o.stepping = false; o.stepP = 0;
@@ -4855,10 +5173,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            EFEITOS: fx_portal fixo no tile da porta/spawn; corações e
            auras aparecem de vez em quando sobre alguns moradores. */
         var ROOM_PET_DEFS = [
-          /* v67 · SÓ 3 pets passeando, um por área da externa */
-          { id: "gato_preto", label: "Gato preto", hx: 20, hy: 16, r: 3 },
-          { id: "coelho_branco", label: "Coelho branco", hx: 33, hy: 24, r: 2 },
-          { id: "cachorro_caramelo", label: "Cachorro caramelo", hx: 8, hy: 22, r: 2 }
+          /* v68 · os 3 pets da cidade: praça, parque do lago e jardim da pérgola */
+          { id: "cachorro_caramelo", label: "Cachorro caramelo", hx: 44, hy: 35, r: 3 },
+          { id: "gato_preto", label: "Gato preto", hx: 23, hy: 52, r: 2 },
+          { id: "coelho_branco", label: "Coelho branco", hx: 24, hy: 24, r: 2 }
         ];
         var roomPets = [];
         function roomPetPick(p) {
@@ -5571,7 +5889,15 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var a = roomIso(f.gx + f.w - 0.5, f.gy + f.h - 0.5, f.z || 0);
           if (roomSpriteReady(img) && m) {
             var dx = Math.round(a.x + 32 - m[2]), dy = Math.round(a.y - m[3]);
-            roomCtx.drawImage(img, dx, dy);
+            /* v68 · flip = peça ESPELHADA em torno do pivô (convenção
+               de orientação das folhas: parede reta em X, cerca em Y) */
+            if (f.flip) {
+              roomCtx.save();
+              roomCtx.translate(Math.round(2 * (a.x + 32)), 0);
+              roomCtx.scale(-1, 1);
+              roomCtx.drawImage(img, dx, dy);
+              roomCtx.restore();
+            } else roomCtx.drawImage(img, dx, dy);
             if (f.coin) roomDrawPriceTag(a.x, dy - 24, f.coin);   /* preço flutuante do BTC sobre a estação com PC */
             roomHits.push({ x: dx, y: dy, w: m[0], h: m[1], title: f.name, text: f.coin ? roomCoinTipText(f.coin) : (f.status || "") });
           } else {
@@ -5678,6 +6004,43 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             sit: prefix + "_sentado"
           } };
         }
+        /* v68 · aparências das FOLHAS NOVAS (pers_*): as poses são as
+           que a folha de cada um REALMENTE tem (INVENTARIO-
+           PERSONAGENS2): andar de costas só existe no barbudo (os
+           demais viram as costas paradas ao andar para o norte),
+           acenar só moreno/tranças, dançar só loira/executiva,
+           executiva NÃO tem sentado (sit: null — o botão SENTAR e os
+           assentos ficam indisponíveis para ela) e o senhor só tem
+           sentado de costas. NÃO inventar pose que a folha não tem. */
+        function mpPersSkinDef(id, label, prefix, caps) {
+          caps = caps || {};
+          var d = mpSkinDef(id, label, prefix);
+          d.sprites.walkUp1 = caps.walkUp ? prefix + "_andando_costas1" : prefix + "_costas";
+          d.sprites.walkUp2 = prefix + "_costas";
+          d.sprites.walkSide1 = prefix + "_andando_dir";
+          d.sprites.walkSide2 = prefix + "_andando_dir";
+          d.sprites.sit = caps.sit === null ? null : prefix + "_" + (caps.sit || "sentado");
+          if (caps.wave) d.sprites.wave = prefix + "_acenar";
+          if (caps.dance) d.sprites.dance = prefix + "_dancando";
+          d.caps = { wave: !!caps.wave, dance: !!caps.dance, sit: caps.sit !== null };
+          return d;
+        }
+        /* NPCs da equipe: só os parados direcionais das folhas */
+        function mpNpcSkinDef(id, prefix) {
+          var d = mpSkinDef(id, id, prefix);
+          d.sprites.walk1 = prefix + "_frente"; d.sprites.walk2 = prefix + "_frente";
+          d.sprites.walkUp1 = prefix + "_costas"; d.sprites.walkUp2 = prefix + "_costas";
+          d.sprites.walkSide1 = prefix + "_lado"; d.sprites.walkSide2 = prefix + "_lado";
+          d.sprites.sit = null;
+          d.caps = { wave: false, dance: false, sit: false };
+          return d;
+        }
+        var ROOM_NPC_SKINS = [
+          mpNpcSkinDef("npc_garcom", "npc_garcom"),
+          mpNpcSkinDef("npc_policia", "npc_policia"),
+          mpNpcSkinDef("npc_mensageiro", "npc_mensageiro"),
+          mpNpcSkinDef("npc_turista", "npc_turista")
+        ];
         var ROOM_SKINS = [
           mpSkinDef("afro", "Herói afro", "heroi_afro"),
           mpSkinDef("chapeu", "Chapéu preto", "chapeu_preto"),
@@ -5691,6 +6054,24 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           mpSkinDef("loira_vestido", "Loira de vestido", "loira_vestido"),
           mpSkinDef("barbudo_terno", "Barbudo de terno", "barbudo_terno"),
           mpSkinDef("cabelo_roxo", "Cabelo roxo", "cabelo_roxo"),
+          /* v68 · as 11 aparências das folhas novas do Igor */
+          mpPersSkinDef("pers_moreno", "Moreno", "pers_moreno", { wave: true }),
+          mpPersSkinDef("pers_loira", "Loira", "pers_loira", { dance: true }),
+          mpPersSkinDef("pers_moletom", "Moletom vermelho", "pers_moletom", {}),
+          mpPersSkinDef("pers_hijab", "Hijab", "pers_hijab", {}),
+          mpPersSkinDef("pers_senhor", "Senhor", "pers_senhor", { sit: "sentado_costas" }),
+          mpPersSkinDef("pers_trancas", "Tranças", "pers_trancas", { wave: true }),
+          mpPersSkinDef("pers_barbudo", "Barbudo", "pers_barbudo", { walkUp: true }),
+          mpPersSkinDef("pers_oculos", "Óculos", "pers_oculos", {}),
+          mpPersSkinDef("pers_bone", "Boné virado", "pers_bone", {}),
+          mpPersSkinDef("pers_executiva", "Executiva de blazer", "pers_executiva", { dance: true, sit: null }),
+          /* a folha do turista é a npc_turista: só parados direcionais
+             (sem andando/sentado) — o andar usa as poses paradas */
+          (function () { var d = mpPersSkinDef("pers_turista", "Turista", "npc_turista", { sit: null });
+            d.sprites.walk1 = "npc_turista_frente"; d.sprites.walk2 = "npc_turista_frente";
+            d.sprites.walkUp1 = "npc_turista_costas"; d.sprites.walkUp2 = "npc_turista_costas";
+            d.sprites.walkSide1 = "npc_turista_lado"; d.sprites.walkSide2 = "npc_turista_lado";
+            return d; })(),
           mpSkinDef("dono", "Dono do site 👑", "dono", true)
         ];
         function mpIsOwner() { return !!(mp.user && mp.user.email && mp.user.email.toLowerCase() === MP_OWNER_EMAIL); }
@@ -5702,6 +6083,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
         function mpSkinById(id) {
           for (var i = 0; i < ROOM_SKINS.length; i++) if (ROOM_SKINS[i].id === id) return ROOM_SKINS[i];
+          for (var j = 0; j < ROOM_NPC_SKINS.length; j++) if (ROOM_NPC_SKINS[j].id === id) return ROOM_NPC_SKINS[j];
           return ROOM_SKINS[0];
         }
         var mp = {
@@ -5710,7 +6092,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           lastWrite: 0, lastPosKey: "", hbTimer: null, pruneTimer: null,
           keys: {}, started: false, authHooked: false, wired: false,
           floodTimes: [], mutedUntil: 0,
-          joy: { id: null, svx: 0, svy: 0, ox: 0, oy: 0 }
+          joy: { id: null, svx: 0, svy: 0, ox: 0, oy: 0, mag: 0 },
+          /* v68 · chat com modos, sussurro, amigos e efeitos */
+          chatMode: "falar", whisperTo: null, lastActivity: Date.now(),
+          presenceAll: {}, statusFx: {}, teleFx: [], friends: [], friendsLoaded: false
         };
         /* ---------- joystick virtual FLUTUANTE (celular) ----------
            v65 · igual ao Harcal Online: NÃO há mais joystick fixo
@@ -5735,20 +6120,24 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function mpJoyHide() {
           var el = document.getElementById("roomJoy");
           if (el) el.hidden = true;
-          mp.joy.id = null; mp.joy.svx = 0; mp.joy.svy = 0;
+          mp.joy.id = null; mp.joy.svx = 0; mp.joy.svy = 0; mp.joy.mag = 0;
           mpJoyKnob(0, 0);
         }
         function mpSyncJoy() { if (!mp.me) mpJoyHide(); }
         function mpJoySet(cx, cy) {
+          /* v68 · CORREÇÃO do Igor: joystick ANALÓGICO em tempo real —
+             nada de quantizar em 8 direções (era isso que fazia o
+             personagem não acompanhar o dedo). O vetor do arrasto
+             entra contínuo (direção exata do dedo) e a INTENSIDADE
+             (mag, 0..1) vira velocidade: encostou de leve anda
+             devagar, arrastou até o fim anda no ritmo cheio; soltou
+             ou voltou ao centro, para na hora. */
           var dx = (cx - mp.joy.ox) / 46, dy = (cy - mp.joy.oy) / 46;
           var m = Math.sqrt(dx * dx + dy * dy);
           if (m > 1) { dx /= m; dy /= m; m = 1; }
           mpJoyKnob(dx, dy);
-          if (m < 0.3) { mp.joy.svx = 0; mp.joy.svy = 0; return; }   /* zona morta no centro */
-          var sec = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
-          var dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
-          var d = dirs[((sec % 8) + 8) % 8];
-          mp.joy.svx = d[0]; mp.joy.svy = d[1];
+          if (m < 0.18) { mp.joy.svx = 0; mp.joy.svy = 0; mp.joy.mag = 0; return; }   /* zona morta pequena no centro */
+          mp.joy.svx = dx; mp.joy.svy = dy; mp.joy.mag = m;
         }
         function mpJoyWire() { /* v65 · o joystick nasce dos toques no canvas (roomPointerDown/Move/Up) — nada para ligar aqui */ }
         /* clique com o mouse no chão (só PC): A* até o tile clicado
@@ -5792,35 +6181,75 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var path = roomAStar(mp.me.gx, mp.me.gy, m.gx, m.gy, mp.me);
           if (path && path.length) { mp.me.pendingMount = m; mp.me.path = path; }
         }
-        /* o jogador: teclado dá UM passo por ciclo (a tecla segurada
-           repete o passo a cada 500 ms, como no original); o clique
-           segue o caminho do A*; tudo passa pelo motor de passos */
+        /* v68 · ANDAR IGUAL AO HARCAL ONLINE (pedido do Igor):
+           teclado e joystick movem o personagem em DESLIZE
+           CONTÍNUO por pixels — velocidade constante na direção
+           das 8 direções da grade, o corpo virando conforme a
+           direção, SEM pulos de tile e sem o para-e-arranca dos
+           passos. A colisão é por tile, testada nos 4 cantos de
+           uma caixinha em volta dos pés: bateu num eixo, desliza
+           pelo outro (o deslize na parede do Harcal). O clique no
+           chão continua pelo A* + motor de passos (destino longe),
+           e NPCs/pets/visitantes seguem no motor de passos. */
+        var MP_WALK_SPEED = 5.8;   /* v68 · tiles por segundo — CORREÇÃO do Igor: o 3,4 estava lento e malfeito; 5,8 acompanha o jogador no ritmo do Harcal */
+        function mpDirFromVec(gx, gy) {
+          var idx = Math.round(Math.atan2(gy, gx) / (Math.PI / 4));
+          var map = [2, 3, 4, 5, 6, 7, 0, 1];
+          return map[((idx % 8) + 8) % 8];
+        }
+        function mpFreeWalkable(me, px, py) {
+          var r = 0.3, arr = roomStateArr(me.lv ? 1 : 0);
+          var pts = [[px - r, py - r], [px + r, py - r], [px - r, py + r], [px + r, py + r]];
+          for (var i = 0; i < 4; i++) {
+            var tx = Math.floor(pts[i][0]), ty = Math.floor(pts[i][1]);
+            if (tx < 0 || ty < 0 || tx >= ROOM_GW || ty >= ROOM_GH) return false;
+            if (arr[ty * ROOM_GW + tx] !== 1) return false;   /* livre de verdade: nem móvel (0) nem assento (3) */
+          }
+          return true;
+        }
+        function mpFreeMove(me, dt, svx, svy, inten) {
+          /* direção da TELA -> grade iso (a mesma conversão das teclas) */
+          var gx = svy + svx, gy = svy - svx;
+          var len = Math.sqrt(gx * gx + gy * gy);
+          if (len < 0.01) return;
+          gx /= len; gy /= len;
+          me.dir = mpDirFromVec(gx, gy);
+          var dist = MP_WALK_SPEED * (inten || 1) * dt;   /* inten = intensidade do joystick (arrastar mais = mais rápido) */
+          var nx = me.x + gx * dist, ny = me.y + gy * dist;
+          if (mpFreeWalkable(me, nx, ny)) { me.x = nx; me.y = ny; }
+          else if (mpFreeWalkable(me, nx, me.y)) { me.x = nx; }
+          else if (mpFreeWalkable(me, me.x, ny)) { me.y = ny; }
+          me.gx = Math.floor(me.x); me.gy = Math.floor(me.y);
+          me.moving = true;
+          me.phase += dist * 2.7;   /* cadência dos passos proporcional à distância (sem travadinhas) */
+          mp.lastActivity = Date.now();
+        }
+        /* o jogador: teclado/joystick = deslize contínuo (Harcal);
+           clique no chão = caminho do A* pelo motor de passos */
         function mpUpdateMe(dt) {
           var me = mp.me;
           if (!me) return;
-          if (!me.stepping && (!me.path || !me.path.length)) {
-            var k = mp.keys;
-            var svx = (k.right ? 1 : 0) - (k.left ? 1 : 0);
-            var svy = (k.down ? 1 : 0) - (k.up ? 1 : 0);
-            if (!svx && !svy && (mp.joy.svx || mp.joy.svy)) { svx = mp.joy.svx; svy = mp.joy.svy; }   /* joystick do celular entra como as teclas */
-            if (svx || svy) {
-              /* converte a direção DA TELA para a grade iso:
-                 cima = (−1,−1), direita = (+1,−1), e as diagonais
-                 da tela viram os pontos cardeais da grade */
-              var dgx = Math.max(-1, Math.min(1, svy + svx));
-              var dgy = Math.max(-1, Math.min(1, svy - svx));
-              var tx = me.gx + dgx, ty = me.gy + dgy;
-              /* v67 · teclado/joystick na escada: do tile da escada o passo para o norte entra no mezanino; da borda dele, o passo para o sul desce */
-              var tlv = me.lv ? 1 : 0;
-              if (!me.lv && roomIsStair(me.gx, me.gy) && tx === me.gx && ty === ROOM_MEZZ.y1) tlv = 1;
-              if (me.lv && me.gy === ROOM_MEZZ.y1 && (me.gx === 8 || me.gx === 9) && tx === me.gx && ty === ROOM_MEZZ.y1 + 1) tlv = 0;
-              if (roomStepOKL(me, tx, ty, tlv, true)) { me.sit = -1; me.path = [{ x: tx, y: ty, lv: tlv }]; }
-              else if (dgx && roomStepOK(me, me.gx + dgx, me.gy, true)) { me.sit = -1; me.path = [{ x: me.gx + dgx, y: me.gy, lv: me.lv ? 1 : 0 }]; }
-              else if (dgy && roomStepOK(me, me.gx, me.gy + dgy, true)) { me.sit = -1; me.path = [{ x: me.gx, y: me.gy + dgy, lv: me.lv ? 1 : 0 }]; }
-              else if (me.sit < 0) me.dir = roomDirFromStep(dgx, dgy);   /* encostou: só vira o corpo */
-            }
+          var k = mp.keys;
+          var svx = (k.right ? 1 : 0) - (k.left ? 1 : 0);
+          var svy = (k.down ? 1 : 0) - (k.up ? 1 : 0);
+          var inten = 1;
+          if (!svx && !svy && (mp.joy.svx || mp.joy.svy)) {   /* joystick ANALÓGICO: vetor contínuo + intensidade do arrasto */
+            svx = mp.joy.svx; svy = mp.joy.svy;
+            inten = 0.45 + 0.55 * (mp.joy.mag || 1);
           }
-          roomEntUpdate(me, dt);
+          if (svx || svy) {
+            /* apertou para andar: cancela o caminho do clique e o
+               assento, e desliza na direção — igual ao Harcal */
+            if (me.path && me.path.length) me.path = null;
+            me.stepping = false;
+            if (me.sit >= 0) { me.sit = -1; mpWritePresence(true); }
+            if (me.emo === "dance") { me.emo = ""; mpWritePresence(true); }
+            me.moving = false;
+            mpFreeMove(me, dt, svx, svy, inten);
+            mpSavePos();
+          } else {
+            roomEntUpdate(me, dt);
+          }
           /* v64 · montaria: sair da área externa desmonta (a montaria
              volta para o lugar dela); caminho até a montaria que
              invalidou no meio cancela a intenção de montar */
@@ -5859,7 +6288,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var p = roomIso(mp.me.x, mp.me.y, mp.me.zr || 0);
           var vw = ROOM_VW / roomCam.zoom, vh = ROOM_VH / roomCam.zoom;
           var tx = p.x - vw / 2, ty = p.y - vh / 2 - 30;
-          var f = Math.min(1, dt * 4.5);
+          var f = Math.min(1, dt * 7);   /* v68 · câmera cola no personagem (era 4,5: ficava para trás no andar rápido) */
           roomCam.x += (tx - roomCam.x) * f;
           roomCam.y += (ty - roomCam.y) * f;
           roomClampCam();
@@ -5887,10 +6316,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           roomR(p.x - 11, p.y - 2, 22, 5, "rgba(0,0,0,.18)");   /* sombra no chão */
           var c = roomCtx, img, key, flip = false;
           if (sit >= 0) {
-            img = ROOM_SPRITES[skin.sprites.sit];
-            if (roomSpriteReady(img)) c.drawImage(img, Math.round(p.x - 32), Math.round(p.y - 128 + 6));
-            else roomR(p.x - 12, p.y - 46, 24, 46, "#5a6b7a");
-            return topY;
+            img = skin.sprites.sit ? ROOM_SPRITES[skin.sprites.sit] : null;
+            if (roomSpriteReady(img)) { c.drawImage(img, Math.round(p.x - 32), Math.round(p.y - 128 + 6)); return topY; }
+            /* v68 · skin sem pose sentada na folha (ex.: executiva):
+               NÃO inventa pose — desenha em pé no lugar */
           }
           /* v64 · ciclo de andar nas 4 direções: de frente (S/SE/SO),
              de costas (N/NO), de lado (E/O/NE, com espelho) */
@@ -5979,9 +6408,50 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
              desenhado sobre a sela (corpo 50 px acima dos pés) */
           var mount = e.me && mp.me ? mp.me.mount : null;
           if (mount) roomDrawMountSprite(p.x, p.y, mount.def.id, p.dir, p.moving, p.phase);
-          var topY = roomDrawFigure(p.x, p.y, skin, p.dir, p.moving, p.phase, mount ? -1 : p.sit, mount ? -50 : 0, p.zr || 0);
+          /* v68 · AÇÃO do Meu Avatar (acenar/dançar): usa a pose REAL
+             da skin (sprites.wave/dance só existem nas folhas que
+             têm a pose); sem a pose, o corpo segue o desenho normal */
+          var emo = e.me ? (mp.me.emo || "") : (p.emo || "");
+          if (emo === "wave" && e.me && Date.now() > (mp.me.emoUntil || 0)) emo = "";
+          var emoKey = emo === "wave" ? skin.sprites.wave : emo === "dance" ? skin.sprites.dance : null;
+          var emoImg = emoKey ? ROOM_SPRITES[emoKey] : null;
+          var topY;
+          if (roomSpriteReady(emoImg)) {
+            roomR(sp.x - 11, sp.y - 2, 22, 5, "rgba(0,0,0,.18)");
+            var ebob = emo === "dance" ? Math.round(Math.abs(Math.sin(roomTime * 5.2)) * -4) : 0;
+            roomCtx.drawImage(emoImg, Math.round(sp.x - 32), Math.round(sp.y - 128 + ebob));
+            topY = sp.y - 128;
+          } else {
+            topY = roomDrawFigure(p.x, p.y, skin, p.dir, p.moving, p.phase, mount ? -1 : p.sit, mount ? -50 : 0, p.zr || 0);
+          }
           p.tagTop = roomDrawNameTag(sp.x, topY, p.name, !!e.me);
-          roomHits.push({ x: sp.x - 30, y: sp.y - 128, w: 60, h: 130, title: p.name, text: e.me ? "é você, andando pelo mapa" : "visitante conversando no mapa" });
+          /* v68 · COROA do dono (fx2_coroa em ciclo) sobre quem usa a
+             aparência exclusiva do dono do site */
+          if (p.skin === "dono") {
+            var cimg = ROOM_SPRITES["fx2_coroa_" + (1 + Math.floor(roomTime * 2.4) % 4)];
+            if (roomSpriteReady(cimg)) {
+              roomCtx.save();
+              roomCtx.globalAlpha = 0.95;
+              roomCtx.drawImage(cimg, Math.round(sp.x - 34), Math.round(topY - 66 + Math.sin(roomTime * 2.2) * 2), 68, 62);
+              roomCtx.restore();
+            }
+          }
+          /* v68 · BALÃO DE STATUS (fx2_status_*): coração/riso dos
+             emoticons do chat (temporário) ou o status da presença
+             (música da rádio / sono por inatividade) */
+          var fx = p.uid ? mp.statusFx[p.uid] : null;
+          var stIcon = null;
+          if (fx && Date.now() < fx.until) stIcon = fx.icon;
+          else {
+            var stv = e.me ? (roomRadio.wantPlay ? "musica" : (Date.now() - (mp.lastActivity || Date.now()) > 180000 ? "sono" : "")) : (p.st || "");
+            if (stv === "musica") stIcon = "fx2_status_musica";
+            else if (stv === "sono") stIcon = "fx2_status_sono";
+          }
+          if (stIcon) {
+            var simg = ROOM_SPRITES[stIcon];
+            if (roomSpriteReady(simg)) roomCtx.drawImage(simg, Math.round(sp.x + 16), Math.round(topY - 34 + Math.sin(roomTime * 2.6) * 1.5), 32, 36);
+          }
+          roomHits.push({ x: sp.x - 30, y: sp.y - 128, w: 60, h: 130, personUid: p.uid || "", title: p.name, text: e.me ? "é você — clique para abrir o Meu Avatar" : "visitante na cidade — clique para ver as opções" });
         }
         function mpDrawBubbles() {
           var now = Date.now(), uid, b;
@@ -6027,11 +6497,18 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (key === mp.lastPosKey && now - mp.lastWrite < 4000) return;
           }
           mp.lastPosKey = key; mp.lastWrite = now;
+          /* v68 · a presença também carrega a AÇÃO (emo: acenar/
+             dançar) e o STATUS (st: musica = rádio tocando para
+             aquele jogador; sono = parado há mais de 3 minutos) */
+          var emoNow = mp.me.emo || "";
+          if (emoNow === "wave" && Date.now() > (mp.me.emoUntil || 0)) emoNow = "";
+          var stNow = roomRadio.wantPlay ? "musica" : (Date.now() - (mp.lastActivity || Date.now()) > 180000 ? "sono" : "");
           try {
             fbDb.collection("painelPresence").doc(mp.user.uid).set({
               name: mp.me.name, skin: mp.me.skin,
               x: mp.me.gx + 0.5, y: mp.me.gy + 0.5, lv: mp.me.lv ? 1 : 0,
               dir: mp.me.dir, moving: mp.me.moving ? 1 : 0, sit: mp.me.sit >= 0 ? 1 : 0,
+              emo: emoNow, st: stNow,
               ts: firebase.firestore.FieldValue.serverTimestamp()
             }).catch(function () {});
           } catch (e) {}
@@ -6041,10 +6518,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           try {
             mp.unsubP = fbDb.collection("painelPresence").onSnapshot(function (snap) {
               var now = Date.now(), fresh = {}, uid;
+              mp.presenceAll = {};   /* v68 · presença de TODOS (para a lista de amigos: online/offline) */
               snap.forEach(function (doc) {
+                var d0 = doc.data() || {};
+                var ts0 = d0.ts && typeof d0.ts.toMillis === "function" ? d0.ts.toMillis() : 0;
+                if (ts0 && now - ts0 <= 45000) mp.presenceAll[doc.id] = { name: d0.name || "Visitante", ts: ts0 };
                 if (mp.user && doc.id === mp.user.uid) return;
-                var d = doc.data() || {};
-                var ts = d.ts && typeof d.ts.toMillis === "function" ? d.ts.toMillis() : 0;
+                var d = d0;
+                var ts = ts0;
                 if (!ts || now - ts > 45000 || d.x == null || d.y == null) return;
                 fresh[doc.id] = d;
               });
@@ -6060,6 +6541,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 }
                 o.name = d2.name || o.name;
                 o.skin = d2.skin || o.skin;
+                o.emo = d2.emo || "";   /* v68 · ação (acenar/dançar) vinda da presença */
+                o.st = d2.st || "";     /* v68 · status (musica/sono) vindo da presença */
                 o.tx = Math.max(0, Math.min(ROOM_GW - 1, Math.floor(d2.x)));
                 o.ty = Math.max(0, Math.min(ROOM_GH - 1, Math.floor(d2.y)));
                 if (d2.lv === 1) o.tlv = 1; else if (d2.lv === 0) o.tlv = 0;
@@ -6068,6 +6551,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 o.docTs = d2.ts && typeof d2.ts.toMillis === "function" ? d2.ts.toMillis() : now;
               }
               mpRenderOnline();
+              if (typeof mpRenderFriends === "function") mpRenderFriends();   /* v68 · bolinhas de online dos amigos acompanham a presença */
             }, function () {});
           } catch (e) {}
           try {
@@ -6075,20 +6559,31 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               var msgs = [];
               snap.forEach(function (doc) {
                 var d = doc.data() || {};
-                msgs.push({ id: doc.id, uid: d.uid, name: d.name || "Visitante", text: d.text || "", ts: d.ts && typeof d.ts.toMillis === "function" ? d.ts.toMillis() : Date.now() });
+                msgs.push({ id: doc.id, uid: d.uid, name: d.name || "Visitante", text: d.text || "", mode: d.mode || "falar", to: d.to || "", toName: d.toName || "", ts: d.ts && typeof d.ts.toMillis === "function" ? d.ts.toMillis() : Date.now() });
               });
               msgs.reverse();
               /* v65 · o HISTÓRICO da sala reseta a cada 1 hora:
                  mensagem com mais de 60 minutos não aparece mais */
               var chatCutoff = Date.now() - 3600000;
               msgs = msgs.filter(function (m) { return m.ts >= chatCutoff; });
-              mpRenderChatLog(msgs);
+              /* v68 · SUSSURRO é só entre os dois: quem não é o autor
+                 nem o destino nem vê no histórico nem ganha balão */
+              var myUid = mp.user ? mp.user.uid : "";
+              var vis = msgs.filter(function (m) { return m.mode !== "sussurrar" || m.uid === myUid || m.to === myUid; });
+              mpRenderChatLog(vis);
               var now2 = Date.now(), i, m;
-              for (i = 0; i < msgs.length; i++) {
-                m = msgs[i];
+              for (i = 0; i < vis.length; i++) {
+                m = vis[i];
                 if (mp.seenMsg[m.id]) continue;
                 mp.seenMsg[m.id] = 1;
-                if (!mp.firstChatSnap && now2 - m.ts < 30000) mp.bubbles[m.uid] = { text: m.text, until: now2 + 10000 };
+                if (!mp.firstChatSnap && now2 - m.ts < 30000) {
+                  mp.bubbles[m.uid] = { text: m.mode === "gritar" ? m.text.toUpperCase() : m.text, until: now2 + 10000, mode: m.mode };
+                  /* v68 · emoticons clássicos viram balão de status:
+                     coração e riso sobre quem falou, por 4 s */
+                  var lt = m.text.toLowerCase();
+                  if (m.text.indexOf("❤") >= 0 || m.text.indexOf("♥") >= 0) mp.statusFx[m.uid] = { icon: "fx2_status_coracao", until: now2 + 4000 };
+                  else if (lt.indexOf("kkk") >= 0 || lt.indexOf("rsrs") >= 0 || lt.indexOf("haha") >= 0 || m.text.indexOf("😂") >= 0 || lt.indexOf(":d") >= 0) mp.statusFx[m.uid] = { icon: "fx2_status_riso", until: now2 + 4000 };
+                }
               }
               mp.firstChatSnap = false;
             }, function () {});
@@ -6127,8 +6622,18 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             mpChatNotice("Flood detectado: você ficou mudo por 20 segundos.");
             return false;
           }
+          /* v68 · o MODO do chat (falar/gritar/sussurrar) vai junto:
+             gritar sai em caixa alta; sussurro carrega o destino
+             (to/toName) e só os dois enxergam a mensagem */
+          var mode = mp.chatMode || "falar";
+          if (mode === "sussurrar" && !mp.whisperTo) {
+            mpChatNotice("Sussurro precisa de um destino: clique num personagem (ou num amigo) e escolha Sussurrar.");
+            return false;
+          }
+          var doc = { uid: mp.user.uid, name: mp.me.name, text: text, mode: mode, ts: firebase.firestore.FieldValue.serverTimestamp() };
+          if (mode === "sussurrar") { doc.to = mp.whisperTo.uid; doc.toName = mp.whisperTo.name; }
           try {
-            fbDb.collection("painelChat").add({ uid: mp.user.uid, name: mp.me.name, text: text, ts: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
+            fbDb.collection("painelChat").add(doc).catch(function () {});
           } catch (e) {}
           /* v65 · faxina oportunista do histórico: ao enviar, apaga
              as mensagens com mais de 1 hora para a coleção painelChat
@@ -6145,7 +6650,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           } catch (e) {}
           /* o balão aparece na hora no próprio personagem; o
              snapshot do chat confirma para todo mundo em seguida */
-          mp.bubbles[mp.user.uid] = { text: text, until: Date.now() + 10000 };
+          mp.bubbles[mp.user.uid] = { text: mode === "gritar" ? text.toUpperCase() : text, until: Date.now() + 10000, mode: mode };
+          mp.lastActivity = Date.now();
           return true;
         }
         /* ---------- conta, personagem e entrada na sala ---------- */
@@ -6211,13 +6717,16 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               if (e.gx === pm.gx && e.gy === pm.gy && !pm.ridden) mpMountUp(pm);
             }
             var idx = e.gy * ROOM_GW + e.gx, stA = roomStateArr(e.lv ? 1 : 0), sdA = roomSeatArr(e.lv ? 1 : 0);
-            if (!e.mount && stA[idx] === 3 && sdA[idx] >= 0) { e.sit = sdA[idx]; e.dir = e.sit; }
+            var skinSit = mpSkinById(e.skin);
+            var canSit = !(skinSit.caps && !skinSit.caps.sit);   /* v68 · skin sem pose sentada na folha não senta (ex.: executiva de blazer) */
+            if (!e.mount && canSit && stA[idx] === 3 && sdA[idx] >= 0) { e.sit = sdA[idx]; e.dir = e.sit; }
             mpWritePresence(true);
           };
           mp.lastPosKey = ""; mp.lastWrite = 0;
           if (mp.started && fbDb && !mp.unsubP) mpStartListeners();
           mpWritePresence(true);
           mpRenderBar(); mpSyncChatUI(); mpRenderOnline();
+          mpFriendsLoad();   /* v68 · carrega a lista de amigos (painelFriends) */
           mpSnapCam();
         }
         function mpCreateChar(ev) {
@@ -6335,6 +6844,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             inp.placeholder = on ? "Digite sua mensagem para a sala…" : (mp.user ? "Crie seu personagem para conversar na sala" : "Entre com um personagem para conversar na sala");
           }
           if (btn) btn.disabled = !on;
+          var modes = document.querySelectorAll("#roomChatForm .cmode");   /* v68 · os botões de modo acompanham o estado do chat */
+          for (var mi = 0; mi < modes.length; mi++) modes[mi].disabled = !on;
           mpSyncJoy();
         }
         function mpRenderChatLog(msgs) {
@@ -6347,9 +6858,14 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var line = document.createElement("div");
             line.className = "room-chat-line";
             var b = document.createElement("b");
-            b.textContent = m.name + ":";
+            /* v68 · o histórico mostra o modo: grito em caixa alta,
+               sussurro identificado para os dois lados da conversa */
+            var isMine = mp.user && m.uid === mp.user.uid;
+            if (m.mode === "sussurrar") b.textContent = isMine ? ("Você sussurrou para " + (m.toName || "alguém") + ":") : ((m.name || "Alguém") + " sussurrou para você:");
+            else if (m.mode === "gritar") b.textContent = m.name + " (gritando):";
+            else b.textContent = m.name + ":";
             var tx = document.createElement("span");
-            tx.textContent = " " + m.text;
+            tx.textContent = " " + (m.mode === "gritar" ? m.text.toUpperCase() : m.text);
             var ct = document.createElement("span");
             ct.className = "ct";
             ct.textContent = new Date(m.ts).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -6502,6 +7018,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           try { roomDrawBoard(); } catch (eb1) {}
           try { roomDrawPanel(); } catch (eb2) {}
           try { roomDrawWallAnim(); } catch (eb5) {}
+          try { roomDrawTileMarks(); } catch (eb7) {}   /* v68 · marcadores de tile (cursor e destino) no chão, sob as pessoas */
           /* ORDENAÇÃO POR PROFUNDIDADE isométrica: tudo (móveis,
              moradores, quem anda, eu e os outros visitantes) entra
              numa lista só, ordenada por gx + gy — quem está atrás
@@ -6520,9 +7037,54 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           list.sort(function (a, b) { return a.y - b.y; });
           for (i = 0; i < list.length; i++) roomDrawEnt(list[i]);
           try { roomDrawOvers(); } catch (eb6) {}
+          try { roomDrawTeleFx(); } catch (eb8) {}   /* v68 · feixes de teleporte (fx2_teleporte) sobre quem chega/sai */
           /* balões de fala: SÓ os do chat dos jogadores reais
              (mpDrawBubbles) — os moradores do mapa não falam */
           try { mpDrawBubbles(); } catch (eb4) {}
+        }
+        /* ---------- v68 · marcadores de tile e feixes de teleporte ----------
+           fx2_tile_* no tile sob o cursor (branco = livre, azul =
+           assento, vermelho = bloqueado) e no destino do clique
+           (verde, enquanto o caminho está ativo); fx2_teleporte_1..4
+           em ciclo rápido sobre o ponto de saída/chegada do teleporte */
+        var roomHoverTile = null;
+        function roomDrawTileMark(tx, ty, key) {
+          var img = ROOM_SPRITES[key];
+          if (!roomSpriteReady(img)) return;
+          var c = roomIso(tx + 0.5, ty + 0.5);
+          roomCtx.save();
+          roomCtx.globalAlpha = 0.85;
+          roomCtx.drawImage(img, Math.round(c.x - 38), Math.round(c.y - 20), 76, 40);
+          roomCtx.restore();
+        }
+        function roomDrawTileMarks() {
+          if (mp.me && mp.me.path && mp.me.path.length) {
+            var last = mp.me.path[mp.me.path.length - 1];
+            roomDrawTileMark(last.x, last.y, "fx2_tile_verde");
+          }
+          if (roomHoverTile) {
+            var tx = roomHoverTile.x, ty = roomHoverTile.y;
+            if (tx >= 0 && ty >= 0 && tx < ROOM_GW && ty < ROOM_GH) {
+              var st = roomState[ty * ROOM_GW + tx];
+              roomDrawTileMark(tx, ty, st === 0 ? "fx2_tile_vermelho" : st === 3 ? "fx2_tile_azul" : "fx2_tile_branco");
+            }
+          }
+        }
+        function roomDrawTeleFx() {
+          var now = Date.now(), i, f, fr, img, pt, h, w;
+          mp.teleFx = mp.teleFx.filter(function (fx) { return now - fx.t0 < 950; });
+          for (i = 0; i < mp.teleFx.length; i++) {
+            f = mp.teleFx[i];
+            fr = 1 + Math.min(3, Math.floor((now - f.t0) / 950 * 4));
+            img = ROOM_SPRITES["fx2_teleporte_" + fr];
+            if (!roomSpriteReady(img)) continue;
+            pt = roomIso(f.x, f.y, 0);
+            h = 118; w = Math.round(h * img.naturalWidth / img.naturalHeight);
+            roomCtx.save();
+            roomCtx.globalAlpha = 0.92;
+            roomCtx.drawImage(img, Math.round(pt.x - w / 2), Math.round(pt.y - h), w, h);
+            roomCtx.restore();
+          }
         }
         /* ---------- balão de nome/status (mouse e toque) ---------- */
         function roomViewPos(e) {
@@ -6562,6 +7124,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         function roomHideTip() {
           if (roomTipEl) roomTipEl.hidden = true;
           roomTipHit = null;
+          roomHoverTile = null;
           if (roomTipTimer) { clearTimeout(roomTipTimer); roomTipTimer = null; }
         }
         /* ---------- câmera: arrastar (pan), pinça e scroll (zoom) ----------
@@ -6569,6 +7132,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            o balãozinho de quem estiver ali; a roda do mouse e a pinça
            dão zoom ancorado no ponto tocado. */
         function roomPointerDown(e) {
+          if (mp.me) mp.lastActivity = Date.now();   /* v68 · atividade zera o status de sono */
           var p = roomViewPos(e);
           roomPointers[e.pointerId] = p;
           if (roomCanvas.setPointerCapture) { try { roomCanvas.setPointerCapture(e.pointerId); } catch (err) {} }
@@ -6591,7 +7155,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var prev = roomPointers[e.pointerId];
             var dx = p.vx - prev.vx, dy = p.vy - prev.vy;
             roomPointers[e.pointerId] = p;
-            if (mp.joy.id === e.pointerId) { mpJoySet(e.clientX, e.clientY); return; }   /* v65 · joystick flutuante ativo: o arrastar é dele */
+            if (mp.joy.id === e.pointerId) {   /* v68 · joystick: usa o evento MAIS RECENTE do lote (coalesced) — sem atraso entre o dedo e o personagem */
+              var evJ = e;
+              if (e.getCoalescedEvents) { var csJ = e.getCoalescedEvents(); if (csJ && csJ.length) evJ = csJ[csJ.length - 1]; }
+              mpJoySet(evJ.clientX, evJ.clientY);
+              return;
+            }
             var ids = Object.keys(roomPointers);
             if (ids.length === 1) {
               if (roomDrag) {
@@ -6603,18 +7172,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 }
               }
             } else if (ids.length === 2) {
-              var a = roomPointers[ids[0]], b = roomPointers[ids[1]];
-              var nd = Math.sqrt((a.vx - b.vx) * (a.vx - b.vx) + (a.vy - b.vy) * (a.vy - b.vy));
-              var nmx = (a.vx + b.vx) / 2, nmy = (a.vy + b.vy) / 2;
-              if (roomPinch && roomPinch.d > 0) {
-                roomZoomAt(nmx, nmy, nd / roomPinch.d);
-                roomCam.x -= (nmx - roomPinch.mx) / roomCam.zoom;
-                roomCam.y -= (nmy - roomPinch.my) / roomCam.zoom;
-                roomClampCam();
-                if (roomStatic) roomDraw();
-              }
-              roomUserCam = true;
-              roomPinch = { d: nd, mx: nmx, my: nmy };
+              /* v68 · CORREÇÃO do Igor: NADA de zoom por pinça/gesto
+                 no canvas — o zoom muda SÓ pelo controle das
+                 Configurações. Dois dedos na cena não fazem nada
+                 (e o toque não vira clique ao soltar). */
               if (roomDrag) roomDrag.moved = true;
             }
             return;
@@ -6622,6 +7183,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           /* sem botão apertado (mouse): passar por cima mostra o balão */
           if (e.pointerType === "mouse" && !e.buttons) {
             var wx = roomCam.x + p.vx / roomCam.zoom, wy = roomCam.y + p.vy / roomCam.zoom;
+            var tt68 = roomWorldToTile(wx, wy);   /* v68 · tile sob o cursor, para o marcador fx2_tile_* */
+            roomHoverTile = { x: Math.floor(tt68.x), y: Math.floor(tt68.y) };
             var hit = roomHitAt(wx, wy);
             roomCanvas.style.cursor = hit ? "pointer" : "grab";
             if (hit) roomShowTip(hit, p); else roomHideTip();
@@ -6647,6 +7210,11 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               else {
                 var hit = roomHitAt(wx, wy);
                 if (hit && hit.mount && mp.me) { roomHideTip(); mpMountClick(hit.mount); }   /* v64 · clicou numa montaria: monta (ou anda até ela e monta) */
+                else if (hit && hit.personUid && mp.me) {   /* v68 · clicou num personagem: eu = Meu Avatar; outro jogador = janela do jogador (amigo/sussurro) */
+                  roomHideTip();
+                  if (mp.user && hit.personUid === mp.user.uid) mpOpenAvatar();
+                  else mpOpenPlayer(hit.personUid);
+                }
                 else if (hit) {
                   roomShowTip(hit, p);
                   if (roomTipTimer) clearTimeout(roomTipTimer);
@@ -6659,10 +7227,10 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
         }
         function roomWheel(e) {
-          e.preventDefault();
-          roomUserCam = true;
-          var p = roomViewPos(e);
-          roomZoomAt(p.vx, p.vy, e.deltaY < 0 ? 1.12 : 0.89);
+          /* v68 · CORREÇÃO do Igor: rodinha do mouse também NÃO dá
+             zoom na sala — o zoom é SÓ pelo controle deslizante das
+             Configurações (roomCfgWire/rsZoom, que usa roomZoomAt).
+             Sem preventDefault: a página rola normalmente. */
         }
         /* ---------- v65 · CONFIGURAÇÕES DA SALA (engrenagem) ----------
            Zoom (controle deslizante ancorado no centro da vista),
@@ -6988,6 +7556,366 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (sp) sp.textContent = roomBoardTipText();
           }
         }
+        /* ---------- v68 · MENUS, DISTRITOS, AVATAR, AMIGOS E MODOS ----------
+           As janelas usam as folhas ui_* do Igor como moldura e o
+           conteúdo REAL por cima dos textos de exemplo assados.
+           Quartos = teleporte entre os distritos da cidade (com o
+           feixe fx2_teleporte na saída e na chegada); Meu Avatar =
+           acenar/dançar/sentar SÓ com as poses que a folha da skin
+           tem; Amigos vivem na coleção painelFriends da conta. */
+        var ROOM_DISTRICTS = [
+          { name: "Praça Central", desc: "a fonte e o ponto de encontro da cidade", x: 47, y: 34 },
+          { name: "Escritórios", desc: "recepção, setups do BTC e o quadro do gráfico ao vivo", x: 47, y: 8 },
+          { name: "Biblioteca", desc: "estantes de livros, piano e poltronas de couro", x: 76, y: 8 },
+          { name: "Café", desc: "espresso, mesas na calçada e o toldo listrado", x: 10, y: 28 },
+          { name: "Restaurante", desc: "cozinha, booths e mesas", x: 76, y: 25 },
+          { name: "Salão Gamer", desc: "fliperamas, sinuca, pebolim e os setups", x: 76, y: 53 },
+          { name: "Praia e Piscina", desc: "piscina, jacuzzi, quiosque e deck de areia", x: 16, y: 8 },
+          { name: "Campo", desc: "campo de futebol cercado e o xadrez gigante ao lado", x: 40, y: 53 },
+          { name: "Loft", desc: "o canto do loft: mesa gamer com o BTC e o sofá em L", x: 77, y: 51 }
+        ];
+        function mpOpenWin(id) {
+          var wins = document.querySelectorAll(".room-win"), i, w;
+          for (i = 0; i < wins.length; i++) {
+            w = wins[i];
+            if (w.id === id) w.hidden = !w.hidden;
+            else w.hidden = true;
+          }
+        }
+        function mpCloseWins() {
+          var wins = document.querySelectorAll(".room-win");
+          for (var i = 0; i < wins.length; i++) wins[i].hidden = true;
+        }
+        function mpTeleport(tx, ty) {
+          if (!mp.me) { mpChatNotice("Entre com um personagem para passear pelos distritos da cidade."); return; }
+          var me = mp.me;
+          mp.teleFx.push({ x: me.x, y: me.y, t0: Date.now() });   /* feixe na saída */
+          if (me.mount) mpDismount(false);
+          me.path = null; me.stepping = false; me.sit = -1;
+          me.gx = tx; me.gy = ty; me.x = tx + 0.5; me.y = ty + 0.5;
+          me.lv = 0; me.tlv = 0; me.zr = 0;
+          mp.teleFx.push({ x: me.x, y: me.y, t0: Date.now() });   /* feixe na chegada */
+          mp.lastActivity = Date.now();
+          mpSnapCam();
+          mpWritePresence(true);
+          mpSavePos();
+        }
+        /* ----- Meu Avatar: acenar / dançar / sentar ----- */
+        function mpSkinCaps(skin) {
+          if (skin.caps) return skin.caps;
+          return { wave: !!skin.sprites.wave, dance: !!skin.sprites.dance, sit: true };
+        }
+        function mpOpenAvatar() {
+          if (!mp.me) return;
+          mpOpenWin("winAvatar");
+          mpAvatarSync();
+        }
+        function mpAvatarSync() {
+          if (!mp.me) return;
+          var skin = mpSkinById(mp.me.skin), caps = mpSkinCaps(skin);
+          var img = document.getElementById("winAvatarImg");
+          if (img) img.src = "assets/painel/" + skin.sprites.down + ".png?v=" + SITE_VERSION;
+          var nm = document.getElementById("winAvatarName");
+          if (nm) nm.textContent = mp.me.name;
+          var bw = document.getElementById("winBtnWave"), bd = document.getElementById("winBtnDance"), bs = document.getElementById("winBtnSit");
+          if (bw) bw.classList.toggle("off", !caps.wave);
+          if (bd) bd.classList.toggle("off", !caps.dance);
+          if (bs) bs.classList.toggle("off", !caps.sit);
+          var note = document.getElementById("winAvatarNote");
+          if (note) {
+            var parts = [];
+            if (!caps.wave) parts.push("acenar não existe na folha desta aparência");
+            if (!caps.dance) parts.push("dançar não existe na folha desta aparência");
+            if (!caps.sit) parts.push("esta aparência não tem pose sentada na folha");
+            note.textContent = mp.me.sit >= 0 ? "Você está sentado — toque em SENTAR para levantar." :
+              (parts.length ? "Nesta aparência, " + parts.join("; ") + "." : "Toque numa ação para o seu personagem fazer na cidade.");
+          }
+        }
+        function mpEmote(kind) {
+          if (!mp.me) return;
+          var skin = mpSkinById(mp.me.skin), caps = mpSkinCaps(skin);
+          if (kind === "wave") {
+            if (!caps.wave) { mpAvatarSync(); return; }
+            mp.me.emo = "wave"; mp.me.emoUntil = Date.now() + 2600;
+          } else if (kind === "dance") {
+            if (!caps.dance) { mpAvatarSync(); return; }
+            mp.me.emo = mp.me.emo === "dance" ? "" : "dance";
+          }
+          mp.lastActivity = Date.now();
+          mpWritePresence(true);
+          mpAvatarSync();
+        }
+        function mpSitToggle() {
+          if (!mp.me) return;
+          var me = mp.me, skin = mpSkinById(me.skin), caps = mpSkinCaps(skin);
+          if (!caps.sit) { mpAvatarSync(); return; }
+          if (me.sit >= 0) { me.sit = -1; mpWritePresence(true); mpAvatarSync(); return; }
+          /* assento livre mais perto (estado 3 num raio de 10 tiles) */
+          var best = null, bd = 1e9, tx, ty;
+          for (ty = Math.max(0, me.gy - 10); ty <= Math.min(ROOM_GH - 1, me.gy + 10); ty++)
+            for (tx = Math.max(0, me.gx - 10); tx <= Math.min(ROOM_GW - 1, me.gx + 10); tx++) {
+              if (roomState[ty * ROOM_GW + tx] !== 3) continue;
+              var dd = (tx - me.gx) * (tx - me.gx) + (ty - me.gy) * (ty - me.gy);
+              if (dd < bd) { bd = dd; best = { x: tx, y: ty }; }
+            }
+          if (!best) { mpChatNotice("Nenhum assento livre por perto — chegue perto de uma banqueta ou do sofá do loft."); return; }
+          me.tlv = me.lv ? 1 : 0;
+          var path = roomAStar(me.gx, me.gy, best.x, best.y, me);
+          if (path && path.length) { me.path = path; mpCloseWins(); }
+          else mpChatNotice("Não achei caminho até o assento mais perto.");
+        }
+        /* ----- janela do jogador (clique num personagem) ----- */
+        var mpPlayerUid = "";
+        function mpOpenPlayer(uid) {
+          var o = mp.others[uid];
+          if (!o) return;
+          mpPlayerUid = uid;
+          var nm = document.getElementById("winPlayerName");
+          if (nm) nm.textContent = o.name;
+          var img = document.getElementById("winPlayerImg");
+          if (img) img.src = "assets/painel/" + mpSkinById(o.skin).sprites.down + ".png?v=" + SITE_VERSION;
+          var msg = document.getElementById("winPlayerMsg");
+          if (msg) msg.textContent = mpIsFriend(uid) ? "Vocês já são amigos na cidade." : "";
+          var bf = document.getElementById("winPlayerFriend");
+          if (bf) bf.textContent = mpIsFriend(uid) ? "Já é seu amigo" : "Adicionar amigo";
+          mpOpenWin("winPlayer");
+          var w = document.getElementById("winPlayer");
+          if (w) w.hidden = false;
+        }
+        /* ----- sussurro e modos do chat ----- */
+        function mpSetWhisper(uid, name) {
+          mp.whisperTo = { uid: uid, name: name };
+          mpSetChatMode("sussurrar");
+          var inp = document.getElementById("roomChatInput");
+          if (inp && !inp.disabled) inp.focus();
+        }
+        function mpSetChatMode(mode) {
+          mp.chatMode = mode;
+          var btns = document.querySelectorAll("#roomChatForm .cmode");
+          for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("sel", btns[i].getAttribute("data-mode") === mode);
+          var lab = document.getElementById("chatWhisperTo");
+          if (lab) {
+            if (mode === "sussurrar") {
+              lab.hidden = false;
+              lab.textContent = mp.whisperTo ? ("Sussurrando para " + mp.whisperTo.name + " ✕") : "Sussurro: escolha alguém ✕";
+            } else lab.hidden = true;
+          }
+        }
+        /* ----- amigos (coleção painelFriends/{uid}: {list:[{uid,name}]}) ----- */
+        function mpIsFriend(uid) {
+          for (var i = 0; i < mp.friends.length; i++) if (mp.friends[i].uid === uid) return true;
+          return false;
+        }
+        function mpFriendsLoad() {
+          if (!fbDb || !mp.user) { mpRenderFriends(); return; }
+          if (mp.friendsLoaded) { mpRenderFriends(); return; }
+          fbDb.collection("painelFriends").doc(mp.user.uid).get().then(function (snap) {
+            mp.friendsLoaded = true;
+            var d = snap.exists ? snap.data() : null;
+            mp.friends = d && Array.isArray(d.list) ? d.list.filter(function (f) { return f && f.uid && f.name; }) : [];
+            mpRenderFriends();
+          }).catch(function () { mpRenderFriends(); });
+        }
+        function mpFriendsSave() {
+          if (!fbDb || !mp.user) return;
+          try { fbDb.collection("painelFriends").doc(mp.user.uid).set({ list: mp.friends }).catch(function () {}); } catch (e) {}
+        }
+        function mpAddFriend(uid, name, msgEl) {
+          function say(t) { if (msgEl) msgEl.textContent = t; }
+          if (!mp.user) { say("Entre com o Google para ter amigos na cidade."); return; }
+          if (uid === mp.user.uid) { say("Esse é você mesmo."); return; }
+          if (mpIsFriend(uid)) { say(name + " já é seu amigo."); return; }
+          mp.friends.push({ uid: uid, name: name });
+          mpFriendsSave();
+          say(name + " entrou para a sua lista de amigos.");
+          mpRenderFriends();
+        }
+        function mpAddFriendByName(name, msgEl) {
+          function say(t) { if (msgEl) msgEl.textContent = t; }
+          if (!fbDb || !mp.user) { say("Entre com o Google para ter amigos na cidade."); return; }
+          var lower = String(name || "").trim().toLowerCase();
+          if (lower.length < 3) { say("Digite o nome do personagem do amigo."); return; }
+          say("Procurando " + name + "…");
+          fbDb.collection("painelNames").doc(lower).get().then(function (snap) {
+            if (!snap.exists || !snap.data() || !snap.data().uid) { say("Não existe personagem com esse nome na cidade."); return; }
+            var uid = snap.data().uid;
+            if (uid === mp.user.uid) { say("Esse é o seu próprio personagem."); return; }
+            return fbDb.collection("painelChars").doc(uid).get().then(function (cs) {
+              var cname = cs.exists && cs.data() && cs.data().name ? cs.data().name : name;
+              mpAddFriend(uid, cname, msgEl);
+            });
+          }).catch(function () { say("Não consegui procurar agora — tente de novo."); });
+        }
+        function mpRemoveFriend(uid) {
+          mp.friends = mp.friends.filter(function (f) { return f.uid !== uid; });
+          mpFriendsSave();
+          mpRenderFriends();
+        }
+        var mpFriendsSig = "";
+        function mpRenderFriends() {
+          var box = document.getElementById("winFriendList");
+          if (!box) return;
+          var now = Date.now();
+          var sig = mp.friends.map(function (f) { return f.uid + ":" + (mp.presenceAll[f.uid] ? 1 : 0); }).join("|") + "#" + (mp.user ? 1 : 0);
+          if (sig === mpFriendsSig && box.childNodes.length) return;   /* a presença dispara toda hora: só redesenha se algo mudou */
+          mpFriendsSig = sig;
+          box.innerHTML = "";
+          if (!mp.user) { box.innerHTML = '<p class="win-msg">Entre com o Google e crie seu personagem para adicionar amigos.</p>'; return; }
+          if (!mp.friends.length) { box.innerHTML = '<p class="win-msg">Nenhum amigo ainda. Adicione pelo nome do personagem — ou clique num jogador na cidade.</p>'; return; }
+          mp.friends.forEach(function (f) {
+            var on = !!mp.presenceAll[f.uid];
+            var row = document.createElement("div");
+            row.className = "win-friend-row";
+            var dot = document.createElement("span");
+            dot.className = "dot" + (on ? " on" : "");
+            var b = document.createElement("b");
+            b.textContent = f.name;
+            var sm = document.createElement("small");
+            sm.textContent = on ? "online" : "offline";
+            var ws = document.createElement("button");
+            ws.type = "button"; ws.className = "ws"; ws.textContent = "Sussurrar";
+            ws.addEventListener("click", function () { mpSetWhisper(f.uid, f.name); mpCloseWins(); });
+            var rm = document.createElement("button");
+            rm.type = "button"; rm.className = "rm"; rm.textContent = "Remover";
+            rm.addEventListener("click", function () { mpRemoveFriend(f.uid); });
+            row.appendChild(dot); row.appendChild(b); row.appendChild(sm); row.appendChild(ws); row.appendChild(rm);
+            box.appendChild(row);
+          });
+        }
+        function mpRenderMsgs() {
+          var box = document.getElementById("winMsgList");
+          if (!box) return;
+          box.innerHTML = "";
+          var any = false;
+          for (var uid in mp.others) {
+            (function (uid2) {
+              var o = mp.others[uid2];
+              var row = document.createElement("div");
+              row.className = "win-friend-row";
+              var dot = document.createElement("span");
+              dot.className = "dot on";
+              var b = document.createElement("b");
+              b.textContent = o.name;
+              var ws = document.createElement("button");
+              ws.type = "button"; ws.className = "ws"; ws.textContent = "Sussurrar";
+              ws.addEventListener("click", function () { mpSetWhisper(uid2, o.name); mpCloseWins(); });
+              row.appendChild(dot); row.appendChild(b); row.appendChild(ws);
+              box.appendChild(row);
+              any = true;
+            })(uid);
+          }
+          if (!any) box.innerHTML = '<p class="win-msg">Ninguém mais na cidade agora. Quando alguém entrar, o nome aparece aqui.</p>';
+        }
+        /* ----- catálogo e inventário: vitrine dos móveis da cidade ----- */
+        function mpFillCatalogs() {
+          var seen = {}, counts = {}, order = [];
+          ROOM_FURNITURE.forEach(function (f) {
+            counts[f.key] = (counts[f.key] || 0) + 1;
+            if (!seen[f.key]) { seen[f.key] = f.name; order.push(f.key); }
+          });
+          order.sort(function (a, b) { return seen[a].localeCompare(seen[b], "pt-BR"); });
+          function fill(elId, withCount) {
+            var el = document.getElementById(elId);
+            if (!el) return;
+            el.innerHTML = "";
+            order.forEach(function (k) {
+              var cell = document.createElement("div");
+              cell.className = "win-cell";
+              var im = document.createElement("img");
+              im.src = "assets/painel/" + k + ".png?v=" + SITE_VERSION;
+              im.alt = ""; im.loading = "lazy";
+              var sp = document.createElement("span");
+              sp.textContent = seen[k];
+              cell.appendChild(im); cell.appendChild(sp);
+              if (withCount) {
+                var em = document.createElement("em");
+                em.textContent = "×" + counts[k] + " na cidade";
+                cell.appendChild(em);
+              }
+              el.appendChild(cell);
+            });
+          }
+          fill("winCatalogoGrid", false);
+          fill("winInventarioGrid", true);
+        }
+        /* ----- ligações da barra, das janelas e dos modos ----- */
+        (function mpV68Wire() {
+          var navList = document.getElementById("winNavList");
+          if (navList) {
+            ROOM_DISTRICTS.forEach(function (d) {
+              var row = document.createElement("div");
+              row.className = "win-district";
+              var tx = document.createElement("b");
+              tx.textContent = d.name;
+              var sm = document.createElement("small");
+              sm.textContent = d.desc;
+              tx.appendChild(sm);
+              var btn = document.createElement("button");
+              btn.type = "button"; btn.textContent = "ENTRAR";
+              btn.addEventListener("click", function () { mpCloseWins(); mpTeleport(d.x, d.y); });
+              row.appendChild(tx); row.appendChild(btn);
+              navList.appendChild(row);
+            });
+          }
+          var navBtns = document.querySelectorAll("#roomNav button");
+          for (var ni = 0; ni < navBtns.length; ni++) (function (b) {
+            b.addEventListener("click", function () {
+              var a = b.getAttribute("data-nav");
+              if (a === "inicio") {
+                if (mp.me) mpSnapCam(); else roomFitCamera();
+                var cv = document.getElementById("roomCanvas");
+                if (cv && cv.scrollIntoView) cv.scrollIntoView({ block: "center", behavior: "smooth" });
+              }
+              else if (a === "quartos") mpOpenWin("winNav");
+              else if (a === "catalogo") mpOpenWin("winCatalogo");
+              else if (a === "inventario") mpOpenWin("winInventario");
+              else if (a === "amigos") { var was = document.getElementById("winAmigos").hidden; mpOpenWin("winAmigos"); if (was) { mpFriendsLoad(); mpFriendsSig = ""; mpRenderFriends(); } }
+              else if (a === "mensagens") { mpOpenWin("winMensagens"); mpRenderMsgs(); }
+              else if (a === "config") { var g = document.getElementById("roomGearBtn"); if (g) g.click(); }
+            });
+          })(navBtns[ni]);
+          var closers = document.querySelectorAll("[data-close-win]");
+          for (var ci = 0; ci < closers.length; ci++) closers[ci].addEventListener("click", function () {
+            var w = this.closest ? this.closest(".room-win") : null;
+            if (w) w.hidden = true;
+          });
+          var bw = document.getElementById("winBtnWave"), bd = document.getElementById("winBtnDance"), bs = document.getElementById("winBtnSit");
+          if (bw) bw.addEventListener("click", function () { mpEmote("wave"); });
+          if (bd) bd.addEventListener("click", function () { mpEmote("dance"); });
+          if (bs) bs.addEventListener("click", function () { mpSitToggle(); });
+          var pf = document.getElementById("winPlayerFriend"), pw = document.getElementById("winPlayerWhisper");
+          if (pf) pf.addEventListener("click", function () {
+            var o = mp.others[mpPlayerUid];
+            if (o) mpAddFriend(mpPlayerUid, o.name, document.getElementById("winPlayerMsg"));
+            var msg = document.getElementById("winPlayerMsg");
+            if (mpIsFriend(mpPlayerUid)) pf.textContent = "Já é seu amigo";
+          });
+          if (pw) pw.addEventListener("click", function () {
+            var o = mp.others[mpPlayerUid];
+            if (o) { mpSetWhisper(mpPlayerUid, o.name); mpCloseWins(); }
+          });
+          var ff = document.getElementById("winFriendForm");
+          if (ff) ff.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            var inp = document.getElementById("winFriendName");
+            mpAddFriendByName(inp ? inp.value : "", document.getElementById("winFriendMsg"));
+            if (inp) inp.value = "";
+          });
+          var modeBtns = document.querySelectorAll("#roomChatForm .cmode");
+          for (var mi2 = 0; mi2 < modeBtns.length; mi2++) (function (b) {
+            b.addEventListener("click", function () {
+              var mode = b.getAttribute("data-mode");
+              if (mp.chatMode === mode) {
+                var form = document.getElementById("roomChatForm");
+                if (form && form.requestSubmit) form.requestSubmit();   /* clicar no modo já ativo = enviar */
+              } else mpSetChatMode(mode);
+            });
+          })(modeBtns[mi2]);
+          var wlab = document.getElementById("chatWhisperTo");
+          if (wlab) wlab.addEventListener("click", function () { mp.whisperTo = null; mpSetChatMode("falar"); });
+          mpFillCatalogs();
+        })();
+
         /* ---------- calculadora de DCA (seção abaixo da sala) ----------
            v58 · CORREÇÃO DO CÁLCULO (pedido do Igor): a calculadora NÃO
            é mais "comprar agora × reserva". A pessoa digita o valor
