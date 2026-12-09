@@ -36,7 +36,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 52;
+      var SITE_VERSION = 53;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -592,6 +592,26 @@
       .room-tip b { color:#f2c879; display:block; font-size:12px; }
       .room-tip[hidden] { display:none; }
       .room-foot { margin:0; padding:10px 14px; background:#0d130f; color:#8b978c; font-size:12.5px; font-family:"JetBrains Mono",monospace; }
+      /* ---------- calculadora de DCA (abaixo da sala de operações) ---------- */
+      .dca-section { margin-top: 38px; }
+      .dca-section h3 { font-size: clamp(22px,3.4vw,30px); font-weight:800; letter-spacing:-.02em; margin:0 0 6px; }
+      .dca-section > p { color: var(--ink-soft); margin:0 0 16px; font-size:15.5px; max-width:44em; }
+      .dca-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+      .dca-card .field { margin-bottom: 18px; max-width: 340px; }
+      .dca-card .field input { font-size: 20px; font-weight: 700; }
+      .dca-results { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      @media (max-width: 640px) { .dca-results { grid-template-columns: 1fr; } }
+      .dca-result { background: var(--surface-2); border-radius: 12px; padding: 16px 18px; }
+      .dca-result .p-sym { display: block; margin-bottom: 6px; }
+      .dca-amt { display: block; font-size: clamp(24px, 3.4vw, 32px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+      .dca-result.buy .dca-amt { color: var(--accent-strong); }
+      .dca-result.reserve .dca-amt { color: #d99a26; }
+      .dca-btc { display: block; margin-top: 4px; font-family: "JetBrains Mono", monospace; font-size: 13.5px; font-weight: 700; color: var(--muted); }
+      .dca-bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--surface-2); margin-top: 18px; }
+      .dca-bar-buy { background: var(--accent); height: 100%; transition: width .35s ease; }
+      .dca-bar-res { background: #d99a26; height: 100%; transition: width .35s ease; }
+      .dca-why { color: var(--ink-soft); font-size: 15px; line-height: 1.55; margin: 16px 0 0; }
+      .dca-note { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
       .project-cta { border-style: dashed; }
       .project-cta .pv-body { align-items: flex-start; justify-content: center; background: var(--surface-2); font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--muted); gap: 6px; }
       .pv-game { background: #0a0f0b; }
@@ -2681,6 +2701,32 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             <p class="room-foot">Sinal visual calculado pela variação da última hora — não é recomendação de investimento.</p>
           </div>
         </div>
+
+        <div class="dca-section" id="calculadoraDca">
+          <h3>Calculadora de DCA</h3>
+          <p>Para quem compra Bitcoin para guardar, aos poucos: digite quanto você tem disponível agora e a calculadora divide o valor entre comprar já e guardar de reserva, usando a mesma análise do dia do monitor da sala — placar combinado, RSI, distância do topo da semana, preço contra a média e a tendência de curto prazo. Se o mercado ainda pode cair mais, a reserva cresce para você comprar mais depois, mais barato. O cálculo acontece só no seu navegador: o valor digitado não é salvo nem enviado para lugar nenhum.</p>
+          <div class="dca-card">
+            <div class="field">
+              <label for="dcaAmount">Quanto você tem para comprar agora (R$)</label>
+              <input id="dcaAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 1.000,00" aria-describedby="dcaWhy" />
+            </div>
+            <div class="dca-results">
+              <div class="dca-result buy">
+                <span class="p-sym">COMPRAR AGORA</span>
+                <span class="dca-amt" id="dcaBuyAmt">—</span>
+                <span class="dca-btc" id="dcaBuyBtc">digite um valor para calcular</span>
+              </div>
+              <div class="dca-result reserve">
+                <span class="p-sym">GUARDAR DE RESERVA</span>
+                <span class="dca-amt" id="dcaResAmt">—</span>
+                <span class="dca-btc" id="dcaResNote">para um possível mergulho maior</span>
+              </div>
+            </div>
+            <div class="dca-bar" aria-hidden="true"><div class="dca-bar-buy" id="dcaBarBuy" style="width:0%"></div><div class="dca-bar-res" id="dcaBarRes" style="width:0%"></div></div>
+            <p class="dca-why" id="dcaWhy">Aguardando a análise do dia: assim que as cotações carregarem, a divisão aparece aqui com a explicação dos fatores do momento.</p>
+            <p class="dca-note">Simulação educativa baseada em indicadores públicos — não é recomendação de investimento.</p>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -4621,7 +4667,18 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var signal = "wait";
           if (rsi <= 40 || distTop <= -5) signal = "buy";            /* baixa: momento de DCA */
           else if (rsi >= 70 && price > sma) signal = "sell";        /* esticado/sobrecomprado */
-          return { rsi: rsi, distTop: distTop, sma: sma, price: price, signal: signal };
+          /* tendência de curto prazo (usada também pela calculadora de
+             DCA): preço abaixo da média de 7 dias E ainda caindo nas
+             últimas ~24h (velas de 4h: 6 períodos) = queda em curso;
+             abaixo da média mas já subindo nas últimas ~24h = a queda
+             está perdendo força/virando */
+          var refClose = closes.length > 6 ? closes[closes.length - 7] : closes[0];
+          var recentChg = refClose > 0 ? (price / refClose - 1) * 100 : 0;
+          var belowAvg = price < sma;
+          var trendDown = belowAvg && recentChg < -0.3;
+          var trendTurning = belowAvg && recentChg > 0.3;
+          return { rsi: rsi, distTop: distTop, sma: sma, price: price, signal: signal,
+                   belowAvg: belowAvg, recentChg: recentChg, trendDown: trendDown, trendTurning: trendTurning };
         }
         /* ---------- fator NOTÍCIAS DO DIA (RSS público, tom por palavras-chave) ---------- */
         var NEWS_POS = ["surge", "rally", "record", "all-time high", "etf approved", "approval", "rate cut", "cuts rates", "adoption", "accumulat", "bullish", "breakout", "inflow", "gains", "rises", "soars", "alta", "recorde", "aprovado", "corte de juros", "adoção", "acumul", "valoriz", "sobe", "dispara", "entrada de"];
@@ -4728,6 +4785,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           var signal = score >= 30 ? "buy" : score <= -30 ? "sell" : "wait";
           return {
             rsi: chart.rsi, distTop: chart.distTop, score: score, signal: signal,
+            belowAvg: !!chart.belowAvg, trendDown: !!chart.trendDown, trendTurning: !!chart.trendTurning,
             newsTone: news ? news.tone : null, newsHeadline: news ? news.headline : null,
             traders: traders || null
           };
@@ -5008,6 +5066,113 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             if (sp) sp.textContent = roomBoardTipText();
           }
         }
+        /* ---------- calculadora de DCA (seção abaixo da sala) ----------
+           A pessoa digita quanto tem disponível (R$) e a calculadora
+           divide entre COMPRAR AGORA e GUARDAR DE RESERVA usando a MESMA
+           análise do dia do monitor da sala (latestBtcAnalysis: placar
+           combinado −100..+100, RSI, distância do topo de 7 dias, preço
+           vs média e tendência de curto prazo):
+             · placar ≥ +30 (COMPRAR): 50–70% agora — sobe com o placar
+               e com a profundidade da queda (RSI menor e preço mais
+               longe do topo empurram o % para cima, até ~70%);
+             · placar entre −30 e +30 (AGUARDAR): 20–30% agora;
+             · placar ≤ −30 (VENDER/mercado aquecido): 0–10% agora.
+           Ajuste de tendência: curto prazo ainda em queda (preço abaixo
+           da média e caindo) tira 8 pontos do % de agora e engorda a
+           reserva; queda perdendo força/virando devolve 5 pontos. O %
+           final fica sempre entre 0% e 80%. Tudo é calculado no
+           navegador, na hora: o valor digitado NÃO é salvo nem enviado
+           para lugar nenhum, e a divisão recalcula a cada digitação e a
+           cada atualização de preços/análise (30s). */
+        function dcaParseAmount(raw) {
+          if (raw == null) return NaN;
+          var s = String(raw).replace(/[^\d.,]/g, "");
+          if (!s) return NaN;
+          if (s.indexOf(",") !== -1) s = s.replace(/\./g, "").replace(",", ".");   /* 1.000,50 → 1000.50 */
+          else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, "");    /* 1.000.000 → 1000000 */
+          var v = parseFloat(s);
+          return (isNaN(v) || v <= 0) ? NaN : v;
+        }
+        function dcaComputePct(ana) {
+          var score = ana.score, pct;
+          if (score >= 30) {
+            pct = 50 + (score - 30) / 70 * 12;                                          /* 50 → 62 pelo placar */
+            if (ana.rsi != null) pct += Math.max(0, Math.min(1, (45 - ana.rsi) / 25)) * 4;          /* queda mais funda (RSI): até +4 */
+            if (ana.distTop != null) pct += Math.max(0, Math.min(1, (-ana.distTop - 3) / 12)) * 4; /* mais longe do topo: até +4 */
+          } else if (score <= -30) {
+            pct = Math.max(0, 10 + (score + 30) / 70 * 10);                             /* −30 → 10% · −100 → 0% */
+          } else {
+            pct = 25 + score / 30 * 5;                                                  /* −30 → 20% · +30 → 30% */
+          }
+          if (ana.trendDown) pct -= 8;          /* ainda caindo: guarda mais para comprar mais depois */
+          else if (ana.trendTurning) pct += 5;  /* queda perdendo força: antecipa um pouco do aporte */
+          return Math.max(0, Math.min(80, Math.round(pct)));
+        }
+        function dcaWhyText(ana, pct) {
+          var resPct = 100 - pct;
+          var parts = ["Placar " + (ana.score > 0 ? "+" : "") + ana.score];
+          if (ana.rsi != null) parts.push("RSI " + Math.round(ana.rsi));
+          if (ana.distTop != null) parts.push("preço " + Math.abs(ana.distTop).toFixed(1).replace(".", ",") + "% " + (ana.distTop <= 0 ? "abaixo" : "acima") + " do topo da semana");
+          var txt = parts.join(" · ") + ". ";
+          if (ana.signal === "buy") txt += "Sinal de compra do dia: dá para aportar a maior parte agora";
+          else if (ana.signal === "sell") txt += "Mercado aquecido no placar do dia: quase tudo fica em reserva, esperando uma queda melhor";
+          else txt += "Sem sinal claro no placar do dia: compra só uma parte agora e guarda a maior parte";
+          if (ana.trendDown) txt += ", mas a tendência de curto prazo ainda é de queda (preço abaixo da média da semana e caindo) — por isso guardar " + resPct + "% para um possível mergulho maior.";
+          else if (ana.trendTurning) txt += " — e a queda de curto prazo está perdendo força, então dá para antecipar um pouco mais do aporte agora, guardando " + resPct + "% de reserva.";
+          else txt += ". A reserva de " + resPct + "% fica guardada para aproveitar uma eventual queda.";
+          return txt;
+        }
+        function updateDcaCalc() {
+          var input = document.getElementById("dcaAmount");
+          var buyAmtEl = document.getElementById("dcaBuyAmt");
+          if (!input || !buyAmtEl) return;
+          var buyBtcEl = document.getElementById("dcaBuyBtc");
+          var resAmtEl = document.getElementById("dcaResAmt");
+          var resNoteEl = document.getElementById("dcaResNote");
+          var whyEl = document.getElementById("dcaWhy");
+          var barBuy = document.getElementById("dcaBarBuy");
+          var barRes = document.getElementById("dcaBarRes");
+          var amount = dcaParseAmount(input.value);
+          var ana = latestBtcAnalysis;
+          var btc = (latestQuotes && latestQuotes.bitcoin) || {};
+          var btcBrl = (btc.brl != null && !isNaN(btc.brl)) ? btc.brl : null;
+          if (isNaN(amount)) {
+            buyAmtEl.textContent = "—";
+            resAmtEl.textContent = "—";
+            buyBtcEl.textContent = "digite um valor para calcular";
+            resNoteEl.textContent = "para um possível mergulho maior";
+            if (barBuy) barBuy.style.width = "0%";
+            if (barRes) barRes.style.width = "0%";
+            if (whyEl) whyEl.textContent = ana
+              ? "Digite o valor que você tem disponível: a divisão usa o placar do dia de agora (" + (ana.score > 0 ? "+" : "") + ana.score + ") e a tendência de curto prazo do momento."
+              : "Aguardando a análise do dia: assim que as cotações carregarem, a divisão aparece aqui com a explicação dos fatores do momento.";
+            return;
+          }
+          if (!ana) {
+            buyAmtEl.textContent = "—";
+            resAmtEl.textContent = "—";
+            buyBtcEl.textContent = "análise do dia ainda sem dados";
+            resNoteEl.textContent = "aguarde as cotações carregarem";
+            if (barBuy) barBuy.style.width = "0%";
+            if (barRes) barRes.style.width = "0%";
+            if (whyEl) whyEl.textContent = "A análise do dia ainda não carregou — aguarde a próxima atualização das cotações (a cada 30 segundos) para ver a divisão.";
+            return;
+          }
+          var pct = dcaComputePct(ana);
+          var resPct = 100 - pct;
+          var buyNow = amount * pct / 100;
+          var reserve = amount - buyNow;
+          buyAmtEl.textContent = fmtCur(buyNow, "BRL") + " (" + pct + "%)";
+          resAmtEl.textContent = fmtCur(reserve, "BRL") + " (" + resPct + "%)";
+          buyBtcEl.textContent = btcBrl ? "≈ " + (buyNow / btcBrl).toFixed(8).replace(".", ",") + " BTC pela cotação atual" : "cotação do Bitcoin indisponível agora";
+          resNoteEl.textContent = ana.trendDown ? "tendência de queda: reserva maior para comprar mais depois" : "guardada para aproveitar uma eventual queda";
+          if (barBuy) barBuy.style.width = pct + "%";
+          if (barRes) barRes.style.width = resPct + "%";
+          if (whyEl) whyEl.textContent = dcaWhyText(ana, pct);
+        }
+        var dcaInputEl = document.getElementById("dcaAmount");
+        if (dcaInputEl) dcaInputEl.addEventListener("input", updateDcaCalc);
+
         function loadPrices() {
           var status = document.getElementById("panelStatus");
           if (status) status.textContent = "Atualizando cotações…";
@@ -5076,6 +5241,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             setChgL("usdcBrlChg1h", usdc.chg1h, "1h");
             roomSeedCandles(res[2]);
             applyQuotesToRoom();
+            updateDcaCalc();   /* calculadora de DCA acompanha preços/análise novos */
             document.getElementById("panelUpdated").textContent = "Última atualização: " + new Date().toLocaleTimeString("pt-BR") + " · próxima em 30s";
             if (status) status.textContent = "AO VIVO · atualiza a cada 30s";
           }).catch(function () {
