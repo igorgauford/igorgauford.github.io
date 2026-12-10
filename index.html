@@ -36,7 +36,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 70;
+      var SITE_VERSION = 71;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -593,6 +593,11 @@
       .dash-live.fallback { background: #ffd83d; color: #4a3800; }
       #dashChart { display: block; width: 100%; height: 300px; background: #0a1622; border-radius: 10px; }
       @media (max-width: 640px) { #dashChart { height: 220px; } }
+      .dash-ov-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+      .dash-ov-btn { display: inline-flex; align-items: center; gap: 7px; font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 700; color: #e9f5ec; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+      .dash-ov-btn .dash-ov-dot { width: 8px; height: 8px; border-radius: 50%; display: block; flex: none; }
+      .dash-ov-btn.off { opacity: .38; }
+      .dash-ov-note { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: #ffd83d; }
       .dash-note { color: #8b978c; font-size: 13px; font-family: "JetBrains Mono", monospace; line-height: 1.5; margin: 12px 0 0; }
       .dash-note.warn { color: #ffd83d; }
       .dash-score { font-family: "JetBrains Mono", monospace; font-size: 19px; font-weight: 800; color: #fff; white-space: nowrap; }
@@ -2749,8 +2754,16 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               <span class="p-sym">BITCOIN · GRÁFICO AO VIVO · VELAS DE 1 MINUTO</span>
               <span class="dash-live" id="dashChartSrc">CARREGANDO…</span>
             </div>
+            <div class="dash-ov-row" role="group" aria-label="Camadas de análise técnica do gráfico">
+              <button type="button" class="dash-ov-btn" data-ov="ma" aria-pressed="true"><span class="dash-ov-dot" style="background:#ffd83d"></span>Médias Móveis</button>
+              <button type="button" class="dash-ov-btn" data-ov="bollinger" aria-pressed="true"><span class="dash-ov-dot" style="background:#40e0d0"></span>Bollinger</button>
+              <button type="button" class="dash-ov-btn" data-ov="trend" aria-pressed="true"><span class="dash-ov-dot" style="background:#3ddc84"></span>LTA/LTB</button>
+              <button type="button" class="dash-ov-btn" data-ov="fib" aria-pressed="true"><span class="dash-ov-dot" style="background:#ffbe50"></span>Fibonacci</button>
+              <span class="dash-ov-note" id="dashOvNote"></span>
+            </div>
             <canvas id="dashChart" width="960" height="300" aria-label="Gráfico ao vivo de velas de 1 minuto do Bitcoin (BTC/USDC), da Binance"></canvas>
             <p class="dash-note" id="dashChartNote">Aguardando as cotações ao vivo…</p>
+            <p class="dash-note">Como ler o gráfico: LTA = suporte dinâmico (ponto de compra) · LTB = resistência dinâmica (ponto de venda) · Bollinger: tocar a banda inferior pode indicar zona de compra (sobrevendido) e a superior, zona de venda (sobrecomprado) · Médias móveis mostram a direção do mercado e agem como suporte/resistência móveis · Fibonacci mostra até onde o preço pode recuar antes de retomar a direção.</p>
           </div>
 
           <div class="dash-card">
@@ -4002,15 +4015,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
 
         /* ---------- velas da Binance (BTC/USDC, 1 minuto, ao vivo) ----------
            Fonte principal do gráfico do dashboard: histórico REST das
-           últimas 20 velas de 1m + WebSocket empurrando a vela aberta
+           últimas 500 velas de 1m + WebSocket empurrando a vela aberta
            em tempo real (ao fechar, entra vela nova e mantêm-se as
-           últimas 20). Se a Binance não responder (bloqueio
+           últimas 500 — a janela desenhada segue com as últimas 24,
+           e as 500 alimentam os overlays de análise técnica, como a
+           média móvel de 200). Se a Binance não responder (bloqueio
            regional/queda), o painel segue com as velas do CoinGecko
            (ROOM_DATA.candles) e a Binance é tentada de novo sozinha
            após a espera. */
         var BN_CANDLES = [], bnLive = false, bnWs = null, bnStarted = false, bnRetryAt = 0, bnLastMsg = 0;
         function roomBinanceLoad() {
-          fetch("https://api.binance.com/api/v3/klines?symbol=BTCUSDC&interval=1m&limit=20")
+          fetch("https://api.binance.com/api/v3/klines?symbol=BTCUSDC&interval=1m&limit=500")
             .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
             .then(function (dados) {
               if (!dados || !dados.length) throw new Error("empty");
@@ -4032,7 +4047,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               var velaAtual = { o: parseFloat(k.o), h: parseFloat(k.h), l: parseFloat(k.l), c: parseFloat(k.c) };
               if (k.x) {                       /* vela fechou: entra nova */
                 BN_CANDLES.push(velaAtual);
-                while (BN_CANDLES.length > 20) BN_CANDLES.shift();
+                while (BN_CANDLES.length > 500) BN_CANDLES.shift();
               } else if (BN_CANDLES.length) {  /* vela aberta: tempo real */
                 BN_CANDLES[BN_CANDLES.length - 1] = velaAtual;
               } else BN_CANDLES.push(velaAtual);
@@ -4062,6 +4077,28 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
            alimentadas a cada atualização de preço) — o gráfico nunca
            fica vazio. Desenho por código, adaptado do antigo desenho
            de velas do quadro da sala (roomDrawBoardCandles). */
+        /* ---------- overlays de análise técnica do gráfico ----------
+           Estado dos botões pill acima do canvas (.dash-ov-btn): todos
+           ligados por padrão; clicar liga/desliga a camada e redesenha
+           na hora. As séries são calculadas em drawDashCandles sobre a
+           série ativa inteira (Binance com até 500 velas, ou o recuo do
+           CoinGecko com o que houver). */
+        var DASH_OV = { ma: true, bollinger: true, trend: true, fib: true };
+        (function dashOvWire() {
+          var btns = document.querySelectorAll(".dash-ov-btn");
+          for (var bi = 0; bi < btns.length; bi++) {
+            (function (btn) {
+              btn.addEventListener("click", function () {
+                var key = btn.getAttribute("data-ov");
+                if (!key || !(key in DASH_OV)) return;
+                DASH_OV[key] = !DASH_OV[key];
+                btn.classList.toggle("off", !DASH_OV[key]);
+                btn.setAttribute("aria-pressed", DASH_OV[key] ? "true" : "false");
+                drawDashCandles();
+              });
+            })(btns[bi]);
+          }
+        })();
         var dashCtx = null;
         function dashRect(x, y, w, h, col) { dashCtx.fillStyle = col; dashCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
         function drawDashCandles() {
@@ -4089,6 +4126,8 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var bq = (latestQuotes && latestQuotes.bitcoin) || null;
             note.textContent = bq && bq.usd != null ? ("Bitcoin agora: " + fmtCur(bq.usd, "USD") + " · 1h " + fmtPct(bq.chg1h) + " · 24h " + fmtPct(bq.chg24)) : "Aguardando as cotações ao vivo…";
           }
+          var ovNote = document.getElementById("dashOvNote");
+          if (ovNote) ovNote.textContent = (DASH_OV.ma && (!cs || cs.length < 200)) ? "MM200 indisponível (poucas velas)" : "";
           dashRect(0, Math.floor(h / 2), w, 1, "rgba(120,180,220,.10)");
           dashRect(0, Math.floor(h / 4), w, 1, "rgba(120,180,220,.06)");
           dashRect(0, Math.floor(h * 3 / 4), w, 1, "rgba(120,180,220,.06)");
@@ -4099,6 +4138,36 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           }
           var vis = cs.slice(-24), mn = Infinity, mx = -Infinity, i, k;
           for (i = 0; i < vis.length; i++) { k = vis[i]; if (k.l < mn) mn = k.l; if (k.h > mx) mx = k.h; }
+          /* ---- séries dos overlays, calculadas sobre a série ativa
+             INTEIRA (a vela visível j é o índice global off + j) ---- */
+          var off = cs.length - vis.length;
+          var pre = [0], pre2 = [0];
+          for (i = 0; i < cs.length; i++) { pre.push(pre[i] + cs[i].c); pre2.push(pre2[i] + cs[i].c * cs[i].c); }
+          function smaArr(per) {
+            var out = new Array(cs.length), g;
+            for (g = 0; g < cs.length; g++) out[g] = g < per - 1 ? null : (pre[g + 1] - pre[g + 1 - per]) / per;
+            return out;
+          }
+          var sma9 = DASH_OV.ma ? smaArr(9) : null;
+          var sma21 = DASH_OV.ma ? smaArr(21) : null;
+          var sma200 = (DASH_OV.ma && cs.length >= 200) ? smaArr(200) : null;
+          var bbMid = null, bbUp = null, bbLo = null;
+          if (DASH_OV.bollinger && cs.length >= 20) {
+            bbMid = smaArr(20); bbUp = new Array(cs.length); bbLo = new Array(cs.length);
+            for (i = 0; i < cs.length; i++) {
+              if (bbMid[i] == null) { bbUp[i] = null; bbLo[i] = null; continue; }
+              var s20 = pre[i + 1] - pre[i + 1 - 20], q20 = pre2[i + 1] - pre2[i + 1 - 20];
+              var sd20 = Math.sqrt(Math.max(0, q20 / 20 - (s20 / 20) * (s20 / 20)));
+              bbUp[i] = bbMid[i] + 2 * sd20;
+              bbLo[i] = bbMid[i] - 2 * sd20;
+            }
+            /* a faixa visível cresce para caber o canal de Bollinger */
+            for (i = 0; i < vis.length; i++) {
+              var bg = off + i;
+              if (bbUp[bg] != null && bbUp[bg] > mx) mx = bbUp[bg];
+              if (bbLo[bg] != null && bbLo[bg] < mn) mn = bbLo[bg];
+            }
+          }
           if (mx - mn < 0.0001) { mn -= 1; mx += 1; }
           var pad = (mx - mn) * 0.1; mn -= pad; mx += pad;
           function yOf(v) { return h - ((v - mn) / (mx - mn)) * h; }
@@ -4116,6 +4185,117 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             var corpoY = Math.min(yO, yC), corpoH = Math.max(3, Math.abs(yC - yO));
             dashRect(cxp - bw / 2, corpoY, bw, corpoH, cor);
             dashRect(cxp - bw / 2, corpoY, bw, 2, borda);
+          }
+          /* ---------- overlays de análise técnica (sobre as velas) ---------- */
+          function xOfJ(j) { return startX + j * slot + slot / 2; }
+          function ovLine(arr, col, lw, dash) {
+            if (!arr) return;
+            c.save(); c.strokeStyle = col; c.lineWidth = lw; c.setLineDash(dash || []);
+            c.beginPath();
+            var started = false, j, v;
+            for (j = 0; j < vis.length; j++) {
+              v = arr[off + j];
+              if (v == null || isNaN(v)) { started = false; continue; }
+              if (!started) { c.moveTo(xOfJ(j), yOf(v)); started = true; } else c.lineTo(xOfJ(j), yOf(v));
+            }
+            c.stroke(); c.restore();
+          }
+          function ovChip(txt, yRight, col) {
+            c.save();
+            c.font = '700 10px "JetBrains Mono", monospace';
+            var tw = c.measureText(txt).width;
+            var cy = Math.max(9, Math.min(h - 9, yRight));
+            c.fillStyle = "rgba(6,12,18,.78)";
+            c.fillRect(w - tw - 14, cy - 8, tw + 10, 15);
+            c.fillStyle = col; c.textAlign = "right"; c.textBaseline = "middle";
+            c.fillText(txt, w - 7, cy + 1);
+            c.restore();
+          }
+          function ovMoney(v) { return "$" + Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+          /* Fibonacci: retração sobre a janela visível */
+          if (DASH_OV.fib) {
+            var fHi = -Infinity, fLo = Infinity, iHi = 0, iLo = 0;
+            for (i = 0; i < vis.length; i++) {
+              if (vis[i].h > fHi) { fHi = vis[i].h; iHi = i; }
+              if (vis[i].l < fLo) { fLo = vis[i].l; iLo = i; }
+            }
+            var fRange = fHi - fLo;
+            if (fRange > 0) {
+              var upLeg = iLo < iHi;   /* fundo antes do topo: perna de alta, níveis recuam do topo */
+              var fLv = [0.236, 0.382, 0.5, 0.618, 0.786];
+              c.save(); c.strokeStyle = "rgba(255,190,80,0.8)"; c.lineWidth = 1; c.setLineDash([5, 4]);
+              for (i = 0; i < fLv.length; i++) {
+                var fp = upLeg ? fHi - fRange * fLv[i] : fLo + fRange * fLv[i];
+                var fy = Math.round(yOf(fp)) + 0.5;
+                c.beginPath(); c.moveTo(0, fy); c.lineTo(w, fy); c.stroke();
+              }
+              c.restore();
+              for (i = 0; i < fLv.length; i++) {
+                var fp2 = upLeg ? fHi - fRange * fLv[i] : fLo + fRange * fLv[i];
+                ovChip((fLv[i] * 100).toFixed(1) + "% · " + ovMoney(fp2), yOf(fp2), "#ffbe50");
+              }
+            }
+          }
+          /* Bandas de Bollinger (20, ±2dp): canal preenchido + 3 linhas */
+          if (DASH_OV.bollinger && bbUp && bbLo) {
+            c.save();
+            c.beginPath();
+            var bStarted = false, bj, bv;
+            for (bj = 0; bj < vis.length; bj++) {
+              bv = bbUp[off + bj];
+              if (bv == null) { bStarted = false; continue; }
+              if (!bStarted) { c.moveTo(xOfJ(bj), yOf(bv)); bStarted = true; } else c.lineTo(xOfJ(bj), yOf(bv));
+            }
+            for (bj = vis.length - 1; bj >= 0; bj--) {
+              bv = bbLo[off + bj];
+              if (bv == null) continue;
+              c.lineTo(xOfJ(bj), yOf(bv));
+            }
+            c.closePath();
+            c.fillStyle = "rgba(64,224,208,0.05)"; c.fill();
+            c.restore();
+            ovLine(bbUp, "rgba(64,224,208,0.85)", 1.2);
+            ovLine(bbLo, "rgba(64,224,208,0.85)", 1.2);
+            ovLine(bbMid, "rgba(64,224,208,0.45)", 1, [4, 4]);
+          }
+          /* Médias móveis simples: 9, 21 e 200 */
+          if (DASH_OV.ma) {
+            ovLine(sma9, "#ffd83d", 1.5);
+            ovLine(sma21, "#4dc3ff", 1.5);
+            ovLine(sma200, "#c792ff", 1.5);
+          }
+          /* Linhas de tendência por pivôs (janela visível) */
+          if (DASH_OV.trend) {
+            var swLo = [], swHi = [], ti, tj, isLo, isHi;
+            for (ti = 2; ti < vis.length - 2; ti++) {
+              isLo = true; isHi = true;
+              for (tj = ti - 2; tj <= ti + 2; tj++) {
+                if (tj === ti) continue;
+                if (vis[tj].l <= vis[ti].l) isLo = false;
+                if (vis[tj].h >= vis[ti].h) isHi = false;
+              }
+              if (isLo) swLo.push(ti);
+              if (isHi) swHi.push(ti);
+            }
+            function ovTrend(p1, p2, val1, val2, col, label) {
+              var slope = (val2 - val1) / (p2 - p1);
+              var tRight = (w - startX - slot / 2) / slot;
+              var vRight = val1 + slope * (tRight - p1);
+              c.save(); c.strokeStyle = col; c.lineWidth = 1.5; c.setLineDash([6, 4]);
+              c.beginPath(); c.moveTo(xOfJ(p1), yOf(val1)); c.lineTo(w, yOf(vRight)); c.stroke();
+              c.restore();
+              ovChip(label, yOf(vRight), col);
+            }
+            if (swLo.length >= 2) {
+              var L2 = swLo[swLo.length - 1], L1 = -1;
+              for (ti = swLo.length - 2; ti >= 0; ti--) { if (vis[swLo[ti]].l < vis[L2].l) { L1 = swLo[ti]; break; } }
+              if (L1 >= 0) ovTrend(L1, L2, vis[L1].l, vis[L2].l, "#3ddc84", "LTA");
+            }
+            if (swHi.length >= 2) {
+              var H2 = swHi[swHi.length - 1], H1 = -1;
+              for (ti = swHi.length - 2; ti >= 0; ti--) { if (vis[swHi[ti]].h > vis[H2].h) { H1 = swHi[ti]; break; } }
+              if (H1 >= 0) ovTrend(H1, H2, vis[H1].h, vis[H2].h, "#ff6b6b", "LTB");
+            }
           }
           /* linha tracejada do preço atual, pulsando de leve */
           var py = Math.round(yOf(vis[vis.length - 1].c));
