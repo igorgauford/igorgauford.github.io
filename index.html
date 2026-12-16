@@ -36,7 +36,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 72;
+      var SITE_VERSION = 73;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -197,7 +197,7 @@
           if (!t || !t.closest) return;
           var a = t.closest('a[href^="#"]');
           if (!a) return;
-          if (a.closest("[data-stake-nav], .stake-menu-link, [data-open-panel], [data-open-game], [data-open-dice], [data-open-mines], [data-open-mina]")) return;
+          if (a.closest("[data-stake-nav], .stake-menu-link, [data-open-panel], [data-open-game], [data-open-dice], [data-open-mines], [data-open-mina], [data-open-tibia]")) return;
           var hash = a.getAttribute("href");
           if (!hash || hash.length < 2) return;
           var target = null;
@@ -2503,7 +2503,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
               <div class="preview">
                 <div class="pv-bar"><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-url">jogo · mina idle rpg</span></div>
                 <div class="pv-body pv-mina" aria-hidden="true">
-                  <span style="font-size:11px;color:#c9a86a;letter-spacing:.06em">ZONA 5 · VEIO DE FERRO</span>
+                  <span style="font-size:11px;color:#c9a86a;letter-spacing:.06em">CHAR BAZAAR · LEILÕES DE HOJE</span>
                   <svg viewBox="0 0 280 74" width="100%" height="74" role="presentation">
                     <path d="M118 62 L140 22 L168 14 L196 30 L202 62 Z" fill="#5b6670"/>
                     <path d="M140 22 L158 40 L150 62 L132 48 Z" fill="#78838c"/>
@@ -2521,17 +2521,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                       <path d="M44 14 l7 -6 M44 14 l9 1" stroke="#9aa7b0" stroke-width="4" stroke-linecap="round"/>
                     </g>
                   </svg>
-                  <span style="font-size:12.5px;color:#d8c9a8">Clique para minerar · colete itens · evolua</span>
-                  <span class="pv-game-cap">ANDE PELA MINA · FORJA · LOJA · PORTAL</span>
+                  <span style="font-size:12.5px;color:#d8c9a8">Cartões completos · médias · preço estimado</span>
+                  <span class="pv-game-cap">AVALIAR MEU PERSONAGEM · COMPARAR PREÇOS</span>
                 </div>
               </div>
               <div class="project-info">
-                <img class="project-logo" src="assets/logo-harcal-stone.webp" alt="Logo do jogo Harcal Stone Online" width="76" height="76" loading="lazy" />
-                <h3>Harcal Stone Online</h3>
-                <p class="desc">RPG de mineração 2D online em pixel art estilo Tibia, com os sprites redesenhados a partir das imagens de referência: a folha de sprites de itens desenhada pelo próprio Igor (espadas de gelo e de runas, cajados de neve e de fogo, machados, armaduras, elmos alados e de chifres, anéis, colares, gemas facetadas e orbes em pixel art 2D com contorno escuro e cores fortes), os personagens remodelados em pixel art modelada a partir das artes de fantasia do arquivo do Igor (o arqueiro de capuz verde com arco, corda e cota de malha, os druidas de peles, penas e chifres de osso, a cavaleira de armadura dourada e os 15 mascotes desenhados por ele, que andam com o jogador nas 4 direções — todos com luz, sombra e volume, nada de boneco chapado) e a praça da cidade principal desenhada pelo próprio Igor — praça de pedra com muros ao redor e a fonte de cristal azul no centro, com Forja, Runas, Templo, Poções e Acessórios na fileira de cima, Banco, Loja Geral e Correio à esquerda, Mascotes, Guilda e Clã à direita e Trocas, Travel e Leilão embaixo, cada prédio abrindo o seu sistema, com NPCs parados na frente das lojas, tochas, canteiros de flores, bancos, árvores verdes e cerejeiras rosas — onde você encontra os outros jogadores e atravessa o portal do Travel para minerar nas 8 zonas da mina (WASD, setas ou toque no chão no celular). Colete pedras de várias raridades, melhore equipamentos até +15, troque skins do personagem (placa de nome, visual, rastro, dano e emblema) e mine com ajudantes automáticos e um parceiro ao seu lado. O progresso fica salvo na sua conta Google.</p>
+                <div class="project-logo" style="display:grid;place-items:center;background:linear-gradient(180deg,#3a2a16,#241a10);color:#ffd97a;font-weight:800;font-size:22px;border:1px solid #8a6a35" aria-hidden="true">TM</div>
+                <h3>Tibia Market — Char Bazaar</h3>
+                <p class="desc">Acompanhamento do Char Bazaar do Tibia no estilo dos grandes trackers: cartões completos de cada personagem em leilão (level, magic level, charms, boss points, outfits, montarias, quests e títulos), comparação de preços com a mediana dos pares à venda e dos já vendidos, preço final estimado com faixa e a ferramenta Avaliar meu personagem, que estima o valor de um char pelo nome a partir da base de vendas coletadas. Os pares comparáveis são os da mesma vocação e faixa de level, e a base é atualizada a cada varredura do bazar.</p>
                 <button type="button" class="desc-toggle" aria-expanded="false">Ver mais</button>
-                <div class="tags"><span class="tag">JavaScript</span><span class="tag">Jogo idle</span><span class="tag">RPG</span></div>
-                <a class="project-link" href="#mina" data-open-mina>Jogar agora
+                <div class="tags"><span class="tag">Tibia</span><span class="tag">Char Bazaar</span><span class="tag">Preços</span></div>
+                <a class="project-link" href="#tibia" data-open-tibia>Abrir o Tibia Market
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
               </div>
             </article>
@@ -2564,7 +2564,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
           <div class="sec-head reveal">
             <p class="sec-label">jogos criados</p>
             <h2>Jogos criados por mim</h2>
-            <p>Quatro joguinhos no estilo da Stake, com pontos 100% fictícios e as mesmas probabilidades do original (RTP 99%) — Foguete, Dados e Minas usam o mesmo saldo de pontos. E o Harcal Stone Online é um RPG de mineração online com progresso próprio, salvo na sua conta Google a cada login. Escolha um na pílula abaixo e jogue aqui mesmo no site.</p>
+            <p>Quatro joguinhos no estilo da Stake, com pontos 100% fictícios e as mesmas probabilidades do original (RTP 99%) — Foguete, Dados e Minas usam o mesmo saldo de pontos. E na pílula Tibia Market você acompanha o Char Bazaar do Tibia: leilões de personagens com cartões completos, comparação de preços e estimativa de valor, no estilo dos grandes trackers. Escolha uma opção na pílula abaixo.</p>
           </div>
           <div class="games-pill-wrap reveal">
             <div class="games-pill" role="group" aria-label="Escolher um jogo para jogar">
@@ -2580,12 +2580,12 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 3h11L21 9l-9 12L3 9l3.5-6z"/></svg>
                 <span>Minas</span>
               </button>
-              <button type="button" class="games-pill-btn" data-game-pill="mina" aria-pressed="false">
+              <button type="button" class="games-pill-btn" data-game-pill="tibia" aria-pressed="false">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h4"/><path d="M8 10v4"/><path d="M15 13h.01"/><path d="M18 11h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>
-                <span>Harcal Online</span>
+                <span>Tibia Market</span>
               </button>
             </div>
-            <p class="games-pill-hint">Toque em um jogo para abrir e jogar. Entrando com sua conta Google, seus pontos ficam salvos de uma visita para outra, você coleta +1.000 pontos a cada 1 hora e o progresso no Harcal Stone Online continua de onde parou.</p>
+            <p class="games-pill-hint">Toque em um jogo para abrir e jogar. Entrando com sua conta Google, seus pontos ficam salvos de uma visita para outra e você coleta +1.000 pontos a cada 1 hora. Na pílula Tibia Market, acompanhe os leilões do Char Bazaar do Tibia.</p>
           </div>
         </div>
       </section>
@@ -3790,6 +3790,84 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         </div>
 
         <p class="panel-meta">Jogo de demonstração, sem dinheiro de verdade: o ouro, os rubis, os itens e os níveis são fictícios e valem só dentro do jogo.</p>
+      </div>
+    </div>
+
+<style>
+  body.tibia-open header, body.tibia-open main, body.tibia-open footer { display: none; }
+  body.tibia-open .stake-topbar { display: none; }
+  #tibiaView.view-enter { animation: screenIn .9s cubic-bezier(.22, .8, .28, 1) both; }
+  #tibiaView.view-leaving { animation: screenOut .3s ease-in both; }
+  #tibiaView .wrap { max-width: 1180px; }
+  .tm-updated { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .tm-eval { margin: 26px 0 8px; border: 2px solid #c9a227; background: linear-gradient(180deg, #241b0e, #171208); border-radius: 16px; padding: 20px 22px; color: #f3e7c8; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .tm-eval h3 { margin: 0 0 4px; font-size: 22px; color: #ffd968; }
+  .tm-eval p { margin: 0 0 14px; color: #cbbd93; font-size: 14.5px; }
+  .tm-eval-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .tm-eval-row input { flex: 1 1 240px; padding: 12px 14px; border-radius: 10px; border: 1px solid #6b5518; background: #0f0c06; color: #fff; font-size: 16px; }
+  .tm-eval-row button { padding: 12px 22px; border-radius: 10px; border: 1px solid #8a6d1f; background: linear-gradient(180deg, #ffe082, #ffb340 45%, #f08c0a); color: #2a1500; font-weight: 700; font-size: 15.5px; cursor: pointer; }
+  .tm-eval-result { margin-top: 14px; font-size: 15px; }
+  .tm-eval-result .tm-big { font-size: 20px; color: #ffd968; font-weight: 800; }
+  .tm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; margin: 14px 0 30px; }
+  .tm-card { background: #171208; border: 1px solid #3a2f1a; border-radius: 14px; padding: 16px 18px; color: #e8e0cc; box-shadow: 0 8px 22px rgba(0,0,0,.28); }
+  .tm-card-head { display: flex; gap: 12px; align-items: center; }
+  .tm-tile { width: 64px; height: 64px; flex: 0 0 64px; border-radius: 10px; background: #241a0d; border: 1px solid #4a3a1c; display: grid; place-items: center; font-size: 24px; font-weight: 800; color: #ffd968; }
+  .tm-name { font-size: 20px; font-weight: 800; color: #fff; line-height: 1.15; }
+  .tm-sub { color: #b8ab84; font-size: 14px; margin-top: 2px; }
+  .tm-world { display: inline-block; margin-top: 6px; padding: 2px 10px; border: 1px solid #4a3a1c; border-radius: 999px; font-size: 12.5px; color: #e8e0cc; }
+  .tm-tag { display: inline-block; margin-top: 6px; margin-left: 6px; padding: 2px 10px; border: 1px solid #c9a227; border-radius: 999px; font-size: 12.5px; color: #ffd968; }
+  .tm-ml { margin: 14px 0 4px; }
+  .tm-ml-row { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #cbbd93; }
+  .tm-bar { flex: 1; height: 12px; border-radius: 999px; background: #0c0903; overflow: hidden; }
+  .tm-bar i { display: block; height: 100%; background: linear-gradient(90deg, #c9a227, #ffd968); border-radius: 999px; }
+  .tm-ml b { color: #ffd968; font-size: 16px; min-width: 34px; text-align: right; }
+  .tm-rows { margin-top: 10px; border-top: 1px solid #2c2312; }
+  .tm-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dotted #2c2312; font-size: 14.5px; }
+  .tm-row span { color: #b8ab84; }
+  .tm-row b { color: #f3e7c8; font-weight: 700; }
+  .tm-row b.gold { color: #ffd968; }
+  .tm-price { margin-top: 12px; border-top: 1px solid #2c2312; padding-top: 10px; }
+  .tm-price .tm-row { border-bottom: none; padding: 4px 0; }
+  .tm-price .tm-main { font-size: 17px; }
+  .tm-price .tm-main b { font-size: 19px; color: #fff; }
+  .tm-cheaper { color: #7dd87d; font-weight: 700; }
+  .tm-pricier { color: #e88a8a; font-weight: 700; }
+  .tm-note { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .tm-method { font-size: 14px; color: var(--ink-soft); line-height: 1.65; }
+</style>
+    <div class="panel" id="tibiaView" hidden>
+      <div class="wrap">
+        <div class="panel-top">
+          <button class="btn btn-ghost btn-sm" id="tibiaBack" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            Voltar ao portfólio
+          </button>
+          <span class="status-pill"><span class="status-dot"></span>Char Bazaar · dados coletados das páginas públicas</span>
+        </div>
+        <p class="sec-label">projeto · tibia</p>
+        <h2>Tibia Market</h2>
+        <p class="panel-lead">Acompanhamento do Char Bazaar do Tibia: cartões completos dos personagens em leilão, comparação de preços com os pares à venda e com os já vendidos, e preço final estimado com faixa — o mesmo método dos grandes trackers, calculado sobre a base de leilões que eu coleto todo dia. Recorte exibido: Elder Druids e Master Sorcerers de mundos Open PvP inicialmente protegidos, com Magic Level 110 ou mais.</p>
+        <p class="tm-updated">Última atualização da base: <b id="tmUpdated">15/12/2026</b> · <span id="tmCounts"></span></p>
+
+        <div class="tm-eval">
+          <h3>Avaliar meu personagem</h3>
+          <p>Preço estimado pelo nome, em segundos. A estimativa usa os pares vendidos da nossa base (mesma vocação e faixa de level); charms, quests e coleção só são públicos para personagens que já passaram pelo Char Bazaar.</p>
+          <div class="tm-eval-row">
+            <input id="tmEvalName" type="text" placeholder="Nome do personagem" autocomplete="off" />
+            <button id="tmEvalBtn" type="button">Avaliar</button>
+          </div>
+          <div class="tm-eval-result" id="tmEvalResult" aria-live="polite"></div>
+        </div>
+
+        <h3 style="margin-top:30px">Leilões atuais</h3>
+        <div class="tm-grid" id="tmGridCurrent"></div>
+
+        <h3>Vendidos recentemente</h3>
+        <div class="tm-grid" id="tmGridSold"></div>
+
+        <h3>Como o cálculo funciona</h3>
+        <p class="tm-method">Para cada personagem, os <b>pares comparáveis</b> são os da mesma vocação, com level dentro de ±15% e do mesmo tipo de mundo, coletados nos últimos 60 dias — separados em “à venda” e “vendidos”. Se a amostra fica pequena, o recorte alarga em estágios (level ±30%, depois qualquer level da vocação, depois as duas vocações). A “média” exibida é a <b>mediana</b> dos pares (só com 3 ou mais amostras), o selo “% mais barato/caro” compara o lance do personagem com essa mediana, e o <b>preço final estimado</b> é a mediana dos pares vendidos, com a faixa entre os percentis 15 e 85. Quando ainda não há vendidos suficientes nem ampliando o recorte, a estimativa entra em modo projeção a partir dos pedidos. Página de fã, sem afiliação com a CipSoft; valores em Tibia Coins (TC), coletados das páginas públicas do Char Bazaar — confira sempre o leilão oficial antes de qualquer decisão.</p>
+        <p class="panel-meta">Feito por Igor Gauford · Tibia Market — os cartões mostram os campos públicos de cada leilão; campo que o leilão não expõe não é exibido nem estimado.</p>
       </div>
     </div>
 
@@ -18917,6 +18995,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
             else if (key === "dados") openDice();
             else if (key === "minas") openMines();
             else if (key === "mina") openMina();
+            else if (key === "tibia") { if (window.openTibiaMarket) window.openTibiaMarket(); }
           });
         }
 
@@ -19131,5 +19210,197 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         }
       })();
     </script>
+<script>
+  (function () {
+    /* ===== Tibia Market — dados coletados do Char Bazaar (varredura de 15/12/2026) ===== */
+    var TM_DATA = [
+      { name: "Maubiel Sentinela", voc: "Elder Druid", level: 946, ml: 124, world: "Unebra", achPts: 444, achN: 179, charm: 10697, boss: 7895, mounts: 25, outfits: 36, titles: 30, quests: 28, price: 74150, kind: "minimo", ends: "16/12 · 03:00", sold: false },
+      { name: "Druid Oitocentos Equarento", voc: "Elder Druid", level: 1023, ml: 120, world: "Nociva", achPts: 476, achN: 183, charm: 8673, boss: 10070, mounts: 30, outfits: 41, titles: 30, quests: 33, price: 66666, kind: "minimo", ends: "16/12 · 06:00", sold: false },
+      { name: "Jeanszera", voc: "Elder Druid", level: 702, ml: 111, world: "Jadebra", achPts: 293, achN: 126, charm: 6253, boss: 3305, mounts: 16, outfits: 25, titles: 20, quests: 16, price: 17000, kind: "minimo", ends: "16/12 · 06:00", sold: false },
+      { name: "King Areg", voc: "Elder Druid", level: 740, ml: 110, world: "Nociva", achPts: 298, achN: 118, charm: 5086, boss: 3710, mounts: 11, outfits: 28, titles: 18, quests: 23, price: 201, kind: "lance", ends: "16/12 · 06:00", sold: false },
+      { name: "Velkans Wicked", voc: "Elder Druid", level: 923, ml: 122, world: "Rasteibra", achPts: 381, achN: 147, charm: 7503, boss: 3835, mounts: 26, outfits: 32, titles: 23, quests: 20, price: 90000, kind: "minimo", ends: "16/12 · 21:00", sold: false },
+      { name: "Axtralzin", voc: "Elder Druid", level: 791, ml: 114, world: "Ombra", achPts: 740, achN: 317, charm: 9687, boss: 6460, mounts: 44, outfits: 51, titles: 34, quests: 36, price: 27000, kind: "minimo", ends: "17/12 · 06:00", sold: false },
+      { name: "Ddox", voc: "Elder Druid", level: 619, ml: 110, world: "Quidera", achPts: 333, achN: 129, charm: 4100, boss: 3475, mounts: 10, outfits: 33, titles: 22, quests: 23, price: 9000, kind: "minimo", ends: "18/12 · 18:00", sold: false },
+      { name: "Migueled", voc: "Elder Druid", level: 844, ml: 117, world: "Jadebra", achPts: 791, achN: 326, charm: 11942, boss: 13765, mounts: 51, outfits: 51, titles: 36, quests: 46, tc: 2100, price: 1001, kind: "lance", ends: "19/12 · 16:30", sold: false },
+      { name: "Celin Panfleto Pagapremy", voc: "Elder Druid", level: 725, ml: 114, world: "Honbra", achPts: 362, achN: 143, charm: 8323, boss: 7795, mounts: 20, outfits: 31, titles: 25, quests: 22, price: 21999, kind: "minimo", ends: "21/12 · 20:00", sold: false },
+      { name: "Jozinho Showman", voc: "Master Sorcerer", level: 1119, ml: 118, world: "Ombra", achPts: 345, achN: 142, charm: 12607, boss: 4480, mounts: 17, outfits: 27, titles: 26, quests: 22, price: 80000, kind: "minimo", ends: "16/12 · 23:00", sold: false },
+      { name: "Canalhao Debochado", voc: "Master Sorcerer", level: 1237, ml: 123, world: "Rasteibra", achPts: 506, achN: 185, charm: 10151, boss: 6115, mounts: 30, outfits: 38, titles: 28, quests: 27, price: 125000, kind: "minimo", ends: "17/12 · 06:00", sold: false },
+      { name: "Koetxea", voc: "Master Sorcerer", level: 848, ml: 110, world: "Unebra", achPts: 549, achN: 227, charm: 9645, boss: 8270, mounts: 26, outfits: 40, titles: 22, quests: 34, price: 25000, kind: "minimo", ends: "20/12 · 06:00", sold: false },
+      { name: "So uza", voc: "Elder Druid", level: 712, ml: 116, world: "Tornabra", achPts: 1145, achN: 447, charm: 11055, boss: 15300, mounts: 61, outfits: 51, titles: 38, quests: 40, price: 32006, kind: "final", ends: "12/12", sold: true },
+      { name: "Druidinha Bombao", voc: "Elder Druid", level: 688, ml: 112, world: "Ourobra", achPts: 322, achN: 131, charm: 8812, boss: 2355, mounts: 14, outfits: 34, titles: 20, quests: 22, price: 13101, kind: "final", ends: "15/12", sold: true },
+      { name: "Overlord Brzem", voc: "Master Sorcerer", level: 1175, ml: 123, world: "Nociva", achPts: 495, achN: 191, charm: 12612, boss: 8380, mounts: 23, outfits: 35, titles: 30, quests: 27, price: 81301, kind: "final", ends: "15/12", sold: true }
+    ];
+
+    function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+    function median(a) {
+      if (!a.length) return null;
+      var s = a.slice().sort(function (x, y) { return x - y; });
+      var m = Math.floor(s.length / 2);
+      return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
+    }
+    function pctile(a, p) {
+      if (!a.length) return null;
+      var s = a.slice().sort(function (x, y) { return x - y; });
+      var i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i);
+      return Math.round(lo === hi ? s[lo] : s[lo] + (s[hi] - s[lo]) * (i - lo));
+    }
+    /* Pares comparáveis em estágios: 1) mesma vocação ±15% · 2) ±30% · 3) vocação, qualquer level · 4) qualquer um.
+       Devolve o primeiro estágio com 3+ amostras; se nenhum, o estágio 4 com o que houver. */
+    function peers(ch, wantSold, excludeSelf) {
+      var bands = [0.15, 0.30, Infinity, Infinity];
+      var best = null;
+      for (var st = 0; st < 4; st++) {
+        (function (st) {})();
+        var band = bands[st];
+        var list = TM_DATA.filter(function (c) {
+          if (c.sold !== wantSold) return false;
+          if (!wantSold && c.kind !== "minimo") return false;
+          if (excludeSelf && c.name === ch.name) return false;
+          if (st < 3 && c.voc !== ch.voc) return false;
+          if (band !== Infinity && (c.level < ch.level * (1 - band) || c.level > ch.level * (1 + band))) return false;
+          return true;
+        });
+        best = { list: list, stage: st + 1 };
+        if (list.length >= 3) return best;
+      }
+      return best;
+    }
+    function estimate(ch, excludeSelf) {
+      var sp = peers(ch, true, excludeSelf);
+      if (!sp.list.length) return null;
+      var prices = sp.list.map(function (c) { return c.price; });
+      var lo, hi;
+      if (prices.length >= 3) { lo = pctile(prices, 0.15); hi = pctile(prices, 0.85); }
+      else { lo = Math.min.apply(null, prices); hi = Math.max.apply(null, prices); }
+      return { value: median(prices), lo: lo, hi: hi, n: prices.length, stage: sp.stage, projection: prices.length < 3 };
+    }
+    function diffHtml(price, med) {
+      if (med == null) return "";
+      var d = Math.round((price / med - 1) * 100);
+      if (d < 0) return ' <span class="tm-cheaper">▼ ' + Math.abs(d) + '% mais barato</span>';
+      if (d > 0) return ' <span class="tm-pricier">▲ ' + d + '% mais caro</span>';
+      return ' <span>na média</span>';
+    }
+    function row(label, value, gold) {
+      return '<div class="tm-row"><span>' + label + '</span><b' + (gold ? ' class="gold"' : '') + '>' + value + '</b></div>';
+    }
+    function cardHtml(c) {
+      var ap = peers(c, false, true);
+      var askPrices = ap.list.map(function (x) { return x.price; });
+      var askMed = askPrices.length ? median(askPrices) : null;
+      var sp = peers(c, true, c.sold);
+      var soldPrices = sp.list.map(function (x) { return x.price; });
+      var soldMed = soldPrices.length ? median(soldPrices) : null;
+      var est = estimate(c, c.sold);
+      var h = '';
+      h += '<article class="tm-card">';
+      h += '<div class="tm-card-head"><div class="tm-tile">' + (c.voc === "Elder Druid" ? "ED" : "MS") + '</div>';
+      h += '<div><div class="tm-name">' + c.name + '</div>';
+      h += '<div class="tm-sub">Level ' + fmt(c.level) + ' · ' + c.voc + '</div>';
+      h += '<span class="tm-world">' + c.world + '</span>';
+      if (!c.sold) h += '<span class="tm-tag">Em leilão</span>'; else h += '<span class="tm-tag">Vendido</span>';
+      h += '</div></div>';
+      h += '<div class="tm-ml"><div class="tm-ml-row"><span>Magic Level</span><div class="tm-bar"><i style="width:' + Math.min(100, Math.round(c.ml / 130 * 100)) + '%"></i></div><b>' + c.ml + '</b></div></div>';
+      h += '<div class="tm-rows">';
+      h += row("Achievements", fmt(c.achPts) + " pts · " + fmt(c.achN));
+      h += row("Charms", fmt(c.charm), true);
+      h += row("Pontos de boss", fmt(c.boss), true);
+      h += row("Outfits", fmt(c.outfits));
+      h += row("Montarias", fmt(c.mounts));
+      h += row("Quests", fmt(c.quests));
+      h += row("Títulos", fmt(c.titles));
+      if (c.tc) h += row("TC investido", fmt(c.tc), true);
+      h += '</div>';
+      h += '<div class="tm-price">';
+      var mainLabel = c.kind === "final" ? "Preço final" : (c.kind === "lance" ? "Lance atual" : "Lance mínimo");
+      h += '<div class="tm-row tm-main"><span>' + mainLabel + '</span><b>' + fmt(c.price) + ' TC</b></div>';
+      if (!c.sold) {
+        h += '<div class="tm-row"><span>Média à venda (' + askPrices.length + ')</span><b>' + (askMed != null ? fmt(askMed) + ' TC' : '—') + '</b></div>';
+        if (askMed != null) h += '<div class="tm-row"><span></span><b>' + diffHtml(c.price, askMed) + '</b></div>';
+      }
+      h += '<div class="tm-row"><span>Média vendidos (' + soldPrices.length + ')</span><b>' + (soldMed != null ? fmt(soldMed) + ' TC' : '—') + '</b></div>';
+      if (est) h += '<div class="tm-row"><span>Preço final estimado' + (est.projection ? ' (projeção)' : '') + '</span><b class="gold">' + fmt(est.value) + ' TC</b></div>';
+      if (est) h += '<div class="tm-row"><span>Faixa estimada</span><b>' + fmt(est.lo) + ' – ' + fmt(est.hi) + ' TC</b></div>';
+      h += '<div class="tm-row"><span>' + (c.sold ? 'Vendido em' : 'Termina em') + '</span><b>' + c.ends + (c.sold ? '' : ' (Recife)') + '</b></div>';
+      h += '</div></article>';
+      return h;
+    }
+
+    var gridC = document.getElementById("tmGridCurrent");
+    var gridS = document.getElementById("tmGridSold");
+    if (gridC && gridS) {
+      gridC.innerHTML = TM_DATA.filter(function (c) { return !c.sold; }).map(cardHtml).join("");
+      gridS.innerHTML = TM_DATA.filter(function (c) { return c.sold; }).map(cardHtml).join("");
+      var counts = document.getElementById("tmCounts");
+      if (counts) counts.textContent = TM_DATA.filter(function (c) { return !c.sold; }).length + " leilões atuais e " + TM_DATA.filter(function (c) { return c.sold; }).length + " vendas recentes na base.";
+    }
+
+    /* ===== Avaliar meu personagem ===== */
+    var evalBtn = document.getElementById("tmEvalBtn");
+    var evalName = document.getElementById("tmEvalName");
+    var evalOut = document.getElementById("tmEvalResult");
+    function evalRender(html) { if (evalOut) evalOut.innerHTML = html; }
+    function runEval() {
+      var q = (evalName.value || "").trim();
+      if (!q) { evalRender("Digite o nome do personagem."); return; }
+      var found = null;
+      for (var i = 0; i < TM_DATA.length; i++) {
+        if (TM_DATA[i].name.toLowerCase() === q.toLowerCase()) { found = TM_DATA[i]; break; }
+      }
+      if (found) {
+        var e1 = estimate(found, found.sold);
+        evalRender('<b>' + found.name + '</b> — ' + found.voc + ' level ' + fmt(found.level) + ', ' + found.world + (found.sold ? ' (vendido por ' + fmt(found.price) + ' TC)' : ' (em leilão, ' + (found.kind === "lance" ? 'lance atual' : 'lance mínimo') + ' de ' + fmt(found.price) + ' TC)') + '.<br>Preço estimado pela nossa base: <span class="tm-big">' + fmt(e1.value) + ' TC</span> <span>(faixa ' + fmt(e1.lo) + ' – ' + fmt(e1.hi) + ' TC · ' + e1.n + ' vendas comparáveis)</span><br><span>O cartão completo dele está na lista abaixo.</span>');
+        return;
+      }
+      evalRender("Buscando " + q + "…");
+      fetch("https://api.tibiadata.com/v4/character/" + encodeURIComponent(q))
+        .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+        .then(function (j) {
+          var ch = j && j.character && j.character.character;
+          if (!ch || !ch.level) throw new Error("sem dados");
+          var like = { name: ch.name, voc: ch.vocation, level: ch.level };
+          var e2 = estimate(like, false);
+          evalRender('<b>' + ch.name + '</b> — ' + ch.vocation + ' level ' + fmt(ch.level) + ', ' + ch.world + '.<br>Preço estimado pela nossa base: <span class="tm-big">' + fmt(e2.value) + ' TC</span> <span>(faixa ' + fmt(e2.lo) + ' – ' + fmt(e2.hi) + ' TC · ' + e2.n + ' vendas comparáveis)</span><br><span>Estimativa por vocação e level: charms, quests e coleção só são públicos para quem já passou pelo Char Bazaar — quando ele aparecer em leilão, o cartão completo entra aqui.</span>');
+        })
+        .catch(function () {
+          evalRender("Não encontrei “" + q + "” agora: confira o nome ou tente de novo em instantes (a API pública de personagens pode ficar indisponível). Personagens que já passaram pelo Char Bazaar estão na lista abaixo.");
+        });
+    }
+    if (evalBtn) evalBtn.addEventListener("click", runEval);
+    if (evalName) evalName.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); runEval(); } });
+
+    /* ===== abrir / fechar a tela ===== */
+    var tibiaView = document.getElementById("tibiaView");
+    function openTibia() {
+      if (!tibiaView) return;
+      tibiaView.hidden = false;
+      tibiaView.classList.remove("view-enter");
+      void tibiaView.offsetWidth;
+      tibiaView.classList.add("view-enter");
+      document.body.classList.add("tibia-open");
+      if (window.__manualScrollToY) window.__manualScrollToY(0); else window.scrollTo(0, 0);
+    }
+    window.openTibiaMarket = openTibia;
+    function closeTibia() {
+      if (!tibiaView) return;
+      tibiaView.classList.add("view-leaving");
+      setTimeout(function () {
+        tibiaView.hidden = true;
+        tibiaView.classList.remove("view-leaving");
+        tibiaView.classList.remove("view-enter");
+        document.body.classList.remove("tibia-open");
+        var t = document.getElementById("jogos");
+        if (t) { if (window.__manualScrollToEl) window.__manualScrollToEl(t); else t.scrollIntoView(); }
+      }, 300);
+    }
+    var tibiaBack = document.getElementById("tibiaBack");
+    if (tibiaBack) tibiaBack.addEventListener("click", closeTibia);
+    var links = document.querySelectorAll("[data-open-tibia]");
+    for (var li = 0; li < links.length; li++) {
+      links[li].addEventListener("click", function (e) { e.preventDefault(); openTibia(); });
+    }
+    if (window.location.hash === "#tibia") openTibia();
+  })();
+</script>
   </body>
 </html>
