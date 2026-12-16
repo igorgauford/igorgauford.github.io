@@ -36,7 +36,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 73;
+      var SITE_VERSION = 74;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -509,6 +509,17 @@
       .skill-group > p { margin: 0 0 18px; color: var(--muted); font-size: 14.5px; }
       .chips { display: flex; flex-wrap: wrap; gap: 8px; }
       .chip { font-weight: 600; font-size: 14.5px; background: var(--surface-2); border: 1px solid var(--line); padding: 8px 14px; border-radius: 10px; }
+
+      /* tecnologias */
+      .tech-groups { display: grid; gap: 22px; }
+      .tech-group { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+      .tech-badge { display: inline-block; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink); background: var(--accent); padding: 5px 12px; border-radius: 999px; margin-bottom: 18px; }
+      .tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px; }
+      .tech-item { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-weight: 600; font-size: 14px; color: var(--ink-soft); padding: 14px 6px 12px; border-radius: 12px; transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease; }
+      .tech-item:hover { transform: translateY(-3px); background: var(--surface-2); color: var(--ink); }
+      .tech-ic { width: 58px; height: 58px; border-radius: 14px; background: #ffffff; border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; overflow: hidden; flex: none; }
+      .tech-ic img { width: 40px; height: 40px; display: block; }
+      .tech-mono { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 21px; line-height: 1; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
 
       /* services */
       .services { display: grid; grid-template-columns: 1fr 1fr; gap: 0 44px; }
@@ -2236,6 +2247,7 @@
           <a href="#projetos">Projetos</a>
           <a href="#jogos">Jogos</a>
           <a href="#habilidades">Habilidades</a>
+          <a href="#tecnologias">Tecnologias</a>
           <a href="#servicos">Serviços</a>
           <a href="#contato">Contato</a>
           <a class="btn btn-accent btn-sm" href="https://wa.me/5581997737188?text=Ol%C3%A1%2C%20Igor!%20Vim%20pelo%20seu%20portf%C3%B3lio%20e%20quero%20falar%20sobre%20um%20projeto." target="_blank" rel="noopener">Pedir orçamento</a>
@@ -2635,11 +2647,54 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         </div>
       </section>
 
+      <!-- TECNOLOGIAS -->
+      <section id="tecnologias">
+        <div class="wrap">
+          <div class="sec-head reveal">
+            <p class="sec-label">04 · tecnologias</p>
+            <h2>Tecnologias que eu trabalho</h2>
+            <p>A stack que uso para tirar os projetos do papel: linguagens, bibliotecas, estilos e ferramentas.</p>
+          </div>
+          <div class="tech-groups">
+            <div class="tech-group reveal">
+              <span class="tech-badge">Linguagens / Libs</span>
+              <div class="tech-grid">
+                <div class="tech-item"><span class="tech-ic"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg" alt="TypeScript" loading="lazy" /></span><span>TypeScript</span></div>
+                <div class="tech-item"><span class="tech-ic"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg" alt="Next.js" loading="lazy" /></span><span>Next.js</span></div>
+                <div class="tech-item"><span class="tech-ic"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" alt="React" loading="lazy" /></span><span>React</span></div>
+                <div class="tech-item"><span class="tech-ic"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redux/redux-original.svg" alt="Redux" loading="lazy" /></span><span>Redux</span></div>
+                <div class="tech-item"><span class="tech-ic" style="background:#ff4154;border-color:#ff4154"><span class="tech-mono">RQ</span></span><span>React Query</span></div>
+                <div class="tech-item"><span class="tech-ic"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" alt="JavaScript" loading="lazy" /></span><span>JavaScript</span></div>
+              </div>
+            </div>
+            <div class="tech-group reveal">
+              <span class="tech-badge">Estilos</span>
+              <div class="tech-grid">
+                <div class="tech-item"><span class="tech-ic"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/styledcomponents/styledcomponents-original.svg" alt="Styled Components" loading="lazy" /></span><span>Styled Components</span></div>
+                <div class="tech-item"><span class="tech-ic"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg" alt="Tailwind CSS" loading="lazy" /></span><span>Tailwind CSS</span></div>
+                <div class="tech-item"><span class="tech-ic"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/sass/sass-original.svg" alt="Sass" loading="lazy" /></span><span>Sass</span></div>
+                <div class="tech-item"><span class="tech-ic"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/bootstrap/bootstrap-original.svg" alt="Bootstrap" loading="lazy" /></span><span>Bootstrap</span></div>
+                <div class="tech-item"><span class="tech-ic"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg" alt="CSS3" loading="lazy" /></span><span>CSS3</span></div>
+              </div>
+            </div>
+            <div class="tech-group reveal">
+              <span class="tech-badge">Outros</span>
+              <div class="tech-grid">
+                <div class="tech-item"><span class="tech-ic"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg" alt="Supabase" loading="lazy" /></span><span>Supabase</span></div>
+                <div class="tech-item"><span class="tech-ic"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg" alt="HTML5" loading="lazy" /></span><span>HTML5</span></div>
+                <div class="tech-item"><span class="tech-ic"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg" alt="Git" loading="lazy" /></span><span>Git</span></div>
+                <div class="tech-item"><span class="tech-ic"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/npm/npm-original-wordmark.svg" alt="NPM" loading="lazy" /></span><span>NPM</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- SERVIÇOS -->
       <section class="alt" id="servicos">
         <div class="wrap">
           <div class="sec-head reveal">
-            <p class="sec-label">04 · serviços</p>
+            <p class="sec-label">05 · serviços</p>
             <h2>O que eu posso fazer pelo seu negócio</h2>
           </div>
           <div class="services">
@@ -2658,7 +2713,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
       <section id="contato">
         <div class="wrap">
           <div class="sec-head reveal">
-            <p class="sec-label">05 · contato</p>
+            <p class="sec-label">06 · contato</p>
             <h2>Vamos tirar seu projeto do papel?</h2>
             <p>Me chama no WhatsApp, no Instagram ou monta o pedido de orçamento aqui do lado — a mensagem chega pronta no meu WhatsApp.</p>
           </div>
