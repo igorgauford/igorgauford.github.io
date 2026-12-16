@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle de Ponto — Mercadinho Opção</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #eef3f8; color: #1c2733; }
+  header { background: #1a3a5c; color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  header h1 { font-size: 18px; font-weight: 700; }
+  header .sub { font-size: 12px; opacity: .85; }
+  header .user { font-size: 12px; text-align: right; }
+  header button { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.4); padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(20,40,70,.10); margin-bottom: 14px; }
+  .center { text-align: center; }
+  .btn-google { background: #fff; border: 1px solid #ccd6e0; border-radius: 8px; padding: 12px 22px; font-size: 16px; cursor: pointer; font-weight: 600; color: #1a3a5c; }
+  .btn-google:hover { background: #f2f6fb; }
+  .seg { display: flex; gap: 8px; margin-bottom: 14px; }
+  .seg button { flex: 1; padding: 12px; border-radius: 10px; border: 2px solid #c9d6e4; background: #fff; font-size: 16px; font-weight: 700; cursor: pointer; color: #1a3a5c; }
+  .seg button.on { background: #1a3a5c; color: #fff; border-color: #1a3a5c; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tabs button { flex: 1; padding: 10px; border: none; border-radius: 8px; background: #dbe5f0; font-size: 15px; font-weight: 600; cursor: pointer; color: #1a3a5c; }
+  .tabs button.on { background: #2f6db3; color: #fff; }
+  .clock { font-size: 40px; font-weight: 800; color: #1a3a5c; letter-spacing: 1px; }
+  .clock-date { font-size: 14px; color: #5a6b7d; margin-bottom: 6px; }
+  .punch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .punch { padding: 18px 8px; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; color: #fff; }
+  .punch small { display: block; font-weight: 400; font-size: 12px; opacity: .9; margin-top: 2px; }
+  .p-entrada { background: #2e7d32; } .p-almoco-s { background: #e08a00; } .p-almoco-v { background: #6a4fc3; } .p-saida { background: #b3261e; }
+  .punch.next { outline: 3px solid #1a3a5c; outline-offset: 2px; }
+  .punch:disabled { opacity: .45; cursor: default; }
+  ul.pontos { list-style: none; }
+  ul.pontos li { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px; border-bottom: 1px solid #eef2f6; font-size: 15px; }
+  ul.pontos .del { background: none; border: none; color: #b3261e; font-size: 16px; cursor: pointer; padding: 2px 6px; }
+  .tag { font-size: 11px; background: #eef3f8; border-radius: 4px; padding: 1px 6px; color: #5a6b7d; margin-left: 6px; }
+  label { font-size: 13px; font-weight: 600; color: #40536a; display: block; margin: 10px 0 4px; }
+  input, select, textarea { width: 100%; padding: 10px; border: 1px solid #c9d6e4; border-radius: 8px; font-size: 15px; font-family: inherit; }
+  textarea { min-height: 64px; resize: vertical; }
+  .btn { background: #2f6db3; color: #fff; border: none; padding: 11px 16px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 10px; }
+  .btn.sec { background: #5a6b7d; }
+  .btn:disabled { opacity: .5; }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .nav button { background: #1a3a5c; color: #fff; border: none; width: 38px; height: 38px; border-radius: 8px; font-size: 18px; cursor: pointer; }
+  .nav .lbl { font-weight: 700; font-size: 16px; color: #1a3a5c; text-transform: capitalize; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 6px 5px; border-bottom: 1px solid #e6edf4; text-align: center; }
+  th { background: #1a3a5c; color: #fff; font-size: 12.5px; }
+  td.dia, th.dia { text-align: left; }
+  tr.falta td { background: #fdecec; color: #a11f1f; }
+  tr.folga td { color: #8a99a8; }
+  tr.incompleto td { background: #fff8e1; }
+  .resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .resumo .box { background: #f4f8fc; border: 1px solid #dbe5f0; border-radius: 10px; padding: 10px; text-align: center; }
+  .resumo .box b { display: block; font-size: 19px; color: #1a3a5c; }
+  .resumo .box span { font-size: 12px; color: #5a6b7d; }
+  .neg { color: #b3261e !important; } .pos { color: #2e7d32 !important; }
+  .msg { font-size: 14px; padding: 10px; border-radius: 8px; margin-bottom: 10px; display: none; }
+  .msg.ok { background: #e6f4ea; color: #1e6b2a; display: block; }
+  .msg.err { background: #fdecec; color: #a11f1f; display: block; }
+  .small { font-size: 12.5px; color: #5a6b7d; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .clock { font-size: 32px; } table { font-size: 12px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🕐 Controle de Ponto</h1>
+    <div class="sub">Mercadinho Opção · S L Castilho Mercearia LTDA</div>
+  </div>
+  <div class="user" id="userBox" style="display:none">
+    <div id="userEmail"></div>
+    <button id="btnSair">Sair</button>
+  </div>
+</header>
+
+<main>
+  <!-- LOGIN -->
+  <div id="loginView" class="card center" style="margin-top:40px">
+    <h2 style="color:#1a3a5c;margin-bottom:8px">Acesso restrito</h2>
+    <p class="small" style="margin-bottom:18px">Entre com o e-mail do Google do Igor Gauford para acessar o ponto dos funcionários.</p>
+    <div class="msg" id="loginMsg"></div>
+    <button class="btn-google" id="btnLogin">Entrar com o Google</button>
+  </div>
+
+  <!-- APP -->
+  <div id="appView" style="display:none">
+    <div class="seg" id="funcSeg">
+      <button data-func="hitalo" class="on">Hitalo</button>
+      <button data-func="junior">Júnior</button>
+    </div>
+
+    <div class="tabs" id="viewTabs">
+      <button data-view="hoje" class="on">Bater ponto</button>
+      <button data-view="relatorio">Relatórios</button>
+    </div>
+
+    <!-- HOJE -->
+    <section id="view-hoje">
+      <div class="card center">
+        <div class="clock-date" id="clockDate">—</div>
+        <div class="clock" id="clock">--:--:--</div>
+        <div class="small" id="hojeEscala">—</div>
+        <div class="msg" id="punchMsg"></div>
+        <div class="punch-grid">
+          <button class="punch p-entrada" data-tipo="entrada">ENTRADA<small>começo do turno</small></button>
+          <button class="punch p-almoco-s" data-tipo="almoco_saida">SAÍDA ALMOÇO<small>ir almoçar</small></button>
+          <button class="punch p-almoco-v" data-tipo="almoco_volta">VOLTA ALMOÇO<small>voltou do almoço</small></button>
+          <button class="punch p-saida" data-tipo="saida">SAÍDA<small>fim do turno</small></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="color:#1a3a5c;margin-bottom:6px">Batidas de hoje — <span id="hojeNome">Hitalo</span></h3>
+        <ul class="pontos" id="hojeLista"><li class="small">Nenhuma batida ainda.</li></ul>
+        <div class="small" id="hojeTotal" style="margin-top:8px"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="color:#1a3a5c">Adicionar batida manual</h3>
+        <p class="small">Para quando esquecer de bater: escolha o tipo, a data e a hora.</p>
+        <div class="row2">
+          <div><label>Tipo</label>
+            <select id="manTipo">
+              <option value="entrada">Entrada</option>
+              <option value="almoco_saida">Saída almoço</option>
+              <option value="almoco_volta">Volta almoço</option>
+              <option value="saida">Saída</option>
+            </select></div>
+          <div><label>Data e hora</label><input type="datetime-local" id="manQuando"></div>
+        </div>
+        <button class="btn sec" id="btnManual">Adicionar batida manual</button>
+      </div>
+
+      <div class="card">
+        <h3 style="color:#1a3a5c">Anotação do dia</h3>
+        <p class="small">Justificativa de atraso/falta, observação, aviso — fica salva e aparece no relatório.</p>
+        <label>Data da anotação</label>
+        <input type="date" id="notaData">
+        <label>Anotação</label>
+        <textarea id="notaTexto" placeholder="Ex.: Chegou 20 min atrasado — ônibus quebrou."></textarea>
+        <button class="btn sec" id="btnNota">Salvar anotação</button>
+        <div class="msg" id="notaMsg"></div>
+      </div>
+    </section>
+
+    <!-- RELATÓRIO -->
+    <section id="view-relatorio" style="display:none">
+      <div class="tabs" id="periodTabs">
+        <button data-period="semana">Semanal</button>
+        <button data-period="mes" class="on">Mensal</button>
+        <button data-period="ano">Anual</button>
+      </div>
+      <div class="card">
+        <div class="nav">
+          <button id="navPrev">‹</button>
+          <div class="lbl" id="periodLbl">—</div>
+          <button id="navNext">›</button>
+        </div>
+        <div id="relResumo"></div>
+      </div>
+      <div class="card" id="relTableCard">
+        <div id="relTable"></div>
+        <div class="row2">
+          <button class="btn" id="btnPdf">📄 Baixar PDF</button>
+          <button class="btn sec" id="btnCsv">Baixar Excel (CSV)</button>
+        </div>
+        <p class="small" style="margin-top:8px">Cálculo automático pela escala 5x2 (8h24/dia). Tolerância de 5 min por batida nos atrasos e nas saídas antecipadas. Dia programado sem nenhuma batida conta como falta.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDDmMTcPrbKSciOXmemxYAB314o93kCJww",
+  authDomain: "ponto-mercadinho.firebaseapp.com",
+  projectId: "ponto-mercadinho",
+  storageBucket: "ponto-mercadinho.firebasestorage.app",
+  messagingSenderId: "566711477980",
+  appId: "1:566711477980:web:ee88c63623cfeb57fb3619"
+};
+const EMAILS_OK = ["igorgauford@gmail.com", "igorgauford0256@gmail.com"];
+const FUNCIONARIOS = { hitalo: "Hitalo", junior: "Júnior" };
+const TIPOS = { entrada: "Entrada", almoco_saida: "Saída almoço", almoco_volta: "Volta almoço", saida: "Saída" };
+const ORDEM = ["entrada", "almoco_saida", "almoco_volta", "saida"];
+const JORNADA = 8 * 60 + 24; // 8h24 em minutos
+const TOL = 5; // tolerância em minutos
+// Escala por dia da semana (0=domingo ... 6=sábado). null = folga.
+const ESCALA = {
+  hitalo: { 0: null, 1: ["07:00","16:24"], 2: null, 3: ["09:36","19:00"], 4: ["09:36","19:00"], 5: ["07:00","16:24"], 6: ["09:36","19:00"] },
+  junior: { 0: null, 1: ["09:36","19:00"], 2: ["09:36","19:00"], 3: null, 4: ["07:00","16:24"], 5: ["09:36","19:00"], 6: ["07:00","16:24"] }
+};
+const EMPRESA = "S L CASTILHO MERCEARIA LTDA — Mercadinho Opção";
+const EMPRESA2 = "CNPJ 10.701.709/0001-78 · Av. Tiradentes, 401, Jardim Primavera, Camaragibe/PE";
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let state = { func: "hitalo", view: "hoje", period: "mes", ref: new Date(), pontos: [], notas: {} };
+state.ref.setDate(1);
+
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, "0");
+function keyOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function parseKey(k) { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); }
+function fmtTime(ts) { const d = new Date(ts); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+function fmtHM(min) { if (min == null || isNaN(min)) return "—"; const s = min < 0 ? "-" : ""; min = Math.abs(Math.round(min)); return s + Math.floor(min / 60) + "h" + pad(min % 60); }
+function toMin(hhmm) { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; }
+function showMsg(el, txt, ok) { el.textContent = txt; el.className = "msg " + (ok ? "ok" : "err"); setTimeout(() => { el.className = "msg"; }, 4000); }
+
+/* ---------- cálculo do dia ---------- */
+function calcDay(func, dateKey) {
+  const d = parseKey(dateKey);
+  const esc = ESCALA[func][d.getDay()];
+  const ps = state.pontos.filter(p => p.func === func && keyOf(new Date(p.ts)) === dateKey);
+  const by = {};
+  ORDEM.forEach(t => {
+    const arr = ps.filter(p => p.tipo === t).map(p => p.ts).sort((a, b) => a - b);
+    if (arr.length) by[t] = (t === "saida" || t === "almoco_volta") ? arr[arr.length - 1] : arr[0];
+  });
+  const minOf = ts => { const x = new Date(ts); return x.getHours() * 60 + x.getMinutes(); };
+  let worked = null;
+  if (by.entrada && by.almoco_saida && by.almoco_volta && by.saida)
+    worked = (minOf(by.almoco_saida) - minOf(by.entrada)) + (minOf(by.saida) - minOf(by.almoco_volta));
+  else if (by.entrada && by.saida && !by.almoco_saida && !by.almoco_volta)
+    worked = minOf(by.saida) - minOf(by.entrada);
+  else if (by.entrada && by.almoco_saida && !by.saida)
+    worked = minOf(by.almoco_saida) - minOf(by.entrada);
+  else if (by.almoco_volta && by.saida && !by.entrada)
+    worked = minOf(by.saida) - minOf(by.almoco_volta);
+  const expected = esc ? JORNADA : 0;
+  const hoje = keyOf(new Date());
+  const falta = !!esc && ps.length === 0 && dateKey < hoje;
+  let atraso = 0, antecip = 0;
+  if (esc && by.entrada) atraso = Math.max(0, minOf(by.entrada) - (toMin(esc[0]) + TOL));
+  if (esc && by.saida) antecip = Math.max(0, (toMin(esc[1]) - TOL) - minOf(by.saida));
+  const incompleto = ps.length > 0 && worked == null;
+  return { dateKey, esc, by, worked, expected, falta, atraso, antecip, incompleto, n: ps.length,
+           saldo: worked == null ? (falta ? -expected : 0) : worked - expected };
+}
+function periodDays() {
+  const r = state.ref, out = [];
+  if (state.period === "mes") {
+    const last = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
+    for (let i = 1; i <= last; i++) out.push(keyOf(new Date(r.getFullYear(), r.getMonth(), i)));
+  } else if (state.period === "semana") {
+    const base = new Date(r.getFullYear(), r.getMonth(), r.getDate());
+    const dow = (base.getDay() + 6) % 7; // segunda = 0
+    base.setDate(base.getDate() - dow);
+    for (let i = 0; i < 7; i++) { const d = new Date(base); d.setDate(base.getDate() + i); out.push(keyOf(d)); }
+  }
+  return out;
+}
+function summarize(func, days) {
+  const s = { worked: 0, expected: 0, extras: 0, atrasoMin: 0, atrasos: 0, antecipMin: 0, faltas: 0, dias: 0 };
+  days.forEach(k => {
+    const c = calcDay(func, k);
+    if (c.worked != null) { s.worked += c.worked; s.dias++; if (c.saldo > 0) s.extras += c.saldo; }
+    s.expected += c.expected;
+    if (c.atraso > 0) { s.atrasoMin += c.atraso; s.atrasos++; }
+    s.antecipMin += c.antecip;
+    if (c.falta) s.faltas++;
+  });
+  s.saldo = s.worked - s.expected + 0; // faltas já entram como esperado sem trabalhado
+  // saldo correto: worked - expected cobre faltas (esperado sem batida). Recalcula:
+  s.saldo = days.reduce((acc, k) => acc + calcDay(func, k).saldo, 0);
+  return s;
+}
+
+/* ---------- auth ---------- */
+auth.onAuthStateChanged(user => {
+  if (user && EMAILS_OK.includes((user.email || "").toLowerCase())) {
+    $("#loginView").style.display = "none";
+    $("#appView").style.display = "block";
+    $("#userBox").style.display = "block";
+    $("#userEmail").textContent = user.email;
+    startListeners();
+  } else {
+    if (user) { auth.signOut(); showMsg($("#loginMsg"), "Este e-mail não tem acesso: " + user.email, false); }
+    $("#loginView").style.display = "block";
+    $("#appView").style.display = "none";
+    $("#userBox").style.display = "none";
+  }
+});
+$("#btnLogin").onclick = () => {
+  const prov = new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(prov).catch(() => auth.signInWithRedirect(prov));
+};
+$("#btnSair").onclick = () => auth.signOut();
+auth.getRedirectResult().catch(e => showMsg($("#loginMsg"), "Erro no login: " + e.message, false));
+
+let listening = false;
+function startListeners() {
+  if (listening) return; listening = true;
+  db.collection("pontos").onSnapshot(snap => {
+    state.pontos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderHoje(); renderRel();
+  }, e => console.error(e));
+  db.collection("anotacoes").onSnapshot(snap => {
+    state.notas = {};
+    snap.docs.forEach(d => { state.notas[d.id] = d.data().texto; });
+    renderRel();
+  });
+}
+
+/* ---------- relógio ---------- */
+setInterval(() => {
+  const n = new Date();
+  $("#clock").textContent = pad(n.getHours()) + ":" + pad(n.getMinutes()) + ":" + pad(n.getSeconds());
+  $("#clockDate").textContent = n.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+}, 500);
+
+/* ---------- hoje ---------- */
+document.querySelectorAll("#funcSeg button").forEach(b => b.onclick = () => {
+  state.func = b.dataset.func;
+  document.querySelectorAll("#funcSeg button").forEach(x => x.classList.toggle("on", x === b));
+  renderHoje(); renderRel();
+});
+document.querySelectorAll("#viewTabs button").forEach(b => b.onclick = () => {
+  state.view = b.dataset.view;
+  document.querySelectorAll("#viewTabs button").forEach(x => x.classList.toggle("on", x === b));
+  $("#view-hoje").style.display = state.view === "hoje" ? "block" : "none";
+  $("#view-relatorio").style.display = state.view === "relatorio" ? "block" : "none";
+  renderRel();
+});
+document.querySelectorAll(".punch").forEach(b => b.onclick = async () => {
+  b.disabled = true;
+  try {
+    await db.collection("pontos").add({ func: state.func, tipo: b.dataset.tipo, ts: Date.now(), manual: false });
+    showMsg($("#punchMsg"), "✅ " + TIPOS[b.dataset.tipo] + " registrada para " + FUNCIONARIOS[state.func] + " às " + fmtTime(Date.now()), true);
+  } catch (e) { showMsg($("#punchMsg"), "Erro ao salvar: " + e.message, false); }
+  b.disabled = false;
+});
+$("#btnManual").onclick = async () => {
+  const v = $("#manQuando").value;
+  if (!v) { showMsg($("#punchMsg"), "Escolha a data e a hora da batida manual.", false); return; }
+  const ts = new Date(v).getTime();
+  try {
+    await db.collection("pontos").add({ func: state.func, tipo: $("#manTipo").value, ts, manual: true });
+    showMsg($("#punchMsg"), "✅ Batida manual adicionada para " + FUNCIONARIOS[state.func] + ".", true);
+    $("#manQuando").value = "";
+  } catch (e) { showMsg($("#punchMsg"), "Erro: " + e.message, false); }
+};
+$("#btnNota").onclick = async () => {
+  const data = $("#notaData").value, texto = $("#notaTexto").value.trim();
+  if (!data || !texto) { showMsg($("#notaMsg"), "Escolha a data e escreva a anotação.", false); return; }
+  try {
+    await db.collection("anotacoes").doc(state.func + "_" + data).set({ func: state.func, data, texto, updatedAt: Date.now() });
+    showMsg($("#notaMsg"), "✅ Anotação salva.", true);
+    $("#notaTexto").value = "";
+  } catch (e) { showMsg($("#notaMsg"), "Erro: " + e.message, false); }
+};
+function renderHoje() {
+  const hoje = keyOf(new Date());
+  $("#hojeNome").textContent = FUNCIONARIOS[state.func];
+  $("#notaData").value = $("#notaData").value || hoje;
+  const esc = ESCALA[state.func][new Date().getDay()];
+  $("#hojeEscala").textContent = esc ? ("Escala de hoje: " + esc[0] + " às " + esc[1] + " (8h24)") : "Hoje é folga pela escala — batidas contam como hora extra.";
+  const ps = state.pontos.filter(p => p.func === state.func && keyOf(new Date(p.ts)) === hoje).sort((a, b) => a.ts - b.ts);
+  const ul = $("#hojeLista");
+  if (!ps.length) ul.innerHTML = '<li class="small">Nenhuma batida ainda.</li>';
+  else ul.innerHTML = ps.map(p =>
+    "<li><span>" + TIPOS[p.tipo] + " — <b>" + fmtTime(p.ts) + "</b>" + (p.manual ? '<span class="tag">manual</span>' : "") +
+    '</span><button class="del" data-del="' + p.id + '" title="Apagar">✕</button></li>').join("");
+  ul.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    if (confirm("Apagar esta batida?")) await db.collection("pontos").doc(b.dataset.del).delete();
+  });
+  const feitos = new Set(ps.map(p => p.tipo));
+  const next = ORDEM.find(t => !feitos.has(t));
+  document.querySelectorAll(".punch").forEach(b => b.classList.toggle("next", b.dataset.tipo === next));
+  const c = calcDay(state.func, hoje);
+  $("#hojeTotal").textContent = c.worked != null ? ("Trabalhado hoje até agora: " + fmtHM(c.worked) + " · Saldo do dia: " + fmtHM(c.saldo)) :
+    (ps.length ? "Dia em andamento." : "");
+}
+
+/* ---------- relatório ---------- */
+document.querySelectorAll("#periodTabs button").forEach(b => b.onclick = () => {
+  state.period = b.dataset.period;
+  document.querySelectorAll("#periodTabs button").forEach(x => x.classList.toggle("on", x === b));
+  renderRel();
+});
+$("#navPrev").onclick = () => { shiftRef(-1); };
+$("#navNext").onclick = () => { shiftRef(1); };
+function shiftRef(dir) {
+  const r = state.ref;
+  if (state.period === "mes") state.ref = new Date(r.getFullYear(), r.getMonth() + dir, 1);
+  else if (state.period === "ano") state.ref = new Date(r.getFullYear() + dir, 0, 1);
+  else state.ref = new Date(r.getFullYear(), r.getMonth(), r.getDate() + 7 * dir);
+  renderRel();
+}
+function periodLabel() {
+  const r = state.ref;
+  if (state.period === "mes") return r.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  if (state.period === "ano") return String(r.getFullYear());
+  const days = periodDays(), a = parseKey(days[0]), b = parseKey(days[6]);
+  return "Semana " + a.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }) + " a " + b.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
+}
+function resumoHTML(func, s) {
+  return "<h3 style='color:#1a3a5c;margin:12px 0 8px'>" + FUNCIONARIOS[func] + "</h3><div class='resumo'>" +
+    box(fmtHM(s.worked), "trabalhadas") + box(fmtHM(s.expected), "esperadas") +
+    box(fmtHM(s.extras), "horas extras", "pos") +
+    box(s.atrasos + "x · " + fmtHM(s.atrasoMin), "atrasos") +
+    box(fmtHM(s.antecipMin), "saídas antecip.") +
+    box(String(s.faltas), "faltas", s.faltas ? "neg" : "") +
+    box(fmtHM(s.saldo), "saldo", s.saldo < 0 ? "neg" : "pos") + "</div>";
+}
+function box(v, l, cls) { return "<div class='box'><b class='" + (cls || "") + "'>" + v + "</b><span>" + l + "</span></div>"; }
+
+function renderRel() {
+  if (state.view !== "relatorio") return;
+  $("#periodLbl").textContent = periodLabel();
+  const wrap = $("#relResumo"), tbl = $("#relTable");
+  if (state.period === "ano") {
+    let html = "";
+    ["hitalo", "junior"].forEach(f => {
+      let rows = "", tw = 0, te = 0, tf = 0, tex = 0;
+      for (let m = 0; m < 12; m++) {
+        const last = new Date(state.ref.getFullYear(), m + 1, 0).getDate(), days = [];
+        for (let i = 1; i <= last; i++) days.push(keyOf(new Date(state.ref.getFullYear(), m, i)));
+        const s = summarize(f, days);
+        tw += s.worked; te += s.expected; tf += s.faltas; tex += s.extras;
+        const nome = new Date(state.ref.getFullYear(), m, 1).toLocaleDateString("pt-BR", { month: "long" });
+        rows += "<tr><td class='dia' style='text-transform:capitalize'>" + nome + "</td><td>" + fmtHM(s.worked) + "</td><td>" + fmtHM(s.expected) + "</td><td>" + fmtHM(s.extras) + "</td><td>" + s.faltas + "</td><td>" + fmtHM(s.saldo) + "</td></tr>";
+      }
+      html += "<h3 style='color:#1a3a5c;margin:12px 0 8px'>" + FUNCIONARIOS[f] + "</h3>" +
+        "<table><tr><th class='dia'>Mês</th><th>Trabalhadas</th><th>Esperadas</th><th>Extras</th><th>Faltas</th><th>Saldo</th></tr>" + rows +
+        "<tr><td class='dia'><b>Ano</b></td><td><b>" + fmtHM(tw) + "</b></td><td><b>" + fmtHM(te) + "</b></td><td><b>" + fmtHM(tex) + "</b></td><td><b>" + tf + "</b></td><td><b>" + fmtHM(tw - te) + "</b></td></tr></table>";
+    });
+    wrap.innerHTML = html; tbl.innerHTML = "";
+    return;
+  }
+  const days = periodDays();
+  wrap.innerHTML = ["hitalo", "junior"].map(f => resumoHTML(f, summarize(f, days))).join("");
+  const rows = days.map(k => {
+    const d = parseKey(k);
+    const dia = d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit" });
+    const cells = ["hitalo", "junior"].map(f => {
+      const c = calcDay(f, k);
+      const nota = state.notas[f + "_" + k];
+      if (c.falta) return "<td colspan='2'><b>FALTA</b>" + (nota ? " · " + nota : "") + "</td>";
+      if (!c.esc && c.n === 0) return "<td colspan='2'>folga</td>";
+      const t = c.by;
+      const txt = [t.entrada, t.almoco_saida, t.almoco_volta, t.saida].map(x => x ? fmtTime(x) : "—").join(" · ");
+      return "<td>" + txt + "</td><td>" + (c.worked != null ? fmtHM(c.worked) : "em aberto") + (nota ? "<br><span class='small'>📝 " + nota + "</span>" : "") + "</td>";
+    }).join("");
+    const c0 = calcDay(state.func, k);
+    const cls = c0.falta ? "falta" : (!c0.esc && c0.n === 0 ? "folga" : (c0.incompleto ? "incompleto" : ""));
+    return "<tr class='" + cls + "'><td class='dia'>" + dia + "</td>" + cells + "</tr>";
+  }).join("");
+  tbl.innerHTML = "<table><tr><th class='dia'>Dia</th><th>Hitalo — batidas</th><th>h</th><th>Júnior — batidas</th><th>h</th></tr>" + rows + "</table>";
+}
+
+/* ---------- PDF / CSV ---------- */
+function relData() {
+  const days = state.period === "ano" ? [] : periodDays();
+  return { days, label: periodLabel() };
+}
+$("#btnPdf").onclick = () => {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFontSize(13); doc.text(EMPRESA, 14, 14);
+  doc.setFontSize(9); doc.text(EMPRESA2, 14, 19);
+  if (state.period === "ano") {
+    doc.setFontSize(12); doc.text("Relatório anual de ponto — " + state.ref.getFullYear(), 14, 27);
+    let y = 32;
+    ["hitalo", "junior"].forEach(f => {
+      const body = [];
+      for (let m = 0; m < 12; m++) {
+        const last = new Date(state.ref.getFullYear(), m + 1, 0).getDate(), days = [];
+        for (let i = 1; i <= last; i++) days.push(keyOf(new Date(state.ref.getFullYear(), m, i)));
+        const s = summarize(f, days);
+        body.push([new Date(state.ref.getFullYear(), m, 1).toLocaleDateString("pt-BR", { month: "long" }), fmtHM(s.worked), fmtHM(s.expected), fmtHM(s.extras), String(s.faltas), fmtHM(s.saldo)]);
+      }
+      doc.setFontSize(11); doc.text(FUNCIONARIOS[f], 14, y);
+      doc.autoTable({ startY: y + 2, head: [["Mês", "Trabalhadas", "Esperadas", "Extras", "Faltas", "Saldo"]], body, styles: { fontSize: 9 } });
+      y = doc.lastAutoTable.finalY + 12;
+    });
+  } else {
+    const { days, label } = relData();
+    let first = true;
+    ["hitalo", "junior"].forEach(f => {
+      if (!first) doc.addPage();
+      first = false;
+      doc.setFontSize(13); doc.text(EMPRESA, 14, 14);
+      doc.setFontSize(9); doc.text(EMPRESA2, 14, 19);
+      doc.setFontSize(12); doc.text("Espelho de ponto — " + FUNCIONARIOS[f] + " · " + label, 14, 27);
+      const body = days.map(k => {
+        const c = calcDay(f, k), d = parseKey(k), nota = state.notas[f + "_" + k] || "";
+        const dia = d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" });
+        if (c.falta) return [dia, "FALTA", "", "", "", "", nota];
+        if (!c.esc && c.n === 0) return [dia, "Folga", "", "", "", "", nota];
+        const t = c.by, g = ts => ts ? fmtTime(ts) : "—";
+        return [dia, g(t.entrada), g(t.almoco_saida), g(t.almoco_volta), g(t.saida), c.worked != null ? fmtHM(c.worked) : "—", nota];
+      });
+      const s = summarize(f, days);
+      body.push(["TOTAL", "", "", "", "", fmtHM(s.worked), "Extras " + fmtHM(s.extras) + " · Atrasos " + fmtHM(s.atrasoMin) + " · Faltas " + s.faltas + " · Saldo " + fmtHM(s.saldo)]);
+      doc.autoTable({ startY: 31, head: [["Dia", "Entrada", "Saiu alm.", "Voltou alm.", "Saída", "Trab.", "Anotação"]], body, styles: { fontSize: 8.5 } });
+      const y = doc.lastAutoTable.finalY + 16;
+      doc.setFontSize(9);
+      doc.text("Assinatura do funcionário: ______________________________________", 14, y);
+      doc.text("Assinatura do empregador: ______________________________________", 14, y + 8);
+    });
+  }
+  doc.save("ponto-" + state.period + "-" + periodLabel().replace(/\s+/g, "-") + ".pdf");
+};
+$("#btnCsv").onclick = () => {
+  if (state.period === "ano") { alert("Escolha Semanal ou Mensal para baixar o CSV."); return; }
+  const { days, label } = relData();
+  let csv = "Funcionario;Dia;Entrada;Saida Almoco;Volta Almoco;Saida;Trabalhadas;Esperadas;Saldo;Atraso(min);Falta;Anotacao\n";
+  ["hitalo", "junior"].forEach(f => days.forEach(k => {
+    const c = calcDay(f, k), t = c.by, g = ts => ts ? fmtTime(ts) : "";
+    csv += [FUNCIONARIOS[f], k, g(t.entrada), g(t.almoco_saida), g(t.almoco_volta), g(t.saida),
+      c.worked != null ? fmtHM(c.worked) : "", fmtHM(c.expected), fmtHM(c.saldo), c.atraso, c.falta ? "SIM" : "",
+      '"' + (state.notas[f + "_" + k] || "").replace(/"/g, "'") + '"'].join(";") + "\n";
+  }));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "ponto-" + state.period + "-" + label.replace(/\s+/g, "-") + ".csv";
+  a.click();
+};
+renderHoje();
+</script>
+</body>
+</html>
