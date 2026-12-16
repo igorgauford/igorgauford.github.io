@@ -36,7 +36,7 @@
          REGRA: ao publicar QUALQUER atualização do site, some +1 em
          SITE_VERSION aqui e em version.json/assets/version.json. O
          GAME_VERSION só sobe quando a atualização é do jogo. */
-      var SITE_VERSION = 74;
+      var SITE_VERSION = 75;
       var PAGE_VERSION = SITE_VERSION;
       (function () {
         var navigated = false;
@@ -3865,6 +3865,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
   .tm-eval-result .tm-big { font-size: 20px; color: #ffd968; font-weight: 800; }
   .tm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; margin: 14px 0 30px; }
   .tm-card { background: #171208; border: 1px solid #3a2f1a; border-radius: 14px; padding: 16px 18px; color: #e8e0cc; box-shadow: 0 8px 22px rgba(0,0,0,.28); }
+  .tm-card.tm-fav { border: 2px solid #d9a92c; box-shadow: 0 0 0 1px #d9a92c, 0 8px 22px rgba(0,0,0,.28); }
   .tm-card-head { display: flex; gap: 12px; align-items: center; }
   .tm-tile { width: 64px; height: 64px; flex: 0 0 64px; border-radius: 10px; background: #241a0d; border: 1px solid #4a3a1c; display: grid; place-items: center; font-size: 24px; font-weight: 800; color: #ffd968; }
   .tm-name { font-size: 20px; font-weight: 800; color: #fff; line-height: 1.15; }
@@ -3902,7 +3903,7 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
         <p class="sec-label">projeto · tibia</p>
         <h2>Tibia Market</h2>
         <p class="panel-lead">Acompanhamento do Char Bazaar do Tibia: cartões completos dos personagens em leilão, comparação de preços com os pares à venda e com os já vendidos, e preço final estimado com faixa — o mesmo método dos grandes trackers, calculado sobre a base de leilões que eu coleto todo dia. Recorte exibido: Elder Druids e Master Sorcerers de mundos Open PvP inicialmente protegidos, com Magic Level 110 ou mais.</p>
-        <p class="tm-updated">Última atualização da base: <b id="tmUpdated">15/12/2026</b> · <span id="tmCounts"></span></p>
+        <p class="tm-updated">Última atualização da base: <b id="tmUpdated">16/12/2026</b> · <span id="tmCounts"></span></p>
 
         <div class="tm-eval">
           <h3>Avaliar meu personagem</h3>
@@ -19269,21 +19270,26 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
   (function () {
     /* ===== Tibia Market — dados coletados do Char Bazaar (varredura de 15/12/2026) ===== */
     var TM_DATA = [
-      { name: "Maubiel Sentinela", voc: "Elder Druid", level: 946, ml: 124, world: "Unebra", achPts: 444, achN: 179, charm: 10697, boss: 7895, mounts: 25, outfits: 36, titles: 30, quests: 28, price: 74150, kind: "minimo", ends: "16/12 · 03:00", sold: false },
-      { name: "Druid Oitocentos Equarento", voc: "Elder Druid", level: 1023, ml: 120, world: "Nociva", achPts: 476, achN: 183, charm: 8673, boss: 10070, mounts: 30, outfits: 41, titles: 30, quests: 33, price: 66666, kind: "minimo", ends: "16/12 · 06:00", sold: false },
-      { name: "Jeanszera", voc: "Elder Druid", level: 702, ml: 111, world: "Jadebra", achPts: 293, achN: 126, charm: 6253, boss: 3305, mounts: 16, outfits: 25, titles: 20, quests: 16, price: 17000, kind: "minimo", ends: "16/12 · 06:00", sold: false },
-      { name: "King Areg", voc: "Elder Druid", level: 740, ml: 110, world: "Nociva", achPts: 298, achN: 118, charm: 5086, boss: 3710, mounts: 11, outfits: 28, titles: 18, quests: 23, price: 201, kind: "lance", ends: "16/12 · 06:00", sold: false },
-      { name: "Velkans Wicked", voc: "Elder Druid", level: 923, ml: 122, world: "Rasteibra", achPts: 381, achN: 147, charm: 7503, boss: 3835, mounts: 26, outfits: 32, titles: 23, quests: 20, price: 90000, kind: "minimo", ends: "16/12 · 21:00", sold: false },
-      { name: "Axtralzin", voc: "Elder Druid", level: 791, ml: 114, world: "Ombra", achPts: 740, achN: 317, charm: 9687, boss: 6460, mounts: 44, outfits: 51, titles: 34, quests: 36, price: 27000, kind: "minimo", ends: "17/12 · 06:00", sold: false },
-      { name: "Ddox", voc: "Elder Druid", level: 619, ml: 110, world: "Quidera", achPts: 333, achN: 129, charm: 4100, boss: 3475, mounts: 10, outfits: 33, titles: 22, quests: 23, price: 9000, kind: "minimo", ends: "18/12 · 18:00", sold: false },
-      { name: "Migueled", voc: "Elder Druid", level: 844, ml: 117, world: "Jadebra", achPts: 791, achN: 326, charm: 11942, boss: 13765, mounts: 51, outfits: 51, titles: 36, quests: 46, tc: 2100, price: 1001, kind: "lance", ends: "19/12 · 16:30", sold: false },
-      { name: "Celin Panfleto Pagapremy", voc: "Elder Druid", level: 725, ml: 114, world: "Honbra", achPts: 362, achN: 143, charm: 8323, boss: 7795, mounts: 20, outfits: 31, titles: 25, quests: 22, price: 21999, kind: "minimo", ends: "21/12 · 20:00", sold: false },
       { name: "Jozinho Showman", voc: "Master Sorcerer", level: 1119, ml: 118, world: "Ombra", achPts: 345, achN: 142, charm: 12607, boss: 4480, mounts: 17, outfits: 27, titles: 26, quests: 22, price: 80000, kind: "minimo", ends: "16/12 · 23:00", sold: false },
       { name: "Canalhao Debochado", voc: "Master Sorcerer", level: 1237, ml: 123, world: "Rasteibra", achPts: 506, achN: 185, charm: 10151, boss: 6115, mounts: 30, outfits: 38, titles: 28, quests: 27, price: 125000, kind: "minimo", ends: "17/12 · 06:00", sold: false },
+      { name: "Semdebuff", voc: "Master Sorcerer", level: 1402, ml: 120, world: "Unebra", achPts: 223, charm: 5710, boss: 3160, mounts: 4, outfits: 26, titles: 26, quests: 17, price: 112000, kind: "minimo", ends: "17/12 · 20:00", sold: false },
+      { name: "Liii Po", voc: "Master Sorcerer", level: 1139, ml: 127, world: "Rasteibra", achPts: 392, charm: 9195, boss: 4640, mounts: 24, outfits: 41, titles: 29, quests: 25, price: 115000, kind: "minimo", ends: "19/12 · 22:00", sold: false },
       { name: "Koetxea", voc: "Master Sorcerer", level: 848, ml: 110, world: "Unebra", achPts: 549, achN: 227, charm: 9645, boss: 8270, mounts: 26, outfits: 40, titles: 22, quests: 34, price: 25000, kind: "minimo", ends: "20/12 · 06:00", sold: false },
+      { name: "Sir Dostragos", voc: "Master Sorcerer", level: 665, ml: 112, world: "Ourobra", achPts: 288, charm: 5756, boss: 4130, mounts: 11, outfits: 30, titles: 23, quests: 20, price: 10999, kind: "minimo", ends: "20/12 · 12:00", sold: false },
+      { name: "Velkans Wicked", voc: "Elder Druid", level: 923, ml: 122, world: "Rasteibra", achPts: 381, achN: 147, charm: 7503, boss: 3835, mounts: 26, outfits: 32, titles: 23, quests: 20, price: 90000, kind: "minimo", ends: "16/12 · 21:00", sold: false },
+      { name: "Axtralzin", voc: "Elder Druid", level: 791, ml: 114, world: "Ombra", achPts: 740, achN: 317, charm: 9687, boss: 6460, mounts: 44, outfits: 51, titles: 34, quests: 36, price: 27000, kind: "minimo", ends: "17/12 · 06:00", sold: false, fav: true },
+      { name: "Druid Eka", voc: "Elder Druid", level: 619, ml: 112, world: "Xyla", achPts: 317, charm: 6967, boss: 640, mounts: 15, outfits: 28, titles: 20, quests: 25, price: 16999, kind: "minimo", ends: "18/12 · 06:00", sold: false },
+      { name: "Agent Johnny Fury", voc: "Druid", level: 661, ml: 116, world: "Ourobra", achPts: 353, charm: 5497, boss: 2750, mounts: 22, outfits: 31, titles: 22, quests: 24, price: 18900, kind: "minimo", ends: "18/12 · 18:00", sold: false },
+      { name: "Ddox", voc: "Elder Druid", level: 619, ml: 110, world: "Quidera", achPts: 333, achN: 129, charm: 4100, boss: 3475, mounts: 10, outfits: 33, titles: 22, quests: 23, price: 9000, kind: "minimo", ends: "18/12 · 18:00", sold: false },
+      { name: "Maubiel Sentinela", voc: "Elder Druid", level: 946, ml: 124, world: "Unebra", achPts: 444, achN: 179, charm: 10697, boss: 7895, mounts: 25, outfits: 36, titles: 30, quests: 28, price: 74200, kind: "minimo", ends: "18/12 · 21:00", sold: false },
+      { name: "Migueled", voc: "Elder Druid", level: 844, ml: 117, world: "Jadebra", achPts: 791, achN: 326, charm: 11942, boss: 13765, mounts: 51, outfits: 51, titles: 36, quests: 46, tc: 2100, price: 11112, kind: "lance", ends: "19/12 · 16:30", sold: false, fav: true },
+      { name: "Arboreal Sobral", voc: "Elder Druid", level: 986, ml: 117, world: "Honbra", achPts: 731, charm: 10190, boss: 13605, mounts: 68, outfits: 47, titles: 38, quests: 39, price: 92500, kind: "minimo", ends: "19/12 · 20:00", sold: false },
+      { name: "Celin Panfleto Pagapremy", voc: "Elder Druid", level: 725, ml: 114, world: "Honbra", achPts: 362, achN: 143, charm: 8323, boss: 7795, mounts: 20, outfits: 31, titles: 25, quests: 22, price: 21999, kind: "minimo", ends: "21/12 · 20:00", sold: false },
       { name: "So uza", voc: "Elder Druid", level: 712, ml: 116, world: "Tornabra", achPts: 1145, achN: 447, charm: 11055, boss: 15300, mounts: 61, outfits: 51, titles: 38, quests: 40, price: 32006, kind: "final", ends: "12/12", sold: true },
       { name: "Druidinha Bombao", voc: "Elder Druid", level: 688, ml: 112, world: "Ourobra", achPts: 322, achN: 131, charm: 8812, boss: 2355, mounts: 14, outfits: 34, titles: 20, quests: 22, price: 13101, kind: "final", ends: "15/12", sold: true },
-      { name: "Overlord Brzem", voc: "Master Sorcerer", level: 1175, ml: 123, world: "Nociva", achPts: 495, achN: 191, charm: 12612, boss: 8380, mounts: 23, outfits: 35, titles: 30, quests: 27, price: 81301, kind: "final", ends: "15/12", sold: true }
+      { name: "Overlord Brzem", voc: "Master Sorcerer", level: 1175, ml: 123, world: "Nociva", achPts: 495, achN: 191, charm: 12612, boss: 8380, mounts: 23, outfits: 35, titles: 30, quests: 27, price: 81301, kind: "final", ends: "15/12", sold: true },
+      { name: "Jeanszera", voc: "Elder Druid", level: 702, ml: 111, world: "Jadebra", achPts: 293, achN: 126, charm: 6253, boss: 3305, mounts: 16, outfits: 25, titles: 20, quests: 16, price: 17000, kind: "final", ends: "16/12", sold: true },
+      { name: "King Areg", voc: "Elder Druid", level: 740, ml: 110, world: "Nociva", achPts: 298, achN: 118, charm: 5086, boss: 3710, mounts: 11, outfits: 28, titles: 18, quests: 23, price: 17501, kind: "final", ends: "16/12", sold: true }
     ];
 
     function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
@@ -19348,16 +19354,17 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
       var soldMed = soldPrices.length ? median(soldPrices) : null;
       var est = estimate(c, c.sold);
       var h = '';
-      h += '<article class="tm-card">';
-      h += '<div class="tm-card-head"><div class="tm-tile">' + (c.voc === "Elder Druid" ? "ED" : "MS") + '</div>';
+      h += '<article class="tm-card' + (c.fav ? ' tm-fav' : '') + '">';
+      h += '<div class="tm-card-head"><div class="tm-tile">' + (c.voc === "Master Sorcerer" ? "MS" : "ED") + '</div>';
       h += '<div><div class="tm-name">' + c.name + '</div>';
       h += '<div class="tm-sub">Level ' + fmt(c.level) + ' · ' + c.voc + '</div>';
       h += '<span class="tm-world">' + c.world + '</span>';
       if (!c.sold) h += '<span class="tm-tag">Em leilão</span>'; else h += '<span class="tm-tag">Vendido</span>';
+      if (c.fav) h += '<span class="tm-tag">⭐ Favorito</span>';
       h += '</div></div>';
       h += '<div class="tm-ml"><div class="tm-ml-row"><span>Magic Level</span><div class="tm-bar"><i style="width:' + Math.min(100, Math.round(c.ml / 130 * 100)) + '%"></i></div><b>' + c.ml + '</b></div></div>';
       h += '<div class="tm-rows">';
-      h += row("Achievements", fmt(c.achPts) + " pts · " + fmt(c.achN));
+      h += row("Achievements", fmt(c.achPts) + " pts" + (c.achN ? " · " + fmt(c.achN) : ""));
       h += row("Charms", fmt(c.charm), true);
       h += row("Pontos de boss", fmt(c.boss), true);
       h += row("Outfits", fmt(c.outfits));
@@ -19384,7 +19391,9 @@ igor.<span class="tk-p">criarSite</span>(seuNegocio);</code></pre></div>
     var gridC = document.getElementById("tmGridCurrent");
     var gridS = document.getElementById("tmGridSold");
     if (gridC && gridS) {
-      gridC.innerHTML = TM_DATA.filter(function (c) { return !c.sold; }).map(cardHtml).join("");
+      var curList = TM_DATA.filter(function (c) { return !c.sold; });
+      curList.sort(function (a, b) { return (b.fav ? 1 : 0) - (a.fav ? 1 : 0); });
+      gridC.innerHTML = curList.map(cardHtml).join("");
       gridS.innerHTML = TM_DATA.filter(function (c) { return c.sold; }).map(cardHtml).join("");
       var counts = document.getElementById("tmCounts");
       if (counts) counts.textContent = TM_DATA.filter(function (c) { return !c.sold; }).length + " leilões atuais e " + TM_DATA.filter(function (c) { return c.sold; }).length + " vendas recentes na base.";
